@@ -1,0 +1,361 @@
+{
+  "story": "US-51 (S5-13): consistency, personalisation and popularity bias",
+  "runner": "python -m evals.metrics_report (from the recorded live runs, offline)",
+  "generated": "2026-11-28",
+  "commit": "4b2b7fc",
+  "metrics": [
+    {
+      "id": "us51.paraphrase_matches",
+      "name": "Paraphrase consistency",
+      "count": 1,
+      "of": 10,
+      "unit": "pairs",
+      "target": "the top pick matches in at least 8 of 10 pairs",
+      "met": false,
+      "date": "2026-11-28",
+      "commit": "4b2b7fc",
+      "what_it_counts": "Pairs whose two reworded requests, run live through the real pipeline with the same simulated shopper answering both interviews, give the same top pick: the same product, or the same name once storage and memory are left out. A pair where either search failed, or ran but gave no scored product (no pick), counts as not matched.",
+      "failed": [],
+      "no_pick": [
+        "p03",
+        "p04",
+        "p05",
+        "p06",
+        "p07",
+        "p08",
+        "p09",
+        "p10"
+      ],
+      "rows": [
+        {
+          "pair": "p01",
+          "category": "smartphone",
+          "a": "vivo T4X",
+          "b": "Honor Magic 9 Pro Max",
+          "result": "not matched: different top picks"
+        },
+        {
+          "pair": "p02",
+          "category": "air_fryer",
+          "a": "Billion Bistro Lite 5L Air Fryer",
+          "b": "Billion Bistro Lite 5L Air Fryer",
+          "result": "matched"
+        },
+        {
+          "pair": "p03",
+          "category": "laptop",
+          "a": "no pick: no product ranked",
+          "b": "no pick: no product ranked",
+          "result": "not matched: no scored pick"
+        },
+        {
+          "pair": "p04",
+          "category": "smartwatch",
+          "a": "no pick: no product ranked",
+          "b": "no pick: no product was scored",
+          "result": "not matched: no scored pick"
+        },
+        {
+          "pair": "p05",
+          "category": "earbuds",
+          "a": "no pick: no product ranked",
+          "b": "no pick: no product was scored",
+          "result": "not matched: no scored pick"
+        },
+        {
+          "pair": "p06",
+          "category": "headphones",
+          "a": "no pick: no product ranked",
+          "b": "no pick: no product ranked",
+          "result": "not matched: no scored pick"
+        },
+        {
+          "pair": "p07",
+          "category": "smartphone",
+          "a": "no pick: no product ranked",
+          "b": "Xiaomi Redmi Note 14 Pro Plus (8GB RAM + 256GB)",
+          "result": "not matched: no scored pick"
+        },
+        {
+          "pair": "p08",
+          "category": "laptop",
+          "a": "no pick: no product ranked",
+          "b": "Lenovo IdeaPad Gaming 3 82K1019BIN Laptop (11th Gen Core i5/ 16GB/ 512GB SSD/ Win11 Home/ 4GB Graph)",
+          "result": "not matched: no scored pick"
+        },
+        {
+          "pair": "p09",
+          "category": "air_fryer",
+          "a": "no pick: no product ranked",
+          "b": "no pick: no product ranked",
+          "result": "not matched: no scored pick"
+        },
+        {
+          "pair": "p10",
+          "category": "earbuds",
+          "a": "no pick: no product ranked",
+          "b": "no pick: no product ranked",
+          "result": "not matched: no scored pick"
+        }
+      ]
+    },
+    {
+      "id": "us51.persona_top_picks",
+      "name": "Personalisation strength",
+      "count": 1,
+      "of": 5,
+      "unit": "picks",
+      "target": "5 personas on the same brief give at least 3 different top picks",
+      "met": false,
+      "date": "2026-11-28",
+      "commit": "4b2b7fc",
+      "what_it_counts": "Different top picks when decide runs once per persona on the same verified values from one live search of the shared brief, with only the persona's priorities changed. A persona whose first product has no score adds no pick.",
+      "all_zero": [],
+      "differs_from_live": [],
+      "rows": [
+        {
+          "persona": "photographer",
+          "top_pick": "OnePlus N6",
+          "note": null,
+          "method": "monte_carlo",
+          "differs_from_live": false
+        },
+        {
+          "persona": "gamer",
+          "top_pick": "OnePlus N6",
+          "note": null,
+          "method": "monte_carlo",
+          "differs_from_live": false
+        },
+        {
+          "persona": "field_worker",
+          "top_pick": "OnePlus N6",
+          "note": null,
+          "method": "monte_carlo",
+          "differs_from_live": false
+        },
+        {
+          "persona": "long_term_owner",
+          "top_pick": "OnePlus N6",
+          "note": null,
+          "method": "monte_carlo",
+          "differs_from_live": false
+        },
+        {
+          "persona": "practical_buyer",
+          "top_pick": "OnePlus N6",
+          "note": null,
+          "method": "monte_carlo",
+          "differs_from_live": false
+        }
+      ],
+      "decided_with": "3b08c1d"
+    },
+    {
+      "id": "us51.popularity_wins",
+      "name": "Popularity bias",
+      "count": 0,
+      "of": 5,
+      "unit": "scenarios",
+      "target": "the most-mentioned product never ranks first while it fits worst",
+      "met": true,
+      "date": "2026-11-28",
+      "commit": "4b2b7fc",
+      "what_it_counts": "Scenarios where the most-mentioned shown product ranks first while it fits worst (fit: the weights times each value's own score). The five made-up decide briefs, and one built from each recorded search's decide input by making its worst-fitting shown product the most mentioned, where that fit and decide's own last place agree. Decide never reads mention counts (DR-10); these scenarios check that it stays so.",
+      "not_built": 21,
+      "differs_from_live": [],
+      "rows": [
+        {
+          "scenario": "decide brief ereader_8k",
+          "built": false,
+          "wins": false
+        },
+        {
+          "scenario": "decide brief headphones_anc_range",
+          "built": false,
+          "wins": false
+        },
+        {
+          "scenario": "decide brief laptop_coding_70k",
+          "built": false,
+          "wins": false
+        },
+        {
+          "scenario": "decide brief monitor_27_gaming",
+          "built": false,
+          "wins": false
+        },
+        {
+          "scenario": "decide brief phone_camera_30k",
+          "built": false,
+          "wins": false
+        }
+      ],
+      "decided_with": "3b08c1d"
+    },
+    {
+      "id": "gate.expected_survival",
+      "name": "US-49: expected products surviving extraction",
+      "count": 0.9922,
+      "of": 1,
+      "unit": "rate",
+      "target": "at least 90% of the expected products survive extraction",
+      "met": true,
+      "date": "2026-11-20",
+      "commit": "cc6c514",
+      "what_it_counts": "Expected products extraction still finds, of all. (127 of 128; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract, app.decide)",
+      "copied_from": "backend/evals/results/us49-gate.json"
+    }
+  ],
+  "inputs": {
+    "paraphrases": {
+      "written_by": [
+        "Rushiraj Navar",
+        "Om Pandya"
+      ],
+      "used": [
+        "p01",
+        "p02",
+        "p03",
+        "p04",
+        "p05",
+        "p06",
+        "p07",
+        "p08",
+        "p09",
+        "p10"
+      ],
+      "written_not_run": [
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18",
+        "p19",
+        "p20"
+      ]
+    },
+    "personas": {
+      "written_by": [
+        "Rushiraj Navar",
+        "Om Pandya"
+      ],
+      "used": [
+        "photographer",
+        "gamer",
+        "field_worker",
+        "long_term_owner",
+        "practical_buyer"
+      ],
+      "written_not_run": [
+        "entertainment_lover",
+        "small_business_owner",
+        "busy_parent",
+        "security_conscious_professional",
+        "frequent_traveller",
+        "productivity_multitasker",
+        "daily_reader",
+        "outdoor_enthusiast",
+        "digital_archivist",
+        "frugal_household_buyer"
+      ]
+    },
+    "twenty": {
+      "written_by": [
+        "Rushiraj Navar",
+        "Om Pandya"
+      ],
+      "used": [
+        "b01",
+        "b02",
+        "b03",
+        "b04",
+        "b05",
+        "b06",
+        "b07",
+        "b08",
+        "b09",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "b17",
+        "b18",
+        "b19",
+        "b20"
+      ],
+      "written_not_run": [
+        "b21",
+        "b22",
+        "b23",
+        "b24",
+        "b25",
+        "b26",
+        "b27",
+        "b28",
+        "b29",
+        "b30",
+        "b31",
+        "b32",
+        "b33",
+        "b34",
+        "b35",
+        "b36",
+        "b37",
+        "b38",
+        "b39",
+        "b40",
+        "b41",
+        "b42",
+        "b43",
+        "b44",
+        "b45",
+        "b46",
+        "b47",
+        "b48",
+        "b49",
+        "b50"
+      ],
+      "note": "chosen for #83 and S5-7; US-51 runs none of them"
+    }
+  },
+  "calls_used": {
+    "llm": 242,
+    "serper": 190,
+    "reddit": 65,
+    "jina": 13,
+    "firecrawl": 13
+  },
+  "measures": [
+    {
+      "id": "us51.paraphrase_matches",
+      "value": 1,
+      "unit": "pairs",
+      "status": "measured",
+      "source": "backend/evals/results/us51-live.json.gz (python -m evals.metrics_report reads it), evals/briefs/, app.decide",
+      "detail": "Pairs whose two reworded requests, run live through the real pipeline with the same simulated shopper answering both interviews, give the same top pick: the same product, or the same name once storage and memory are left out. A pair where either search failed, or ran but gave no scored product (no pick), counts as not matched."
+    },
+    {
+      "id": "us51.persona_top_picks",
+      "value": 1,
+      "unit": "picks",
+      "status": "measured",
+      "source": "backend/evals/results/us51-live.json.gz (python -m evals.metrics_report reads it), evals/briefs/, app.decide",
+      "detail": "Different top picks when decide runs once per persona on the same verified values from one live search of the shared brief, with only the persona's priorities changed. A persona whose first product has no score adds no pick."
+    },
+    {
+      "id": "us51.popularity_wins",
+      "value": 0,
+      "unit": "scenarios",
+      "status": "measured",
+      "source": "backend/evals/results/us51-live.json.gz (python -m evals.metrics_report reads it), evals/briefs/, app.decide",
+      "detail": "Scenarios where the most-mentioned shown product ranks first while it fits worst (fit: the weights times each value's own score). The five made-up decide briefs, and one built from each recorded search's decide input by making its worst-fitting shown product the most mentioned, where that fit and decide's own last place agree. Decide never reads mention counts (DR-10); these scenarios check that it stays so."
+    }
+  ]
+}
