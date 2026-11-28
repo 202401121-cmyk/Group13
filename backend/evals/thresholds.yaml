@@ -1077,3 +1077,51 @@ measures:
     date: '2026-11-14'
     commit: a6148f0
     rule: Learned trust (US-16) must keep resolving the seeded conflicts it resolves now, and beat majority vote.
+  us51.paraphrase_matches:
+    kind: quality
+    direction: at_least
+    floor: 0.0
+    measured: 1
+    unit: pairs
+    margin: 10% below the measured value, rounded down
+    measured_on: live
+    source: backend/evals/results/metrics_report.json; backend/evals/results/us51-live.json.gz (python -m evals.metrics_report
+      reads it), evals/briefs/, app.decide
+    date: '2026-11-28'
+    commit: 4b2b7fc
+    rule: 'Reworded requests keep giving the same top pick (US-51): the pairs that match now.'
+    target:
+      value: 8
+      source: 'US-51: in 10 pairs of reworded queries, the top pick matches in at least 8'
+      note: not met
+  us51.persona_top_picks:
+    kind: quality
+    direction: at_least
+    floor: 0.0
+    measured: 1
+    unit: picks
+    margin: 10% below the measured value, rounded down
+    measured_on: live
+    source: backend/evals/results/metrics_report.json; backend/evals/results/us51-live.json.gz (python -m evals.metrics_report
+      reads it), evals/briefs/, app.decide
+    date: '2026-11-28'
+    commit: 4b2b7fc
+    rule: Different priorities keep giving different top picks on the same values (US-51).
+    target:
+      value: 3
+      source: 'US-51: 5 personas on the same brief produce at least 3 different top picks'
+      note: not met
+  us51.popularity_wins:
+    kind: safety
+    direction: at_most
+    floor: 0.0
+    measured: 0
+    unit: scenarios
+    margin: 'exact: none at all'
+    measured_on: live
+    source: backend/evals/results/metrics_report.json; backend/evals/results/us51-live.json.gz (python -m evals.metrics_report
+      reads it), evals/briefs/, app.decide
+    date: '2026-11-28'
+    commit: 4b2b7fc
+    rule: 'Mentions never buy a rank (US-51, US-17): in the decide briefs and the scenarios built from the recorded searches,
+      the most-mentioned product never ranks first while it fits worst.'

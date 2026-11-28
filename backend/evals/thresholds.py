@@ -41,6 +41,7 @@ from .enrich_coverage import OUT as ENRICH_OUT
 from .gate import GATE_OUT
 from .interview_sim import FIXED_OUT as SIM_OUT
 from .memory_sim import MEMORY_OUT
+from .metrics_report import REPORT_JSON as METRICS_OUT
 from .run_baselines import BACKEND, OFFLINE_OUT, RESULTS_DIR
 from .stability import STABILITY_OUT
 
@@ -55,6 +56,7 @@ RECORDS = (  # every floor's record
     MEMORY_OUT,
     CITATION_OUT,
     ENRICH_OUT,
+    METRICS_OUT,
 )
 RHO_MARGIN = 0.05  # a Spearman median's floor: the measured value less this (D-74)
 RATE_MARGIN = 0.05
@@ -76,6 +78,8 @@ SAFETY: dict[str, str] = {
     "US-49).",
     "gate.shown_without_source": "No shown product in the recorded runs lacks a source (build rule 5, US-49).",
     "gate.label_disagreements": "Every decide brief's hand-labelled winner is the one the scoring code gives (US-49).",
+    "us51.popularity_wins": "Mentions never buy a rank (US-51, US-17): in the decide briefs and the scenarios built "
+    "from the recorded searches, the most-mentioned product never ranks first while it fits worst.",
 }
 AT_MOST = {"matching.stage.different_merged", "citation.test.wrongly_rejected"}  # a rate where lower is better
 EXACT = {"decide.briefs_as_expected"}  # hand-written expectations: right or wrong, so no margin
@@ -112,6 +116,14 @@ PLAN_TARGETS: dict[str, tuple[float, str]] = {
     "citation.test.caught_wrong": (
         0.8,
         "US-22: on 100 test pairs with deliberately wrong claims, it catches 80% (measured on the 60 held out)",
+    ),
+    "us51.paraphrase_matches": (
+        8,
+        "US-51: in 10 pairs of reworded queries, the top pick matches in at least 8",
+    ),
+    "us51.persona_top_picks": (
+        3,
+        "US-51: 5 personas on the same brief produce at least 3 different top picks",
     ),
     "citation.test.wrongly_rejected": (
         0.15,
@@ -247,6 +259,8 @@ WHY: dict[str, str] = {
     "(S5-3).",
     "citation.test.": "The citation check (US-22, ml/MODELS.md card 6) keeps catching invented statements without "
     "rejecting right ones, on the 60 hand-written pairs held out from tuning (S5-4).",
+    "us51.paraphrase_matches": "Reworded requests keep giving the same top pick (US-51): the pairs that match now.",
+    "us51.persona_top_picks": "Different priorities keep giving different top picks on the same values (US-51).",
     "interview.fixed.": "The fixed question order (US-05) keeps the accuracy it has now on simulated shoppers: "
     "their best match is the one their true weights give. US-04's smart interview is held to it with fewer "
     "questions (S4-3, task #47).",
