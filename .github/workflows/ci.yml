@@ -59,6 +59,19 @@ jobs:
         run: pytest -q -m "not live" --cov --cov-report=term-missing
       - name: Coverage gates (70% on core modules, 80% on app/decide/)
         run: python -m scripts.check_coverage
+      # The citation check's own service (S5-4c, D-93): its pinned requirements, lint, types and tests with coverage.
+      # The model is a fake there, so nothing is downloaded; the pin is checked against backend/config/nli.yaml.
+      # Its own venv, so its pins never change the backend's packages before the contracts export below.
+      - name: Citation service (nli_service/)
+        working-directory: nli_service
+        run: |
+          python -m venv "$RUNNER_TEMP/nli-venv"
+          . "$RUNNER_TEMP/nli-venv/bin/activate"
+          pip install -r requirements-dev.txt
+          ruff check .
+          ruff format --check .
+          mypy
+          pytest -q --cov --cov-report=term-missing
       - name: Shared contracts are up to date
         run: |
           python -m scripts.export_contracts

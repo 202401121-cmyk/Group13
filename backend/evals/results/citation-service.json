@@ -1,0 +1,88 @@
+{
+  "generated": "2026-11-29",
+  "runner": "python -m evals.citation.service (the service on 127.0.0.1, the model from backend/.cache/nli/)",
+  "model": {
+    "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+    "file": "onnx/model_O4.onnx"
+  },
+  "batch": {
+    "pairs": 16,
+    "distinct": 8,
+    "longest_chars": 70
+  },
+  "ready_after_s": 7.2,
+  "memory_mb": {
+    "loaded_peak": 410.4,
+    "after_batches_peak": 420.2,
+    "after_search_peak": 420.2
+  },
+  "worst_case": {
+    "pairs": 16,
+    "chars_each_side": 2000,
+    "runs": 4,
+    "seconds": [
+      31.715,
+      25.714,
+      25.097,
+      25.302
+    ],
+    "peak_mb_each_run": [
+      442.1,
+      442.7,
+      440.3,
+      440.8
+    ],
+    "peak_mb": 442.7,
+    "fits": true
+  },
+  "peak_mb": 420.2,
+  "limit_mb": 450.0,
+  "fits": true,
+  "seconds_per_batch": [
+    0.969,
+    0.953,
+    0.939,
+    0.956,
+    0.951
+  ],
+  "same_as_in_process": 0.0,
+  "search": {
+    "run": "gate_smartphone",
+    "seconds": 2.0,
+    "evidence_calls": 1,
+    "through_service": {
+      "explain_status": "ok",
+      "explain_ms": 1421,
+      "methods": [
+        "llm_checked",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template"
+      ]
+    },
+    "in_process": {
+      "explain_status": "ok",
+      "explain_ms": 4546,
+      "methods": [
+        "llm_checked",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template",
+        "template"
+      ]
+    },
+    "checked_by_service": 1,
+    "same_sentences_kept": true
+  }
+}

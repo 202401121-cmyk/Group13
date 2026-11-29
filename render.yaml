@@ -1,8 +1,9 @@
-# ShopSense staging backend on Render (DEP-1, P-08). The runbook is docs/deploy.md.
+# ShopSense staging on Render (DEP-1, P-08): the backend, and the citation check's service (S5-4c, D-93, P-49). The
+# runbook is docs/deploy.md.
 #
-# Render reads this Blueprint when the service is created from the dashboard (New > Blueprint). Every variable but
+# Render reads this Blueprint when the services are created from the dashboard (New > Blueprint). Every variable but
 # two settings is `sync: false`: the dashboard asks for its value once, at creation, and the value lives only there.
-# The two are no secret, so their values are here: the Python version and NLI=off. Never write any other value into
+# The two are no secret, so their values are here: the Python version and NLI=remote. Never write any other value into
 # this file. backend/tests/unit/test_render_blueprint.py checks all of this.
 services:
   - type: web
@@ -67,8 +68,33 @@ services:
       - key: RESULT_CACHE
         sync: false
       - key: NLI
-        value: "off"  # the citation check's model doesn't fit 512 MB (P-10); P-49 may move it to a service of its own
+        value: "remote"  # the model doesn't fit 512 MB beside the app (P-10): shopsense-nli runs it (P-49)
+      # The citation service's https address, such as https://shopsense-nli.onrender.com. Unset: the check is off.
+      - key: NLI_URL
+        sync: false
+      # The same value as shopsense-nli's NLI_SECRET (docs/deploy.md). Unset: the check is off.
+      - key: NLI_SECRET
+        sync: false
       - key: EXTRACT_MAX_SOURCES
         sync: false
       - key: SEARCH_RUN_WORKERS
+        sync: false
+
+  # The citation check's model on its own free host (S5-4c, D-93, P-49): 363.5 MB alone, where beside the app it
+  # doesn't fit 512 MB (P-10). Only the backend calls it, with the shared secret; it keeps no text (D-91).
+  - type: web
+    name: shopsense-nli
+    runtime: python
+    plan: free  # 512 MB, 0.1 CPU; spins down after 15 minutes without traffic: each search wakes it (docs/deploy.md)
+    region: singapore  # the backend's region
+    rootDir: nli_service
+    buildCommand: pip install -r requirements.txt && python model.py  # the model, into the build
+    startCommand: uvicorn service:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health  # 200 at once, while the model loads in the background
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.15"
+      # A long random value (docs/deploy.md), the same as the backend's NLI_SECRET. Unset: every check is refused.
+      - key: NLI_SECRET
         sync: false

@@ -1,0 +1,712 @@
+{
+  "generated": "2026-11-29",
+  "commit": "57d3af6",
+  "runner": "python -m evals.citation.evidence_sheet_2 --measure (offline; the model from backend/.cache/nli/)",
+  "sentences": 85,
+  "hand_written": 22,
+  "threshold": 0.9608,
+  "model": {
+    "supported": 60,
+    "unsupported": 25,
+    "kept_supported": 0.8667,
+    "caught_unsupported": 0.92,
+    "intervals_95": {
+      "kept_supported": [
+        0.7833,
+        0.95
+      ],
+      "caught_unsupported": [
+        0.8,
+        1.0
+      ]
+    }
+  },
+  "model_app_sentences_only": {
+    "supported": 60,
+    "unsupported": 3,
+    "kept_supported": 0.8667,
+    "caught_unsupported": 0.6667,
+    "intervals_95": {
+      "kept_supported": [
+        0.7833,
+        0.95
+      ],
+      "caught_unsupported": [
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "quote_rule": {
+    "supported": 60,
+    "unsupported": 25,
+    "kept_supported": 0.05,
+    "caught_unsupported": 0.92,
+    "intervals_95": {
+      "kept_supported": [
+        0.0,
+        0.1167
+      ],
+      "caught_unsupported": [
+        0.8,
+        1.0
+      ]
+    }
+  },
+  "first_sheet": {
+    "sentences": 20,
+    "model": {
+      "supported": 16,
+      "unsupported": 4,
+      "kept_supported": 0.9375,
+      "caught_unsupported": 1.0,
+      "intervals_95": {
+        "kept_supported": [
+          0.8125,
+          1.0
+        ],
+        "caught_unsupported": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "quote_rule": {
+      "supported": 16,
+      "unsupported": 4,
+      "kept_supported": 0.25,
+      "caught_unsupported": 1.0,
+      "intervals_95": {
+        "kept_supported": [
+          0.0625,
+          0.5
+        ],
+        "caught_unsupported": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "targets": {
+    "kept_supported": 0.8,
+    "caught_unsupported": 0.8
+  },
+  "nli_on_by_default": true,
+  "labelled_by": "Om Pandya and Rushiraj Navar",
+  "measures": [
+    {
+      "id": "citation.evidence.kept_supported",
+      "value": 0.8667,
+      "unit": "rate",
+      "status": "measured",
+      "source": "backend/evals/citation/evidence_sheet_2.csv (the agreed second sheet), app.explain.check, app.explain.nli",
+      "detail": "kept supported by the citation check on the second sheet's 85 agreed sentences (US-22, D-91)"
+    },
+    {
+      "id": "citation.evidence.caught_unsupported",
+      "value": 0.92,
+      "unit": "rate",
+      "status": "measured",
+      "source": "backend/evals/citation/evidence_sheet_2.csv (the agreed second sheet), app.explain.check, app.explain.nli",
+      "detail": "caught unsupported by the citation check on the second sheet's 85 agreed sentences (US-22, D-91)"
+    }
+  ],
+  "verdicts": [
+    {
+      "id": "e001",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e002",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e003",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e004",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e005",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": true
+    },
+    {
+      "id": "e006",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e007",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e008",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e009",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e010",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e011",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e012",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": true
+    },
+    {
+      "id": "e013",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e014",
+      "supported": false,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": true
+    },
+    {
+      "id": "e015",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e016",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e017",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e018",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e019",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e020",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e021",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e022",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e023",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e024",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e025",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e026",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e027",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e028",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e029",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e030",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e031",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e032",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e033",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e034",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e035",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e036",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e037",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e038",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e039",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e040",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e041",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e042",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e043",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e044",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e045",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e046",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e047",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e048",
+      "supported": false,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e049",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e050",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e051",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e052",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e053",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e054",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e055",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e056",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": true
+    },
+    {
+      "id": "e057",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e058",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e059",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e060",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e061",
+      "supported": false,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": true
+    },
+    {
+      "id": "e062",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "e063",
+      "supported": true,
+      "hand_written": false,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h001",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h002",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h003",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": true,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h004",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h005",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h006",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h007",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h008",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h009",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h010",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h011",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h012",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h013",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h014",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h015",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h016",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h017",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h018",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h019",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h020",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h021",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    },
+    {
+      "id": "h022",
+      "supported": false,
+      "hand_written": true,
+      "model_kept": false,
+      "quote_rule_kept": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# The service's tests and lint (CI's nli-service step). Same versions as backend/pyproject.toml's dev tools.
+-r requirements.txt
+httpx==0.28.1
+pytest==9.2.0
+pytest-cov==7.1.0
+mypy==2.4.0
+ruff==0.17.2

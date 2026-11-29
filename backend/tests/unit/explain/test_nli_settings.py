@@ -26,7 +26,7 @@ def test_nli_is_on_unless_switched_off() -> None:
 def test_an_unknown_value_keeps_the_default_on_and_says_so(caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.WARNING):
         assert nli_switch({"NLI": "maybe"}) is True
-    assert "not on or off" in caplog.text
+    assert "not on, off or remote" in caplog.text
 
 
 def test_the_repository_config_is_on_by_default_and_off_only_with_nli_off() -> None:

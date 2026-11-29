@@ -1,0 +1,11 @@
+# The citation check's service (US-22, D-93, P-49). Pinned exactly, the same versions as backend/pyproject.toml, so the
+# service reads the model exactly as the backend does on a laptop. Change them together.
+fastapi==0.162.2
+pydantic==2.14.3  # fastapi's, pinned too: the versions the backend's tests ran with
+starlette==1.10.0
+uvicorn==0.54.0
+onnxruntime==1.31.1
+tokenizers==0.23.3
+huggingface_hub==1.33.0
+numpy==2.4.6
+pyyaml==6.0.3
