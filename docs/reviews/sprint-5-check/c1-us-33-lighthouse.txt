@@ -1,0 +1,13 @@
+US-33 criterion 4, an automated accessibility check: Lighthouse (the browser DevTools' Lighthouse, navigation mode),
+29 Nov 2026, Node 24 dev server on localhost:3000 (main fd5447a).
+
+| Page | Mode | Device | Accessibility | Best practices | SEO | Failed audits |
+|------|------|--------|---------------|----------------|-----|---------------|
+| Home (/) | mock | mobile | **100** | 100 | 100 | none (54 passed) |
+| Results, R1's live result (/s/sess_54815c…/results?search=srch_a608…) | live | mobile | **100** | 100 | 63 | is-crawlable (the page's own noindex, on purpose for a shopper's result); CLS 0.094 |
+| The same results page | live | desktop | **100** | 100 | 63 | is-crawlable; CLS 0.382 |
+
+Accessibility is 100 on every page audited, so at least 90 (PASS). No test asserts a Lighthouse score; the suite's axe
+checks (a11y-matrix.spec.ts, 9 tests, light and dark) passed (c1-frontend.txt).
+The desktop CLS of 0.382 on the live results page is an observation (O3): the D-45 budget is CLS 0.1 at p75 on mobile,
+where it measured 0.094; it was the dev server, not a production build.

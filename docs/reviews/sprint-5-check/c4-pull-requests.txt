@@ -1,0 +1,55 @@
+Sprint 5's pull requests and the hand-over sentences this report quotes, read with gh on 29 Nov 2026 about 20:00 UTC.
+
+$ gh pr list --state all --search "created:>=2026-11-20"   (#155 to #182)
+  #155 MERGED paljalodara | S5: contracts 1.10.0 with memory items, the cached marker, what the filter read, the sessi
+  #156 MERGED VaishviMehta346 | US-06: preferences table with pgvector, row level security and a fixed owner
+  #157 MERGED Om-5640 | US-06: remember a signed-in shopper's lasting preferences and pre-fill them as remembered
+  #158 MERGED VaishviMehta346 | US-11: see, edit, export and delete what the app remembers, and delete the account
+  #159 MERGED yashpatel4239 | US-11: see, change, download and forget what ShopSense remembers, and delete the account, 
+  #160 MERGED yashpatel4239 | US-11: a forget sent as the page closes always goes by fetch with keepalive and the header
+  #161 MERGED VaishviMehta346 | US-52: a finished search's save has its own 15-second limit, after the search's 150 second
+  #162 MERGED Rushinavar18 | US-22: each written explanation sentence is checked against the quotes it cites by a local
+  #163 MERGED Rushinavar18 | US-22: code writes each explanation's personal part, and checked evidence sentences come f
+  #164 MERGED yashpatel4239 | US-23: shoppers re-rank, re-filter and compare a finished result in the browser, with deci
+  #165 MERGED manupardhan05 | US-33: plain words, keyboard and contrast checks across the app, and remembered answers in
+  #166 MERGED manupardhan05 | fix: no test can download a model, even from a load thread that outlives its test
+  #167 MERGED JhanviBarot | US-14: a public answer cut off at its room gets its one retry with twice the room, and liv
+  #168 MERGED JenishKavad | US-29: every cited claim keeps its source, quote and time, and a saved result reopens with
+  #169 MERGED Palak178-creator | US-50: one test per worst-case row, a browser test on every merge to main, and a drill scr
+  #170 MERGED JenishKavad | US-04: try the product-aware stop on the simulator; 12% fewer questions, so the target is 
+  #171 MERGED Rushinavar18 | US-19: report rank stability with each tie group as one position beside today's number, wi
+  #172 MERGED VaishviMehta346 | fix: time only the save in the circuit-breaker tests, not the building of the example sear
+  #173 MERGED JenishKavad | US-24: buy links open the store's own page for any store, once code has checked the page
+  #174 MERGED JhanviBarot | US-41: look up the top products' missing facts inside enrich's window, split by rank, with
+  #175 MERGED VaishviMehta346 | US-34: begin research and extraction during the interview and hand them to the confirmed s
+  #176 MERGED JhanviBarot | US-41: fact look-ups reach the products that failed to rank, and read facts from any check
+  #177 MERGED paljalodara | US-38: hard pages go through a reader ladder, and Firecrawl's map finds makers' and stores
+  #178 MERGED paljalodara | US-34: an exact repeat of a search answers from a 24-hour result cache, and speed is measu
+  #179 MERGED Rushinavar18 | US-51: the team's hand-written paraphrase pairs, personas and twenty briefs (D-55, by-hand
+  #180 MERGED 202401121-cmyk | US-51: the recommendations are measured for consistency, personalisation and popularity bi
+  #181 MERGED paljalodara | US-35: a new category runs end to end with no code change, and providers swap in config on
+  #182 MERGED Rushinavar18 | US-22: the citation check runs at full quality on a small host through its own service, me
+  Open: 0
+
+$ gh pr view 165 --json body   (lines quoted)
+  | 4 of 5 non-technical testers understand a result without help | `docs/usability-test.md`, the script for by-hand job 8. **Not run yet** (see gaps) |
+$ gh pr view 162 --json body   (lines quoted)
+     - The 60-pair results are recorded as they are, with **not met** on the wrong-rejection target.
+  | Right sentences wrongly rejected | **16.7%** (5 of 30) | 3.8% to 30.8% | at most 15% | **not met** |
+  - **Why it's not met:** one sentence too many was rejected; 4 of 30 would have met the target.
+    - `citation.test.wrongly_rejected`: at most 0.2167; target 0.15, not met.
+$ gh pr view 163 --json body   (lines quoted)
+  still not met, as in S5-4.
+    - It ranked nothing ("not ranked, coverage 0%"; the S4-29 problem), so explain had no top 3 to write evidence for.
+$ gh pr view 181 --json body   (lines quoted)
+    - **Nothing was ranked:** "we found no scores for your criteria". This matches the known live gap; it is not a
+$ gh pr view 180 --json body   (lines quoted)
+     - **What it holds:** each metric with its count, target, met or not met, date and commit. US-49's survival is copied
+     - **What counts as a pick:** only a scored top product. A search that sat in sample data, ranked nothing, or
+       ranked nothing with a score is never a pick.
+       the targets of 8 and 3 stay written beside them, "not met".
+$ gh pr view 176 --json body   (lines quoted)
+  finished, the first ranking ranked nothing, so the fact look-ups had no targets. Few search results were configured
+
+$ gh pr view 180 --json body   (the line quoted for S5-F2)
+    - 14 of the 20 searches ranked nothing, or nothing with a score. In each, almost every product sat in "can't tell"

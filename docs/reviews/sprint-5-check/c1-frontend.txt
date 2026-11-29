@@ -1,0 +1,110 @@
+Frontend, 29 Nov 2026, main fd5447a: install to build 18:36 to 18:50 UTC; the browser suite 18:51 to 19:09; the
+timing project 19:10 to 19:14; the 3 failed tests alone 19:14. Nothing else ran on the laptop meanwhile: the backend
+suite and the evaluations had ended (18:50), and the live runs began at 19:16.
+Run from frontend/ through cmd /d from C:\, with
+C:\mtv\node24 first on PATH (frontend/package.json engines: 24.x; CI's frontend job uses 24):
+  node --version && npm --version && npm ci && npm run lint && npm run typecheck && npx vitest run && npm run build
+  then npm run test:e2e (Playwright and axe, mock mode; not in CI)
+
+1. Install, lint, typecheck, unit tests, build
+   v24.22.3
+   added 433 packages, and audited 440 packages in 2m
+   NPMCI_OK 
+   LINT_OK 
+   TYPECHECK_OK 
+    Test Files  49 passed (49)
+         Tests  1163 passed (1163)
+   UNIT_OK 
+   BUILD_OK
+   Every unit file passed, among them src/test/remembered.test.tsx (US-06), src/test/memory-section.test.tsx (US-11),
+   src/test/rerank-view.test.tsx and src/test/parity.test.ts (US-23), src/test/contrast.test.ts (US-33).
+
+2. The mock browser suite, npm run test:e2e (the counted run), 17.7 min:
+   3 failed
+   7 skipped
+   2 did not run
+   269 passed (17.7m)
+   The 3 failures:
+     1) [chromium] › e2e\quality\account.spec.ts:324:3 › axe, at 390 and 1440 px, light and dark › signed in: My searches, a saved result, not found, the profile, and both menus 
+     2) [chromium] › e2e\quality\memory.spec.ts:56:3 › what we remember › a priority changes with its number box, and the app's own words follow the weight 
+     3) [chromium] › e2e\quality\memory.spec.ts:422:3 › axe, at 390 and 1440 px, light and dark › the list, a change, Undo, the dialogs and the confirmation page 
+     1) Test timeout of 120000ms exceeded.
+     2) expect(getByRole('button', { name: 'Change "Battery life: medium importance"' })).toBeFocused(): received inactive
+     3) clock.pauseAt: Error: Cannot fast-forward to the past (memory.spec.ts:442)
+   "2 did not run": playwright.config.ts's timing project (one worker, @timing tests) depends on the chromium
+   project, so with a chromium failure Playwright never started it.
+
+3. The two @timing tests, which had not run, on their own: npx playwright test --project=timing --no-deps
+   [rerank] 50 products, CPU slowed 4x: 788, 784, 833 ms
+   ok 1 [timing] › e2e\quality\rerank.spec.ts:136:5 › re-rank and compare › timing › 50 products re-rank within 1 s on a slowed CPU, with no request @timing (1.1m)
+   [vitals] questions INP, 5 runs: 136, 112, 104, 96, 112 ms; median 112 ms (budget 200)
+   ok 2 [timing] › e2e\quality\vitals.spec.ts:125:3 › web vitals › questions: INP while typing and pressing quick replies under 4x CPU slowdown, median of 5 @timing (59.1s)
+   2 passed (3.7m)
+
+4. The 3 failed tests, once on their own, to tell broken from load-sensitive (not counted as passes):
+   npx playwright test e2e/quality/account.spec.ts:324 e2e/quality/memory.spec.ts:56 e2e/quality/memory.spec.ts:422 --project=chromium
+   ok 1 [chromium] › e2e\quality\memory.spec.ts:56:3 › what we remember › a priority changes with its number box, and the app's own words follow the weight (1.4s)
+   ok 3 [chromium] › e2e\quality\memory.spec.ts:422:3 › axe, at 390 and 1440 px, light and dark › the list, a change, Undo, the dialogs and the confirmation page (31.3s)
+   ok 2 [chromium] › e2e\quality\account.spec.ts:324:3 › axe, at 390 and 1440 px, light and dark › signed in: My searches, a saved result, not found, the profile, and both menus (34.3s)
+   3 passed (52.0s)
+   All three pass alone, so they fail only under the full suite's parallel load. The counted run stands: S5-F7.
+
+5. Tests that show the stories (all passed in the counted run):
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:132:3 › audit matrix: axe in light and dark mode › criteria page states (56.0s)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:159:3 › audit matrix: axe in light and dark mode › question page states (1.9m)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:228:3 › audit matrix: axe in light and dark mode › brief and waiting states (51.4s)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:263:5 › audit matrix: axe in light and dark mode › results: couldnt-check, partial, relaxation, empty, withheld-quote (1.1m)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:263:5 › audit matrix: axe in light and dark mode › results: estimated, stale, no-offer, left-out (1.4m)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:263:5 › audit matrix: axe in light and dark mode › results: success, tie, disputed, unknown (1.6m)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:288:3 › audit matrix: axe in light and dark mode › results: errors, timeout and gone (44.6s)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:37:3 › audit matrix: axe in light and dark mode › information pages (1.4m)
+   [chromium] › e2e\quality\a11y-matrix.spec.ts:65:3 › audit matrix: axe in light and dark mode › request page states (1.9m)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:117:5 › keyboard only, light and dark › interview: a remembered answer changed with the keyboard is the shopper's own on the brief (dark) (16.4
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:117:5 › keyboard only, light and dark › interview: a remembered answer changed with the keyboard is the shopper's own on the brief (light) (15.
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:141:5 › keyboard only, light and dark › sliders: the brief's and "Change what matters", each with a number box (dark) (19.0s)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:141:5 › keyboard only, light and dark › sliders: the brief's and "Change what matters", each with a number box (light) (19.9s)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:172:5 › keyboard only, light and dark › compare view, keyboard only (dark) (20.3s)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:172:5 › keyboard only, light and dark › compare view, keyboard only (light) (20.6s)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:193:5 › keyboard only, light and dark › memory page: Forget and Undo, keyboard only (dark) (11.5s)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:193:5 › keyboard only, light and dark › memory page: Forget and Undo, keyboard only (light) (12.0s)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:97:5 › keyboard only, light and dark › interview: a remembered answer forgotten with the keyboard stays gone after a reload (dark) (19.6s)
+   [chromium] › e2e\quality\keyboard-flows.spec.ts:97:5 › keyboard only, light and dark › interview: a remembered answer forgotten with the keyboard stays gone after a reload (light) (16.6s)
+   [chromium] › e2e\quality\memory.spec.ts:114:3 › what we remember › Forget everything asks first: Keep them changes nothing, and the answer empties the list (4.6s)
+   [chromium] › e2e\quality\memory.spec.ts:133:3 › what we remember › says plainly when nothing is remembered yet (2.9s)
+   [chromium] › e2e\quality\memory.spec.ts:139:3 › what we remember › a 503 says the memory is unavailable right now, and Try again works (2.9s)
+   [chromium] › e2e\quality\memory.spec.ts:146:3 › what we remember › a preference already gone refreshes the list and says why (8.5s)
+   [chromium] › e2e\quality\memory.spec.ts:157:3 › what we remember › a preference changed meanwhile refreshes the list and says why (3.2s)
+   [chromium] › e2e\quality\memory.spec.ts:168:3 › what we remember › new words that couldn't be matched yet show the note (4.9s)
+   [chromium] › e2e\quality\memory.spec.ts:178:3 › what we remember › a must-have switches off and on (3.3s)
+   [chromium] › e2e\quality\memory.spec.ts:192:3 › deleting the account › the dialog lists what goes, refuses anything but delete, and gives focus back (5.8s)
+   [chromium] › e2e\quality\memory.spec.ts:223:3 › deleting the account › with the word, the account goes, the shopper is signed out, and a plain page says so (7.2s)
+   [chromium] › e2e\quality\memory.spec.ts:242:3 › deleting the account › when the backend can't delete it, the dialog says why and the shopper stays signed in (3.3s)
+   [chromium] › e2e\quality\memory.spec.ts:260:3 › what goes wrong › a change that fails says so, and the must-have stays as it was (3.4s)
+   [chromium] › e2e\quality\memory.spec.ts:270:3 › what goes wrong › a forget that fails puts the item back and says so (7.9s)
+   [chromium] › e2e\quality\memory.spec.ts:280:3 › what goes wrong › Forget everything that fails changes nothing (3.7s)
+   [chromium] › e2e\quality\memory.spec.ts:290:3 › what goes wrong › a download that fails says so (2.8s)
+   [chromium] › e2e\quality\memory.spec.ts:296:3 › what goes wrong › a sign-in no longer accepted signs the shopper out, and the page asks them to sign in (2.3s)
+   [chromium] › e2e\quality\memory.spec.ts:308:3 › what goes wrong › a deletion not yet confirmed says so, and asking again finishes it (3.6s)
+   [chromium] › e2e\quality\memory.spec.ts:323:3 › what goes wrong › deleting isn't set up on this backend: the dialog says so (3.0s)
+   [chromium] › e2e\quality\memory.spec.ts:334:3 › what goes wrong › Try again, from the keyboard, keeps focus in the section and shows the list (3.1s)
+   [chromium] › e2e\quality\memory.spec.ts:346:3 › keyboard only › change, forget and undo, download, and delete the account, all from the keyboard (5.8s)
+   [chromium] › e2e\quality\memory.spec.ts:459:3 › axe, at 390 and 1440 px, light and dark › the empty state, and the confirmation page while signed in (31.9s)
+   [chromium] › e2e\quality\memory.spec.ts:45:3 › what we remember › lists each item in plain words with its category, kind and weight (2.9s)
+   [chromium] › e2e\quality\memory.spec.ts:475:3 › axe, at 390 and 1440 px, light and dark › the memory unavailable (503) (17.6s)
+   [chromium] › e2e\quality\memory.spec.ts:486:3 › axe, at 390 and 1440 px, light and dark › the confirmation page as the deleted shopper sees it, and as anyone else does (21.4s)
+   [chromium] › e2e\quality\memory.spec.ts:506:3 › axe, at 390 and 1440 px, light and dark › every failure's sentence: a 404, a 409, the note, a failed change and the delete's 503 (1.6m)
+   [chromium] › e2e\quality\memory.spec.ts:76:3 › what we remember › Undo restores a forgotten item, and nothing is deleted (11.6s)
+   [chromium] › e2e\quality\memory.spec.ts:90:3 › what we remember › Forget deletes the item once the 5 seconds are up (9.3s)
+   [chromium] › e2e\quality\memory.spec.ts:98:3 › what we remember › Download my data saves shopsense-memory.json, with no embedding in it (5.0s)
+   [chromium] › e2e\quality\reading-level.spec.ts:47:1 › our own words are at about Grade 8 on every page (36.2s)
+   [chromium] › e2e\quality\remembered.spec.ts:31:3 › a remembered answer, with Change and Forget, at 1440 px (17.6s)
+   [chromium] › e2e\quality\remembered.spec.ts:31:3 › a remembered answer, with Change and Forget, at 390 px (16.8s)
+   [chromium] › e2e\quality\rerank.spec.ts:188:5 › re-rank and compare › sliders, a moved card and the hidden-confidence line at 1440 px (40.0s)
+   [chromium] › e2e\quality\rerank.spec.ts:188:5 › re-rank and compare › sliders, a moved card and the hidden-confidence line at 390 px (41.9s)
+   [chromium] › e2e\quality\rerank.spec.ts:221:5 › re-rank and compare › budget and must-haves re-filter at once at 1440 px (45.3s)
+   [chromium] › e2e\quality\rerank.spec.ts:221:5 › re-rank and compare › budget and must-haves re-filter at once at 390 px (49.9s)
+   [chromium] › e2e\quality\rerank.spec.ts:249:5 › re-rank and compare › compare 4 products, keyboard only, at 1440 px (3.1m)
+   [chromium] › e2e\quality\rerank.spec.ts:249:5 › re-rank and compare › compare 4 products, keyboard only, at 390 px (3.0m)
+   [chromium] › e2e\quality\research-progress.spec.ts:186:3 › the research screen › a mock run shows every stage state and its counts (15.7s)
+   [reading] 116 blocks of 8+ words; median grade 5.2; above 9: 0
+   [vitals] home: LCP 1744 ms, CLS 0.000

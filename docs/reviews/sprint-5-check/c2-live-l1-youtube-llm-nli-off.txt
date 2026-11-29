@@ -1,0 +1,86 @@
+L1, 29 Nov 2026 19:16 to 19:18 UTC: the drill 'YouTube and one LLM key off together', with the citation check
+(NLI) off in the same search, on the local signed-in stack (made-up user A; see the report, section 2).
+Launcher header (switches set in the launcher's process only; .env never opened):
+  --- l1 started 2026-11-29 19:16:20 UTC, flags ['--local-auth'], switches set in this process {'NLI': 'off', 'RESULT_CACHE': 'off', 'YOUTUBE_API_KEY': '(set, made-up)', 'GEMINI_API_KEY': '(set, made-up)'}, limits left {'llm': 14, 'serper': 5, 'reddit': 7, 'jina': 3, 'firecrawl': 1}, used before {'llm': 0, 'serper': 0, 'reddit': 0, 'jina': 0, 'firecrawl': 0}
+
+User A, through the backend's HTTP API (memory_demo.py learn), every question answered High:
+  19:16:29 A POST /api/presearch/intake -> 200 in 1.26 s
+  19:16:29 A session sess_6ad443892b5968a40619f259; category earbuds, ready True, detected_by llm
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/criteria -> 200 in 0.03 s
+  19:16:29 A criteria: ['pull_out_force', 'ip_rating', 'battery_life', 'weight', 'latency', 'ambient_isolation', 'charging_time', 'value_for_money']
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/start -> 200 in 0.06 s
+  19:16:29 step kind question, questions asked 1, message: Pull‑out Force: how much does it matter to you?
+  19:16:29 remembered (0): []
+  19:16:29 answers in the state: [('pull_out_force', 'pending', None)]
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.11 s
+  19:16:29   answered High to pull_out_force: next question
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.01 s
+  19:16:29   answered High to ip_rating: next question
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.02 s
+  19:16:29   answered High to battery_life: next question
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.02 s
+  19:16:29   answered High to weight: next question
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.01 s
+  19:16:29   answered High to latency: next question
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.01 s
+  19:16:29   answered High to ambient_isolation: next question
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.01 s
+  19:16:29   answered High to charging_time: next question
+  19:16:29 A POST /api/presearch/sess_6ad443892b5968a40619f259/interview/reply -> 200 in 0.01 s
+  19:16:29   answered High to value_for_money: next finished
+  19:16:29 A interview finished after 8 answers; rubric weights [('pull_out_force', 8.0), ('ip_rating', 8.0), ('battery_life', 8.0), ('weight', 8.0), ('latency', 8.0), ('ambient_isolation', 8.0), ('charging_time', 8.0), ('value_for_money', 8.0)]
+  19:16:33 A GET /api/me/preferences -> 200 in 0.02 s
+  19:16:33 A preferences saved: 8: [{"id": "d3e29a92-e6c0-4262-ac63-6e755648efee", "kind": "weight", "text": "Earbud Weight: high importance", "category": "earbuds"}, {"id": "c42054cd-6d8a-4847-9f70-197defa2dce2", "kind": "weight", "text": "Pull‑out Force: high importance", "category": "earbuds"}, {"id": "ba1e0d5f-a3da-4e1e-aba4-f9519b427499", "kind": "weight", "text": "Ambient Noise Isolation: high importance", "category": "earbuds"}, {"id": "8c3e7bf1-038b-45d2-a1da-b533c60f3ab3", "kind": "weight", "text": "Bluetooth Latency: high importance", "category": "earbuds"}, {"id": "6ed8335a-2d22-4e81-9127-148835f0b2c0", "kind": "weight", "text": "Value for Money: high importance", "category": "earbu
+  19:16:33 A POST /api/search/runs -> 202 in 0.01 s
+  19:16:33 A search run srch_47cc4030f45b88c8332b6913
+  19:17:54 A search ended after 80.3 s: status done
+  19:17:54 saved True; coverage_note: Commerce used a simpler fallback: the service could not be reached. Reddit had an error. Web search had an error. YouTube had an error. Firecrawl search had an error. We found no information on pull out force, ip rating, weight, latency, ambient isolation, charging time and value for money for any product, so they were left out of the scores. We scored battery life by comparing what the sources...
+  19:17:54 explanation for prd_cmf_buds_2_plus: method template; {"product_id": "prd_cmf_buds_2_plus", "sentences": [{"text": "It ranks #1 with a score of 90 out of 100.", "claim_ids": [], "supported": null}, {"text": "Battery life, one of your priorities, adds 90 points, with a score of 9 out of 10 compared with the other products we found.", "claim_ids": [], "supported": null}, {"text": "We could not check its ambient isolation, charging time, ip rating, latency or pull out force.", "claim_ids": [], "supported": null}, {"text": "We also could not check its value for money or weight.", "claim_ids": [], "supported": null}], "trade_off": "Its weak point is battery life, with a score of 9 out of
+  19:17:54 explanation for prd_realme_buds_air7: method template; {"product_id": "prd_realme_buds_air7", "sentences": [{"text": "It ranks #2 with a score of 71 out of 100.", "claim_ids": [], "supported": null}, {"text": "Battery life, one of your priorities, adds 71 points, with a score of 7.1 out of 10 compared with the other products we found.", "claim_ids": [], "supported": null}, {"text": "We could not check its ambient isolation, charging time, ip rating, latency or pull out force.", "claim_ids": [], "supported": null}, {"text": "We also could not check its value for money or weight.", "claim_ids": [], "supported": null}], "trade_off": "Its weak point is battery life, with a score of 7.1 
+  19:17:54 explanation for prd_boat_nirvana_ivy_pro: method template; {"product_id": "prd_boat_nirvana_ivy_pro", "sentences": [{"text": "It ranks #3 with a score of 67 out of 100.", "claim_ids": [], "supported": null}, {"text": "Battery life, one of your priorities, adds 67 points, with a score of 6.7 out of 10 compared with the other products we found.", "claim_ids": [], "supported": null}, {"text": "We could not check its ambient isolation, charging time, ip rating, latency or pull out force.", "claim_ids": [], "supported": null}, {"text": "We also could not check its value for money or weight.", "claim_ids": [], "supported": null}], "trade_off": "Its weak point is battery life, with a score
+  19:17:54 explanation for prd_noise_master_buds: method template; {"product_id": "prd_noise_master_buds", "sentences": [{"text": "It ranks #4 with a score of 55 out of 100.", "claim_ids": [], "supported": null}, {"text": "Battery life, one of your priorities, adds 55 points, with a score of 5.5 out of 10 compared with the other products we found.", "claim_ids": [], "supported": null}, {"text": "We could not check its ambient isolation, charging time, ip rating, latency or pull out force.", "claim_ids": [], "supported": null}, {"text": "We also could not check its value for money or weight.", "claim_ids": [], "supported": null}], "trade_off": "Its weak point is battery life, with a score of 5.
+  19:17:54 explanation for prd_sony_wfc510: method template; {"product_id": "prd_sony_wfc510", "sentences": [{"text": "It ranks #5 with a score of 10 out of 100.", "claim_ids": [], "supported": null}, {"text": "Battery life, one of your priorities, adds 10 points, with a score of 1 out of 10 compared with the other products we found.", "claim_ids": [], "supported": null}, {"text": "We could not check its ambient isolation, charging time, ip rating, latency or pull out force.", "claim_ids": [], "supported": null}, {"text": "We also could not check its value for money or weight.", "claim_ids": [], "supported": null}], "trade_off": "Its weak point is battery life, with a score of 1 out of 10 comp
+  19:17:54 ranked: []
+
+Calls this run made, counted where they left the process:
+  sent: {'llm': 14, 'serper': 5, 'reddit': 7, 'jina': 2}; YouTube calls: 2
+  refused by this check's caps (never sent): {'serper': 11, 'firecrawl': 5, 'reddit': 7, 'llm': 2}
+
+The app's log (INFO), the lines that show the drill:
+  00:46:46 IST INFO app.research.stage: research: reddit 14.7s (20), web_search 8.5s (20), review_site 16.7s (8), youtube 2.8s (0); total 16.7s; used serper 5, reddit_archive 6, pages 17, jina 1, firecrawl_pages 0, firecrawl 0, youtube_search 1, youtube 0
+  00:46:48 IST INFO app.research.stage: research: reddit 8.6s (20), web_search 6.4s (20), review_site 14.3s (8), youtube 4.7s (0); total 14.3s; used serper 0, reddit_archive 0, pages 2, jina 1, firecrawl_pages 0, firecrawl 0, youtube_search 1, youtube 0
+  00:46:49 IST INFO app.llm.client: llm call task=extract_claims class=public provider=gemini model=gemini-3.5-flash-lite outcome=error fitted=as_is in=3666 out=0 ms=202
+  00:46:49 IST WARNING app.llm.client: llm mistral switched off for this run: mistral: HTTP 402 (the account needs a plan or credits)
+  00:46:49 IST INFO app.llm.client: llm call task=extract_claims class=public provider=mistral model=ministral-8b-latest outcome=error fitted=as_is in=3666 out=0 ms=313
+  00:46:49 IST INFO app.llm.client: llm call task=extract_claims class=public provider=gemini model=gemini-3.5-flash-lite outcome=error fitted=as_is in=4305 out=0 ms=93
+  00:46:49 IST INFO app.llm.client: llm call task=extract_claims class=public provider=gemini model=gemini-3.5-flash-lite outcome=error fitted=as_is in=2025 out=0 ms=93
+  00:46:50 IST INFO app.llm.client: llm gemini-3.5-flash-lite skipped: cooling
+  00:46:50 IST INFO app.llm.client: llm gemini-3.5-flash-lite skipped: cooling
+  00:47:28 IST INFO app.llm.client: llm gemini-3.5-flash-lite skipped: cooling
+  00:47:48 IST INFO app.llm.client: llm gemini-3.5-flash-lite skipped: cooling
+  00:47:52 IST INFO app.llm.client: llm gemini-3.5-flash-lite skipped: cooling
+  00:47:52 IST INFO app.llm.client: llm gemini-3.5-flash-lite skipped: cooling
+  00:47:52 IST INFO app.llm.client: llm gemini-3.5-flash-lite skipped: cooling
+  00:47:52 IST INFO app.llm.client: llm call task=write_evidence class=public provider=groq model=<maker>/gpt-oss-20b outcome=error fitted=as_is in=646 out=0 ms=0
+  00:47:52 IST INFO app.llm.client: llm call task=write_evidence class=public provider=groq model=qwen/qwen3.8-27b outcome=error fitted=as_is in=646 out=0 ms=0
+  00:47:52 IST INFO app.explain.stage: explain: prd_boat_nirvana_ivy_pro gets code's sentences only: no public provider answered
+  00:47:53 IST INFO app.explain.stage: explain: prd_cmf_buds_2_plus: 0 of 1 evidence sentences kept
+  00:47:53 IST INFO app.explain.stage: explain: prd_realme_buds_air7: 0 of 1 evidence sentences kept
+
+YouTube's two search calls (the app's httpx lines):
+  2026-11-30 00:46:32,751 INFO httpx: HTTP Request: GET https://www.googleapis.com/youtube/v3/search?<query> "HTTP/1.1 400 Bad Request"
+  2026-11-30 00:46:38,806 INFO httpx: HTTP Request: GET https://www.googleapis.com/youtube/v3/search?<query> "HTTP/1.1 400 Bad Request"
+
+The calls that answered (outcome=ok in the app's log; the model's maker written <maker>, as in c4-ai-names.txt):
+      1 task=detect_intent class=private provider=groq model=<maker>/gpt-oss-120b outcome=ok
+      2 task=extract_claims class=public provider=groq model=<maker>/gpt-oss-120b outcome=ok
+      1 task=extract_claims class=public provider=groq model=<maker>/gpt-oss-20b outcome=ok
+      2 task=extract_claims class=public provider=groq model=qwen/qwen3.8-27b outcome=ok
+      1 task=extract_claims class=reddit provider=groq model=<maker>/gpt-oss-120b outcome=ok
+      1 task=extract_claims class=reddit provider=groq model=<maker>/gpt-oss-20b outcome=ok
+      2 task=write_evidence class=public provider=groq model=<maker>/gpt-oss-120b outcome=ok
+So with Gemini's key made up, Groq answered all 10 successful calls.
+
+The ranking: the demo script printed "ranked: []" because it read a field the result doesn't have. The result's
+decision.ranked (l1.search.json) holds 5 products: cmf_buds_2_plus 90.0, realme_buds_air7 70.8, boat_nirvana_ivy_pro
+66.7, noise_master_buds 54.6, sony_wfc510 10.0, the same five and scores as the explanations above.

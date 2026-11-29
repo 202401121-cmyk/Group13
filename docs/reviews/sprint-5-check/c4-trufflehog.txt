@@ -1,0 +1,19 @@
+TruffleHog 3.99.8 (local Docker image trufflesecurity/trufflehog:3.99.8), --results=verified,unknown as CI's secrets
+job, 29 Nov 2026 about 16:10 UTC.
+
+1. main's full history: docker run ... git file:///repo --branch=main --results=verified,unknown --no-update --json
+   main = fd5447a
+   "chunks":9574,"bytes":29632505,"verified_secrets":0,"unverified_secrets":0
+   Findings: 0.
+
+2. Every ref in this clone (local branches too): docker run ... git file:///repo --results=verified,unknown --no-update --json
+   "chunks":9702,"bytes":29955539,"verified_secrets":0,"unverified_secrets":4
+   The 4 unverified findings, values not printed (detector, verified, file, line, commit, date):
+   - Postgres, False, backend/tests/unit/stack/test_check_request_saved.py line 10, commit 906119ce (2026-11-03)
+   - Postgres, False, backend/tests/unit/stack/test_doctor.py line 13, commit db308924 (2026-11-03)
+   - Postgres, False, backend/tests/unit/stack/test_check_request_saved.py line 10, commit 5d14797f (2026-11-03)
+   - Postgres, False, backend/tests/unit/stack/test_doctor.py line 13, commit 458bbbf1 (2026-11-03)
+   The same four as Sprint 4's check: Sprint 1's made-up Postgres URLs in tests, on old local branches that were never
+   on main. None is on main, and none is from Sprint 5.
+
+Result: PASS. main is clean; nothing new since Sprint 4.

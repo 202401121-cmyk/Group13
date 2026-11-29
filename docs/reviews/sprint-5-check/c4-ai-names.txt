@@ -1,0 +1,32 @@
+AI tool names in Sprint 5's commits and pull requests, 29 Nov 2026 about 16:20 UTC.
+
+How: Sprint 4's script (kept outside the repository), pointed at Sprint 5, searched case-insensitive for 16
+coding-assistant names, their makers, and phrases such as a co-author line or a note that a tool made the text. This
+time it also read each review's and comment's author login and each pull request's author. The services the app calls
+(Groq, Gemini, Mistral, OpenRouter, Cerebras, DeepSeek) and their model ids may be named (the project's rule 8), so
+they are not in the list. This file names no tool, so it does not break that rule itself.
+
+Range: Sprint 5 = every commit after 4d17662 (the merge of #154, the Sprint 4 check) up to main fd5447a.
+
+Raw counts from the script:
+Sprint 5 commits: 4d17662..fd5447a (fd5447a), 57 commits
+Names in commit messages, authors and committers: 1
+Names in lines Sprint 5 added (all files): 2
+Pull requests #155 to #182 checked: 28; names found: 10
+
+Each hit, read in context:
+- Commit eabbe0b (US-51's briefs, #179): its one co-author line names a person, Om Pandya. A person is allowed; this
+  is not a tool.
+- Lines added, backend/config/models.yaml (2): one maker's name inside two model ids served by Groq,
+  "<maker>/gpt-oss-120b" and "<maker>/gpt-oss-20b". A service the app calls, so allowed.
+- #174's body (2): the same Groq model id, "Groq `<maker>/gpt-oss-20b`", in its measurements table. Allowed.
+- Reviews (4 pull requests, 8 matches: the bot's login and its display name):
+    #155 author paljalodara: review by GitHub's automated pull-request review bot, COMMENTED, 2026-11-20T20:01:23Z
+    #177 author paljalodara: the same bot, COMMENTED, 2026-11-27T10:29:32Z
+    #178 author paljalodara: the same bot, COMMENTED, 2026-11-27T15:59:26Z
+    #181 author paljalodara: the same bot, COMMENTED, 2026-11-29T00:03:47Z
+  All four pull requests were opened by Pal Jalodara. D-82 (Om, 27 Nov 2026) allows these reviews on Pal's own pull
+  requests only. No other member's pull request has one.
+
+Result: no name breaks D-10 outside D-82's exception. Commit messages, authors, committers, titles, branch names and
+comments: clean.

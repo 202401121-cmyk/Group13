@@ -1,0 +1,85 @@
+US-51: the story's backend tests, from the one full backend run of this check
+(backend/, TEST_DATABASE_URL on a throwaway pgvector/pgvector:0.8.2-pg17, REQUIRE_DB_TESTS=1,
+ pytest -m "not live" -rA --cov=app --cov=evals --cov-branch; main fd5447a, Python 3.11.15, fresh venv).
+Files and folders counted: tests/unit/evals/test_metrics_report.py, tests/unit/evals/test_us51
+Cases: 79; passed 79
+
+passed   tests/unit/evals/test_metrics_report.py::test_a_pair_naming_one_model_with_and_without_its_memory_matches
+passed   tests/unit/evals/test_metrics_report.py::test_a_pair_whose_search_ranked_nothing_is_no_pick_not_a_failure
+passed   tests/unit/evals/test_metrics_report.py::test_a_pair_with_a_failed_search_is_not_matched_and_is_listed
+passed   tests/unit/evals/test_metrics_report.py::test_a_persona_pick_that_differs_on_the_marked_input_keeps_the_live_pick_and_is_listed
+passed   tests/unit/evals/test_metrics_report.py::test_a_persona_whose_first_product_has_no_score_adds_no_pick
+passed   tests/unit/evals/test_metrics_report.py::test_a_persona_with_every_weight_zero_gets_the_note_and_is_listed_not_dropped
+passed   tests/unit/evals/test_metrics_report.py::test_a_persona_with_no_ranked_product_adds_no_pick
+passed   tests/unit/evals/test_metrics_report.py::test_a_scenario_that_differs_on_the_marked_input_keeps_the_live_one_and_is_listed
+passed   tests/unit/evals/test_metrics_report.py::test_a_win_is_counted_when_the_most_mentioned_worst_fit_ranks_first
+passed   tests/unit/evals/test_metrics_report.py::test_an_unfinished_report_says_so_and_marks_the_measures_missing
+passed   tests/unit/evals/test_metrics_report.py::test_each_persona_is_decided_on_the_same_values_with_only_its_weights
+passed   tests/unit/evals/test_metrics_report.py::test_eight_pairs_meet_the_target_and_seven_do_not
+passed   tests/unit/evals/test_metrics_report.py::test_main_writes_both_files_and_refuses_arguments
+passed   tests/unit/evals/test_metrics_report.py::test_no_scenario_is_built_where_the_fit_and_decide_disagree_on_the_worst
+passed   tests/unit/evals/test_metrics_report.py::test_no_scenario_is_built_without_two_shown_products_to_compare
+passed   tests/unit/evals/test_metrics_report.py::test_pairs_not_run_yet_leave_the_measure_unmeasured
+passed   tests/unit/evals/test_metrics_report.py::test_popularity_counts_the_decide_briefs_and_one_scenario_per_recorded_input
+passed   tests/unit/evals/test_metrics_report.py::test_the_built_scenario_makes_the_worst_fitting_shown_product_the_most_mentioned
+passed   tests/unit/evals/test_metrics_report.py::test_the_floors_for_the_new_measures_keep_their_targets_beside_them
+passed   tests/unit/evals/test_metrics_report.py::test_the_not_built_note_shows_when_a_recorded_search_gave_no_scenario
+passed   tests/unit/evals/test_metrics_report.py::test_the_personas_weights_are_set_as_the_rubric_editor_sets_them
+passed   tests/unit/evals/test_metrics_report.py::test_the_report_is_the_same_on_two_runs_from_the_same_recorded_inputs
+passed   tests/unit/evals/test_metrics_report.py::test_the_report_names_the_decide_it_ran_the_personas_and_popularity_with
+passed   tests/unit/evals/test_metrics_report.py::test_the_report_runs_as_a_script_and_writes_utf8
+passed   tests/unit/evals/test_metrics_report.py::test_two_picks_are_one_model_only_when_just_their_memory_differs[Galaxy S24-Samsung Galaxy S24-False]
+passed   tests/unit/evals/test_metrics_report.py::test_two_picks_are_one_model_only_when_just_their_memory_differs[Nord CE 4 5G-Nord CE 4-False]
+passed   tests/unit/evals/test_metrics_report.py::test_two_picks_are_one_model_only_when_just_their_memory_differs[Redmi Note 13 (8GB/256GB)-Redmi Note 13 8 GB RAM 256 GB-True]
+passed   tests/unit/evals/test_metrics_report.py::test_two_picks_are_one_model_only_when_just_their_memory_differs[Samsung Galaxy S24-Samsung Galaxy S24 8GB 256GB-True]
+passed   tests/unit/evals/test_metrics_report.py::test_two_picks_are_one_model_only_when_just_their_memory_differs[iPhone 15-iPhone 15 Pro-False]
+passed   tests/unit/evals/test_metrics_report.py::test_us49s_survival_is_copied_from_its_gate_record_with_its_own_words
+passed   tests/unit/evals/test_metrics_report.py::test_without_the_shared_search_the_personas_are_not_measured
+passed   tests/unit/evals/test_us51_inputs.py::test_a_missing_file_is_named
+passed   tests/unit/evals/test_us51_inputs.py::test_a_persona_missing_a_key_is_an_error_naming_the_persona_and_the_key
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_a_persona_is_named[first0-persona odd has no levels]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_a_persona_is_named[first1-storage_size is not a smartphone key]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_a_persona_is_named[first2-unknown level \\(camera_quality: 'very'\\)]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_a_persona_is_named[first3-persona odd has no priorities]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data0-written_by must name who wrote it]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data1-written_by must name who wrote it]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data2-pairs must be a list of entries]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data3-9 pairs, and the measure uses 10]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data4-repeated id p01]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data5-category 'kettle']
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data6-pair p01 has no b]
+passed   tests/unit/evals/test_us51_inputs.py::test_a_problem_in_the_pairs_is_named[data7-not a YAML mapping]
+passed   tests/unit/evals/test_us51_inputs.py::test_an_empty_shared_brief_is_named
+passed   tests/unit/evals/test_us51_inputs.py::test_briefs_are_read_and_unseen_must_be_true_or_false
+passed   tests/unit/evals/test_us51_inputs.py::test_pairs_are_read_in_file_order_and_checked
+passed   tests/unit/evals/test_us51_inputs.py::test_personas_give_a_weight_for_every_key_from_their_levels
+passed   tests/unit/evals/test_us51_inputs.py::test_the_teams_files_give_the_measured_entries_and_list_the_rest
+passed   tests/unit/evals/test_us51_live.py::test_a_failed_search_is_kept_and_not_run_again
+passed   tests/unit/evals/test_us51_live.py::test_a_failed_search_is_recorded_with_a_fixed_reason[fake0-needs a clarification]
+passed   tests/unit/evals/test_us51_live.py::test_a_failed_search_is_recorded_with_a_fixed_reason[fake1-the interview did not finish]
+passed   tests/unit/evals/test_us51_live.py::test_a_failed_search_is_recorded_with_a_fixed_reason[fake2-the search failed]
+passed   tests/unit/evals/test_us51_live.py::test_a_failed_search_is_recorded_with_a_fixed_reason[fake3-no product ranked]
+passed   tests/unit/evals/test_us51_live.py::test_a_failed_search_is_recorded_with_a_fixed_reason[fake4-no product was scored]
+passed   tests/unit/evals/test_us51_live.py::test_a_failed_search_is_recorded_with_a_fixed_reason[fake5-the result was sample data]
+passed   tests/unit/evals/test_us51_live.py::test_a_fault_in_this_scripts_own_reading_stops_the_run_and_records_nothing
+passed   tests/unit/evals/test_us51_live.py::test_a_half_run_pair_runs_only_its_other_request
+passed   tests/unit/evals/test_us51_live.py::test_a_new_record_starts_empty
+passed   tests/unit/evals/test_us51_live.py::test_a_pairs_shopper_answers_the_same_key_the_same_way_whichever_request
+passed   tests/unit/evals/test_us51_live.py::test_a_result_without_a_decide_input_records_its_pick_and_no_input
+passed   tests/unit/evals/test_us51_live.py::test_a_search_answers_as_the_shopper_and_records_the_top_pick_without_community_text
+passed   tests/unit/evals/test_us51_live.py::test_a_search_through_the_real_pipeline_with_stub_stages_records_its_pick
+passed   tests/unit/evals/test_us51_live.py::test_an_interview_that_never_finishes_is_a_failed_search
+passed   tests/unit/evals/test_us51_live.py::test_calls_finishing_after_their_search_are_still_counted_and_saved_on_a_stop
+passed   tests/unit/evals/test_us51_live.py::test_given_criteria_replace_the_criteria_stage
+passed   tests/unit/evals/test_us51_live.py::test_main_runs_what_is_left_and_writes_the_record
+passed   tests/unit/evals/test_us51_live.py::test_no_room_for_the_personas_search_stops_before_it
+passed   tests/unit/evals/test_us51_live.py::test_reddit_words_in_the_decide_input_become_the_marker_at_the_write
+passed   tests/unit/evals/test_us51_live.py::test_runs_start_only_after_0530_ist
+passed   tests/unit/evals/test_us51_live.py::test_the_days_room_names_every_service_short_for_the_searches
+passed   tests/unit/evals/test_us51_live.py::test_the_live_room_reads_the_caps_and_installs_the_guard
+passed   tests/unit/evals/test_us51_live.py::test_the_real_app_records_decides_last_input
+passed   tests/unit/evals/test_us51_live.py::test_the_real_app_with_no_decide_input_keeps_none
+passed   tests/unit/evals/test_us51_live.py::test_the_run_does_the_personas_then_each_pair_and_saves_after_each_search
+passed   tests/unit/evals/test_us51_live.py::test_the_run_stops_for_the_day_and_resumes_where_it_stopped
+passed   tests/unit/evals/test_us51_live.py::test_the_run_stops_once_the_llm_budget_is_spent_and_never_before_0530
+passed   tests/unit/evals/test_us51_live.py::test_the_runner_prints_utf8_runs_as_a_script_and_reads_the_clock

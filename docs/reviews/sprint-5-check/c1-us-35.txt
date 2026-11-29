@@ -1,0 +1,78 @@
+US-35: the story's backend tests, from the one full backend run of this check
+(backend/, TEST_DATABASE_URL on a throwaway pgvector/pgvector:0.8.2-pg17, REQUIRE_DB_TESTS=1,
+ pytest -m "not live" -rA --cov=app --cov=evals --cov-branch; main fd5447a, Python 3.11.15, fresh venv).
+Files and folders counted: tests/integration/test_new_category.py, tests/integration/test_provider_swaps.py, tests/integration/test_module_table.py, tests/integration/test_module_boundaries.py, tests/integration/test_config_moves.py
+Cases: 72; passed 72
+
+passed   tests/integration/test_config_moves.py::test_a_missing_or_empty_list_keeps_the_built_in_words[None]
+passed   tests/integration/test_config_moves.py::test_a_missing_or_empty_list_keeps_the_built_in_words[words1]
+passed   tests/integration/test_config_moves.py::test_a_new_categorys_word_added_in_stores_yaml_lets_its_listing_match
+passed   tests/integration/test_config_moves.py::test_a_slip_in_the_words_never_loses_the_store_list[laptop, phone]
+passed   tests/integration/test_config_moves.py::test_a_slip_in_the_words_never_loses_the_store_list[words1]
+passed   tests/integration/test_config_moves.py::test_an_unreadable_file_keeps_the_built_in_words
+passed   tests/integration/test_config_moves.py::test_the_words_moved_to_stores_yaml_unchanged
+passed   tests/integration/test_module_boundaries.py::test_auth_to_memory
+passed   tests/integration/test_module_boundaries.py::test_criteria_to_interview
+passed   tests/integration/test_module_boundaries.py::test_criteria_to_llm
+passed   tests/integration/test_module_boundaries.py::test_decide_to_commerce
+passed   tests/integration/test_module_boundaries.py::test_decide_to_explain
+passed   tests/integration/test_module_boundaries.py::test_enrich_to_decide
+passed   tests/integration/test_module_boundaries.py::test_enrich_to_llm
+passed   tests/integration/test_module_boundaries.py::test_explain_to_llm
+passed   tests/integration/test_module_boundaries.py::test_extract_to_llm
+passed   tests/integration/test_module_boundaries.py::test_extract_to_match
+passed   tests/integration/test_module_boundaries.py::test_intake_to_criteria
+passed   tests/integration/test_module_boundaries.py::test_intake_to_db
+passed   tests/integration/test_module_boundaries.py::test_intake_to_llm
+passed   tests/integration/test_module_boundaries.py::test_interview_to_llm
+passed   tests/integration/test_module_boundaries.py::test_interview_to_research
+passed   tests/integration/test_module_boundaries.py::test_match_to_verify
+passed   tests/integration/test_module_boundaries.py::test_memory_to_db
+passed   tests/integration/test_module_boundaries.py::test_memory_to_interview
+passed   tests/integration/test_module_boundaries.py::test_pipeline_to_db
+passed   tests/integration/test_module_boundaries.py::test_research_to_extract
+passed   tests/integration/test_module_boundaries.py::test_verify_to_enrich
+passed   tests/integration/test_module_table.py::test_a_contract_named_by_a_module_that_is_not_a_stage_exists
+passed   tests/integration/test_module_table.py::test_a_stage_added_without_a_row_fails
+passed   tests/integration/test_module_table.py::test_docs_modules_md_is_what_the_code_gives
+passed   tests/integration/test_module_table.py::test_each_stage_row_is_its_contracts_and_its_runner_limit
+passed   tests/integration/test_module_table.py::test_every_boundary_has_its_one_integration_test_and_joins_known_modules
+passed   tests/integration/test_module_table.py::test_every_config_a_row_names_exists
+passed   tests/integration/test_module_table.py::test_every_module_the_story_names_has_one_row_in_order
+passed   tests/integration/test_new_category.py::test_a_new_category_runs_end_to_end_with_no_code_change
+passed   tests/integration/test_new_category.py::test_added_to_categories_and_subreddits_yaml_reddit_joins_with_no_code_change
+passed   tests/integration/test_new_category.py::test_the_category_is_new_to_every_config_module_and_test
+passed   tests/integration/test_new_category.py::test_the_new_category_keeps_the_data_class_rules
+passed   tests/integration/test_new_category.py::test_with_no_criteria_from_the_llm_the_generic_set_carries_the_new_category
+passed   tests/integration/test_provider_swaps.py::test_a_broken_web_search_line_keeps_serper_then_firecrawl
+passed   tests/integration/test_provider_swaps.py::test_a_new_categorys_criteria_go_only_where_private_text_may
+passed   tests/integration/test_provider_swaps.py::test_a_private_route_left_empty_is_refused
+passed   tests/integration/test_provider_swaps.py::test_a_provider_taken_off_a_route_in_models_yaml_is_never_called
+passed   tests/integration/test_provider_swaps.py::test_a_provider_whose_terms_change_to_training_is_refused_while_it_holds_private_text
+passed   tests/integration/test_provider_swaps.py::test_a_route_reordered_in_models_yaml_reaches_the_new_first_provider
+passed   tests/integration/test_provider_swaps.py::test_a_web_search_list_that_breaks_a_rule_is_refused[value0]
+passed   tests/integration/test_provider_swaps.py::test_a_web_search_list_that_breaks_a_rule_is_refused[value1]
+passed   tests/integration/test_provider_swaps.py::test_a_web_search_list_that_breaks_a_rule_is_refused[value2]
+passed   tests/integration/test_provider_swaps.py::test_a_web_search_list_that_breaks_a_rule_is_refused[value3]
+passed   tests/integration/test_provider_swaps.py::test_both_web_searches_failing_name_each_once_whichever_went_first[order0]
+passed   tests/integration/test_provider_swaps.py::test_both_web_searches_failing_name_each_once_whichever_went_first[order1]
+passed   tests/integration/test_provider_swaps.py::test_firecrawl_first_hands_a_failed_query_to_serper
+passed   tests/integration/test_provider_swaps.py::test_firecrawl_first_with_one_of_its_own_credits_left_keeps_the_query_from_serper
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[cerebras-private]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[cerebras-reddit]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[deepseek-private]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[deepseek-reddit]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[gemini-private]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[gemini-reddit]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[groq-private]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[groq-reddit]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[mistral-private]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[mistral-reddit]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[openrouter-private]
+passed   tests/integration/test_provider_swaps.py::test_private_and_reddit_text_reach_only_providers_that_never_train[openrouter-reddit]
+passed   tests/integration/test_provider_swaps.py::test_the_backup_keeps_to_the_first_providers_own_cap
+passed   tests/integration/test_provider_swaps.py::test_the_public_route_as_written_reaches_its_first_provider
+passed   tests/integration/test_provider_swaps.py::test_web_search_as_written_goes_to_serper
+passed   tests/integration/test_provider_swaps.py::test_web_search_reordered_asks_firecrawl_first_and_serper_only_as_its_backup
+passed   tests/integration/test_provider_swaps.py::test_web_search_set_to_firecrawl_in_research_yaml_sends_web_queries_there
+passed   tests/integration/test_provider_swaps.py::test_web_search_set_to_firecrawl_with_no_key_is_blocked_and_never_falls_to_serper
