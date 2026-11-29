@@ -1,0 +1,34 @@
+L2, 29 Nov 2026 19:18 UTC, memory on (the app's settings; EARLY_RESEARCH=off as only the interview matters here):
+  --- l2 started 2026-11-29 19:18:54 UTC, flags ['--local-auth'], switches set in this process {'EARLY_RESEARCH': 'off'}, limits left {'llm': 2, 'serper': 0, 'reddit': 0, 'jina': 0, 'firecrawl': 0}, used before {'llm': 14, 'serper': 5, 'reddit': 7, 'jina': 2, 'firecrawl': 0}
+  19:18:57 A POST /api/presearch/intake -> 200 in 1.02 s
+  19:18:57 A session sess_71c91e7efff87e44dfbc91b9; category earbuds, ready True, detected_by llm
+  19:18:57 A POST /api/presearch/sess_71c91e7efff87e44dfbc91b9/criteria -> 200 in 0.03 s
+  19:18:57 A criteria: ['sweat_resistance', 'secure_fit', 'battery_life', 'noise_isolation', 'bluetooth_latency', 'weight', 'control_responsiveness', 'value_for_money']
+  19:18:58 A POST /api/presearch/sess_71c91e7efff87e44dfbc91b9/interview/start -> 200 in 0.74 s
+  19:18:58 step kind question, questions asked 1, message: Secure Fit: how much does it matter to you?
+  19:18:58 remembered (5): [{"preference_id": "d3e29a92-e6c0-4262-ac63-6e755648efee", "kind": "weight", "text": "Earbud Weight: high importance", "criterion_key": "weight", "weight": 8.0, "similarity": 0.9028840397947855, "age_days": 0}, {"preference_id": "6e26ea29-26fd-4aee-a931-d3b0292e169e", "kind": "weight", "text": "Battery Life Hours: high importance", "criterion_key": "battery_life", "weight": 8.0, "similarity": 0.8294060232467259, "age_days": 0}, {"preference_id": "8c3e7bf1-038b-45d2-a1da-b533c60f3ab3", "kind": "weight", "text": "Bluetooth Latency: high importance", "criterion_key": "bluetooth_latency", "weight": 8.0, "similarity": 0.828873174296315, "age_days": 0}, {"preference_id": "ba1e0d5f-a3da-4e1e-aba4-f9519b427499", "kind": "weight", "text": "Ambient Noise Isolation: high importance", "criterion_key": "noise_isolation", "weight": 8.0, "similarity": 0.8160320768230994, "age_days": 0}, {"preference_id": "19789cbd-a738-4989-8d5c-1ee9eb6e1751", "kind": "weight", "text": "Sweat Protection Rating: high importance", "criterion_key": "sweat_resistance", "weight": 8.0, "similarity": 0.7641795854597175, "age_days": 0}]
+  19:18:58 answers in the state: [('weight', 'remembered', None), ('battery_life', 'remembered', None), ('bluetooth_latency', 'remembered', None), ('noise_isolation', 'remembered', None), ('sweat_resistance', 'remembered', None), ('secure_fit', 'pending', None)]
+  19:18:58 forgetting one remembered answer in one call: Earbud Weight: high importance
+  19:18:58 A POST /api/presearch/sess_71c91e7efff87e44dfbc91b9/interview/forget -> 200 in 0.01 s
+  19:18:58 step kind question, questions asked 1, message: Secure Fit: how much does it matter to you?
+  19:18:58 remembered (4): [{"preference_id": "6e26ea29-26fd-4aee-a931-d3b0292e169e", "kind": "weight", "text": "Battery Life Hours: high importance", "criterion_key": "battery_life", "weight": 8.0, "similarity": 0.8294060232467259, "age_days": 0}, {"preference_id": "8c3e7bf1-038b-45d2-a1da-b533c60f3ab3", "kind": "weight", "text": "Bluetooth Latency: high importance", "criterion_key": "bluetooth_latency", "weight": 8.0, "similarity": 0.828873174296315, "age_days": 0}, {"preference_id": "ba1e0d5f-a3da-4e1e-aba4-f9519b427499", "kind": "weight", "text": "Ambient Noise Isolation: high importance", "criterion_key": "noise_isolation", "weight": 8.0, "similarity": 0.8160320768230994, "age_days": 0}, {"preference_id": "19789cbd-a738-4989-8d5c-1ee9eb6e1751", "kind": "weight", "text": "Sweat Protection Rating: high importance", "criterion_key": "sweat_resistance", "weight": 8.0, "similarity": 0.7641795854597175, "age_days": 0}]
+  19:18:58 answers in the state: [('battery_life', 'remembered', None), ('bluetooth_latency', 'remembered', None), ('noise_isolation', 'remembered', None), ('sweat_resistance', 'remembered', None), ('secure_fit', 'pending', None)]
+
+L3, 19:19 UTC, the drill 'embeddings switched off' as docs/drills.md section 5 says: with the backend stopped,
+backend/.cache/memory was renamed memory-aside and the backend started with HF_HUB_OFFLINE=1 (so the model can be
+neither found nor fetched); afterwards the folder was renamed back.
+  --- l3 started 2026-11-29 19:19:13 UTC, flags ['--local-auth'], switches set in this process {'EARLY_RESEARCH': 'off'}, limits left {'llm': 2, 'serper': 0, 'reddit': 0, 'jina': 0, 'firecrawl': 0}, used before {'llm': 15, 'serper': 5, 'reddit': 7, 'jina': 2, 'firecrawl': 0}
+  19:19:17 A POST /api/presearch/intake -> 200 in 1.14 s
+  19:19:17 A session sess_50baf16baa7e3e5fa4f15b0c; category earbuds, ready True, detected_by llm
+  19:19:17 A POST /api/presearch/sess_50baf16baa7e3e5fa4f15b0c/criteria -> 200 in 0.02 s
+  19:19:17 A criteria: ['sweat_resistance', 'secure_fit', 'battery_life', 'noise_isolation', 'bluetooth_latency', 'weight', 'control_responsiveness', 'value_for_money']
+  19:19:17 A POST /api/presearch/sess_50baf16baa7e3e5fa4f15b0c/interview/start -> 200 in 0.16 s
+  19:19:17 step kind question, questions asked 1, message: Sweat Resistance: how much does it matter to you?
+  19:19:17 remembered (0): []
+  19:19:17 answers in the state: [('sweat_resistance', 'pending', None)]
+  19:19:25 A answered High to sweat_resistance -> 200, next: question 'Secure Fit: how much does it matter to you?', questions asked 2
+  19:19:25 A answered High to secure_fit -> 200, next: question 'Battery Life: how much does it matter to you?', questions asked 3
+
+The app's log, L3:
+  00:49:17 IST INFO app.memory.embedder: memory: the embedding model is not available: the download failed (LocalEntryNotFoundError)
+  00:49:17 IST WARNING app.memory.service: memory: nothing recalled: the download failed (LocalEntryNotFoundError)

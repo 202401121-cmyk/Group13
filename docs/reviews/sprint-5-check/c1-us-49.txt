@@ -1,0 +1,58 @@
+US-49: the story's backend tests, from the one full backend run of this check
+(backend/, TEST_DATABASE_URL on a throwaway pgvector/pgvector:0.8.2-pg17, REQUIRE_DB_TESTS=1,
+ pytest -m "not live" -rA --cov=app --cov=evals --cov-branch; main fd5447a, Python 3.11.15, fresh venv).
+Files and folders counted: tests/unit/evals/test_gate.py, tests/unit/evals/test_labels.py, tests/unit/evals/test_baselines.py, tests/unit/evals/test_workflows.py
+Cases: 52; passed 52
+
+passed   tests/unit/evals/test_baselines.py::test_a_brief_is_held_to_its_share_though_the_total_has_room
+passed   tests/unit/evals/test_baselines.py::test_a_call_the_live_guard_refuses_counts_nothing_against_the_apps_caps
+passed   tests/unit/evals/test_baselines.py::test_a_deleted_floor_is_caught_by_the_gate
+passed   tests/unit/evals/test_baselines.py::test_a_difference_floor_is_never_clamped_at_zero
+passed   tests/unit/evals/test_baselines.py::test_a_floor_breaking_the_schema_is_refused
+passed   tests/unit/evals/test_baselines.py::test_a_missing_result_file_is_reported_not_invented
+passed   tests/unit/evals/test_baselines.py::test_a_name_in_a_key_is_caught_too
+passed   tests/unit/evals/test_baselines.py::test_a_real_request_the_guard_refuses_leaves_the_apps_count_alone
+passed   tests/unit/evals/test_baselines.py::test_a_shown_product_that_breaks_a_hard_rule_is_counted
+passed   tests/unit/evals/test_baselines.py::test_a_shown_product_with_no_source_is_counted
+passed   tests/unit/evals/test_baselines.py::test_every_measured_value_has_exactly_one_floor
+passed   tests/unit/evals/test_baselines.py::test_labels_are_read_as_s3_5_reads_them
+passed   tests/unit/evals/test_baselines.py::test_the_committed_measures_pass_their_floors
+passed   tests/unit/evals/test_baselines.py::test_the_committed_offline_record_is_what_the_runner_gives_now
+passed   tests/unit/evals/test_baselines.py::test_the_gate_names_a_measure_below_its_floor_or_missing
+passed   tests/unit/evals/test_baselines.py::test_the_live_guard_refuses_a_call_past_its_share
+passed   tests/unit/evals/test_baselines.py::test_the_live_record_keeps_numbers_only
+passed   tests/unit/evals/test_baselines.py::test_the_most_mentioned_product_winning_while_fitting_worst_is_counted
+passed   tests/unit/evals/test_baselines.py::test_the_offline_run_gives_the_same_numbers_twice
+passed   tests/unit/evals/test_baselines.py::test_the_rule_check_is_independent_of_decides_filter
+passed   tests/unit/evals/test_baselines.py::test_the_stage_pair_check_reports_same_variant_and_different_apart
+passed   tests/unit/evals/test_baselines.py::test_thresholds_yaml_validates_against_its_schema
+passed   tests/unit/evals/test_baselines.py::test_what_nothing_recorded_can_measure_is_marked_not_recorded
+passed   tests/unit/evals/test_gate.py::test_a_copy_of_a_real_recording_replays_the_same
+passed   tests/unit/evals/test_gate.py::test_a_count_falling_more_than_10_percent_from_main_fails
+passed   tests/unit/evals/test_gate.py::test_a_drop_of_more_than_10_points_from_main_fails
+passed   tests/unit/evals/test_gate.py::test_a_floor_breach_fails
+passed   tests/unit/evals/test_gate.py::test_a_name_without_its_brand_still_counts_but_never_a_shorter_model
+passed   tests/unit/evals/test_gate.py::test_a_prompt_with_no_recorded_reply_gets_no_answer
+passed   tests/unit/evals/test_gate.py::test_a_recording_with_a_quote_missing_fails_the_gate
+passed   tests/unit/evals/test_gate.py::test_a_replay_calls_out_nowhere
+passed   tests/unit/evals/test_gate.py::test_a_replayed_recording_is_measured
+passed   tests/unit/evals/test_gate.py::test_a_retry_gets_the_next_recorded_reply
+passed   tests/unit/evals/test_gate.py::test_letters_and_digits_read_the_same_joined_or_apart
+passed   tests/unit/evals/test_gate.py::test_main_passes_against_its_own_record
+passed   tests/unit/evals/test_gate.py::test_main_reports_its_time_and_fails_on_a_fall_from_main
+passed   tests/unit/evals/test_gate.py::test_only_products_of_answered_pages_are_expected
+passed   tests/unit/evals/test_gate.py::test_quoted_reads_the_sources_own_words
+passed   tests/unit/evals/test_gate.py::test_survives_matches_a_name_both_ways
+passed   tests/unit/evals/test_gate.py::test_the_committed_record_is_what_the_gate_gives_now
+passed   tests/unit/evals/test_gate.py::test_the_committed_recordings_meet_their_floors_and_the_labels_agree
+passed   tests/unit/evals/test_gate.py::test_the_gate_never_reaches_the_network
+passed   tests/unit/evals/test_gate.py::test_the_reply_the_live_client_accepted_wins_over_the_raw_ones
+passed   tests/unit/evals/test_labels.py::test_a_brief_showing_nothing_has_no_winner_to_check
+passed   tests/unit/evals/test_labels.py::test_a_label_naming_no_product_is_caught
+passed   tests/unit/evals/test_labels.py::test_a_tie_on_the_score_accepts_either_label
+passed   tests/unit/evals/test_labels.py::test_a_wrong_label_is_caught
+passed   tests/unit/evals/test_labels.py::test_every_brief_with_a_winner_is_checked_and_agrees
+passed   tests/unit/evals/test_labels.py::test_main_passes_on_the_committed_briefs
+passed   tests/unit/evals/test_workflows.py::test_ci_runs_the_quality_gate_against_main_and_every_floor
+passed   tests/unit/evals/test_workflows.py::test_ci_still_runs_on_every_pull_request_with_read_only_rights
+passed   tests/unit/evals/test_workflows.py::test_the_nightly_runs_the_full_evaluation_offline_and_keeps_the_records

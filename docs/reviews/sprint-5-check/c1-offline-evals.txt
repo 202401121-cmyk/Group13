@@ -1,0 +1,222 @@
+Offline evaluations, 29 Nov 2026 18:36 to 18:55 UTC, backend/, main fd5447a, Python 3.11.15 (fresh venv). No network:
+each replays recorded runs, simulators or the committed sheets. Each command's last 60 lines follow.
+
+Afterwards, git showed these committed records rewritten:
+   backend/evals/results/citation-evidence-2.json |  2 +-
+   backend/evals/results/citation.json            | 30 +++++++++++++-------------
+   backend/evals/results/interview-sim-d69.json   |  4 ++--
+   backend/evals/results/interview-sim-fixed.json |  4 ++--
+   backend/evals/results/interview-sim-smart.json |  4 ++--
+   backend/evals/results/interview-sim-stop.json  |  4 ++--
+   backend/evals/results/interview-stop-tune.json |  4 ++--
+   backend/evals/results/memory-sim.json          |  4 ++--
+   backend/evals/results/metrics_report.json      |  4 ++--
+   backend/evals/results/us19-stability.json      |  4 ++--
+   10 files changed, 32 insertions(+), 32 deletions(-)
+Every changed line, other than the "generated"/"commit"/"date" stamps:
+  -    "load_s": 4.493,
+  +    "load_s": 5.264,
+  -    "seconds_median": 0.044,
+  -    "seconds_slowest": 0.081,
+  +    "seconds_median": 0.029,
+  +    "seconds_slowest": 0.066,
+  -    "start_peak_mb": 66.7,
+  -    "start_now_mb": 66.7,
+  -    "with_matcher_peak_mb": 226.3,
+  -    "with_matcher_now_mb": 97.6,
+  -    "with_both_peak_mb": 510.9,
+  -    "with_both_now_mb": 510.9,
+  -    "after_timing_peak_mb": 550.1,
+  -    "after_timing_now_mb": 550.0
+  +    "start_peak_mb": 67.2,
+  +    "start_now_mb": 67.2,
+  +    "with_matcher_peak_mb": 227.0,
+  +    "with_matcher_now_mb": 98.1,
+  +    "with_both_peak_mb": 511.8,
+  +    "with_both_now_mb": 511.8,
+  +    "after_timing_peak_mb": 552.9,
+  +    "after_timing_now_mb": 552.8
+  -      "value": 0.044,
+  +      "value": 0.029,
+  -      "value": 0.081,
+  +      "value": 0.066,
+  -      "decided_with": "3b08c1d"
+  +      "decided_with": "fd5447a"
+  -      "decided_with": "3b08c1d"
+  +      "decided_with": "fd5447a"
+So every measured value reproduced; only timings, memory readings and stamps moved. The records were then
+restored with git checkout, so this check changed none of them.
+
+===== $ python -m evals.gate   (18:36:04 UTC)
+gate.expected_survival: 0.9922 rate
+gate.claims_without_quote: 0 claims
+gate.shown_without_source: 0 products
+gate.claims_kept: 136 claims
+gate.label_disagreements: 0 briefs
+The gate took 3.1 s (5 recordings).
+exit=0
+===== $ python -m evals.thresholds --check   (18:36:11 UTC)
+89 floors, 0 problems
+exit=0
+===== $ python -m evals.labels   (18:36:14 UTC)
+6 briefs checked, 0 disagreements
+exit=0
+===== $ python -m evals.stability   (18:36:18 UTC)
+median 1.0, lowest 1.0 (target 0.9): us19-stability.json
+close brief: median 0.8929, lowest 0.7143, target met: False
+tie groups as one position (P-45): median 1.0, lowest 1.0 (target 0.9); close brief: median 1.0, lowest 1.0, target met: True
+Today's number compares the places of every shown product, each in its own position.
+The second number gives each group of products the app marks "too close to call" one shared place, the average of its members' places, so a reorder inside a group moves nothing and any other move counts.
+exit=0
+===== $ python -m evals.interview_sim --planners fixed,smart,d69   (18:36:28 UTC)
+                                             fixed           smart             d69
+overall: questions (mean)                        8               8           4.493
+overall: weight error (MAE)                  1.023           1.023            1.36
+overall: top 3 match                        0.3167          0.3167          0.2367
+overall: accuracy                              0.6             0.6          0.4933
+smartphone: questions (mean)                     8               8             4.6
+smartphone: weight error (MAE)               1.057           1.057           1.435
+smartphone: top 3 match                       0.28            0.28             0.2
+smartphone: accuracy                           0.6             0.6             0.5
+air_fryer: questions (mean)                      8               8            4.54
+air_fryer: weight error (MAE)                1.045           1.045           1.343
+air_fryer: top 3 match                        0.34            0.34             0.3
+air_fryer: accuracy                           0.54            0.54            0.42
+laptop: questions (mean)                         8               8            4.86
+laptop: weight error (MAE)                   1.016           1.016           1.297
+laptop: top 3 match                           0.36            0.36            0.28
+laptop: accuracy                              0.66            0.66            0.54
+smartwatch: questions (mean)                     8               8            4.58
+smartwatch: weight error (MAE)               1.024           1.024           1.339
+smartwatch: top 3 match                       0.28            0.28            0.18
+smartwatch: accuracy                          0.56            0.56            0.52
+earbuds: questions (mean)                        8               8            4.62
+earbuds: weight error (MAE)                      1               1           1.338
+earbuds: top 3 match                          0.26            0.26            0.14
+earbuds: accuracy                             0.58            0.58             0.5
+headphones: questions (mean)                     8               8            3.76
+headphones: weight error (MAE)              0.9947          0.9947           1.406
+headphones: top 3 match                       0.38            0.38            0.32
+headphones: accuracy                          0.66            0.66            0.48
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/interview-sim-fixed.json
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/interview-sim-smart.json
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/interview-sim-d69.json
+exit=0
+===== $ python -m evals.interview_stop   (18:37:23 UTC)
+Tuning seed 4747:            questions    accuracy
+fixed order                                  8      0.6033
+start, share 0.9                         7.957      0.6033
+chosen, share 0.61                       7.187      0.6067
+Report seed 47:
+fixed order                                  8         0.6
+product-aware stop, share 0.61           7.017      0.6067
+US-04 criterion 4 (the fixed order's accuracy with 30% fewer questions): not met (12.3% fewer questions, accuracy 0.6067 against 0.6)
+Simulator only: the live interview has no products, because research runs after it. A product-aware stop could only run live if research started during the interview.
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/interview-stop-tune.json
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/interview-sim-stop.json
+exit=0
+===== $ python -m evals.memory_sim   (18:49:37 UTC)
+repeated_without         160
+repeated_with            60
+repeated_reduction       0.625
+questions_without_mean   8.0
+questions_with_mean      3.0
+remembered_mean          5.0
+accuracy_without         0.6
+accuracy_with            0.6
+target_met               True
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/memory-sim.json
+exit=0
+===== $ python -m evals.metrics_report   (18:49:47 UTC)
+Paraphrase consistency: 1 of 10 (not met)
+Personalisation strength: 1 of 5 (not met)
+Popularity bias: 0 of 5 (met)
+US-49: expected products surviving extraction: 99.22% (met)
+Written: backend/evals/results/metrics_report.json and backend/evals/results/metrics_report.md
+exit=0
+===== $ python -m evals.citation.run   (18:49:53 UTC)
+        {
+          "id": "c002",
+          "entailment": 0.8817,
+          "numbers_ok": true
+        },
+        {
+          "id": "c023",
+          "entailment": 0.9128,
+          "numbers_ok": true
+        },
+        {
+          "id": "c042",
+          "entailment": 0.9418,
+          "numbers_ok": true
+        },
+        {
+          "id": "c058",
+          "entailment": 0.6256,
+          "numbers_ok": true
+        },
+        {
+          "id": "c094",
+          "entailment": 0.7989,
+          "numbers_ok": true
+        }
+      ],
+      "passed_wrong": []
+    },
+    "targets": {
+      "caught": 0.8,
+      "wrongly_rejected": 0.15
+    }
+  },
+  "time": {
+    "products": 6,
+    "runs": [
+      "gate_air_fryer",
+      "gate_smartphone",
+      "gate_smartwatch"
+    ],
+    "pairs_per_product": {
+      "median": 1.0,
+      "most": 3
+    },
+    "seconds_median": 0.029,
+    "seconds_slowest": 0.066,
+    "limit_s": 5.0
+  },
+  "peak_memory": {
+    "start_peak_mb": 67.2,
+    "start_now_mb": 67.2,
+    "with_matcher_peak_mb": 227.0,
+    "with_matcher_now_mb": 98.1,
+    "with_both_peak_mb": 511.8,
+    "with_both_now_mb": 511.8,
+    "after_timing_peak_mb": 552.9,
+    "after_timing_now_mb": 552.8
+  }
+}
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/citation.json
+exit=0
+===== $ python -m evals.citation.evidence_sheet_2 --measure   (18:50:12 UTC)
+{
+  "sentences": 85,
+  "hand_written": 22,
+  "model": {
+    "supported": 60,
+    "unsupported": 25,
+    "kept_supported": 0.8667,
+    "caught_unsupported": 0.92,
+    "intervals_95": {
+      "kept_supported": [
+        0.7833,
+        0.95
+      ],
+      "caught_unsupported": [
+        0.8,
+        1.0
+      ]
+    }
+  },
+  "nli_on_by_default": true
+}
+Written: C:/Users/ompan/Desktop/SE_project/shopsense-starter/shopsense-starter/backend/evals/results/citation-evidence-2.json
+exit=0

@@ -1,0 +1,25 @@
+US-50: the story's backend tests, from the one full backend run of this check
+(backend/, TEST_DATABASE_URL on a throwaway pgvector/pgvector:0.8.2-pg17, REQUIRE_DB_TESTS=1,
+ pytest -m "not live" -rA --cov=app --cov=evals --cov-branch; main fd5447a, Python 3.11.15, fresh venv).
+Files and folders counted: tests/worst_case/
+Cases: 19; passed 19
+
+passed   tests/worst_case/test_fake_stack.py::test_the_fake_stack_answers_by_rules_and_a_search_ends_with_a_result_never_saved
+passed   tests/worst_case/test_fake_stack.py::test_the_launcher_turns_off_what_could_leave_the_machine_and_serves_the_app
+passed   tests/worst_case/test_worst_case.py::test_a_page_blocks_the_reader
+passed   tests/worst_case/test_worst_case.py::test_a_page_hides_instructions_for_the_model
+passed   tests/worst_case/test_worst_case.py::test_embeddings_fail
+passed   tests/worst_case/test_worst_case.py::test_every_llm_provider_down
+passed   tests/worst_case/test_worst_case.py::test_every_row_of_the_table_has_its_test_with_what_the_user_sees
+passed   tests/worst_case/test_worst_case.py::test_no_product_passes_the_hard_rules
+passed   tests/worst_case/test_worst_case.py::test_nothing_found_at_all
+passed   tests/worst_case/test_worst_case.py::test_one_llm_provider_down_or_rate_limited
+passed   tests/worst_case/test_worst_case.py::test_reddit_youtube_or_search_down
+passed   tests/worst_case/test_worst_case.py::test_the_browser_disconnects
+passed   tests/worst_case/test_worst_case.py::test_the_daily_token_budget_used_up
+passed   tests/worst_case/test_worst_case.py::test_the_database_down_or_asleep
+passed   tests/worst_case/test_worst_case.py::test_the_interview_proof_gets_its_own_time_however_late_it_runs
+passed   tests/worst_case/test_worst_case.py::test_the_llm_returns_broken_json
+passed   tests/worst_case/test_worst_case.py::test_the_matcher_fails_to_load
+passed   tests/worst_case/test_worst_case.py::test_the_nli_checker_fails
+passed   tests/worst_case/test_worst_case.py::test_the_search_passes_150_seconds

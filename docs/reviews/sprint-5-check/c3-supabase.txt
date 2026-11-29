@@ -1,0 +1,41 @@
+The live Supabase project (ShopSense IT314 Group 13, Postgres 17.11), read through the Supabase connector on
+29 Nov 2026 about 18:15 UTC. Read-only queries; nothing was changed. No row's content was read.
+
+1. Row-level security and policies on every public table
+   select c.relname, c.relrowsecurity, (policies from pg_policy) from pg_class ... where nspname = 'public'
+
+   preferences      RLS on   preferences_select_own (select to authenticated: (user_id = ( SELECT auth.uid() AS uid)))
+   product_aliases  RLS on   (no policy: no one but the backend's own role reads it)
+   profiles         RLS on   profiles_select_own (select to authenticated: (id = ( SELECT auth.uid() AS uid)));
+                             profiles_update_own (update to authenticated: (id = ( SELECT auth.uid() AS uid)))
+   requests         RLS on   requests_select_own (select to authenticated: (user_id = ( SELECT auth.uid() AS uid)))
+   searches         RLS on   searches_select_own (select to authenticated: (user_id = ( SELECT auth.uid() AS uid)))
+
+   Sprint 4's check found no preferences table (S4-B1). It is now live, with row-level security on and one policy
+   that shows a signed-in user only their own rows. No policy lets anyone insert, update or delete a preference
+   through the Data API; the backend writes them.
+
+2. Migrations applied (list_migrations) against supabase/migrations/ in the repository:
+   20261026170303 create_requests          = 20261026170303_create_requests.sql
+   20261103102906 lock_rls_auto_enable     = 20261103102906_lock_rls_auto_enable.sql
+   20261106160150 create_searches          = 20261106160150_create_searches.sql
+   20261111083610 create_product_aliases   = 20261111083610_create_product_aliases.sql
+   20261115141557 add_user_tables          = 20261115141557_add_user_tables.sql
+   20261118104917 keep_owner_fixed         = 20261118104917_keep_owner_fixed.sql
+   20261121042008 create_preferences       = 20261121042008_create_preferences.sql
+   All 7 match; none is missing on either side.
+
+3. Rows for this check's sessions, read after the live runs (about 19:40 UTC), counts only:
+   select session_id, count of public.requests rows (and those with an owner), count of public.searches rows (and
+   those with an owner), for the six session ids of the live runs.
+
+   session                         run               requests (owned)  searches (owned)
+   sess_54815c73784290ca1ed8f26d   R1, database on   1 (0)             1 (0)
+   sess_184656232dcf0b2fd0f2da2d   R1b, cached       1 (0)             1 (0)
+   sess_2d8c0135afda2e266ae0f4eb   R3, database off  0                 0
+   sess_6ad443892b5968a40619f259   L1, local stack   0                 0
+   sess_71c91e7efff87e44dfbc91b9   L2, local stack   0                 0
+   sess_50baf16baa7e3e5fa4f15b0c   L3, local stack   0                 0
+
+   R1 and R1b each left one guest's row in each table, with no owner. R3 (database off) and the local stack's sessions
+   (their own local Postgres) left nothing in Supabase.

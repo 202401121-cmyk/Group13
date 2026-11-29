@@ -1,0 +1,44 @@
+$ cd backend; TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres REQUIRE_DB_TESTS=1 pytest -m "not live" -rA --cov=app --cov=evals --cov-branch
+main at fd5447a, started 2026-11-29 17:59 UTC, Python 3.11.15, pgvector/pgvector:0.8.2-pg17
+ended 18:34 UTC
+
+ruff check . && ruff format --check . && mypy app: exit 0 (All checks passed; files already formatted; mypy: no issues)
+
+pytest (from --junitxml, as the backend's summary line is hidden): tests 8665, failures 1, errors 0, skipped 0, time 1950.7 s
+  The one failure:
+    FAILED tests/unit/decide/test_rank.py::test_two_hundred_products_take_under_two_seconds
+    assert (7491.4924857 - 7489.0961202) < 2.0   i.e. 2.40 s under coverage, against its 2 s limit
+  The same test alone, same venv, no coverage:
+    pytest -q tests/unit/decide/test_rank.py::test_two_hundred_products_take_under_two_seconds -> 1 passed (exit 0)
+    It passed in CI's backend job on fd5447a too (c4-ci-on-main.txt). It times decide's 200 products, which
+    coverage tracing slows on this laptop. Not a Sprint 5 regression; not counted as a failure (decision 4).
+
+python -m scripts.check_coverage:
+  app/auth              93.8%   (255 of 272 statements, gate 70%)
+  app/cache            100.0%   (183 of 183 statements, gate 70%)
+  app/commerce          98.8%   (827 of 837 statements, gate 70%)
+  app/contracts         98.9%   (1522 of 1539 statements, gate 70%)
+  app/criteria          97.8%   (393 of 402 statements, gate 70%)
+  app/db                97.8%   (668 of 683 statements, gate 70%)
+  app/early_search.py  100.0%   (190 of 190 statements, gate 70%)
+  app/enrich            99.5%   (1059 of 1064 statements, gate 70%)
+  app/entities          96.8%   (697 of 720 statements, gate 70%)
+  app/explain           98.2%   (952 of 969 statements, gate 70%)
+  app/extract           99.1%   (783 of 790 statements, gate 70%)
+  app/intake            99.0%   (597 of 603 statements, gate 70%)
+  app/interview         98.7%   (997 of 1010 statements, gate 70%)
+  app/llm               98.9%   (1632 of 1650 statements, gate 70%)
+  app/memory            90.8%   (771 of 849 statements, gate 70%)
+  app/pipeline.py       99.0%   (914 of 923 statements, gate 70%)
+  app/presearch.py      94.7%   (36 of 38 statements, gate 70%)
+  app/search_run_limits.py 100.0%   (31 of 31 statements, gate 70%)
+  app/research          97.5%   (4656 of 4777 statements, gate 70%)
+  app/verify            98.0%   (638 of 651 statements, gate 70%)
+  app/decide            98.6%   (1382 of 1402 statements, gate 80%)
+  Coverage gates passed: 70% on core modules, 80% on app/decide/.
+
+python -m scripts.export_contracts && git diff --exit-code -- ../shared/contracts: no diff (exit 0)
+
+Coverage, the same run (--cov=app --cov=evals --cov-branch):
+   app: lines 97.87% (20710/21161) branches 95.28% (5105/5358)
+   app+evals: lines 95.54% (24810/25969) branches 92.78% (6027/6496)
