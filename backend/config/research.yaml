@@ -19,6 +19,12 @@ max_source_tokens: 3000 # the most one source may hold, counted the way the LLM 
 min_page_chars: 500
 max_page_bytes: 1500000
 
+# Web search (D-62, US-35): the providers research's web queries go to, in order, from: serper, firecrawl. The first is
+# asked; the second gets the same query only when the first errors, is capped for the day or has no credits (never for
+# the first's own per-search cap below, nor for a missing key). Firecrawl's search costs 2 credits a query from the
+# firecrawl cap, and is left out while FIRECRAWL_API_KEY is not set. Change the provider here, never in the code.
+web_search: [serper, firecrawl]
+
 # Our own limits. Arctic Shift (1 a second) and PullPush (1 every 2 seconds) keep theirs in app/research/reddit/.
 serper_interval_s: 0.2 # 5 a second: Serper's docs give none we could confirm
 page_interval_s: 2.0 # for each review site; a longer Crawl-delay in its robots.txt wins

@@ -33,7 +33,7 @@ import re
 import threading
 import time
 from collections import deque
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
@@ -810,15 +810,21 @@ def _searched_page(item: object) -> SearchedPage | None:
 
 
 class SearchWithBackup:
-    """Serper first. When it errors, is capped for the day or has no credits, the same query goes to Firecrawl search.
+    """The first web search, then its backup: Serper, then Firecrawl's search, as config/research.yaml's `web_search`
+    lists them (D-62, US-35). When the first errors, is capped for the day or has no credits, the same query goes to
+    the backup.
 
-    Our own six-queries-a-search cap is not Serper failing, so it never sends a query to the backup. A missing or
-    refused Serper key is a set-up problem the team must see, so it doesn't either.
+    The first's own share of a search's queries (its `cap` in research.yaml's caps, `cost` units a query) is not it
+    failing, so it never sends a query to the backup. A missing or refused key is a set-up problem the team must see, so
+    it doesn't either. When both fail, Serper's failure stands for web search and Firecrawl's is named beside it,
+    whichever was asked first, so the coverage note names each once (app/pipeline.py, build_coverage_note).
     """
 
-    def __init__(self, primary: Any, backup: FirecrawlClient) -> None:
+    def __init__(self, primary: Any, backup: Any, *, cap: str = "serper", cost: int = 1) -> None:
         self.primary = primary
         self.backup = backup
+        self.cap = cap  # the caps entry the first provider counts its queries against
+        self.cost = cost  # what one of its queries takes from that cap: Serper 1, Firecrawl's search 2
 
     def __repr__(self) -> str:
         return f"SearchWithBackup({self.primary!r}, {self.backup!r})"
@@ -828,15 +834,29 @@ class SearchWithBackup:
         failure = found.failure
         if failure is None or failure.reason == "blocked":
             return found
-        if failure.reason == "quota_exhausted" and usage.used.get("serper", 0) >= usage.per_search("serper"):
+        own_left = usage.per_search(self.cap) - usage.used.get(self.cap, 0)
+        if failure.reason == "quota_exhausted" and own_left < self.cost:
             return found  # this search's own share of queries is used up: not a reason to spend credits
-        backup = self.backup.search(query, region, usage, sites)
+        backup: SerperResult = self.backup.search(query, region, usage, sites)
         if backup.failure is None:
             return backup
+        web, named = (failure, backup.failure) if self.cap == "serper" else (backup.failure, failure)
         return SerperResult(  # both failed: Serper's failure for web search, and Firecrawl named too (criterion 5)
             found.sources,
             found.reddit_titles,
-            failure,
+            web,
             reddit_links=found.reddit_links,
-            also_failed=(backup.failure,),
+            also_failed=(named,),
         )
+
+
+def web_search_chain(order: Sequence[str], providers: Mapping[str, Any | None]) -> Any | None:
+    """Research's web search, from research.yaml's `web_search` (US-35): the providers named there that could be
+    built, in that order. The first is asked; the next, if any, is its backup (SearchWithBackup). A provider that could
+    not be built (Firecrawl with no key) is left out, as it always was. None when no named provider could be built."""
+    chain = [(name, providers[name]) for name in order if providers.get(name) is not None]
+    if not chain:
+        return None
+    (name, first), *rest = chain
+    cost = SEARCH_CREDITS if name == "firecrawl" else 1
+    return SearchWithBackup(first, rest[0][1], cap=name, cost=cost) if rest else first

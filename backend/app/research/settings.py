@@ -14,6 +14,7 @@ import os
 import re
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Literal
 
 import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
 from dotenv import load_dotenv
@@ -92,6 +93,10 @@ class FirecrawlLimits(BaseModel):
     cool_s: float = Field(default=60.0, ge=0)
 
 
+WebSearchProvider = Literal["serper", "firecrawl"]
+DEFAULT_WEB_SEARCH: tuple[WebSearchProvider, ...] = ("serper", "firecrawl")  # D-62: Firecrawl's search is the backup
+
+
 class ResearchSettings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -120,6 +125,8 @@ class ResearchSettings(BaseModel):
     max_maker_pages: int = Field(default=3, ge=0)
     max_store_pages: int = Field(default=3, ge=0)
     known_uses: tuple[str, ...] = DEFAULT_KNOWN_USES
+    # Research's web-search providers, in order (US-35): the first is asked, the second is its backup.
+    web_search: tuple[WebSearchProvider, ...] = Field(default=DEFAULT_WEB_SEARCH, min_length=1, max_length=2)
     cache_on: bool = True
     pages_on: bool = True
 
@@ -133,6 +140,8 @@ class ResearchSettings(BaseModel):
             raise ValueError("a site is a plain lowercase domain, such as rtings.com")
         if not all(_KNOWN_USE.fullmatch(use) for use in self.known_uses):
             raise ValueError("a known use is lowercase words only, so it can hold no search operator")
+        if len(set(self.web_search)) != len(self.web_search):
+            raise ValueError("web_search names a provider twice")
         return self
 
 
