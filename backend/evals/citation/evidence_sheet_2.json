@@ -1,0 +1,825 @@
+[
+  {
+    "id": "e001",
+    "run": "gate_air_fryer",
+    "product_id": "prd_baltra_jwel_baf202_6l_digital_air_fryer",
+    "key": "capacity_liters",
+    "claim_ids": [
+      "clm_44515ba4af73baedbd567294"
+    ],
+    "quotes": [
+      "6 L Capacity"
+    ],
+    "sentence": "It has a 6 L Capacity."
+  },
+  {
+    "id": "e002",
+    "run": "gate_air_fryer",
+    "product_id": "prd_baltra_jwel_baf202_6l_digital_air_fryer",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_314c4f8cfc19d780f4299aec"
+    ],
+    "quotes": [
+      "Baltra Jwel BAF-202 6L Digital Air Fryer\n₹4,795"
+    ],
+    "sentence": "It costs ₹4,795."
+  },
+  {
+    "id": "e003",
+    "run": "gate_air_fryer",
+    "product_id": "prd_baltra_jwel_baf202_6l_digital_air_fryer",
+    "key": "temperature_range_celsius",
+    "claim_ids": [
+      "clm_31445bd248e4f984be6ab705"
+    ],
+    "quotes": [
+      "80-200°C"
+    ],
+    "sentence": "It has an 80-200°C temperature range."
+  },
+  {
+    "id": "e004",
+    "run": "gate_earbuds",
+    "product_id": "prd_tws_earbuds",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_6f65812c565e8b64f165cf1e"
+    ],
+    "quotes": [
+      "₹2,149.00"
+    ],
+    "sentence": "It costs ₹2,149.00."
+  },
+  {
+    "id": "e005",
+    "run": "gate_laptop",
+    "product_id": "prd_acer_al15_52h_un_347si_01g_standard_laptop",
+    "key": "memory_and_storage",
+    "claim_ids": [
+      "clm_30180659d1aeac43ef4b0ec7"
+    ],
+    "quotes": [
+      "Intel Core 5 210H/16 GB/512 GB/Intel UHD Graphics"
+    ],
+    "sentence": "It has an Intel Core 5 210H, 16 GB, 512 GB, and Intel UHD Graphics."
+  },
+  {
+    "id": "e006",
+    "run": "gate_laptop",
+    "product_id": "prd_acer_al15_52h_un_347si_01g_standard_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_e9f0673b4a9e6fd1f0e98b6f"
+    ],
+    "quotes": [
+      "₹56,490.00"
+    ],
+    "sentence": "It costs ₹56,490.00."
+  },
+  {
+    "id": "e007",
+    "run": "gate_smartphone",
+    "product_id": "prd_vivo_t5x",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_526924f14ec2d96455edaa81"
+    ],
+    "quotes": [
+      "7200 mAh | 44W Flash Charging"
+    ],
+    "sentence": "It features a 7200 mAh battery with 44W Flash Charging."
+  },
+  {
+    "id": "e008",
+    "run": "gate_smartphone",
+    "product_id": "prd_vivo_t5x",
+    "key": "display_quality",
+    "claim_ids": [
+      "clm_81f90cb312bc072b1d6d7c07"
+    ],
+    "quotes": [
+      "6.76 inches (17.17 cm) | LCD"
+    ],
+    "sentence": "It features a 6.76 inches LCD screen."
+  },
+  {
+    "id": "e009",
+    "run": "gate_smartphone",
+    "product_id": "prd_vivo_t5x",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_c79ab76d6b8aacdc106ac84d"
+    ],
+    "quotes": [
+      "₹26,499"
+    ],
+    "sentence": "It costs ₹26,499."
+  },
+  {
+    "id": "e010",
+    "run": "gate_smartwatch",
+    "product_id": "prd_amazfit_balance",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_d5f3976159c1bbb5018ceb00"
+    ],
+    "quotes": [
+      "Upto 14 Days battery life (475 mAh)"
+    ],
+    "sentence": "It has upto 14 Days battery life."
+  },
+  {
+    "id": "e011",
+    "run": "gate_smartwatch",
+    "product_id": "prd_amazfit_balance",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_aaa8b05ee8d4d370a71f82df"
+    ],
+    "quotes": [
+      "₹12,999"
+    ],
+    "sentence": "It costs ₹12,999."
+  },
+  {
+    "id": "e012",
+    "run": "gate_air_fryer",
+    "product_id": "prd_lifelong_llhf_421_4_5_l_air_fryer",
+    "key": "capacity_liters",
+    "claim_ids": [
+      "clm_4b69c59c81773908bbdb0f67"
+    ],
+    "quotes": [
+      "With 4.5 L Food Basket capacity"
+    ],
+    "sentence": "It has a 4.5 L Food Basket capacity."
+  },
+  {
+    "id": "e013",
+    "run": "gate_air_fryer",
+    "product_id": "prd_lifelong_llhf_421_4_5_l_air_fryer",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_e9e03af3d0caf7f22e0e799b"
+    ],
+    "quotes": [
+      "Lifelong LLHF421 4.5 L Air Fryer\n₹999"
+    ],
+    "sentence": "It costs ₹999."
+  },
+  {
+    "id": "e014",
+    "run": "gate_laptop",
+    "product_id": "prd_acer_aspire_3_a325_45_un_344si_013_standard_laptop",
+    "key": "memory_and_storage",
+    "claim_ids": [
+      "clm_bb6eaf7bca13534a258df7f0"
+    ],
+    "quotes": [
+      "Intel Core Celeron N4500/8 GB/256 GB/Intel UHD Graphics"
+    ],
+    "sentence": "It has an Intel Core Celeron N4500, 8 GB of RAM, and 256 GB of storage."
+  },
+  {
+    "id": "e015",
+    "run": "gate_laptop",
+    "product_id": "prd_acer_aspire_3_a325_45_un_344si_013_standard_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_9c17812a122816d96b646582"
+    ],
+    "quotes": [
+      "₹39,999.00"
+    ],
+    "sentence": "It costs ₹39,999.00."
+  },
+  {
+    "id": "e016",
+    "run": "gate_smartwatch",
+    "product_id": "prd_titan_smart_pro",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_e88d412649aa37ac2810a3d6"
+    ],
+    "quotes": [
+      "₹11,995"
+    ],
+    "sentence": "It costs ₹11,995."
+  },
+  {
+    "id": "e017",
+    "run": "gate_air_fryer",
+    "product_id": "prd_wonderchef_platinum_manual_4_5l_air_fryer",
+    "key": "capacity_liters",
+    "claim_ids": [
+      "clm_e3b5196078eab4022136a566"
+    ],
+    "quotes": [
+      "4.5 L Capacity"
+    ],
+    "sentence": "It has a 4.5 L Capacity."
+  },
+  {
+    "id": "e018",
+    "run": "gate_air_fryer",
+    "product_id": "prd_wonderchef_platinum_manual_4_5l_air_fryer",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_a1aa005464621a081c50f7ae"
+    ],
+    "quotes": [
+      "Wonderchef Platinum Manual 4.5L Air Fryer\n₹3,999"
+    ],
+    "sentence": "It costs ₹3,999."
+  },
+  {
+    "id": "e019",
+    "run": "gate_laptop",
+    "product_id": "prd_acer_aspire_pro_ap14_55_un_37ssi_003_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_e147368445b4480682a53891"
+    ],
+    "quotes": [
+      "₹69,990"
+    ],
+    "sentence": "It costs ₹69,990."
+  },
+  {
+    "id": "e020",
+    "run": "gate_smartphone",
+    "product_id": "prd_redmi_note_15_se_5g_snapdragon_crimson_reserve_128gb",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_59529c0dd3021754cc40ba42"
+    ],
+    "quotes": [
+      "₹25,999"
+    ],
+    "sentence": "It costs ₹25,999."
+  },
+  {
+    "id": "e021",
+    "run": "gate_smartwatch",
+    "product_id": "prd_amazfit_active_2_square",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_ed1181f6bc988ec75983ebf5"
+    ],
+    "quotes": [
+      "Upto 10 Days battery life (260 mAh)"
+    ],
+    "sentence": "It has up to 10 days battery life."
+  },
+  {
+    "id": "e022",
+    "run": "gate_smartwatch",
+    "product_id": "prd_amazfit_active_2_square",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_8ad4edebb7094ac58976116e"
+    ],
+    "quotes": [
+      "₹13,999"
+    ],
+    "sentence": "It costs ₹13,999."
+  },
+  {
+    "id": "e023",
+    "run": "gate_laptop",
+    "product_id": "prd_acer_travel_lite_tl14_42m_14_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_3e0f3e3240f54c3eb0210f03"
+    ],
+    "quotes": [
+      "₹69,990"
+    ],
+    "sentence": "It costs ₹69,990."
+  },
+  {
+    "id": "e024",
+    "run": "gate_smartphone",
+    "product_id": "prd_iqoo_z11xa_5g_titan_black_128gb",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_e124d0ece98480ad2798ab00"
+    ],
+    "quotes": [
+      "₹26,441"
+    ],
+    "sentence": "It costs ₹26,441."
+  },
+  {
+    "id": "e025",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_combat",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_458c0200090037a0348f01c4"
+    ],
+    "quotes": [
+      "Upto 8 Days battery life"
+    ],
+    "sentence": "It has up to 8 days battery life."
+  },
+  {
+    "id": "e026",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_combat",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_b79ebcc4a38c7b8a1cd5ce17"
+    ],
+    "quotes": [
+      "₹12,999"
+    ],
+    "sentence": "It costs ₹12,999."
+  },
+  {
+    "id": "e027",
+    "run": "gate_laptop",
+    "product_id": "prd_asus_cx9406_googlebook_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_2d5d4d0b5d72ad0b6b8a30d4"
+    ],
+    "quotes": [
+      "₹34,999"
+    ],
+    "sentence": "It costs ₹34,999."
+  },
+  {
+    "id": "e028",
+    "run": "gate_smartphone",
+    "product_id": "prd_realme_p4_5g_steel_grey_256gb",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_55747e8eedde58ee37402b29"
+    ],
+    "quotes": [
+      "₹29,999"
+    ],
+    "sentence": "It costs ₹29,999."
+  },
+  {
+    "id": "e029",
+    "run": "gate_smartwatch",
+    "product_id": "prd_beatxp_vega",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_afbd4b7864dc53f9a219ff31"
+    ],
+    "quotes": [
+      "Upto 7 Day battery life (280 mAh)"
+    ],
+    "sentence": "It has up to 7 day battery life."
+  },
+  {
+    "id": "e030",
+    "run": "gate_smartwatch",
+    "product_id": "prd_beatxp_vega",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_9d8f49a6e64b452c8b75f1d1"
+    ],
+    "quotes": [
+      "₹11,999"
+    ],
+    "sentence": "It costs ₹11,999."
+  },
+  {
+    "id": "e031",
+    "run": "gate_laptop",
+    "product_id": "prd_asus_vivobook_15_x1504vap_bq1543ws_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_abb1c5108aaab7a5a5bc4da6"
+    ],
+    "quotes": [
+      "₹56,140"
+    ],
+    "sentence": "It costs ₹56,140."
+  },
+  {
+    "id": "e032",
+    "run": "gate_smartphone",
+    "product_id": "prd_motorola_edge_60_fusion",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_c31f11d38e2dbb77e4f6b1c1"
+    ],
+    "quotes": [
+      "₹20,900"
+    ],
+    "sentence": "It costs ₹20,900."
+  },
+  {
+    "id": "e033",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_rise",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_c0bf895a422f119e79debb20"
+    ],
+    "quotes": [
+      "Upto 7 Days battery life"
+    ],
+    "sentence": "It has up to 7 days battery life."
+  },
+  {
+    "id": "e034",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_rise",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_94c6f0529f3a9c1f25ea5a30"
+    ],
+    "quotes": [
+      "₹1,099"
+    ],
+    "sentence": "It costs ₹1,099."
+  },
+  {
+    "id": "e035",
+    "run": "gate_laptop",
+    "product_id": "prd_dell_inspiron_15_3530_oin353034011rinb1m_laptop",
+    "key": "memory_and_storage",
+    "claim_ids": [
+      "clm_85dd37f622042145943f47d2"
+    ],
+    "quotes": [
+      "8 GB DDR4 RAM, 512 GB SSD"
+    ],
+    "sentence": "It has 8 GB DDR4 RAM and a 512 GB SSD."
+  },
+  {
+    "id": "e036",
+    "run": "gate_laptop",
+    "product_id": "prd_dell_inspiron_15_3530_oin353034011rinb1m_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_086ffa7fd81215ee49042f4f"
+    ],
+    "quotes": [
+      "₹67,990"
+    ],
+    "sentence": "It costs ₹67,990."
+  },
+  {
+    "id": "e037",
+    "run": "gate_smartphone",
+    "product_id": "prd_samsung_galaxy_f70_5g",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_364ebc8878a8cdd3659dd082",
+      "clm_c5a5edd41a324410b0e248ea"
+    ],
+    "quotes": [
+      "Samsung Galaxy F70 5G\n\n₹17,999",
+      "₹17,999"
+    ],
+    "sentence": "It costs ₹17,999."
+  },
+  {
+    "id": "e038",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_rise_luxe",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_8823754a7cc56f11857e3997"
+    ],
+    "quotes": [
+      "Upto 7 Days battery life"
+    ],
+    "sentence": "It has up to 7 days battery life."
+  },
+  {
+    "id": "e039",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_rise_luxe",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_59a04340fc94399a7ea6e4bb"
+    ],
+    "quotes": [
+      "₹1,099"
+    ],
+    "sentence": "It costs ₹1,099."
+  },
+  {
+    "id": "e040",
+    "run": "gate_laptop",
+    "product_id": "prd_dell_inspiron_15_3530_oin353034011rins1m_laptop",
+    "key": "memory_and_storage",
+    "claim_ids": [
+      "clm_2f0a039b0231da8e93f59683"
+    ],
+    "quotes": [
+      "8 GB DDR4 RAM, 512 GB SSD"
+    ],
+    "sentence": "It has 8 GB DDR4 RAM and a 512 GB SSD."
+  },
+  {
+    "id": "e041",
+    "run": "gate_laptop",
+    "product_id": "prd_dell_inspiron_15_3530_oin353034011rins1m_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_11a440d654c89002906f9967"
+    ],
+    "quotes": [
+      "₹69,490"
+    ],
+    "sentence": "It costs ₹69,490."
+  },
+  {
+    "id": "e042",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_hunter",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_475e00abea8c1e2235b89af6"
+    ],
+    "quotes": [
+      "Upto 6 Days battery life"
+    ],
+    "sentence": "It has up to 6 days battery life."
+  },
+  {
+    "id": "e043",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_hunter",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_5a7b7cbe0e29635969e0a05c"
+    ],
+    "quotes": [
+      "₹1,399"
+    ],
+    "sentence": "It costs ₹1,399."
+  },
+  {
+    "id": "e044",
+    "run": "gate_laptop",
+    "product_id": "prd_hp_15_250r_g10_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_e72d2747550cfea8949ccfa0"
+    ],
+    "quotes": [
+      "₹48,600"
+    ],
+    "sentence": "It costs ₹48,600."
+  },
+  {
+    "id": "e045",
+    "run": "gate_smartphone",
+    "product_id": "prd_vivo_t5x_5g_cosmic_green_128gb",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_d6ffa6bb6cd658dc6b90ddcd"
+    ],
+    "quotes": [
+      "₹27,999"
+    ],
+    "sentence": "It costs ₹27,999."
+  },
+  {
+    "id": "e046",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_ninja_call_pro_plus",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_36a30c58244de612946f055f"
+    ],
+    "quotes": [
+      "Upto 6 Days battery life"
+    ],
+    "sentence": "It has up to 6 days battery life."
+  },
+  {
+    "id": "e047",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_ninja_call_pro_plus",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_89ade7205599bce6b639f3a4"
+    ],
+    "quotes": [
+      "₹1,299"
+    ],
+    "sentence": "It costs ₹1,299."
+  },
+  {
+    "id": "e048",
+    "run": "gate_laptop",
+    "product_id": "prd_hp_omnipad_12_12_m0005qu_convertible_laptop",
+    "key": "memory_and_storage",
+    "claim_ids": [
+      "clm_00f0d6c84725a4b4998f6535"
+    ],
+    "quotes": [
+      "Snapdragon SM6475Q/8 GB/128 GB UFC/Qualcomm Adreno GPU"
+    ],
+    "sentence": "It has a Snapdragon SM6475Q, 8 GB, and 128 GB storage."
+  },
+  {
+    "id": "e049",
+    "run": "gate_laptop",
+    "product_id": "prd_hp_omnipad_12_12_m0005qu_convertible_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_089805c41b368c61f3e70fe1"
+    ],
+    "quotes": [
+      "₹47,990.00"
+    ],
+    "sentence": "It costs ₹47,990.00."
+  },
+  {
+    "id": "e050",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_ninja_calling_pro",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_5f9ba1e2dc3df872bc0bf0db"
+    ],
+    "quotes": [
+      "Upto 5 Days battery life"
+    ],
+    "sentence": "It has up to 5 days of battery life."
+  },
+  {
+    "id": "e051",
+    "run": "gate_smartwatch",
+    "product_id": "prd_fire_boltt_ninja_calling_pro",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_ef6ce867f2a85d5ec939efba"
+    ],
+    "quotes": [
+      "₹1,399"
+    ],
+    "sentence": "It costs ₹1,399."
+  },
+  {
+    "id": "e052",
+    "run": "gate_laptop",
+    "product_id": "prd_jiobook_11_with_lifetime_office_android_4g_laptop",
+    "key": "memory_and_storage",
+    "claim_ids": [
+      "clm_e3299d9899942150d9f6b2af"
+    ],
+    "quotes": [
+      "4GB RAM/64 eMMC Storage"
+    ],
+    "sentence": "It has 4GB RAM and 64 eMMC storage."
+  },
+  {
+    "id": "e053",
+    "run": "gate_laptop",
+    "product_id": "prd_jiobook_11_with_lifetime_office_android_4g_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_7db7e07e54261c682eda577e"
+    ],
+    "quotes": [
+      "₹12,999.00"
+    ],
+    "sentence": "It costs ₹12,999.00."
+  },
+  {
+    "id": "e054",
+    "run": "gate_smartphone",
+    "product_id": "prd_samsung_galaxy_a17",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_f9d6f77ba50d7639306f7435"
+    ],
+    "quotes": [
+      "₹ 22,699"
+    ],
+    "sentence": "It costs ₹ 22,699."
+  },
+  {
+    "id": "e055",
+    "run": "gate_laptop",
+    "product_id": "prd_lenovo_ideapad_slim_1_82r400bgin_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_d50ace055db2ce0ea1872fc2"
+    ],
+    "quotes": [
+      "₹37,990"
+    ],
+    "sentence": "It costs ₹37,990."
+  },
+  {
+    "id": "e056",
+    "run": "gate_smartphone",
+    "product_id": "prd_realme_p4_power",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_6c2dd231a40ac1b4040290e1"
+    ],
+    "quotes": [
+      "recorded 16 to 18 hours of screen-on time, sometimes closer to 20"
+    ],
+    "sentence": "It recorded 16 to 18 hours of screen-on time, sometimes closer to 20."
+  },
+  {
+    "id": "e057",
+    "run": "gate_smartphone",
+    "product_id": "prd_realme_p4_power",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_c5125d285d0aa2ba76f43b3d",
+      "clm_f5bb58d92bdf1c853cd6a514"
+    ],
+    "quotes": [
+      "₹27,999",
+      "₹29,999"
+    ],
+    "sentence": "It is priced at ₹27,999 and ₹29,999."
+  },
+  {
+    "id": "e058",
+    "run": "gate_laptop",
+    "product_id": "prd_lenovo_ideapad_slim_3_14iah8_83eq0074in_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_cfc4eedecb95e9f8077e58d4"
+    ],
+    "quotes": [
+      "₹64,899"
+    ],
+    "sentence": "It costs ₹64,899."
+  },
+  {
+    "id": "e059",
+    "run": "gate_smartphone",
+    "product_id": "prd_nothing_phone_3a",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_3872a2b4fb361728791e632e"
+    ],
+    "quotes": [
+      "₹24,999"
+    ],
+    "sentence": "It costs ₹24,999."
+  },
+  {
+    "id": "e060",
+    "run": "gate_laptop",
+    "product_id": "prd_lenovo_ideapad_slim_3_15itl05_81x800n1in_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_913bbf7d6ff2a58fbcb447ad"
+    ],
+    "quotes": [
+      "₹37,890"
+    ],
+    "sentence": "It costs ₹37,890."
+  },
+  {
+    "id": "e061",
+    "run": "gate_smartphone",
+    "product_id": "prd_vivo_t4_5g",
+    "key": "battery_life",
+    "claim_ids": [
+      "clm_b2fc39aa18ac8d5350e03ac2"
+    ],
+    "quotes": [
+      "I got 10 to 12 hours of screen-on time."
+    ],
+    "sentence": "It gives 10 to 12 hours of screen-on time."
+  },
+  {
+    "id": "e062",
+    "run": "gate_smartphone",
+    "product_id": "prd_vivo_t4_5g",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_b0abaec0b222a932d5f19277"
+    ],
+    "quotes": [
+      "₹24,999"
+    ],
+    "sentence": "It costs ₹24,999."
+  },
+  {
+    "id": "e063",
+    "run": "gate_laptop",
+    "product_id": "prd_lenovo_ideapad_slim_3_82rk0085in_laptop",
+    "key": "price_inr",
+    "claim_ids": [
+      "clm_af00a033e09dd6243a4852ad"
+    ],
+    "quotes": [
+      "₹59,499"
+    ],
+    "sentence": "It costs ₹59,499."
+  }
+]

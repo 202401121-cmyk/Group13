@@ -36,6 +36,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from app.contracts import SEARCH_TIME_LIMIT_S, STAGE_TIME_LIMITS_S, StageName
 from app.explain.nli_settings import NliSettings
 
+from .citation.evidence_sheet_2 import OUT as EVIDENCE_2_OUT
 from .citation.run import CITATION_OUT
 from .enrich_coverage import OUT as ENRICH_OUT
 from .gate import GATE_OUT
@@ -55,6 +56,7 @@ RECORDS = (  # every floor's record
     GATE_OUT,
     MEMORY_OUT,
     CITATION_OUT,
+    EVIDENCE_2_OUT,
     ENRICH_OUT,
     METRICS_OUT,
 )
@@ -116,6 +118,16 @@ PLAN_TARGETS: dict[str, tuple[float, str]] = {
     "citation.test.caught_wrong": (
         0.8,
         "US-22: on 100 test pairs with deliberately wrong claims, it catches 80% (measured on the 60 held out)",
+    ),
+    "citation.evidence.kept_supported": (
+        0.8,
+        "D-91 (S5-4b DECIDED 7): NLI stays on by default only if it keeps 80% or more of the supported evidence "
+        "sentences",
+    ),
+    "citation.evidence.caught_unsupported": (
+        0.8,
+        "D-91 (S5-4b DECIDED 7): NLI stays on by default only if it catches 80% or more of the unsupported evidence "
+        "sentences",
     ),
     "us51.paraphrase_matches": (
         8,
@@ -259,6 +271,8 @@ WHY: dict[str, str] = {
     "(S5-3).",
     "citation.test.": "The citation check (US-22, ml/MODELS.md card 6) keeps catching invented statements without "
     "rejecting right ones, on the 60 hand-written pairs held out from tuning (S5-4).",
+    "citation.evidence.": "The citation check (US-22, D-91) keeps the supported evidence sentences of today's "
+    "explanations and catches the unsupported ones, on the second sheet labelled by two people (S5-4c).",
     "us51.paraphrase_matches": "Reworded requests keep giving the same top pick (US-51): the pairs that match now.",
     "us51.persona_top_picks": "Different priorities keep giving different top picks on the same values (US-51).",
     "interview.fixed.": "The fixed question order (US-05) keeps the accuracy it has now on simulated shoppers: "

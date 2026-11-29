@@ -30,6 +30,43 @@ measures:
     date: '2026-11-21'
     commit: 0b0b45c
     rule: No stage may hang (build rule 9).
+  citation.evidence.caught_unsupported:
+    kind: quality
+    direction: at_least
+    floor: 0.87
+    measured: 0.92
+    unit: rate
+    margin: 0.05 below the measured rate
+    measured_on: offline
+    source: backend/evals/results/citation-evidence-2.json; backend/evals/citation/evidence_sheet_2.csv (the agreed second
+      sheet), app.explain.check, app.explain.nli
+    date: '2026-11-29'
+    commit: 57d3af6
+    rule: The citation check (US-22, D-91) keeps the supported evidence sentences of today's explanations and catches the
+      unsupported ones, on the second sheet labelled by two people (S5-4c).
+    target:
+      value: 0.8
+      source: 'D-91 (S5-4b DECIDED 7): NLI stays on by default only if it catches 80% or more of the unsupported evidence
+        sentences'
+      note: met
+  citation.evidence.kept_supported:
+    kind: quality
+    direction: at_least
+    floor: 0.8167
+    measured: 0.8667
+    unit: rate
+    margin: 0.05 below the measured rate
+    measured_on: offline
+    source: backend/evals/results/citation-evidence-2.json; backend/evals/citation/evidence_sheet_2.csv (the agreed second
+      sheet), app.explain.check, app.explain.nli
+    date: '2026-11-29'
+    commit: 57d3af6
+    rule: The citation check (US-22, D-91) keeps the supported evidence sentences of today's explanations and catches the
+      unsupported ones, on the second sheet labelled by two people (S5-4c).
+    target:
+      value: 0.8
+      source: 'D-91 (S5-4b DECIDED 7): NLI stays on by default only if it keeps 80% or more of the supported evidence sentences'
+      note: met
   citation.test.caught_wrong:
     kind: quality
     direction: at_least

@@ -7,6 +7,7 @@ free backend's memory (P-10).
 | Part | Where | Plan | Settings in the repository | Owner |
 |---|---|---|---|---|
 | Backend (FastAPI) | Render web service | Free | [`render.yaml`](../render.yaml) | Pal |
+| Citation check (its model, S5-4c) | Render web service `shopsense-nli` | Free | [`render.yaml`](../render.yaml), [`nli_service/`](../nli_service/) | Pal |
 | Frontend (TanStack Start) | Vercel project | Hobby | `frontend/vercel.json`, `frontend/vite.config.ts` | Yashkumar |
 | Database | Supabase (the team's project) | Free | [database.md](database.md) | Om |
 
@@ -33,6 +34,23 @@ These shape how staging behaves. Check them again before the demo: free plans ch
 - [Rollbacks](https://render.com/docs/rollbacks): a rollback reuses an earlier deploy's build, start command and
   environment variables. **A rollback from the dashboard turns automatic deploys off** until they are switched on again
   in Settings.
+
+**Render, read again on 29 Nov 2026 for the citation service (S5-4c)** ([free](https://render.com/docs/free),
+[Blueprint spec](https://render.com/docs/blueprint-spec), [monorepos](https://render.com/docs/monorepo-support),
+[private network](https://render.com/docs/private-network); none of the pages shows a date of its own):
+- the `free` plan is still **0.1 CPU and 512 MB**;
+- a free web service still spins down after **15 minutes without inbound traffic** and takes **about one minute** to
+  start again;
+- the **750 free instance hours** are per workspace each month. The page counts them for the workspace, so the two
+  free services share them; a service that has spun down uses none. When they run out, Render **suspends every free
+  web service until the next month**;
+- a free web service can *send* private network requests but **can't receive them**, so the backend reaches
+  `shopsense-nli` at its public `https://…onrender.com` address;
+- a service on a native runtime (Python) can read files outside its root folder, but only changes inside it deploy
+  it again. That is why `nli_service/model.yaml` is a copy of the pin in `backend/config/nli.yaml`
+  (`nli_service/tests/test_pinned.py` fails when they differ): a change to the pin then redeploys both;
+- free services count against the workspace's monthly outbound bandwidth; the page doesn't give the amount. With no
+  payment method, running out suspends the free services for the rest of the month.
 
 **Vercel, Hobby plan**
 - [Hobby plan](https://vercel.com/docs/plans/hobby) (page updated 12 Nov 2026):
@@ -94,7 +112,7 @@ These shape how staging behaves. Check them again before the demo: free plans ch
 
 `render.yaml` sets the rest:
 - Python 3.11 (`PYTHON_VERSION`);
-- the citation check off (`NLI=off`, see below);
+- the citation check through its own service (`NLI=remote`, see below and "The citation service");
 - the start command, `uvicorn app.main:app --host 0.0.0.0 --port $PORT`;
 - the health check, `/api/health`;
 - automatic deploys of each commit on `main` whose CI checks pass (`checksPass`). Render deploys only when a commit
@@ -129,7 +147,9 @@ and the file name the same ones.
 | `MATCHER` | `model` (see below) | no |
 | `MEMORY` | `on`, the default: a signed-in shopper's preferences are remembered (US-06). `off` switches memory off, and the interview runs as before. | no |
 | `RESULT_CACHE` | `on`, the default: an exact repeat of a search (the same request, category and priorities, and a signed-in shopper's stored preferences) answers from `backend/.cache/results/` until its Reddit limit, without Reddit text (US-34). The disk is wiped at each spin-down, so the cache starts empty. `off` runs every search. | no |
-| `NLI` | Set by `render.yaml` (`off`, see below). Nothing to enter. `off`: an explanation's evidence sentences stay only when they quote their evidence word for word. The app's own default is `on` (S5-4b), which checks each one against the quotes it cites, with a model run on the server. | no |
+| `NLI` | Set by `render.yaml` (`remote`, see below). Nothing to enter. `remote`: each evidence sentence of an explanation is checked against the quotes it cites by `shopsense-nli`. Without `NLI_URL` and `NLI_SECRET`, or with the service down or slower than 2 s, a sentence stays only when it quotes its evidence word for word, as with `off`. | no |
+| `NLI_URL` | `shopsense-nli`'s address, such as `https://<nli-service>.onrender.com`, with no slash at the end (see "The citation service"). It must be `https`. Empty: the citation check is off, as before S5-4c. | no |
+| `NLI_SECRET` | The same long random value as `shopsense-nli`'s `NLI_SECRET` (see "The citation service"). At least 32 characters; shorter or empty switches the check off. | **yes** |
 | `EXTRACT_MAX_SOURCES` | `5` | no |
 | `SEARCH_RUN_WORKERS` | `1` | no |
 | `PYTHON_VERSION` | Set by `render.yaml` (`3.11.15`). Nothing to enter. | no |
@@ -145,16 +165,74 @@ and the file name the same ones.
     `stage match: TimeoutError; using its fallback`, the fallback still matches with fuzzy matching, and the results
     say a simpler fallback was used.
   - If Render's memory graph comes near 512 MB, or the timeouts show up often, set `MATCHER=fuzzy`.
-- **`NLI=off`, written in `render.yaml`.** The citation check's model doesn't fit 512 MB (P-10). S5-4 measured it on
-  21 Nov 2026, and S5-4b again: with the matcher and this model loaded, the process held 511 MB, and 550 MB after
-  checking (`backend/evals/results/citation.json`). The app's own default is on since S5-4b, so the value is in the
-  file, not typed in the dashboard: staging can never start the check by accident. On staging, an evidence sentence
-  stays only when it quotes its evidence word for word; code's sentences always appear (D-91). P-49 may move the model
-  to a service of its own: a process holding only the model peaked at 363.5 MB (`citation-memory.json`).
+- **`NLI=remote`, written in `render.yaml`.** The citation check's model doesn't fit 512 MB beside the app (P-10).
+  S5-4 measured it on 21 Nov 2026, and S5-4b again: with the matcher and this model loaded, the process held 511 MB,
+  and 550 MB after checking (`backend/evals/results/citation.json`). So staging never loads it: the value is in the
+  file, not typed in the dashboard, and the backend asks `shopsense-nli`, which runs the same pinned model at full
+  quality (D-93, P-49). With `NLI_URL` unset, staging behaves as before S5-4c: an evidence sentence stays only when
+  it quotes its evidence word for word; code's sentences always appear (D-91).
 - **`EXTRACT_MAX_SOURCES=5`.** A search reads at most 5 sources: shorter on 0.1 CPU, with fewer model calls.
 - **`SEARCH_RUN_WORKERS=1`.** One search at a time on 512 MB.
 - **`DATABASE_URL` is set** so saving can be proved. A search still finishes without it: the health check then says
   `"database": "off"` (unset) or `"down"` (unreachable), and nothing else changes.
+
+### The citation service (`shopsense-nli`, S5-4c)
+`render.yaml` describes a second free web service, `shopsense-nli` in Singapore, beside the backend. It runs
+`nli_service/`: the citation check's model and nothing else (D-93, P-49). It keeps no text and logs none (D-91).
+- **What it does:** `POST /check` takes at most 16 pairs (a cited public quote and an evidence sentence, each at most
+  2,000 characters) and gives the model's three probabilities for each. `GET /health` answers at once and says
+  whether the model is ready, with the process's memory.
+- **Who may call it:** only a request with the header `X-NLI-Secret` equal to its `NLI_SECRET` (compared in constant
+  time); any other gets 401. It is on the public internet, because a free service can't receive private traffic.
+- **The model** is downloaded once in the build (`python model.py`), from Hugging Face at the pinned revision, with
+  both sha256 checked, so a cold start doesn't fetch 145 MB again.
+- **Waking it:** each search sends one `GET /health` as it starts, without waiting for it. A search takes far longer
+  than the service's minute to start, so the service is awake by the time explanations are checked. A check that
+  finds it still asleep, down, or slower than 2 s falls back for that search, with one log line.
+
+**Create it (Pal):**
+1. Make a secret on your laptop, and keep it only in the two dashboards:
+   `python -c "import secrets; print(secrets.token_hex(32))"`. Never paste it into a file, an issue or a chat.
+2. In the Render dashboard, open the Blueprint and choose **Sync** (or create it from `main`, as above). Render shows
+   `shopsense-nli` as a new service and asks for its `NLI_SECRET`: paste the secret.
+3. When its first deploy is live, copy its address (`https://<nli-service>.onrender.com`).
+4. On `shopsense-backend-staging`, set `NLI_URL` to that address and `NLI_SECRET` to the same secret, then **Save,
+   rebuild, and deploy**.
+5. Check it:
+   ```bash
+   curl -s https://<nli-service>.onrender.com/health
+   # {"status":"ok","model":"ready","peak_mb":…,"now_mb":…}   ("loading" for a minute after a start)
+   curl -s -o /dev/null -w "%{http_code}\n" -X POST https://<nli-service>.onrender.com/check \
+     -H "content-type: application/json" -d '{"pairs":[{"premise":"a","hypothesis":"b"}]}'
+   # 401: without the secret, nothing is checked
+   ```
+   Then run one search on staging: its explanations' evidence sentences say they were checked, and Render's backend
+   log has no `explain: the citation check fell back` line.
+6. **Hours:** both services draw on the workspace's 750 free hours. Suspend both when nobody is checking staging.
+
+<!-- render-nli-variables -->
+| Variable | Value | Secret? |
+|---|---|---|
+| `NLI_SECRET` | The secret from step 1, the same as the backend's `NLI_SECRET`. Empty or shorter than 32 characters: every `/check` is refused, and the backend falls back. | **yes** |
+| `PYTHON_VERSION` | Set by `render.yaml` (`3.11.15`). Nothing to enter. | no |
+<!-- render-nli-variables -->
+
+**Measured on 29 Nov 2026** (`backend/evals/results/citation-service.json`, `python -m evals.citation.service` on a
+laptop):
+- **Memory:** the service peaked at **420.2 MB** on the batches the backend sends (five of 16 pairs, the longest
+  the recorded runs give, and one search), and 410.4 MB once loaded: under the 450 MB line, inside 512 MB. The worst
+  it accepts, 16 pairs of 2,000 characters a side, peaked at **440.3 to 442.7 MB** in four fresh starts in a row
+  (and 440.7 to 443.4 MB in four earlier ones). At 64 pairs one run in four reached 452 MB, so a call carries at most
+  16 pairs and the backend sends batches of 16. To stay there the service runs the model on one thread and scores the
+  pairs in groups of at most 512 tokens (`nli_service/model.py`).
+- **Time:** a 16-pair batch took 0.94 to 0.97 s on one laptop core, with the same probabilities as the model in the
+  backend's own process; the worst 16 pairs took 25 to 32 s. A real search's batches are small: one per product, 1 to 3 pairs in the recorded runs. The
+  largest took 0.14 s on one core, so roughly 1.4 s at Render's tenth of a CPU: inside the 2 s each call may take,
+  but not by much.
+- **One search through the service** (a recorded run replayed, with the real explain stage): explain finished OK,
+  the service checked the top product's evidence sentences, and it kept the same sentences as the model in process.
+- **If staging's log shows** `explain: the citation check fell back … took longer than 2 s` on most searches, the free
+  host is too slow for the check: tell Rushiraj (P-49).
 
 ### Deploy
 - **After creation,** each commit on `main` that changes `backend/` deploys by itself once its CI checks pass.

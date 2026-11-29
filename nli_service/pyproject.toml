@@ -1,0 +1,35 @@
+# Tool settings for the citation check's service (nli_service/). It is not a package: Render runs it from this folder
+# with `uvicorn service:app` (render.yaml), and its tests run from here (pytest).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["service.py", "model.py", "memory.py"]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime", "onnxruntime.*", "yaml"]  # no type hints shipped (PyYAML: no stubs installed)
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*"]
+branch = true
+
+[tool.coverage.report]
+# 100% on Windows. On Linux (CI) memory.py's Windows counters can't run, so the gate leaves room for them.
+fail_under = 90
+show_missing = true

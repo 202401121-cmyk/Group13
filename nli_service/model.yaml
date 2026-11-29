@@ -1,0 +1,37 @@
+# The model this service runs: the citation check's, pinned exactly as backend/config/nli.yaml pins it (US-22, D-93).
+# A copy, because Render builds this service from nli_service/ alone; tests/test_pinned.py fails when the two differ.
+# Labels, from the model's config.json: 0 contradiction, 1 entailment, 2 neutral. Weights are never in git: the first
+# start downloads the two files at this revision into NLI_CACHE_DIR; a file whose sha256 is not the one here is never
+# used, and neither is a model whose entailment on the reference pairs differs from the full model's by more than
+# reference_tolerance.
+repo: "cross-encoder/nli-deberta-v3-xsmall"
+revision: "a150876415327c80daeff35ca6f68f5ed8cf5c24"
+model_file: "onnx/model_O4.onnx"
+model_sha256: "7f3e118f33944fe2a2bfa50ae889098f12914e4fd5194ab13dbaf82a5bee02c5"
+tokenizer_file: "tokenizer.json"
+tokenizer_sha256: "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964"
+labels: 3
+entailment_index: 1
+max_length: 512
+reference_tolerance: 0.02
+reference:  # backend/config/nli.yaml's, written there by python -m evals.citation.model_check --write-config
+- premise: Swipe and select the best laptop under Rs.
+  hypothesis: You can swipe through and pick the best laptop below a given price in rupees.
+  entailment: 0.983272
+- premise: 6.7 inches (17.02 cm) | Super AMOLED
+  hypothesis: Its 6.7-inch screen uses an IPS LCD panel.
+  entailment: 0.000455
+- premise: Snapdragon SM6475Q/8 GB/128 GB UFC/Qualcomm Adreno GPU
+  hypothesis: Its Snapdragon SM6475Q comes with 8 GB of RAM, 256 GB of UFC storage and a Qualcomm Adreno GPU.
+  entailment: 0.177607
+- premise: Upto 14 Days battery life (475 mAh)
+  hypothesis: With a 475 mAh battery, it can last up to 14 days.
+  entailment: 0.995565
+- premise: Price list of latest AGARO Air Fryer in India October 2026.
+  hypothesis: The page lists October 2026 prices for the latest AGARO air fryers in India.
+  entailment: 0.966327
+- premise: quad-curved pOLED display; the fabric-inspired finish and Gorilla Glass 7i gave it the best in-hand feel of
+    the group.
+  hypothesis: It has a quad-curved pOLED display, and its fabric-inspired finish and Gorilla Glass 7i gave it the best
+    in-hand feel of the group.
+  entailment: 0.993651

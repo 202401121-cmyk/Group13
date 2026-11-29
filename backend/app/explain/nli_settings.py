@@ -1,10 +1,14 @@
-"""The citation check's settings (US-22, S5-4): config/nli.yaml, and NLI=on|off in the environment.
+"""The citation check's settings (US-22, S5-4): config/nli.yaml, and NLI=on|off|remote in the environment.
 
 The model is on unless NLI=off (S5-4b DECIDED 7: on 20 labelled evidence sentences it kept 15 of 16 supported and
-caught 4 of 4 unsupported). A host without the memory for it sets NLI=off, as staging does (render.yaml, P-10). Off,
-it never loads, and an evidence sentence stays only when it quotes a cited quote word for word, as when the model is
-missing, failing or out of time (S5-4b DECIDED 5). A file that can't be read gives settings with no revision, so the
-model is never loaded and that rule is used, with one log line (build rule 9).
+caught 4 of 4 unsupported). Off, it never loads, and an evidence sentence stays only when it quotes a cited quote word
+for word, as when the model is missing, failing or out of time (S5-4b DECIDED 5). A file that can't be read gives
+settings with no revision, so the model is never loaded and that rule is used, with one log line (build rule 9).
+
+NLI=remote (S5-4c, D-93, P-49): a host without the memory for the model, as staging (P-10), asks the citation service
+(nli_service/) at NLI_URL instead, with NLI_SECRET. Without a usable NLI_URL and NLI_SECRET, remote is off, with one
+log line: an https address (http only to this machine) and a secret of at least MIN_SECRET characters. The secret is
+never logged or printed.
 """
 
 from __future__ import annotations
@@ -14,16 +18,22 @@ import os
 import re
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit
 
 import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
 from dotenv import load_dotenv
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
 log = logging.getLogger(__name__)
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "nli.yaml"
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+_THIS_MACHINE = {"localhost", "127.0.0.1", "::1"}
+MIN_SECRET = 32  # the service refuses a shorter one too (nli_service/service.py)
+
+NliMode = Literal["on", "off", "remote"]
 
 
 class ReferencePair(BaseModel):
@@ -57,7 +67,14 @@ class NliSettings(BaseModel):
     quoted_words: int = Field(default=6, ge=2)  # the fallback keeps a sentence holding this many quote words in a row
     reference: tuple[ReferencePair, ...] = ()  # checked on each machine before the model is used
     reference_tolerance: float = Field(default=0.02, gt=0.0, le=1.0)
-    enabled: bool = True  # on unless NLI=off (S5-4b DECIDED 7)
+    enabled: bool = True  # on unless NLI=off (S5-4b DECIDED 7), or NLI=remote without a usable service
+    remote_url: str = ""  # NLI=remote: the citation service's address (NLI_URL); "" keeps the model in this process
+    remote_secret: SecretStr = SecretStr("")  # NLI_SECRET: sent to the service only, never logged or printed
+
+    @property
+    def remote(self) -> bool:
+        """The check asks the citation service, not a model in this process."""
+        return bool(self.remote_url)
 
     @property
     def pinned(self) -> bool:
@@ -73,16 +90,41 @@ class NliSettings(BaseModel):
         )
 
 
-def nli_switch(env: Mapping[str, str]) -> bool:
-    """NLI: "off" switches the check off; unset or "on" keeps it on (S5-4b DECIDED 7). Anything else keeps it on, with
-    a log line."""
+def nli_mode(env: Mapping[str, str]) -> NliMode:
+    """NLI: "off" switches the check off; "remote" asks the citation service; unset or "on" keeps the model in this
+    process (S5-4b DECIDED 7). Anything else keeps it on, with a log line."""
     raw = env.get("NLI", "").strip().lower()
     if raw in ("", "on"):
-        return True
-    if raw == "off":
-        return False
-    log.warning("explain: NLI=%r is not on or off; the citation check stays on", raw[:20])
-    return True
+        return "on"
+    if raw in ("off", "remote"):
+        return "off" if raw == "off" else "remote"
+    log.warning("explain: NLI=%r is not on, off or remote; the citation check stays on", raw[:20])
+    return "on"
+
+
+def nli_switch(env: Mapping[str, str]) -> bool:
+    """Whether NLI asks for the check at all: anything but "off"."""
+    return nli_mode(env) != "off"
+
+
+def remote_target(env: Mapping[str, str]) -> tuple[str, str]:
+    """NLI_URL (no trailing slash) and NLI_SECRET for NLI=remote, or ("", "") with one log line when either is missing
+    or unsafe: then the check is off, as with NLI=off."""
+    url = env.get("NLI_URL", "").strip().rstrip("/")
+    secret = env.get("NLI_SECRET", "").strip()
+    if not url:
+        log.info("explain: NLI=remote but NLI_URL is not set; the citation check is off")
+        return "", ""
+    parts = urlsplit(url)
+    if not parts.hostname or not (
+        parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in _THIS_MACHINE)
+    ):
+        log.warning("explain: NLI_URL is not an https address; the citation check is off")
+        return "", ""
+    if len(secret) < MIN_SECRET:
+        log.warning("explain: NLI_SECRET is unset or shorter than %d characters; the citation check is off", MIN_SECRET)
+        return "", ""
+    return url, secret
 
 
 def load_nli_settings(path: Path | str | None = None, env: Mapping[str, str] | None = None) -> NliSettings:
@@ -90,13 +132,15 @@ def load_nli_settings(path: Path | str | None = None, env: Mapping[str, str] | N
     if env is None:
         load_dotenv()
         env = os.environ
-    enabled = nli_switch(env)
+    mode = nli_mode(env)
+    url, secret = remote_target(env) if mode == "remote" else ("", "")
+    enabled = mode == "on" or bool(url)
     where = Path(path) if path is not None else DEFAULT_CONFIG_PATH
     try:
         values = yaml.safe_load(where.read_text(encoding="utf-8"))
         if not isinstance(values, dict):
             raise ValueError("not a mapping")
-        return NliSettings.model_validate({**values, "enabled": enabled})
+        return NliSettings.model_validate({**values, "enabled": enabled, "remote_url": url, "remote_secret": secret})
     except (OSError, ValueError, yaml.YAMLError, ValidationError) as exc:
         log.warning(
             "explain: %s could not be read (%s); the citation check is not used", where.name, type(exc).__name__

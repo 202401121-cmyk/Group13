@@ -368,16 +368,30 @@ class NliHolder:
             log.info("explain: the citation check's model is not available: %s", reason)
 
 
-_holders: dict[tuple[str, str, str, str, str], NliHolder] = {}
+_holders: dict[tuple[str, ...], NliHolder] = {}
 _holders_lock = threading.Lock()
 
 
 def shared_nli(settings: NliSettings) -> NliHolder:
-    """The process's one holder for this model: every search shares it, so the model loads once."""
-    key = (settings.repo, settings.revision, settings.model_file, settings.model_sha256, settings.tokenizer_sha256)
+    """The process's one holder for this model: every search shares it, so the model loads once. With NLI=remote, the
+    citation service's holder instead (nli_remote.py), one per address and secret."""
+    secret = hashlib.sha256(settings.remote_secret.get_secret_value().encode("utf-8")).hexdigest()
+    key: tuple[str, ...] = (
+        settings.repo,
+        settings.revision,
+        settings.model_file,
+        settings.model_sha256,
+        settings.tokenizer_sha256,
+    )
+    key += (settings.remote_url, secret) if settings.remote else ()
     with _holders_lock:
         if key not in _holders:
-            _holders[key] = NliHolder(settings)
+            if settings.remote:
+                from .nli_remote import RemoteHolder  # here: nli_remote imports this module
+
+                _holders[key] = RemoteHolder(settings)
+            else:
+                _holders[key] = NliHolder(settings)
         return _holders[key]
 
 

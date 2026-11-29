@@ -1,8 +1,10 @@
-"""DEP-1 (S3-17, P-08): the Render Blueprint that runs the backend on staging, checked against the app and the runbook.
+"""DEP-1 (S3-17, P-08): the Render Blueprint that runs the backend on staging, checked against the app and the runbook;
+and the citation check's own service beside it (S5-4c, D-93, P-49).
 
 render.yaml sits at the repository root, where Render looks for it. Staging's secrets live only in Render's dashboard:
 the file names each variable and holds no value but two settings that are no secret: the Python version, a build
-setting, and NLI=off, so staging can never start the citation check, whose model doesn't fit its memory (P-10).
+setting, and NLI=remote, so staging never loads the citation check's model, which doesn't fit its memory beside the
+app (P-10), and asks shopsense-nli instead; with NLI_URL unset, the check is off, as before.
 """
 
 from __future__ import annotations
@@ -15,19 +17,30 @@ from typing import Any
 import pytest
 import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
 
+from app.explain.nli_settings import load_nli_settings
 from app.main import create_app
 
 REPO = Path(__file__).resolve().parents[3]
 BLUEPRINT = REPO / "render.yaml"
 RUNBOOK = REPO / "docs" / "deploy.md"
 BACKEND = REPO / "backend"
+NLI_SERVICE = REPO / "nli_service"
+
+
+def _web(name: str) -> dict[str, Any]:
+    blueprint = yaml.safe_load(BLUEPRINT.read_text(encoding="utf-8"))
+    (web,) = [s for s in blueprint["services"] if s["type"] == "web" and s["name"] == name]
+    return dict(web)
 
 
 @pytest.fixture(scope="module")
 def service() -> dict[str, Any]:
-    blueprint = yaml.safe_load(BLUEPRINT.read_text(encoding="utf-8"))
-    (web,) = [s for s in blueprint["services"] if s["type"] == "web"]
-    return dict(web)
+    return _web("shopsense-backend-staging")
+
+
+@pytest.fixture(scope="module")
+def nli() -> dict[str, Any]:
+    return _web("shopsense-nli")
 
 
 def _variables(service: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -74,11 +87,44 @@ def test_no_value_is_written_for_any_variable_but_the_two_settings(service: dict
         assert "value" not in entry and "generateValue" not in entry and "fromService" not in entry, key
 
 
-def test_staging_runs_with_the_citation_check_off(service: dict[str, Any]) -> None:
-    """The app's default is on (S5-4b), but the model doesn't fit the free plan's 512 MB (P-10)."""
-    nli = _variables(service)["NLI"]
-    assert nli["value"] == "off"
-    assert "sync" not in nli  # a value Render applies, never one to type into the dashboard
+def test_staging_asks_the_citation_service_and_never_loads_the_model(service: dict[str, Any]) -> None:
+    """The app's default is on (S5-4b), but the model doesn't fit the free plan's 512 MB beside the app (P-10)."""
+    variables = _variables(service)
+    assert variables["NLI"]["value"] == "remote"
+    assert "sync" not in variables["NLI"]  # a value Render applies, never one to type into the dashboard
+    assert variables["NLI_URL"] == {"key": "NLI_URL", "sync": False}
+    assert variables["NLI_SECRET"] == {"key": "NLI_SECRET", "sync": False}
+
+
+def test_with_nli_url_unset_staging_behaves_as_before_with_the_check_off(service: dict[str, Any]) -> None:
+    committed = {key: str(entry["value"]) for key, entry in _variables(service).items() if "value" in entry}
+    assert not load_nli_settings(env=committed).enabled  # NLI=remote, no NLI_URL: off, as NLI=off was
+
+
+def test_the_citation_service_is_a_second_free_host_beside_the_backend(
+    service: dict[str, Any], nli: dict[str, Any]
+) -> None:
+    assert (nli["runtime"], nli["plan"], nli["rootDir"]) == ("python", "free", "nli_service")
+    assert nli["region"] == service["region"]
+    assert nli["healthCheckPath"] == "/health"
+    assert nli["autoDeployTrigger"] == "checksPass"
+    assert nli["buildCommand"] == "pip install -r requirements.txt && python model.py"  # the model, into the build
+    assert (NLI_SERVICE / "requirements.txt").is_file()
+    words = shlex.split(nli["startCommand"])
+    assert words[:2] == ["uvicorn", "service:app"] and (NLI_SERVICE / "service.py").is_file()
+    assert words[words.index("--host") + 1] == "0.0.0.0" and words[words.index("--port") + 1] == "$PORT"
+    assert "--workers" not in words  # one process: one model in 512 MB
+
+
+def test_the_citation_service_holds_no_value_but_the_python_version(
+    nli: dict[str, Any], service: dict[str, Any]
+) -> None:
+    variables = _variables(nli)
+    assert set(variables) == {"PYTHON_VERSION", "NLI_SECRET"}
+    assert variables["NLI_SECRET"] == {"key": "NLI_SECRET", "sync": False}  # never generated or written here
+    assert variables["PYTHON_VERSION"]["value"] == _variables(service)["PYTHON_VERSION"]["value"]
+    service_code = (NLI_SERVICE / "service.py").read_text(encoding="utf-8")
+    assert '"NLI_SECRET"' in service_code and '"/health"' in service_code
 
 
 def test_every_variable_is_one_the_backend_reads(service: dict[str, Any]) -> None:
@@ -104,6 +150,14 @@ def test_the_runbook_lists_exactly_the_blueprints_variables(service: dict[str, A
     assert len(section) == 3, "docs/deploy.md must mark its Render variable table with <!-- render-variables -->"
     listed = set(re.findall(r"^\| `([A-Z][A-Z0-9_]+)`", section[1], flags=re.MULTILINE))
     assert listed == set(_variables(service))
+
+
+def test_the_runbook_lists_exactly_the_citation_services_variables(nli: dict[str, Any]) -> None:
+    text = RUNBOOK.read_text(encoding="utf-8")
+    section = text.split("<!-- render-nli-variables -->", 2)
+    assert len(section) == 3, "docs/deploy.md must mark the citation service's table with <!-- render-nli-variables -->"
+    listed = set(re.findall(r"^\| `([A-Z][A-Z0-9_]+)`", section[1], flags=re.MULTILINE))
+    assert listed == set(_variables(nli))
 
 
 def test_the_blueprint_lists_every_key_the_app_reads(service: dict[str, Any]) -> None:
