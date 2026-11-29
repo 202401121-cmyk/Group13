@@ -7,7 +7,8 @@ another product until shown otherwise, and a refusal only costs a store search l
 A title carries far more than the name ("16GB RAM 512GB SSD Windows 11 Home"), so the name must appear in it whole:
 
 - the brand, then the model's words and numbers, together and in order: "ASUS Zenbook 14 OLED ..." names the Zenbook
-  14, "Asus Zenbook S 14" and "HP Victus 15" (for an "HP 15") don't. Only filler such as "Laptop" is skipped. The
+  14, "Asus Zenbook S 14" and "HP Victus 15" (for an "HP 15") don't. Only filler such as "Laptop" is skipped: the
+  words config/stores.yaml lists as generic_name_words (US-35), so a new category's own word is added there. The
   brand is the name's own first word when it is one ("Redmi Note 13"), else the product's brand ("Apple" before
   "iPhone 15"). A product with no brand is priced only if its name has a model code;
 - each of the product's model codes agrees with one of the title's, wherever it is: WH-1000XM5 and WF-1000XM5 never
@@ -25,14 +26,24 @@ same values. A title for another configuration is still an offer for the model, 
 from __future__ import annotations
 
 import itertools
+import logging
+from functools import cache
+from pathlib import Path
 from urllib.parse import quote_plus
+
+import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.contracts import Product, Variant
 from app.entities.clustering import _codes_agree as codes_agree  # the match stage's own model-code rule
 from app.entities.normalise import EDITION_WORDS, load_vocabulary, parse_name, plain_name
 
+log = logging.getLogger(__name__)
+
 STORE_SEARCH = "https://www.google.com/search?tbm=shop&q="
-FILLER = frozenset({"laptop", "notebook", "smartphone", "phone", "mobile", "tablet", "pc", "computer"})
+STORES_PATH = Path(__file__).resolve().parents[2] / "config" / "stores.yaml"
+# What config/stores.yaml's generic_name_words held when it moved there (US-35): used only if it can't be read.
+DEFAULT_FILLER = frozenset({"laptop", "notebook", "smartphone", "phone", "mobile", "tablet", "pc", "computer"})
 SECOND_HAND = frozenset({"renewed", "refurbished", "refurb", "used", "preowned", "secondhand"})
 SECOND_HAND_PAIRS = frozenset({("pre", "owned"), ("open", "box"), ("second", "hand")})
 ACCESSORIES = frozenset({"case", "cover", "charger", "adapter", "protector", "sleeve", "skin", "pouch", "tempered"})
@@ -54,8 +65,34 @@ def store_search_url(product: Product) -> str:
     return STORE_SEARCH + quote_plus(query_for(product))
 
 
+class _NameWords(BaseModel):
+    """The one key of config/stores.yaml this module reads; the store list is links.py's."""
+
+    model_config = ConfigDict(extra="ignore", frozen=True)
+
+    generic_name_words: list[str] = Field(min_length=1)
+
+
+@cache
+def _filler_at(path: Path) -> frozenset[str]:
+    try:
+        words = _NameWords.model_validate(yaml.safe_load(path.read_text(encoding="utf-8"))).generic_name_words
+    except (OSError, yaml.YAMLError, ValidationError, TypeError) as exc:
+        log.warning(
+            "commerce: generic_name_words could not be read (%s); the built-in list is used", type(exc).__name__
+        )
+        return DEFAULT_FILLER
+    return frozenset(word for text in words for word in plain_name(text).split())
+
+
+def filler_words() -> frozenset[str]:
+    """Words a store listing's title and a product's name may carry that only say what kind of product it is."""
+    return _filler_at(STORES_PATH)
+
+
 def _tokens(text: str) -> list[str]:
-    return [t for t in plain_name(text).split() if t not in FILLER]
+    filler = filler_words()
+    return [t for t in plain_name(text).split() if t not in filler]
 
 
 def _is_year(token: str) -> bool:

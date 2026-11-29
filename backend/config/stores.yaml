@@ -22,3 +22,9 @@ stores:
   - name: Vijay Sales
     domain: vijaysales.com
     product_path: "/p/"
+
+# Words a listing's title or a product's name may carry that only say what kind of product it is (US-35). Matching
+# skips them, so "HP Victus 15 Gaming Laptop" still names the "HP Victus 15" (app/commerce/matching.py). They are
+# skipped in every category, so list only a word no model's own name needs. A new category's word is added here, never
+# in the code. If this list can't be read, the same eight words built into the code are used.
+generic_name_words: [laptop, notebook, smartphone, phone, mobile, tablet, pc, computer]

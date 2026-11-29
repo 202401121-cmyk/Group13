@@ -57,7 +57,7 @@ from .queries import (
     reddit_query,
     youtube_query,
 )
-from .readers import FirecrawlClient, JinaReader, SearchWithBackup
+from .readers import FirecrawlClient, JinaReader, web_search_chain
 from .reddit.base import FailureReason, RedditSource
 from .reddit.factory import build_reddit_source
 from .reddit.quality import ThreadScore
@@ -243,7 +243,10 @@ class LiveResearchStage:
                 key = os.environ.get("SERPER_API_KEY", "").strip() or None
                 limiter = shared_limiter(settings.serper_interval_s)
                 serper = SerperSource(client, key, cache=cache, limiter=limiter, retry=retry)
-                wiring.serper = SearchWithBackup(serper, firecrawl) if firecrawl is not None else serper
+                # research.yaml's `web_search` gives the order (US-35, D-62): Serper, then Firecrawl's search.
+                wiring.serper = web_search_chain(settings.web_search, {"serper": serper, "firecrawl": firecrawl})
+                if wiring.serper is None:
+                    wiring.serper_problem = "blocked"  # it names Firecrawl alone, and FIRECRAWL_API_KEY is not set
             if self.pages is None:
                 readers = PageReaders(jina=JinaReader(client, jina_key, retry=retry), firecrawl=firecrawl)
                 wiring.pages = ReviewPages(client, settings, cache=cache, readers=readers, retry=retry)

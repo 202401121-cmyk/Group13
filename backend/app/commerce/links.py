@@ -25,7 +25,7 @@ import re
 from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 from urllib.parse import unquote
 
 import httpx
@@ -80,6 +80,8 @@ class _StoreFile(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     stores: list[Store] = Field(default_factory=list)
+    # matching.py reads and checks these (US-35); taken as anything here, so a slip in them never loses the store list
+    generic_name_words: Any = None
 
 
 @cache
