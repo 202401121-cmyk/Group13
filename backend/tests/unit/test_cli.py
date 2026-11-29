@@ -25,7 +25,10 @@ def test_cli_prints_a_ranked_list_with_sources(
     assert main(["best laptop for coding under 70k"]) == 0
     out = capsys.readouterr().out
     assert "Nova Book 14" in out
-    assert "Vela Pro 14: We couldn't find its price" in out  # the can't-tell product and its reason
+    # Held only by an unknown price, it is ranked below every checked product with its reason (D-103)
+    tier = out.index("Couldn't check every must-have (ranked below the rest):")
+    assert out.index("3. Orion Play 15") < tier < out.index("4. Vela Pro 14: score 70.0")
+    assert "chance of being first 0%. We couldn't find its price" in out
     assert "1. Nova Book 14: score " in out
     assert "source: https://" in out
     assert "Filtered out:" in out and "Aurora Air 13: ₹84,990 is above your ₹70,000 budget" in out
@@ -34,12 +37,16 @@ def test_cli_prints_a_ranked_list_with_sources(
     assert "timed out" not in out  # no search ran, so nothing can have failed
 
 
-def test_cli_with_the_stub_research_finds_no_price_so_cant_tell(capsys: pytest.CaptureFixture[str]) -> None:
-    """The stubs' example claims carry no price, so with a budget the real decide can't tell for any product."""
+def test_cli_with_the_stub_research_finds_no_price_so_ranks_only_the_tier(capsys: pytest.CaptureFixture[str]) -> None:
+    """The stubs' example claims carry no price, so with a budget no product is checked: each is ranked in the unchecked
+    tier with its reason, none is the best match, and the note says why (D-103)."""
     assert main(["best laptop for coding under 70k"]) == 0
     out = capsys.readouterr().out
     assert "No product passed your rules." in out
-    assert "Can't tell:" in out and "Nova Book 14: We couldn't find its price" in out
+    assert "Couldn't check every must-have (ranked below the rest):" in out
+    assert "  1. Nova Book 14: score " in out and ". We couldn't find its price" in out
+    assert "Can't tell:" not in out
+    assert "so none is called the best match" in out
     assert "Hint: Removing your ₹70,000 budget would let " in out
 
 

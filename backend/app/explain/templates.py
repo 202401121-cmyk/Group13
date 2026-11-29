@@ -21,6 +21,12 @@ NAMES_PER_SENTENCE = 5  # so a sentence of long criterion names stays under the 
 PRIORITY = "one of your priorities"
 # D-91: a top product whose only evidence is Reddit or video comments, which are never sent to a provider.
 COMMUNITY_ONLY = "Community posts discuss this; see the sources."
+# US-31, D-103: a product in the unchecked tier says what decide couldn't check, in "can't tell"'s words; it never calls
+# a budget or rule met. One sentence, so a paragraph stays within its 8 (the community line gives way if it must).
+UNCHECKED_LEAD = "We couldn't check it against all your must-haves:"
+MORE = "; and more."
+MAX_SENTENCE = 400  # ExplanationSentence.text's own limit
+MAX_SENTENCES = 8  # Explanation.sentences' own limit
 
 
 def template(facts: ProductFacts, priorities: Collection[str] = (), *, community_only: bool = False) -> Explanation:
@@ -37,7 +43,9 @@ def template(facts: ProductFacts, priorities: Collection[str] = (), *, community
         texts.append(TOO_CLOSE)
     texts += [strength_sentence(fact, fact.key in priorities) for fact in facts.top]
     texts += unverified_sentences([facts.labels[k] for k in facts.unverified])
-    if community_only:
+    if facts.unchecked:
+        texts.append(unchecked_sentence(facts.unchecked))
+    if community_only and len(texts) < MAX_SENTENCES:
         texts.append(COMMUNITY_ONLY)
     return Explanation(
         product_id=facts.product_id,
@@ -46,6 +54,20 @@ def template(facts: ProductFacts, priorities: Collection[str] = (), *, community
         unverified=list(facts.unverified),
         method="template",
     )
+
+
+def unchecked_sentence(reasons: Sequence[str]) -> str:
+    """'We couldn't check it against all your must-haves: we couldn't find its price.' Every reason, in order, while
+    they fit the sentence's limit; the rest as 'and more'."""
+    said: list[str] = []
+    for reason in reasons:
+        words = reason.rstrip(".")
+        words = words[:1].lower() + words[1:]
+        whole = f"{UNCHECKED_LEAD} {'; '.join([*said, words])}."
+        if len(whole) > MAX_SENTENCE - len(MORE):
+            return f"{UNCHECKED_LEAD} {'; '.join(said)}{MORE}" if said else f"{UNCHECKED_LEAD}{MORE[1:]}"
+        said.append(words)
+    return f"{UNCHECKED_LEAD} {'; '.join(said)}."
 
 
 def trade_off_text(trade: TradeOff | None) -> str | None:

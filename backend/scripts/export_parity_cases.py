@@ -9,6 +9,11 @@ shopper's own rubric: its shown products and their contributions are what the br
 carries them. Then three times with seeded random weights (0 to 10 in the slider's half steps): the real decide code's
 plain weighted ranking (no simulations, as the browser has none) gives the order, each score and each coverage the
 browser must match (the same order; scores within 1e-6). Offline and deterministic: the same code gives the same file.
+
+The unchecked tier (US-31, D-103): decide ranks a product held only by a rule it couldn't check in a tier below every
+checked product, each tier scored on its own. So the score cases hold the checked products, as the browser re-ranks
+them today, and `tier_cases` hold each input's tier alone in the same shape, for the browser to re-rank as decide does
+(S6-2). To the filter a tier product is still "can't tell", with the same reasons, so the filter cases say so.
 Run it with CI's Python, 3.11: from 3.12 sum() adds floats more exactly, so a last digit could differ.
 """
 
@@ -22,12 +27,13 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
-from app.contracts import Budget, DecideInput, DecideResult, Rubric, StageContext, WeightedCriterion
+from app.contracts import Budget, DecideInput, DecideResult, RankedProduct, Rubric, StageContext, WeightedCriterion
 from app.contracts.rubric import normalize
 from app.decide import decide
 
 BACKEND = Path(__file__).resolve().parents[1]
 BRIEFS = BACKEND / "tests" / "fixtures" / "decide"
+TIER_BRIEF = BACKEND / "tests" / "fixtures" / "decide_tier" / "laptop_unchecked_tier.json"  # a made-up tier of four
 OUT = BACKEND.parent / "frontend" / "src" / "test" / "fixtures" / "parity.json"
 DRAWS = 3  # weight draws per input: 10 inputs, 30 cases
 SEED = 23  # US-23
@@ -38,6 +44,12 @@ def brief_inputs() -> Iterator[tuple[str, DecideInput]]:
     for path in sorted(BRIEFS.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         yield f"brief {path.stem}", DecideInput.model_validate(data["input"])
+
+
+def tier_inputs() -> Iterator[tuple[str, DecideInput]]:
+    """A made-up brief whose tier holds several products with several criteria, so the tier cases always move."""
+    data = json.loads(TIER_BRIEF.read_text(encoding="utf-8"))
+    yield f"tier brief {TIER_BRIEF.stem}", DecideInput.model_validate(data["input"])
 
 
 def recorded_inputs() -> Iterator[tuple[str, DecideInput]]:
@@ -74,7 +86,19 @@ def reweighted(rubric: Rubric, rng: random.Random) -> Rubric:
     return Rubric.model_validate({**rubric.model_dump(), "weights": [w.model_dump() for w in weights]})
 
 
-def _contributions(result: DecideResult) -> list[dict[str, Any]]:
+def _checked(result: DecideResult) -> DecideResult:
+    """The result's checked products only, as the browser's re-rank has scored them since US-23."""
+    return DecideResult.model_validate(
+        {**result.model_dump(), "ranked": [r.model_dump() for r in result.ranked if not r.unchecked]}
+    )
+
+
+def _tier(result: DecideResult) -> list[RankedProduct]:
+    return [r for r in result.ranked if r.unchecked]
+
+
+def _contributions(result: DecideResult | Sequence[RankedProduct]) -> list[dict[str, Any]]:
+    ranked = result.ranked if isinstance(result, DecideResult) else result
     return [
         {
             "product_id": r.product_id,
@@ -83,14 +107,23 @@ def _contributions(result: DecideResult) -> list[dict[str, Any]]:
                 for c in r.contributions
             ],
         }
-        for r in result.ranked
+        for r in ranked
     ]
 
 
-def cases(inputs: Sequence[tuple[str, DecideInput]]) -> list[dict[str, Any]]:
+def _expected(ranked: Sequence[RankedProduct]) -> list[dict[str, Any]]:
+    return [{"product_id": r.product_id, "score": r.score, "coverage": r.coverage} for r in ranked]
+
+
+def cases(inputs: Sequence[tuple[str, DecideInput]], *, tier: bool = False) -> list[dict[str, Any]]:
+    """Each input's checked products (`tier` False) or its unchecked tier alone (True), with three seeded weight draws
+    and decide's own weighted ranking of that tier under them. With `tier`, an input with no tier gives none."""
     out: list[dict[str, Any]] = []
     for n, (name, inp) in enumerate(inputs):
         original = decide(inp, weighted_only=True)
+        products = _tier(original) if tier else _checked(original).ranked
+        if tier and not products:
+            continue
         rng = random.Random(SEED * 1000 + n)
         for draw in range(DRAWS):
             rubric = reweighted(inp.rubric, rng)
@@ -99,12 +132,10 @@ def cases(inputs: Sequence[tuple[str, DecideInput]]) -> list[dict[str, Any]]:
             )
             out.append(
                 {
-                    "id": f"{name} #{draw + 1}",
+                    "id": f"{name} #{draw + 1}{' (unchecked tier)' if tier else ''}",
                     "weights": [{"key": w.key, "weight": w.weight} for w in rubric.weights],
-                    "products": _contributions(original),
-                    "expected": [
-                        {"product_id": r.product_id, "score": r.score, "coverage": r.coverage} for r in expected.ranked
-                    ],
+                    "products": _contributions(products),
+                    "expected": _expected(_tier(expected) if tier else _checked(expected).ranked),
                 }
             )
     return out
@@ -113,8 +144,15 @@ def cases(inputs: Sequence[tuple[str, DecideInput]]) -> list[dict[str, Any]]:
 BUDGET_SCALES = (0.8, 1.25)  # a budget lowered and raised, to move products both ways
 
 
-def _held(result: DecideResult) -> list[dict[str, Any]]:
-    return [{"product_id": f.product_id, "group": f.group, "reasons": list(f.reasons)} for f in result.filtered]
+def _held(result: DecideResult, order: Sequence[str]) -> list[dict[str, Any]]:
+    """What the filter held back, in the products' own order: the filtered list, and the unchecked tier as the "can't
+    tell" it still is to the filter (D-103), with the same reasons."""
+    held = [{"product_id": f.product_id, "group": f.group, "reasons": list(f.reasons)} for f in result.filtered]
+    held += [
+        {"product_id": r.product_id, "group": "cant_tell", "reasons": list(r.unchecked_reasons)} for r in _tier(result)
+    ]
+    place = {pid: n for n, pid in enumerate(order)}
+    return sorted(held, key=lambda h: place.get(h["product_id"], len(place)))
 
 
 def _rescaled(budget: Budget | None, scale: float) -> Budget | None:
@@ -135,6 +173,7 @@ def filter_cases(inputs: Sequence[tuple[str, DecideInput]]) -> list[dict[str, An
     for name, inp in inputs:
         original = decide(inp, weighted_only=True)
         rubric = inp.rubric
+        order = [p.id for p in inp.products]
         # The products decide decided: what the browser re-filters. Its ranking stops at 50 (MAX_RANKED), so what
         # passes is told from what it holds back, not from what it ranks.
         everyone = [r.product_id for r in original.ranked] + [f.product_id for f in original.filtered]
@@ -155,7 +194,7 @@ def filter_cases(inputs: Sequence[tuple[str, DecideInput]]) -> list[dict[str, An
             result = decide(
                 DecideInput.model_validate({**inp.model_dump(), "rubric": changed.model_dump()}), weighted_only=True
             )
-            held = [h for h in _held(result) if h["product_id"] in everyone]
+            held = [h for h in _held(result, order) if h["product_id"] in everyone]
             out_ids = {h["product_id"] for h in held}
             changes.append(
                 {
@@ -173,8 +212,8 @@ def filter_cases(inputs: Sequence[tuple[str, DecideInput]]) -> list[dict[str, An
                 "budget": rubric.budget.model_dump(mode="json") if rubric.budget else None,
                 "rules": [r.model_dump(mode="json") for r in rubric.hard_rules],
                 "exclusions": [{"kind": e.kind, "value": e.value} for e in rubric.exclusions],
-                "shown": [r.product_id for r in original.ranked],
-                "held": _held(original),
+                "shown": [r.product_id for r in original.ranked if not r.unchecked],
+                "held": _held(original, order),
                 "checked_values": [v.model_dump(mode="json") for v in original.checked_values],
                 "changes": changes,
             }
@@ -190,10 +229,11 @@ def document() -> dict[str, Any]:
             "and their contributions on the shopper's rubric, new slider weights, and decide's own weighted ranking "
             "with them (US-23, P-42). Each filter case: what decide's filter read, and what its real filter does with "
             "the budget lowered and raised and each rule switched over. src/test/parity.test.ts checks the browser "
-            "against every one."
+            "against every one. Each tier case: the same as a case, for decide's unchecked tier alone (D-103)."
         ),
         "cases": cases(inputs),
         "filter_cases": filter_cases(inputs),
+        "tier_cases": cases([*inputs, *tier_inputs()], tier=True),
     }
 
 

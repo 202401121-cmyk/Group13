@@ -65,6 +65,38 @@ class RankedProduct(Contract):
             "8 GB RAM\" in its 8 GB version' (US-09, S4-24). Empty when no version decided a rule; before 1.10.0"
         ),
     )
+    unchecked: list[Slug] = Field(
+        default_factory=list,
+        max_length=10,
+        description=(
+            "The hard-rule attributes decide couldn't check for this product, such as 'price_inr' or 'ram_gb' (US-31, "
+            "D-103): it failed none and couldn't tell on these, so it is ranked in the unchecked tier, below every "
+            "checked product. Empty for a checked product, and before 1.12.0"
+        ),
+    )
+    unchecked_reasons: list[Annotated[str, Field(min_length=1, max_length=400)]] = Field(
+        default_factory=list,
+        max_length=10,
+        description=(
+            "Why, in the words the 'can't tell' group uses, such as 'We couldn't find its price'. The budget or rule "
+            "is never said to be met. Empty exactly when unchecked is"
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _tier(self) -> RankedProduct:
+        if bool(self.unchecked) != bool(self.unchecked_reasons):
+            raise ValueError("an unchecked product says why, and only an unchecked one")
+        if len(set(self.unchecked)) != len(self.unchecked):
+            raise ValueError("each unchecked attribute is named once")
+        if self.unchecked:
+            if self.label is not None:
+                raise ValueError("a product in the unchecked tier is never labelled best match or runner-up")
+            if self.confidence != "low":
+                raise ValueError("a product in the unchecked tier has a confidence at most low")
+            if self.score is None:
+                raise ValueError("a product in the unchecked tier has a score; one with none stays can't tell")
+        return self
 
 
 class CheckedValue(Contract):
@@ -126,6 +158,9 @@ class CheckedValue(Contract):
 
 
 class DecideResult(Contract):
+    """The decision. `ranked` holds every checked product first, then the unchecked tier (1.12.0, D-103): products that
+    failed no rule but had one decide couldn't check. Each tier is ranked on its own, as decide always ranks."""
+
     ranked: list[RankedProduct] = Field(max_length=50)
     filtered: list[FilteredProduct] = Field(default_factory=list)
     relaxation_hint: str | None = Field(
@@ -154,15 +189,25 @@ class DecideResult(Contract):
         read = [(v.product_id, v.attribute) for v in self.checked_values]
         if len(read) != len(set(read)):
             raise ValueError("each product's attribute is in checked_values once")
-        unscored = [r.score is None for r in self.ranked]
+        tiers = [bool(r.unchecked) for r in self.ranked]
+        if tiers != sorted(tiers):
+            raise ValueError("every checked product comes before the unchecked tier")
+        checked = [r for r in self.ranked if not r.unchecked]  # the tier always has scores (RankedProduct)
+        unscored = [r.score is None for r in checked]
         if any(unscored) and not all(unscored):
-            raise ValueError("every ranked product has no score, or none does")
+            raise ValueError("every ranked product has no score, or none does (the checked ones; the tier always has)")
         if any(unscored) and any(r.label is not None for r in self.ranked):
             raise ValueError("with no score, no product is labelled best match or runner-up")
+        tier_of = {r.product_id: bool(r.unchecked) for r in self.ranked}
+        if any(
+            tier_of.get(other, bool(r.unchecked)) != bool(r.unchecked) for r in self.ranked for other in r.tied_with
+        ):
+            raise ValueError("a tie never joins a checked product and an unchecked one")
         pairs = list(zip(self.ranked, self.ranked[1:], strict=False))
         if self.method == "weighted":
-            if any(a.score is not None and b.score is not None and a.score < b.score - 1e-9 for a, b in pairs):
-                raise ValueError("with the plain weighted score, ranks follow the score")
+            same_tier = [(a, b) for a, b in pairs if bool(a.unchecked) == bool(b.unchecked)]
+            if any(a.score is not None and b.score is not None and a.score < b.score - 1e-9 for a, b in same_tier):
+                raise ValueError("with the plain weighted score, ranks follow the score within each tier")
         else:
             if any(r.chance_first is None for r in self.ranked):
                 raise ValueError("with simulations, every ranked product needs chance_first")

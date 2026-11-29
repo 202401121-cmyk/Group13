@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.contracts import DecideInput, DecideResult, Rubric, WeightedCriterion
+from app.contracts import DecideInput, DecideResult, RankedProduct, Rubric, WeightedCriterion
 from app.decide import decide
 from app.interview.rubric_builder import ALL_ZERO_NOTE, MANUAL_UNCERTAINTY, exact_shares
 
@@ -45,11 +45,19 @@ def persona_pick(base: DecideInput, persona: Persona) -> dict[str, Any]:
     return {"top": top, "ranked": first is not None, "note": note, "method": result.method}
 
 
+def first_tier(result: DecideResult) -> list[RankedProduct]:
+    """The products that can rank first: the checked ones, or the unchecked tier when none is checked (US-31, D-103).
+    The tier below checked products never ranks first, so a scenario is judged within the first tier only."""
+    checked = [r for r in result.ranked if not r.unchecked]
+    return checked or list(result.ranked)
+
+
 def popular_wins(inp: DecideInput, result: DecideResult) -> bool:
     counts = {p.id: p.recommender_count for p in inp.products}
     indexed = checks.by_product(inp.values)
-    fits = {r.product_id: checks.fit(inp.rubric, indexed.get(r.product_id, {})) for r in result.ranked}
-    return checks.most_mentioned_wins_fitting_worst([(r.product_id, r.rank) for r in result.ranked], fits, counts)
+    ranked = first_tier(result)
+    fits = {r.product_id: checks.fit(inp.rubric, indexed.get(r.product_id, {})) for r in ranked}
+    return checks.most_mentioned_wins_fitting_worst([(r.product_id, r.rank) for r in ranked], fits, counts)
 
 
 def made_most_mentioned(inp: DecideInput) -> DecideInput | None:
@@ -57,15 +65,15 @@ def made_most_mentioned(inp: DecideInput) -> DecideInput | None:
     built only where the two readings of "fits worst" agree: the lowest fit by evals/checks.py (opinions only), alone,
     and decide's own last place. Where they disagree (decide also scores stated values by comparison, P-20), a win
     would measure that difference, not popularity. None when there is no such product."""
-    result = decide(inp)
+    ranked = first_tier(decide(inp))
     indexed = checks.by_product(inp.values)
-    fits = {r.product_id: checks.fit(inp.rubric, indexed.get(r.product_id, {})) for r in result.ranked}
+    fits = {r.product_id: checks.fit(inp.rubric, indexed.get(r.product_id, {})) for r in ranked}
     known = {pid: fit for pid, fit in fits.items() if fit is not None}
     if len(known) < 2:
         return None
     lowest = min(known.values())
     worst = [pid for pid, fit in known.items() if fit <= lowest + 1e-9]
-    scored = [r for r in result.ranked if r.score is not None]
+    scored = [r for r in ranked if r.score is not None]
     last = scored[-1].product_id if len(scored) >= 2 else None
     if len(worst) != 1 or worst[0] != last or all(fit <= lowest + 1e-9 for fit in known.values()):
         return None

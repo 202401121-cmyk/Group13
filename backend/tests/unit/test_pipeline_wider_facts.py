@@ -174,6 +174,20 @@ def _targets(enrich: Recording, result: C.SearchResult) -> list[tuple[str, str]]
     return [(names[t.product_id], t.criterion_key) for t in inp.targets]
 
 
+def _held(result: C.SearchResult) -> dict[str, str | None]:
+    """The products held by a rule decide couldn't check, by name, with that rule: the "can't tell" group, and the
+    unchecked tier (D-103), ranked below the checked products."""
+    assert result.decision is not None
+    names = _names(result)
+    held = {names[f.product_id]: f.rule_attribute for f in result.decision.filtered if f.group == "cant_tell"}
+    return held | {names[r.product_id]: r.unchecked[0] for r in result.decision.ranked if r.unchecked}
+
+
+def _checked(result: C.SearchResult) -> set[str]:
+    assert result.decision is not None
+    return {_names(result)[r.product_id] for r in result.decision.ranked if not r.unchecked}
+
+
 def _price(claim: C.Claim) -> bool:
     return claim.criterion_key == PRICE_KEY
 
@@ -202,7 +216,8 @@ def test_three_ranked_and_two_from_cant_tell(tmp_path: Path) -> None:
     assert [key for _, key in targets[2:5]] == ["battery_life"] * 3  # the three ranked ones' gaps
     assert {name for name, _ in targets[2:5]} == {"Nova Book 14", "Kestrel Slim 15", "Orion Play 15"}
     assert targets[5][1] == "battery_life" and targets[5][0] in ("Aurora Air 13", "Vela Pro 14")  # a held one's
-    assert result.decision is not None and len(result.decision.ranked) == 3
+    assert _checked(result) == {"Nova Book 14", "Kestrel Slim 15", "Orion Play 15"}
+    assert set(_held(result)) == {"Aurora Air 13", "Vela Pro 14"}  # ranked below them, in the unchecked tier (D-103)
 
 
 def test_a_fact_from_another_page_raises_a_held_product_into_the_ranking(tmp_path: Path) -> None:
@@ -214,18 +229,14 @@ def test_a_fact_from_another_page_raises_a_held_product_into_the_ranking(tmp_pat
     plain, _, _ = _stages(tmp_path / "before", drop)
     plain.enrich = EnrichStage()  # no look-up at all
     before = _run(plain)
-    assert before.decision is not None
-    names = _names(before)
-    held = {names[f.product_id]: f.rule_attribute for f in before.decision.filtered if f.group == "cant_tell"}
+    held = _held(before)
     # Without enrich's fact Kestrel's RAM is unknown, so the 16 GB rule can't tell. (The stub listings price nothing.)
     llm = SpecReadingLLM()
     stages, enrich, search = _stages(tmp_path, drop, llm)
     result = _run(stages)
     assert ("Kestrel Slim 15", "ram_gb") in _targets(enrich, result)
     assert "Kestrel Slim 15 ram" in search.asked
-    assert result.decision is not None
-    shown = {_names(result)[r.product_id] for r in result.decision.ranked}
-    assert "Kestrel Slim 15" in shown  # its RAM, found on another page, let the filter pass it
+    assert "Kestrel Slim 15" in _checked(result)  # its RAM, found on another page, let the filter pass it
     assert held["Kestrel Slim 15"] == "ram_gb"  # held for its RAM before
     note = result.coverage_note or ""
     assert "on another website, so it counts for less" in note or "other websites" in note
@@ -251,10 +262,7 @@ def test_a_look_up_that_fails_leaves_the_stage_skipped_and_the_values_as_they_we
     result = _run(stages)
     report = next(r for r in result.stage_reports if r.stage is C.StageName.ENRICH)
     assert report.status is C.StageStatus.FALLBACK  # the stage's fallback adds nothing
-    assert result.decision is not None
-    names = _names(result)
-    held = {names[f.product_id] for f in result.decision.filtered if f.group == "cant_tell"}
-    assert "Kestrel Slim 15" in held  # still unknown, never guessed
+    assert _held(result)["Kestrel Slim 15"] == "ram_gb"  # still unknown, never guessed
     assert "missing fact" not in (result.coverage_note or "")
     kestrel = next(p for p in result.products if p.product.name == "Kestrel Slim 15")
     ram = next(v for v in kestrel.values if v.criterion_key == "ram_gb")

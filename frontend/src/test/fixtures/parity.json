@@ -1,5 +1,5 @@
 {
- "about": "Written by backend/scripts/export_parity_cases.py; never edit by hand. Each case: decide's shown products and their contributions on the shopper's rubric, new slider weights, and decide's own weighted ranking with them (US-23, P-42). Each filter case: what decide's filter read, and what its real filter does with the budget lowered and raised and each rule switched over. src/test/parity.test.ts checks the browser against every one.",
+ "about": "Written by backend/scripts/export_parity_cases.py; never edit by hand. Each case: decide's shown products and their contributions on the shopper's rubric, new slider weights, and decide's own weighted ranking with them (US-23, P-42). Each filter case: what decide's filter read, and what its real filter does with the budget lowered and raised and each rule switched over. src/test/parity.test.ts checks the browser against every one. Each tier case: the same as a case, for decide's unchecked tier alone (D-103).",
  "cases": [
   {
    "id": "brief ereader_8k #1",
@@ -26386,6 +26386,8207 @@
      ],
      "held": [],
      "hint": null
+    }
+   ]
+  }
+ ],
+ "tier_cases": [
+  {
+   "id": "brief ereader_8k #1 (unchecked tier)",
+   "weights": [
+    {
+     "key": "screen_sharpness",
+     "weight": 10.0
+    },
+    {
+     "key": "battery_life",
+     "weight": 3.5
+    },
+    {
+     "key": "weight",
+     "weight": 3.0
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_scroll_x",
+     "contributions": [
+      {
+       "criterion_key": "screen_sharpness",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_scroll_x",
+     "score": 70.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief ereader_8k #2 (unchecked tier)",
+   "weights": [
+    {
+     "key": "screen_sharpness",
+     "weight": 0.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 4.5
+    },
+    {
+     "key": "weight",
+     "weight": 7.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_scroll_x",
+     "contributions": [
+      {
+       "criterion_key": "screen_sharpness",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_scroll_x",
+     "score": 70.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief ereader_8k #3 (unchecked tier)",
+   "weights": [
+    {
+     "key": "screen_sharpness",
+     "weight": 1.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 5.0
+    },
+    {
+     "key": "weight",
+     "weight": 1.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_scroll_x",
+     "contributions": [
+      {
+       "criterion_key": "screen_sharpness",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_scroll_x",
+     "score": 70.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief headphones_anc_range #1 (unchecked tier)",
+   "weights": [
+    {
+     "key": "noise_cancelling",
+     "weight": 8.0
+    },
+    {
+     "key": "sound_quality",
+     "weight": 3.5
+    },
+    {
+     "key": "comfort",
+     "weight": 9.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 1.0
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_reef_lite",
+     "contributions": [
+      {
+       "criterion_key": "noise_cancelling",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "sound_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "comfort",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_reef_lite",
+     "score": 70.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief headphones_anc_range #2 (unchecked tier)",
+   "weights": [
+    {
+     "key": "noise_cancelling",
+     "weight": 3.5
+    },
+    {
+     "key": "sound_quality",
+     "weight": 2.5
+    },
+    {
+     "key": "comfort",
+     "weight": 8.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 3.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_reef_lite",
+     "contributions": [
+      {
+       "criterion_key": "noise_cancelling",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "sound_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "comfort",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_reef_lite",
+     "score": 70.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief headphones_anc_range #3 (unchecked tier)",
+   "weights": [
+    {
+     "key": "noise_cancelling",
+     "weight": 9.5
+    },
+    {
+     "key": "sound_quality",
+     "weight": 4.0
+    },
+    {
+     "key": "comfort",
+     "weight": 4.0
+    },
+    {
+     "key": "battery_life",
+     "weight": 4.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_reef_lite",
+     "contributions": [
+      {
+       "criterion_key": "noise_cancelling",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "sound_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "comfort",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_reef_lite",
+     "score": 70.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief laptop_coding_70k #1 (unchecked tier)",
+   "weights": [
+    {
+     "key": "cpu_performance",
+     "weight": 3.0
+    },
+    {
+     "key": "ram_capacity",
+     "weight": 6.0
+    },
+    {
+     "key": "storage_speed",
+     "weight": 0.0
+    },
+    {
+     "key": "keyboard_travel",
+     "weight": 0.5
+    },
+    {
+     "key": "screen_resolution",
+     "weight": 6.0
+    },
+    {
+     "key": "battery_life",
+     "weight": 2.0
+    },
+    {
+     "key": "weight",
+     "weight": 5.0
+    },
+    {
+     "key": "port_count",
+     "weight": 3.0
+    },
+    {
+     "key": "max_temperature",
+     "weight": 2.0
+    },
+    {
+     "key": "value_for_money",
+     "weight": 8.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_lumen_x_15",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_tern_book_16",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_vela_pro_14",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_lumen_x_15",
+     "score": 72.79,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_tern_book_16",
+     "score": 72.79,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_vela_pro_14",
+     "score": 72.79,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief laptop_coding_70k #2 (unchecked tier)",
+   "weights": [
+    {
+     "key": "cpu_performance",
+     "weight": 8.0
+    },
+    {
+     "key": "ram_capacity",
+     "weight": 5.0
+    },
+    {
+     "key": "storage_speed",
+     "weight": 7.5
+    },
+    {
+     "key": "keyboard_travel",
+     "weight": 7.0
+    },
+    {
+     "key": "screen_resolution",
+     "weight": 7.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 3.5
+    },
+    {
+     "key": "weight",
+     "weight": 1.0
+    },
+    {
+     "key": "port_count",
+     "weight": 8.5
+    },
+    {
+     "key": "max_temperature",
+     "weight": 7.5
+    },
+    {
+     "key": "value_for_money",
+     "weight": 7.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_lumen_x_15",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_tern_book_16",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_vela_pro_14",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_lumen_x_15",
+     "score": 73.87,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_tern_book_16",
+     "score": 73.87,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_vela_pro_14",
+     "score": 73.87,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief laptop_coding_70k #3 (unchecked tier)",
+   "weights": [
+    {
+     "key": "cpu_performance",
+     "weight": 0.0
+    },
+    {
+     "key": "ram_capacity",
+     "weight": 9.5
+    },
+    {
+     "key": "storage_speed",
+     "weight": 8.0
+    },
+    {
+     "key": "keyboard_travel",
+     "weight": 8.0
+    },
+    {
+     "key": "screen_resolution",
+     "weight": 6.0
+    },
+    {
+     "key": "battery_life",
+     "weight": 3.5
+    },
+    {
+     "key": "weight",
+     "weight": 7.0
+    },
+    {
+     "key": "port_count",
+     "weight": 9.5
+    },
+    {
+     "key": "max_temperature",
+     "weight": 6.5
+    },
+    {
+     "key": "value_for_money",
+     "weight": 5.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_lumen_x_15",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_tern_book_16",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_vela_pro_14",
+     "contributions": [
+      {
+       "criterion_key": "cpu_performance",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "ram_capacity",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "storage_speed",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "keyboard_travel",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "screen_resolution",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "port_count",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "max_temperature",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_lumen_x_15",
+     "score": 74.21,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_tern_book_16",
+     "score": 74.21,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_vela_pro_14",
+     "score": 74.21,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief monitor_27_gaming #1 (unchecked tier)",
+   "weights": [
+    {
+     "key": "response_time",
+     "weight": 2.0
+    },
+    {
+     "key": "colour_accuracy",
+     "weight": 2.0
+    },
+    {
+     "key": "brightness",
+     "weight": 2.5
+    },
+    {
+     "key": "stand_adjustability",
+     "weight": 7.0
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_echo_27",
+     "contributions": [
+      {
+       "criterion_key": "response_time",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "colour_accuracy",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "brightness",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "stand_adjustability",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_echo_27",
+     "score": 85.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief monitor_27_gaming #2 (unchecked tier)",
+   "weights": [
+    {
+     "key": "response_time",
+     "weight": 1.0
+    },
+    {
+     "key": "colour_accuracy",
+     "weight": 7.5
+    },
+    {
+     "key": "brightness",
+     "weight": 10.0
+    },
+    {
+     "key": "stand_adjustability",
+     "weight": 9.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_echo_27",
+     "contributions": [
+      {
+       "criterion_key": "response_time",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "colour_accuracy",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "brightness",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "stand_adjustability",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_echo_27",
+     "score": 85.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief monitor_27_gaming #3 (unchecked tier)",
+   "weights": [
+    {
+     "key": "response_time",
+     "weight": 4.5
+    },
+    {
+     "key": "colour_accuracy",
+     "weight": 0.5
+    },
+    {
+     "key": "brightness",
+     "weight": 7.0
+    },
+    {
+     "key": "stand_adjustability",
+     "weight": 8.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_echo_27",
+     "contributions": [
+      {
+       "criterion_key": "response_time",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "colour_accuracy",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "brightness",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "stand_adjustability",
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_echo_27",
+     "score": 85.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief phone_camera_30k #1 (unchecked tier)",
+   "weights": [
+    {
+     "key": "camera_quality",
+     "weight": 6.0
+    },
+    {
+     "key": "low_light",
+     "weight": 4.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 2.0
+    },
+    {
+     "key": "display_quality",
+     "weight": 4.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_quill_m4",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_drift_d4",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_halo_h2",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_orla_e5",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_quill_m4",
+     "score": 70.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_drift_d4",
+     "score": 60.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_halo_h2",
+     "score": 60.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_orla_e5",
+     "score": 60.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief phone_camera_30k #2 (unchecked tier)",
+   "weights": [
+    {
+     "key": "camera_quality",
+     "weight": 3.5
+    },
+    {
+     "key": "low_light",
+     "weight": 3.0
+    },
+    {
+     "key": "battery_life",
+     "weight": 10.0
+    },
+    {
+     "key": "display_quality",
+     "weight": 0.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_quill_m4",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_drift_d4",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_halo_h2",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_orla_e5",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_quill_m4",
+     "score": 70.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_drift_d4",
+     "score": 60.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_halo_h2",
+     "score": 60.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_orla_e5",
+     "score": 60.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "brief phone_camera_30k #3 (unchecked tier)",
+   "weights": [
+    {
+     "key": "camera_quality",
+     "weight": 2.0
+    },
+    {
+     "key": "low_light",
+     "weight": 0.0
+    },
+    {
+     "key": "battery_life",
+     "weight": 2.5
+    },
+    {
+     "key": "display_quality",
+     "weight": 9.0
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_quill_m4",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 7.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_drift_d4",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_halo_h2",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_orla_e5",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "low_light",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_quill_m4",
+     "score": 70.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_drift_d4",
+     "score": 60.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_halo_h2",
+     "score": 60.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_orla_e5",
+     "score": 60.0,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "recorded gate_smartphone #1 (unchecked tier)",
+   "weights": [
+    {
+     "key": "camera_quality",
+     "weight": 0.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 2.5
+    },
+    {
+     "key": "processor_speed",
+     "weight": 8.0
+    },
+    {
+     "key": "display_quality",
+     "weight": 5.5
+    },
+    {
+     "key": "software_updates",
+     "weight": 7.5
+    },
+    {
+     "key": "storage_space",
+     "weight": 3.5
+    },
+    {
+     "key": "build_durability",
+     "weight": 8.0
+    },
+    {
+     "key": "value_for_money",
+     "weight": 1.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_xiaomi_poco_f9_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_2026_skoda_slavia_facelift",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ai_plus_nova_2_power",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_apple_homeview",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra_plus",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_caul_a27_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_edge_70_neo",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_galaxy_phones",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_google_pixel_11",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_honor_magic_v7",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_huawei_osta_o1_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ikall_z18_2026",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_infinix_gt_50_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_18",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_20_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_air",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_air_2",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_15",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_16",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_z12_lite",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_lava_aura_curve_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_m8_power",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_magic_9",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_mivi_one_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_moto_g82_8gb_ram",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_moto_g_max_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_motorola_razr_70_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_motorola_signature_27",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oneplus_16",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oneplus_turbo_7_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oppo_a3_pro_256gb",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oppo_a5_5g_8gb_ram",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_xiaomi_poco_f9_pro",
+     "score": 89.09,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_2026_skoda_slavia_facelift",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_ai_plus_nova_2_power",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_apple_homeview",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra_plus",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_caul_a27_ultra",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_edge_70_neo",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_galaxy_phones",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_google_pixel_11",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_honor_magic_v7",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_huawei_osta_o1_pro",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_ikall_z18_2026",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_infinix_gt_50_pro",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_18",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_20_pro",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_air",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_air_2",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_15",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_16",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_z12_lite",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_lava_aura_curve_5g",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_m8_power",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_magic_9",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_mivi_one_5g",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_moto_g82_8gb_ram",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_moto_g_max_5g",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_motorola_razr_70_ultra",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_motorola_signature_27",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oneplus_16",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oneplus_turbo_7_pro",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oppo_a3_pro_256gb",
+     "score": 89.09,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oppo_a5_5g_8gb_ram",
+     "score": 89.09,
+     "coverage": 0.0
+    }
+   ]
+  },
+  {
+   "id": "recorded gate_smartphone #2 (unchecked tier)",
+   "weights": [
+    {
+     "key": "camera_quality",
+     "weight": 5.5
+    },
+    {
+     "key": "battery_life",
+     "weight": 0.5
+    },
+    {
+     "key": "processor_speed",
+     "weight": 7.5
+    },
+    {
+     "key": "display_quality",
+     "weight": 3.5
+    },
+    {
+     "key": "software_updates",
+     "weight": 2.0
+    },
+    {
+     "key": "storage_space",
+     "weight": 3.5
+    },
+    {
+     "key": "build_durability",
+     "weight": 1.5
+    },
+    {
+     "key": "value_for_money",
+     "weight": 3.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_xiaomi_poco_f9_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_2026_skoda_slavia_facelift",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ai_plus_nova_2_power",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_apple_homeview",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra_plus",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_caul_a27_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_edge_70_neo",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_galaxy_phones",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_google_pixel_11",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_honor_magic_v7",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_huawei_osta_o1_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ikall_z18_2026",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_infinix_gt_50_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_18",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_20_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_air",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_air_2",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_15",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_16",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_z12_lite",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_lava_aura_curve_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_m8_power",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_magic_9",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_mivi_one_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_moto_g82_8gb_ram",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_moto_g_max_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_motorola_razr_70_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_motorola_signature_27",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oneplus_16",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oneplus_turbo_7_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oppo_a3_pro_256gb",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oppo_a5_5g_8gb_ram",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_xiaomi_poco_f9_pro",
+     "score": 80.29,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_2026_skoda_slavia_facelift",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_ai_plus_nova_2_power",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_apple_homeview",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra_plus",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_caul_a27_ultra",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_edge_70_neo",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_galaxy_phones",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_google_pixel_11",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_honor_magic_v7",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_huawei_osta_o1_pro",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_ikall_z18_2026",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_infinix_gt_50_pro",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_18",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_20_pro",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_air",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_air_2",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_15",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_16",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_z12_lite",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_lava_aura_curve_5g",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_m8_power",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_magic_9",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_mivi_one_5g",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_moto_g82_8gb_ram",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_moto_g_max_5g",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_motorola_razr_70_ultra",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_motorola_signature_27",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oneplus_16",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oneplus_turbo_7_pro",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oppo_a3_pro_256gb",
+     "score": 80.29,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oppo_a5_5g_8gb_ram",
+     "score": 80.29,
+     "coverage": 0.0
+    }
+   ]
+  },
+  {
+   "id": "recorded gate_smartphone #3 (unchecked tier)",
+   "weights": [
+    {
+     "key": "camera_quality",
+     "weight": 4.0
+    },
+    {
+     "key": "battery_life",
+     "weight": 5.0
+    },
+    {
+     "key": "processor_speed",
+     "weight": 4.0
+    },
+    {
+     "key": "display_quality",
+     "weight": 2.0
+    },
+    {
+     "key": "software_updates",
+     "weight": 4.0
+    },
+    {
+     "key": "storage_space",
+     "weight": 9.5
+    },
+    {
+     "key": "build_durability",
+     "weight": 0.0
+    },
+    {
+     "key": "value_for_money",
+     "weight": 0.5
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_xiaomi_poco_f9_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_2026_skoda_slavia_facelift",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ai_plus_nova_2_power",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_apple_homeview",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra_plus",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_caul_a27_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_edge_70_neo",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_galaxy_phones",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_google_pixel_11",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_honor_magic_v7",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_huawei_osta_o1_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ikall_z18_2026",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_infinix_gt_50_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_18",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_20_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_air",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iphone_air_2",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_15",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_16",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_iqoo_z12_lite",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_lava_aura_curve_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_m8_power",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_magic_9",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_mivi_one_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_moto_g82_8gb_ram",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_moto_g_max_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_motorola_razr_70_ultra",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_motorola_signature_27",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oneplus_16",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oneplus_turbo_7_pro",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oppo_a3_pro_256gb",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_oppo_a5_5g_8gb_ram",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": 6.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "estimated",
+       "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_xiaomi_poco_f9_pro",
+     "score": 82.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_2026_skoda_slavia_facelift",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_ai_plus_nova_2_power",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_apple_homeview",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_blackzone_bz_s26_ultra_plus",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_caul_a27_ultra",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_edge_70_neo",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_galaxy_phones",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_google_pixel_11",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_honor_magic_v7",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_huawei_osta_o1_pro",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_ikall_z18_2026",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_infinix_gt_50_pro",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_18",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_20_pro",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_air",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iphone_air_2",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_15",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_16",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_iqoo_z12_lite",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_lava_aura_curve_5g",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_m8_power",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_magic_9",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_mivi_one_5g",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_moto_g82_8gb_ram",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_moto_g_max_5g",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_motorola_razr_70_ultra",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_motorola_signature_27",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oneplus_16",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oneplus_turbo_7_pro",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oppo_a3_pro_256gb",
+     "score": 82.0,
+     "coverage": 0.0
+    },
+    {
+     "product_id": "prd_oppo_a5_5g_8gb_ram",
+     "score": 82.0,
+     "coverage": 0.0
+    }
+   ]
+  },
+  {
+   "id": "tier brief laptop_unchecked_tier #1 (unchecked tier)",
+   "weights": [
+    {
+     "key": "battery_life",
+     "weight": 8.5
+    },
+    {
+     "key": "weight",
+     "weight": 8.5
+    },
+    {
+     "key": "display_quality",
+     "weight": 6.0
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_cobalt_air_13",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 9.0,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 4.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_delta_slim_14",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 5.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.55,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ember_pro_16",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 1.0,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_fjord_lite_15",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 4.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 5.36,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.5,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_cobalt_air_13",
+     "score": 76.96,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_delta_slim_14",
+     "score": 69.86,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_ember_pro_16",
+     "score": 52.28,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_fjord_lite_15",
+     "score": 51.55,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "tier brief laptop_unchecked_tier #2 (unchecked tier)",
+   "weights": [
+    {
+     "key": "battery_life",
+     "weight": 1.0
+    },
+    {
+     "key": "weight",
+     "weight": 2.0
+    },
+    {
+     "key": "display_quality",
+     "weight": 4.0
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_cobalt_air_13",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 9.0,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 4.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_delta_slim_14",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 5.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.55,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ember_pro_16",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 1.0,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_fjord_lite_15",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 4.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 5.36,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.5,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_delta_slim_14",
+     "score": 80.14,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_cobalt_air_13",
+     "score": 61.43,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_ember_pro_16",
+     "score": 59.29,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_fjord_lite_15",
+     "score": 58.17,
+     "coverage": 1.0
+    }
+   ]
+  },
+  {
+   "id": "tier brief laptop_unchecked_tier #3 (unchecked tier)",
+   "weights": [
+    {
+     "key": "battery_life",
+     "weight": 4.5
+    },
+    {
+     "key": "weight",
+     "weight": 7.0
+    },
+    {
+     "key": "display_quality",
+     "weight": 7.0
+    }
+   ],
+   "products": [
+    {
+     "product_id": "prd_cobalt_air_13",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 9.0,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 4.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_delta_slim_14",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 5.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 7.55,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 9.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_ember_pro_16",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 7.5,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 1.0,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.0,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    },
+    {
+     "product_id": "prd_fjord_lite_15",
+     "contributions": [
+      {
+       "criterion_key": "battery_life",
+       "score": 4.0,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "weight",
+       "score": 5.36,
+       "state": "known",
+       "basis": "compared"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 6.5,
+       "state": "known",
+       "basis": "opinion"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "product_id": "prd_delta_slim_14",
+     "score": 74.78,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_cobalt_air_13",
+     "score": 71.08,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_fjord_lite_15",
+     "score": 54.61,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_ember_pro_16",
+     "score": 52.3,
+     "coverage": 1.0
     }
    ]
   }

@@ -432,7 +432,9 @@ def _hint(rb: Any, items: Sequence[tuple[str, str, str | None, Any, Any]]) -> st
         values.append(known(pid, "price_inr", value=price) if price is not None else unknown(pid, "price_inr"))
         values.append(known(pid, "ram_gb", value=ram))
     result = decide(decide_input(rb, [product(pid, name, brand) for pid, name, brand, _, _ in items], values))
-    assert result.ranked == []
+    # Nothing passes every rule. A product held only by its unknown price is ranked in the unchecked tier (D-103), but
+    # nothing checked is ranked, so the hint still says what would let products through.
+    assert all(r.unchecked for r in result.ranked)
     return result.relaxation_hint
 
 

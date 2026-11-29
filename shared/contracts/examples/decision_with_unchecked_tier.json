@@ -1,0 +1,424 @@
+{
+  "ranked": [
+    {
+      "product_id": "prd_nova_book_14",
+      "rank": 1,
+      "score": 78.3,
+      "contributions": [
+        {
+          "criterion_key": "cpu_performance",
+          "score": 7.5,
+          "normalized_weight": 0.20454545454545456,
+          "contribution": 1.5341,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "battery_life",
+          "score": 8.0,
+          "normalized_weight": 0.1590909090909091,
+          "contribution": 1.2727,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "keyboard_comfort",
+          "score": 9.0,
+          "normalized_weight": 0.18181818181818182,
+          "contribution": 1.6364,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "display_quality",
+          "score": 7.0,
+          "normalized_weight": 0.09090909090909091,
+          "contribution": 0.6364,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "weight",
+          "score": 7.5,
+          "normalized_weight": 0.13636363636363635,
+          "contribution": 1.0227,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "build_durability",
+          "score": 7.0,
+          "normalized_weight": 0.09090909090909091,
+          "contribution": 0.6364,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "value_for_money",
+          "score": 8.0,
+          "normalized_weight": 0.13636363636363635,
+          "contribution": 1.0909,
+          "state": "known",
+          "basis": "opinion"
+        }
+      ],
+      "coverage": 1.0,
+      "chance_first": 0.46,
+      "confidence": "medium",
+      "label": "best_match",
+      "gap_to_leader": 0.0,
+      "tied_with": [
+        "prd_kestrel_slim_15"
+      ],
+      "separating_criterion": "battery_life",
+      "rule_notes": [],
+      "unchecked": [],
+      "unchecked_reasons": []
+    },
+    {
+      "product_id": "prd_kestrel_slim_15",
+      "rank": 2,
+      "score": 75.91,
+      "contributions": [
+        {
+          "criterion_key": "cpu_performance",
+          "score": 8.0,
+          "normalized_weight": 0.20454545454545456,
+          "contribution": 1.6364,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "battery_life",
+          "score": 7.0,
+          "normalized_weight": 0.1590909090909091,
+          "contribution": 1.1136,
+          "state": "disputed",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "keyboard_comfort",
+          "score": 7.5,
+          "normalized_weight": 0.18181818181818182,
+          "contribution": 1.3636,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "display_quality",
+          "score": 7.5,
+          "normalized_weight": 0.09090909090909091,
+          "contribution": 0.6818,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "weight",
+          "score": 8.0,
+          "normalized_weight": 0.13636363636363635,
+          "contribution": 1.0909,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "build_durability",
+          "score": 7.5,
+          "normalized_weight": 0.09090909090909091,
+          "contribution": 0.6818,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "value_for_money",
+          "score": 7.5,
+          "normalized_weight": 0.13636363636363635,
+          "contribution": 1.0227,
+          "state": "known",
+          "basis": "opinion"
+        }
+      ],
+      "coverage": 1.0,
+      "chance_first": 0.41,
+      "confidence": "medium",
+      "label": "runner_up",
+      "gap_to_leader": 2.39,
+      "tied_with": [
+        "prd_nova_book_14"
+      ],
+      "separating_criterion": "battery_life",
+      "rule_notes": [],
+      "unchecked": [],
+      "unchecked_reasons": []
+    },
+    {
+      "product_id": "prd_orion_play_15",
+      "rank": 3,
+      "score": 67.05,
+      "contributions": [
+        {
+          "criterion_key": "cpu_performance",
+          "score": 9.0,
+          "normalized_weight": 0.20454545454545456,
+          "contribution": 1.8409,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "battery_life",
+          "score": 5.0,
+          "normalized_weight": 0.1590909090909091,
+          "contribution": 0.7955,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "keyboard_comfort",
+          "score": 6.5,
+          "normalized_weight": 0.18181818181818182,
+          "contribution": 1.1818,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "display_quality",
+          "score": 8.0,
+          "normalized_weight": 0.09090909090909091,
+          "contribution": 0.7273,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "weight",
+          "score": 4.0,
+          "normalized_weight": 0.13636363636363635,
+          "contribution": 0.5455,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "build_durability",
+          "score": 7.25,
+          "normalized_weight": 0.09090909090909091,
+          "contribution": 0.6591,
+          "state": "estimated",
+          "basis": "estimated"
+        },
+        {
+          "criterion_key": "value_for_money",
+          "score": 7.0,
+          "normalized_weight": 0.13636363636363635,
+          "contribution": 0.9545,
+          "state": "known",
+          "basis": "opinion"
+        }
+      ],
+      "coverage": 0.902,
+      "chance_first": 0.13,
+      "confidence": "low",
+      "label": null,
+      "gap_to_leader": 11.25,
+      "tied_with": [],
+      "separating_criterion": null,
+      "rule_notes": [],
+      "unchecked": [],
+      "unchecked_reasons": []
+    },
+    {
+      "product_id": "prd_vela_pro_14",
+      "rank": 4,
+      "score": 85.0,
+      "contributions": [
+        {
+          "criterion_key": "cpu_performance",
+          "score": null,
+          "normalized_weight": 0.0,
+          "contribution": 0.0,
+          "state": "unknown",
+          "basis": null
+        },
+        {
+          "criterion_key": "battery_life",
+          "score": 8.5,
+          "normalized_weight": 1.0,
+          "contribution": 8.5,
+          "state": "known",
+          "basis": "opinion"
+        },
+        {
+          "criterion_key": "keyboard_comfort",
+          "score": null,
+          "normalized_weight": 0.0,
+          "contribution": 0.0,
+          "state": "unknown",
+          "basis": null
+        },
+        {
+          "criterion_key": "display_quality",
+          "score": null,
+          "normalized_weight": 0.0,
+          "contribution": 0.0,
+          "state": "unknown",
+          "basis": null
+        },
+        {
+          "criterion_key": "weight",
+          "score": null,
+          "normalized_weight": 0.0,
+          "contribution": 0.0,
+          "state": "unknown",
+          "basis": null
+        },
+        {
+          "criterion_key": "build_durability",
+          "score": null,
+          "normalized_weight": 0.0,
+          "contribution": 0.0,
+          "state": "unknown",
+          "basis": null
+        },
+        {
+          "criterion_key": "value_for_money",
+          "score": null,
+          "normalized_weight": 0.0,
+          "contribution": 0.0,
+          "state": "unknown",
+          "basis": null
+        }
+      ],
+      "coverage": 1.0,
+      "chance_first": 0.0,
+      "confidence": "low",
+      "label": null,
+      "gap_to_leader": 0.0,
+      "tied_with": [],
+      "separating_criterion": null,
+      "rule_notes": [],
+      "unchecked": [
+        "ram_gb"
+      ],
+      "unchecked_reasons": [
+        "We couldn't confirm it has at least 16 GB RAM"
+      ]
+    }
+  ],
+  "filtered": [
+    {
+      "product_id": "prd_aurora_air_13",
+      "group": "filtered_out",
+      "reasons": [
+        "₹84,990 is above your ₹70,000 budget"
+      ],
+      "rule_attribute": "price"
+    }
+  ],
+  "relaxation_hint": null,
+  "method": "monte_carlo",
+  "checked_values": [
+    {
+      "product_id": "prd_nova_book_14",
+      "attribute": "price_inr",
+      "state": "known",
+      "values": [
+        64990.0
+      ],
+      "unit": "INR",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_nova_book_14",
+      "attribute": "ram_gb",
+      "state": "known",
+      "values": [
+        16.0
+      ],
+      "unit": "gb",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_kestrel_slim_15",
+      "attribute": "price_inr",
+      "state": "known",
+      "values": [
+        67490.0
+      ],
+      "unit": "INR",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_kestrel_slim_15",
+      "attribute": "ram_gb",
+      "state": "known",
+      "values": [
+        16.0
+      ],
+      "unit": "gb",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_orion_play_15",
+      "attribute": "price_inr",
+      "state": "known",
+      "values": [
+        59990.0
+      ],
+      "unit": "INR",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_orion_play_15",
+      "attribute": "ram_gb",
+      "state": "known",
+      "values": [
+        16.0
+      ],
+      "unit": "gb",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_aurora_air_13",
+      "attribute": "price_inr",
+      "state": "known",
+      "values": [
+        84990.0
+      ],
+      "unit": "INR",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_aurora_air_13",
+      "attribute": "ram_gb",
+      "state": "unknown",
+      "values": [],
+      "unit": null,
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_vela_pro_14",
+      "attribute": "price_inr",
+      "state": "known",
+      "values": [
+        66990.0
+      ],
+      "unit": "INR",
+      "any_version": false,
+      "from_names": 0
+    },
+    {
+      "product_id": "prd_vela_pro_14",
+      "attribute": "ram_gb",
+      "state": "unknown",
+      "values": [],
+      "unit": null,
+      "any_version": false,
+      "from_names": 0
+    }
+  ]
+}

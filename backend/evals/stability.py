@@ -168,8 +168,14 @@ def changed(rubric: Rubric, rng: np.random.Generator) -> Rubric:
     return Rubric.model_validate({**rubric.model_dump(), "weights": weights})
 
 
+def _checked(inp: DecideInput) -> list[RankedProduct]:
+    """Decide's checked products, in order: US-19's ranking. The unchecked tier below them (US-31, D-103) is ranked
+    on its own and is not part of this measure."""
+    return [r for r in decide(inp).ranked if not r.unchecked]
+
+
 def _order(inp: DecideInput) -> list[str]:
-    return [r.product_id for r in decide(inp).ranked]
+    return [r.product_id for r in _checked(inp)]
 
 
 def _ties(ranked: Sequence[RankedProduct]) -> dict[str, list[str]]:
@@ -193,7 +199,7 @@ def close_brief(path: Path = CLOSE_BRIEF) -> dict[str, Any]:
     """The close brief's rhos over CHANGES weight changes from its own generator, seeded as the five briefs' are, and
     beside them P-45's, with each tie group as one position, from the same changes."""
     inp = _load(path)
-    ranked = decide(inp).ranked
+    ranked = _checked(inp)
     before = [r.product_id for r in ranked]
     afters = _afters(inp, np.random.default_rng(CHANGE_SEED))
     rhos = [spearman(before, after) for after in afters]
@@ -226,7 +232,7 @@ def measure(briefs: Path = BRIEFS, close: Path = CLOSE_BRIEF) -> dict[str, Any]:
     every_untied: list[float] = []
     for path in sorted(briefs.glob("*.json")):
         inp = _load(path)
-        ranked = decide(inp).ranked
+        ranked = _checked(inp)
         before = [r.product_id for r in ranked]
         if len(before) < 2:  # nothing to reorder: its trivial 1.0s would only flatter the median
             per_brief[path.stem] = {"shown": len(before), "counted": False}

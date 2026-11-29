@@ -301,8 +301,8 @@ measures:
     measured_on: offline
     source: backend/evals/results/us49-gate.json; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract,
       app.decide
-    date: '2026-11-20'
-    commit: cc6c514
+    date: '2026-11-29'
+    commit: 21b1b29
     rule: Extraction keeps the claims it keeps now from the recorded runs (US-49).
   gate.claims_without_quote:
     kind: safety
@@ -314,8 +314,8 @@ measures:
     measured_on: offline
     source: backend/evals/results/us49-gate.json; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract,
       app.decide
-    date: '2026-11-20'
-    commit: cc6c514
+    date: '2026-11-29'
+    commit: 21b1b29
     rule: Every claim in the recorded runs quotes its source's own words (build rule 4, US-49).
   gate.expected_survival:
     kind: quality
@@ -327,8 +327,8 @@ measures:
     measured_on: offline
     source: backend/evals/results/us49-gate.json; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract,
       app.decide
-    date: '2026-11-20'
-    commit: cc6c514
+    date: '2026-11-29'
+    commit: 21b1b29
     rule: Extraction keeps finding the products the recorded runs' sources name (US-49).
     target:
       value: 0.9
@@ -344,8 +344,8 @@ measures:
     measured_on: offline
     source: backend/evals/results/us49-gate.json; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract,
       app.decide
-    date: '2026-11-20'
-    commit: cc6c514
+    date: '2026-11-29'
+    commit: 21b1b29
     rule: Every decide brief's hand-labelled winner is the one the scoring code gives (US-49).
   gate.shown_without_source:
     kind: safety
@@ -357,8 +357,8 @@ measures:
     measured_on: offline
     source: backend/evals/results/us49-gate.json; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract,
       app.decide
-    date: '2026-11-20'
-    commit: cc6c514
+    date: '2026-11-29'
+    commit: 21b1b29
     rule: No shown product in the recorded runs lacks a source (build rule 5, US-49).
   interview.fixed.accuracy:
     kind: quality

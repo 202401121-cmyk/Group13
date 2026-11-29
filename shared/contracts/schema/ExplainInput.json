@@ -352,6 +352,28 @@
           "maxItems": 5,
           "title": "Rule Notes",
           "type": "array"
+        },
+        "unchecked": {
+          "description": "The hard-rule attributes decide couldn't check for this product, such as 'price_inr' or 'ram_gb' (US-31, D-103): it failed none and couldn't tell on these, so it is ranked in the unchecked tier, below every checked product. Empty for a checked product, and before 1.12.0",
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Unchecked",
+          "type": "array"
+        },
+        "unchecked_reasons": {
+          "description": "Why, in the words the 'can't tell' group uses, such as 'We couldn't find its price'. The budget or rule is never said to be met. Empty exactly when unchecked is",
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Unchecked Reasons",
+          "type": "array"
         }
       },
       "required": [
@@ -366,7 +388,9 @@
         "gap_to_leader",
         "tied_with",
         "separating_criterion",
-        "rule_notes"
+        "rule_notes",
+        "unchecked",
+        "unchecked_reasons"
       ],
       "title": "RankedProduct",
       "type": "object"

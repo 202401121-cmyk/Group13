@@ -49,11 +49,12 @@ def test_a_slow_stage_times_out_and_its_fallback_is_used() -> None:
     stages.verify = _SlowVerify()
     runner = PipelineRunner(stages, InMemoryResultStore(), time_limits={C.StageName.VERIFY: 0.05})
 
-    started = time.monotonic()
     result = runner.run(_request())
-    assert time.monotonic() - started < 0.4  # did not wait for the 0.5 s sleep
 
     verify = next(r for r in result.stage_reports if r.stage is C.StageName.VERIFY)
+    # Verify did not wait for the 0.5 s sleep. (The whole run is not timed: the stub research finds no price, so decide
+    # simulates the unchecked tier (D-103), and its first call in a process takes about as long as the sleep.)
+    assert verify.duration_ms < 400
     assert verify.status is C.StageStatus.TIMEOUT
     assert verify.fallback_reason == "took too long"
     # The fallback's output is what the rest of the pipeline used: its values reached the products.

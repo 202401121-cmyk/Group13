@@ -164,8 +164,16 @@ export interface ProductResult {
   contributions?: Contribution[];
   /** The three criteria that added the most points, largest first. */
   reasons?: ReasonView[];
-  /** "best_match" or "runner_up" when the result names one. */
+  /** "best_match" or "runner_up" when the result names one. Never for a product in the unchecked tier. */
   label?: "best_match" | "runner_up" | null;
+  /**
+   * The unchecked tier (US-31, D-103; contract 1.12.0): the hard-rule attributes decide couldn't check for this
+   * product, such as "price_inr". Empty or absent for a checked product. A product with any is ranked below every
+   * checked one and is never called the best match; S6-2 shows the tier.
+   */
+  unchecked?: string[];
+  /** Why, in the words the "can't tell" group uses ("We couldn't find its price"): the budget or rule is never met. */
+  uncheckedReasons?: string[];
   /** Score points behind the top product; 0 for the top product. */
   gapToLeader?: number | null;
   criteria: CriterionValue[];

@@ -49,18 +49,20 @@ def test_the_default_stages_verify_and_decide_for_real() -> None:
     assert isinstance(stages.decide.baseline, DecideStage)  # the stub lives on only as the fallback
 
 
-def test_a_live_run_gives_real_shown_filtered_out_and_cant_tell_products() -> None:
+def test_a_live_run_gives_real_shown_filtered_out_and_unchecked_tier_products() -> None:
     result = _run(live_stages())
     assert result.decision is not None
     names = _names(result)
-    assert [names[r.product_id] for r in result.decision.ranked] == SHOWN
+    # Only Reddit gave Vela Pro 14's price: it is ranked below every checked product, with its reason (D-103)
+    assert [names[r.product_id] for r in result.decision.ranked] == [*SHOWN, CANT_TELL]
+    tier = result.decision.ranked[-1]
+    assert tier.unchecked == ["price_inr"] and tier.unchecked_reasons == ["We couldn't find its price"]
+    assert tier.label is None and tier.confidence == "low" and tier.chance_first == 0.0
+    assert not any(r.unchecked for r in result.decision.ranked[:-1])
     assert result.decision.ranked[0].label == "best_match"
     assert all(r.score is not None for r in result.decision.ranked)
     groups = {names[f.product_id]: (f.group, f.reasons) for f in result.decision.filtered}
-    assert groups == {
-        FILTERED_OUT: ("filtered_out", ["₹84,990 is above your ₹70,000 budget"]),
-        CANT_TELL: ("cant_tell", ["We couldn't find its price"]),  # only Reddit gave one
-    }
+    assert groups == {FILTERED_OUT: ("filtered_out", ["₹84,990 is above your ₹70,000 budget"])}
     assert result.decision.method == "monte_carlo"  # ranked by 1,000 seeded simulations (US-19)
     assert all(r.chance_first is not None for r in result.decision.ranked)
 

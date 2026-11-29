@@ -77,15 +77,20 @@ def _names(result: C.SearchResult) -> dict[str, str]:
 
 
 def _groups(result: C.SearchResult) -> dict[str, tuple[str, list[str]]]:
+    """The products held back, by name. A product ranked in the unchecked tier (D-103) is held by a rule decide couldn't
+    check, so it reads here as can't tell, with its reasons."""
     assert result.decision is not None
     names = _names(result)
-    return {names[f.product_id]: (f.group, f.reasons) for f in result.decision.filtered}
+    groups = {names[f.product_id]: (f.group, f.reasons) for f in result.decision.filtered}
+    groups |= {names[r.product_id]: ("cant_tell", r.unchecked_reasons) for r in result.decision.ranked if r.unchecked}
+    return groups
 
 
 def _shown(result: C.SearchResult) -> list[str]:
+    """The checked products, in order: the unchecked tier is held back (see _groups)."""
     assert result.decision is not None
     names = _names(result)
-    return [names[r.product_id] for r in result.decision.ranked]
+    return [names[r.product_id] for r in result.decision.ranked if not r.unchecked]
 
 
 def _vela_price(result: C.SearchResult) -> C.ResolvedValue:

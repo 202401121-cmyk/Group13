@@ -216,7 +216,7 @@ def test_no_product_passes_the_hard_rules() -> None:
     """What the user sees: "The “can’t tell” group, plus the one rule whose relaxation would help most".
 
     With nothing passing, the hint names the one change that lets the most products through, and a product whose
-    price can't be read is held in the "can't tell" group."""
+    price can't be read is held back: ranked in the unchecked tier with its reason, never the best match (D-103)."""
     proof_relaxation_hint()
     rules = rubric(budget_max=70000, rules=[RULE_RAM])
     items = [(A, "Alpha One", 80000), (B, "Bravo Two", None), (CHARLIE, "Charlie 3", 90000)]
@@ -225,8 +225,11 @@ def test_no_product_passes_the_hard_rules() -> None:
         values += [known(pid, "battery_life", score=7.0), known(pid, "ram_gb", value=16)]
         values.append(known(pid, "price_inr", value=price) if price is not None else unknown(pid, "price_inr"))
     decision = decide(decide_input(rules, [product(pid, name) for pid, name, _ in items], values))
-    assert decision.ranked == [] and decision.relaxation_hint
-    assert {f.product_id: f.group for f in decision.filtered}[B] == "cant_tell"
+    assert decision.relaxation_hint
+    (held,) = decision.ranked
+    assert held.product_id == B and held.unchecked == ["price_inr"] and held.label is None
+    assert held.unchecked_reasons == ["We couldn't find its price"]
+    assert {f.product_id: f.group for f in decision.filtered} == {A: "filtered_out", CHARLIE: "filtered_out"}
 
 
 def test_nothing_found_at_all() -> None:

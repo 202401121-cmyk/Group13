@@ -74,6 +74,9 @@ class ProductFacts:
     unverified: tuple[str, ...]  # criterion keys
     labels: Mapping[str, str]  # every criterion's label, for naming the unverified ones
     tied: bool = False  # too close to call with another shown product (US-19): its rank alone would overstate it
+    # US-31, D-103: in the unchecked tier, what decide couldn't check, in "can't tell"'s words. Code's sentences only:
+    # they name the shopper's own budget and rules, so they never reach a provider (D-91)
+    unchecked: tuple[str, ...] = ()
 
     def facts(self) -> tuple[Fact, ...]:
         """The top 3, then the trade-off if it isn't one of them."""
@@ -115,12 +118,21 @@ def facts_for(ranked: RankedProduct, claims: Sequence[Claim]) -> ProductFacts:
         if c.score is None or c.state in (ValueState.UNKNOWN, ValueState.ESTIMATED) or c.basis == "estimated"
     )
     tied = bool(ranked.tied_with)
+    unchecked = tuple(ranked.unchecked_reasons)
     if ranked.score is None:
-        return ProductFacts(ranked.product_id, ranked.rank, None, (), None, unverified, labels, tied)
+        return ProductFacts(ranked.product_id, ranked.rank, None, (), None, unverified, labels, tied, unchecked)
     # A criterion that adds nothing (the shopper gave it no weight, or it scored 0) is no strength.
     top = tuple(sorted((f for f in scored if f.contribution > 0), key=lambda f: (-f.contribution, f.key))[:MAX_TOP])
     return ProductFacts(
-        ranked.product_id, ranked.rank, whole(ranked.score), top, _trade_off(scored, top), unverified, labels, tied
+        ranked.product_id,
+        ranked.rank,
+        whole(ranked.score),
+        top,
+        _trade_off(scored, top),
+        unverified,
+        labels,
+        tied,
+        unchecked,
     )
 
 

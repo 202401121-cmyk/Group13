@@ -250,6 +250,8 @@ TEXT_FIELDS = {
     "decision.ranked[].contributions[].criterion_key": SEARCH_FROM_CODE,
     "decision.ranked[].product_id": SEARCH_FROM_CODE,
     "decision.ranked[].rule_notes[]": FILTER_VALUE,
+    "decision.ranked[].unchecked[]": SEARCH_FROM_CODE,  # attribute keys (US-31, D-103)
+    "decision.ranked[].unchecked_reasons[]": FILTER_REASON,  # the can't tell reasons of the unchecked tier
     "decision.ranked[].separating_criterion": SEARCH_FROM_CODE,
     "decision.ranked[].tied_with[]": SEARCH_FROM_CODE,
     "decision.relaxation_hint": SEARCH_FROM_CODE,
@@ -1169,6 +1171,7 @@ def test_no_filter_reason_of_a_live_shaped_run_holds_a_reddit_claims_words(monke
     result = PipelineRunner(default_search_stages(), InMemoryResultStore()).run(request)
     assert result.decision is not None
     reasons = " ".join(reason for held in result.decision.filtered for reason in held.reasons)
+    reasons += " " + " ".join(r for ranked in result.decision.ranked for r in ranked.unchecked_reasons)  # D-103's tier
     assert "We couldn't find its price" in reasons
     assert "62,990" not in reasons and "62990" not in reasons  # the Reddit post's price
 
@@ -1645,3 +1648,39 @@ def test_rewritten_reasons_never_grow_the_list() -> None:
     values = [{"criterion_key": "wifi", "value": VIEWER_WIFI, "supporting_claim_ids": [VIDEO_CLAIM]}]
     saved = _saved_reasons(values, reasons, [wifi], "cant_tell")
     assert saved == [PLAIN_UNSURE, *reasons[2:]]
+
+
+def test_a_tier_products_reasons_are_saved_as_a_held_ones_are() -> None:
+    """US-31, D-103: a product held only by a rule decide couldn't check is ranked in the unchecked tier, with "can't
+    tell"'s own reasons. A reason that quotes a video viewer's words becomes the same plain reason as a held one's, and
+    its explanation, which repeats the reasons, says them again from the plain ones."""
+    from app.decide.rules import check_rule
+    from app.explain.templates import unchecked_sentence
+    from tests.unit.decide.build import disputed
+
+    wifi = _rule("wifi", "==", "Wi-Fi 7", "Wi-Fi 7")
+    reason = check_rule(wifi, disputed(HELD, "wifi", value=VIEWER_WIFI)).reason
+    video, page = _video([VIEWER_WORDS]), web_source("https://web.example/c")
+    tiered = {"product_id": HELD, "unchecked": ["wifi"], "unchecked_reasons": [reason, "We couldn't find its price"]}
+    result = {
+        "request": {"rubric": {"hard_rules": [wifi.model_dump(mode="json")]}},
+        "sources": [video.model_dump(mode="json"), page.model_dump(mode="json")],
+        "citations": [{"claim_id": VIDEO_CLAIM, "source_id": video.id, "quote": VIEWER_WORDS}],
+        "products": [{"values": [{"product_id": HELD, "criterion_key": "wifi", "value": VIEWER_WIFI,
+                                  "supporting_claim_ids": [VIDEO_CLAIM]}]}],
+        "decision": {"ranked": [tiered, {"product_id": "prd_orion", "unchecked_reasons": []}]},
+        "explanations": [
+            {"product_id": HELD, "sentences": [{"text": "It ranks #2 with a score of 70 out of 100."},
+                                               {"text": unchecked_sentence(tiered["unchecked_reasons"])}]},
+            {"product_id": "prd_orion", "sentences": [{"text": "It ranks #3 with a score of 60 out of 100."}]},
+            "not an explanation",
+        ],
+    }  # fmt: skip
+    saved = without_reddit_text(result)
+    assert VIEWER_WIFI not in json.dumps(saved)
+    held = saved["explanations"][0]["sentences"]
+    assert held[0]["text"] == "It ranks #2 with a score of 70 out of 100."
+    assert held[1]["text"] == unchecked_sentence([PLAIN_UNSURE, "We couldn't find its price"])
+    assert saved["explanations"][1:] == result["explanations"][1:]
+    assert saved["decision"]["ranked"][0]["unchecked_reasons"] == [PLAIN_UNSURE, "We couldn't find its price"]
+    assert saved["decision"]["ranked"][1]["unchecked_reasons"] == []

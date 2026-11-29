@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-20",
-  "commit": "cc6c514",
+  "generated": "2026-11-29",
+  "commit": "21b1b29",
   "story": "US-49 (S4-13): the recorded runs replayed offline",
   "runner": "python -m evals.gate (offline)",
   "recordings": {
@@ -47,7 +47,7 @@
       "missed": [],
       "claims": 66,
       "claims_without_quote": 0,
-      "shown": 16,
+      "shown": 50,
       "shown_without_source": 0
     },
     "gate_smartwatch": {

@@ -679,6 +679,44 @@ def decision() -> DecideResult:
     )
 
 
+def decision_with_unchecked_tier() -> DecideResult:
+    """The decision above, with its "can't tell" product ranked in the unchecked tier (1.12.0, US-31, D-103): it failed
+    no rule, decide couldn't check its RAM, and one source gave its battery life a score. Ranked on its own below every
+    checked product: no label, low confidence, no chance of ranking first, and the reason "can't tell" gives."""
+    base = decision()
+    held = next(f for f in base.filtered if f.group == "cant_tell")
+    contributions = [
+        Contribution(
+            criterion_key=w.key,
+            score=8.5 if w.key == "battery_life" else None,
+            normalized_weight=1.0 if w.key == "battery_life" else 0.0,
+            contribution=8.5 if w.key == "battery_life" else 0.0,
+            state=ValueState.KNOWN if w.key == "battery_life" else ValueState.UNKNOWN,
+            basis="opinion" if w.key == "battery_life" else None,
+        )
+        for w in rubric().weights
+    ]
+    tiered = RankedProduct(
+        product_id=held.product_id,
+        rank=len(base.ranked) + 1,
+        score=85.0,
+        contributions=contributions,
+        coverage=1.0,
+        chance_first=0.0,
+        confidence="low",
+        gap_to_leader=0.0,
+        unchecked=[held.rule_attribute or "ram_gb"],
+        unchecked_reasons=list(held.reasons),
+    )
+    return DecideResult.model_validate(
+        {
+            **base.model_dump(),
+            "ranked": [*[r.model_dump() for r in base.ranked], tiered.model_dump()],
+            "filtered": [f.model_dump() for f in base.filtered if f.product_id != held.product_id],
+        }
+    )
+
+
 _PRICES = {  # rupees, as the filter read them. This example's verify holds no price values: these show the shape
     "prd_nova_book_14": 64990.0,
     "prd_kestrel_slim_15": 67490.0,
@@ -1080,6 +1118,7 @@ ALL_EXAMPLES = {
     "match": match,
     "verify": verify,
     "decision": decision,
+    "decision_with_unchecked_tier": decision_with_unchecked_tier,
     "explanations": explanations,
     "commerce": commerce,
     "search_result": search_result,

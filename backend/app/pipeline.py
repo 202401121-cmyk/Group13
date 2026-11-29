@@ -53,6 +53,7 @@ from app.contracts import (
     ExplainResult,
     ExtractInput,
     ExtractionResult,
+    FilteredProduct,
     MatchInput,
     MatchResult,
     Product,
@@ -1185,11 +1186,12 @@ class _Search:
         """The top products' criteria with no evidence, after a first ranking (US-41, DECIDED 1), sharing enrich's
         searches with the prices. Only a criterion with a fixed public stand-in can be searched for (D-51). When fewer
         than ENRICH_TOP_N products rank, the rest come from decide's "can't tell" group, each with the unknown that held
-        it back first (D-102 item 1, filled_targets)."""
+        it back first (D-102 item 1, filled_targets). A product in the unchecked tier (D-103) is held by a rule decide
+        couldn't check, so here it counts as held, with what it couldn't check, as it did before the tier."""
         match = _require(self.match_out, "match")
         verified = _require(self.verify_out, "verify")
         first = self._first_ranking(products)
-        ranked = list(first.ranked) if first is not None else []
+        ranked = [item for item in first.ranked if not item.unchecked] if first is not None else []
         self._fact_ranking = [item.product_id for item in ranked]
         if first is None:
             return shared_targets(prices, [])
@@ -1203,7 +1205,7 @@ class _Search:
             return known[key]
 
         by_id = {p.id: p for p in products}
-        held = [each for each in first.filtered if each.group == "cant_tell"]
+        held = [each for each in first.filtered if each.group == "cant_tell"] + _tier_held(first)
         usual = shared_targets(prices, fact_targets(self.rubric, ranked, by_id, match.alias_map, searchable))
         if len(ranked) >= ENRICH_TOP_N or not held:
             return usual
@@ -1493,6 +1495,21 @@ def fit_sources(
     return kept, list(added)[: max(0, MAX_VERIFY_SOURCES - len(kept))]
 
 
+def _tier_held(decision: DecideResult) -> list[FilteredProduct]:
+    """The unchecked tier (D-103) read as the "can't tell" products it once was: each with the reasons and the first
+    rule decide couldn't check, for the fact look-ups (D-102)."""
+    return [
+        FilteredProduct(
+            product_id=item.product_id,
+            group="cant_tell",
+            reasons=item.unchecked_reasons,
+            rule_attribute=item.unchecked[0],
+        )
+        for item in decision.ranked
+        if item.unchecked
+    ]
+
+
 def without_products(decision: DecideResult, dropped: Collection[str]) -> DecideResult:
     """The decision with these products in neither its ranked nor its filtered list (US-40): verify dropped them as
     unsourced, so they have no product to show. Ranks run 1, 2, 3 again, each tie list loses them, and the labels and
@@ -1510,7 +1527,7 @@ def without_products(decision: DecideResult, dropped: Collection[str]) -> Decide
             **r.model_dump(),
             "rank": n + 1,
             "tied_with": [t for t in r.tied_with if t not in gone],
-            "label": _label_at(n) if labelled else None,
+            "label": _label_at(n) if labelled and not r.unchecked else None,  # never the unchecked tier (D-103)
             "gap_to_leader": round(max(0.0, leader - r.score), 2)
             if leader is not None and r.score is not None
             else 0.0,

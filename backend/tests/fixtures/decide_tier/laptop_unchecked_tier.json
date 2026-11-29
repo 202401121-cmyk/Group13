@@ -1,0 +1,368 @@
+{
+ "about": "A made-up, synthetic laptop brief for the unchecked tier (US-31, D-103): two laptops with a price within the budget, and four with no price found, so they are ranked in the tier below. Products, prices and values are all invented. scripts/export_parity_cases.py writes its tier cases from it.",
+ "input": {
+  "rubric": {
+   "category": "laptop",
+   "use_case": null,
+   "region": "IN",
+   "budget": {
+    "min": null,
+    "max": {
+     "amount": 70000.0,
+     "currency": "INR"
+    }
+   },
+   "hard_rules": [],
+   "exclusions": [],
+   "weights": [
+    {
+     "key": "battery_life",
+     "weight": 6.0,
+     "normalized": 0.4,
+     "origin": "default",
+     "uncertainty": 0.5
+    },
+    {
+     "key": "weight",
+     "weight": 4.0,
+     "normalized": 0.26666666666666666,
+     "origin": "default",
+     "uncertainty": 0.5
+    },
+    {
+     "key": "display_quality",
+     "weight": 5.0,
+     "normalized": 0.3333333333333333,
+     "origin": "default",
+     "uncertainty": 0.5
+    }
+   ]
+  },
+  "products": [
+   {
+    "id": "prd_atlas_note_14",
+    "name": "Atlas Note 14",
+    "brand": null,
+    "kind": "product",
+    "aliases": [],
+    "variants": [],
+    "recommender_count": 0,
+    "weighted_mentions": 0.0
+   },
+   {
+    "id": "prd_birch_book_15",
+    "name": "Birch Book 15",
+    "brand": null,
+    "kind": "product",
+    "aliases": [],
+    "variants": [],
+    "recommender_count": 0,
+    "weighted_mentions": 0.0
+   },
+   {
+    "id": "prd_cobalt_air_13",
+    "name": "Cobalt Air 13",
+    "brand": null,
+    "kind": "product",
+    "aliases": [],
+    "variants": [],
+    "recommender_count": 0,
+    "weighted_mentions": 0.0
+   },
+   {
+    "id": "prd_delta_slim_14",
+    "name": "Delta Slim 14",
+    "brand": null,
+    "kind": "product",
+    "aliases": [],
+    "variants": [],
+    "recommender_count": 0,
+    "weighted_mentions": 0.0
+   },
+   {
+    "id": "prd_ember_pro_16",
+    "name": "Ember Pro 16",
+    "brand": null,
+    "kind": "product",
+    "aliases": [],
+    "variants": [],
+    "recommender_count": 0,
+    "weighted_mentions": 0.0
+   },
+   {
+    "id": "prd_fjord_lite_15",
+    "name": "Fjord Lite 15",
+    "brand": null,
+    "kind": "product",
+    "aliases": [],
+    "variants": [],
+    "recommender_count": 0,
+    "weighted_mentions": 0.0
+   }
+  ],
+  "values": [
+   {
+    "product_id": "prd_atlas_note_14",
+    "criterion_key": "price_inr",
+    "state": "known",
+    "score": null,
+    "value": 64000.0,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_f965df6ddd2d"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_atlas_note_14",
+    "criterion_key": "battery_life",
+    "state": "known",
+    "score": 6.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_d8a4e86cadf2"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_atlas_note_14",
+    "criterion_key": "weight",
+    "state": "known",
+    "score": null,
+    "value": "1.4 kg",
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_b5c8e099d352"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_atlas_note_14",
+    "criterion_key": "display_quality",
+    "state": "known",
+    "score": 7.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_68f5d8890d75"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_birch_book_15",
+    "criterion_key": "price_inr",
+    "state": "known",
+    "score": null,
+    "value": 69000.0,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_05d7166aeed9"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_birch_book_15",
+    "criterion_key": "battery_life",
+    "state": "known",
+    "score": 8.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_f89d99476ac2"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_birch_book_15",
+    "criterion_key": "weight",
+    "state": "known",
+    "score": null,
+    "value": "1.9 kg",
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_c8b331f88537"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_birch_book_15",
+    "criterion_key": "display_quality",
+    "state": "known",
+    "score": 5.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_f3e75bd00e59"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_cobalt_air_13",
+    "criterion_key": "battery_life",
+    "state": "known",
+    "score": 9.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_be67fd3fefea"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_cobalt_air_13",
+    "criterion_key": "weight",
+    "state": "known",
+    "score": null,
+    "value": "1.1 kg",
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_0e6f734c9c8b"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_cobalt_air_13",
+    "criterion_key": "display_quality",
+    "state": "known",
+    "score": 4.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_f2d796cdb032"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_delta_slim_14",
+    "criterion_key": "battery_life",
+    "state": "known",
+    "score": 5.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_69ea2ff10068"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_delta_slim_14",
+    "criterion_key": "weight",
+    "state": "known",
+    "score": null,
+    "value": "1.3 kg",
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_5c2c8eb37870"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_delta_slim_14",
+    "criterion_key": "display_quality",
+    "state": "known",
+    "score": 9.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_bf601faa4e75"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_ember_pro_16",
+    "criterion_key": "battery_life",
+    "state": "known",
+    "score": 7.5,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_fb998018a4a3"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_ember_pro_16",
+    "criterion_key": "weight",
+    "state": "known",
+    "score": null,
+    "value": "2.2 kg",
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_6f712aded721"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_ember_pro_16",
+    "criterion_key": "display_quality",
+    "state": "known",
+    "score": 8.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_5defa55fa480"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_fjord_lite_15",
+    "criterion_key": "battery_life",
+    "state": "known",
+    "score": 4.0,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_2fdf5dd1210e"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_fjord_lite_15",
+    "criterion_key": "weight",
+    "state": "known",
+    "score": null,
+    "value": "1.6 kg",
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_aef5f091d9a8"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   },
+   {
+    "product_id": "prd_fjord_lite_15",
+    "criterion_key": "display_quality",
+    "state": "known",
+    "score": 6.5,
+    "value": null,
+    "confidence": 0.8,
+    "supporting_claim_ids": [
+     "clm_c065c87dce5e"
+    ],
+    "conflicting_claim_ids": [],
+    "alternatives": []
+   }
+  ],
+  "community": [],
+  "seed": 42
+ }
+}

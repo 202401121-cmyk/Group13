@@ -113,17 +113,28 @@ def decide_input(rb: Rubric, products: Sequence[Product], values: Sequence[Resol
     return DecideInput(rubric=rb, products=list(products), values=list(values))
 
 
-def shown(result: DecideResult) -> list[str]:
+def ranked_ids(result: DecideResult) -> list[str]:
+    """Every ranked product, the checked ones first, then the unchecked tier (US-31, D-103)."""
     return [r.product_id for r in result.ranked]
+
+
+def shown(result: DecideResult) -> list[str]:
+    """The products that passed the filter: the checked ones. A product in the unchecked tier is ranked, but to the
+    filter it is still "can't tell" (D-103), so filtered() and group_of() read it as such."""
+    return [r.product_id for r in result.ranked if not r.unchecked]
 
 
 def group_of(result: DecideResult, pid: str) -> str:
     if pid in shown(result):
         return "shown"
-    return next(f.group for f in result.filtered if f.product_id == pid)
+    return filtered(result, pid)[0]
 
 
 def filtered(result: DecideResult, pid: str) -> tuple[str, list[str], str | None]:
-    """(group, reasons, rule_attribute) of a product that did not pass."""
+    """(group, reasons, rule_attribute) of a product that did not pass: held in the filtered list, or ranked in the
+    unchecked tier with "can't tell"'s own words (D-103), its first unchecked attribute the rule that held it."""
+    tiered = next((r for r in result.ranked if r.product_id == pid and r.unchecked), None)
+    if tiered is not None:
+        return "cant_tell", list(tiered.unchecked_reasons), tiered.unchecked[0]
     item = next(f for f in result.filtered if f.product_id == pid)
     return item.group, list(item.reasons), item.rule_attribute

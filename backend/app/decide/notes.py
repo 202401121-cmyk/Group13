@@ -3,6 +3,7 @@
 - Left out: no shown product had any information on a criterion. DecideResult has no notes field, so the result records
   a left-out criterion in every ranked product's contributions: state "unknown", weight 0.
 - Not ranked: no shown product had evidence on any criterion, so every ranked product has no score.
+- Nothing checked (US-31, D-103): every ranked product is in the unchecked tier, so none is called the best match.
 Criterion names and fixed words only, never what the shopper typed or a source said.
 """
 
@@ -15,6 +16,10 @@ from app.contracts import DecideResult, ValueState
 from .units import attribute_words
 
 NOT_RANKED_NOTE = "Not ranked: we found no scores for your criteria."
+NO_CHECKED_NOTE = (
+    "We couldn't check your budget or must-haves for any of these products, so none is called the best match; "
+    "each says what we couldn't check."
+)
 
 
 def left_out(result: DecideResult) -> list[str]:
@@ -43,8 +48,10 @@ def left_out_note(result: DecideResult) -> str | None:
 
 
 def not_ranked(result: DecideResult) -> bool:
-    """Were the products listed with no score, as nothing could be ranked on?"""
-    return bool(result.ranked) and all(r.score is None for r in result.ranked)
+    """Were the products listed with no score, as nothing could be ranked on? The checked ones decide it: the unchecked
+    tier (D-103) is scored on its own and always has a score."""
+    checked = [r for r in result.ranked if not r.unchecked]
+    return bool(checked) and all(r.score is None for r in checked)
 
 
 def _listed(keys: Sequence[str]) -> str:
@@ -60,10 +67,17 @@ def compared_note(keys: Sequence[str]) -> str | None:
     return f"We scored {_listed(keys)} by comparing what the sources say about each product."
 
 
+def nothing_checked(result: DecideResult) -> bool:
+    """Is every ranked product in the unchecked tier (D-103)? Then none is labelled, and the note says why."""
+    return bool(result.ranked) and all(r.unchecked for r in result.ranked)
+
+
 def decide_note(result: DecideResult, compared: Sequence[str] = ()) -> str | None:
     """The stage's note: "Not ranked: ..." when nothing was scored (every criterion was left out then, so naming them
-    would only repeat it); else the left-out note and the compared note, each when there is one; else None."""
+    would only repeat it); else, first, why nothing is the best match when nothing could be checked, then the left-out
+    note and the compared note, each when there is one; else None."""
     if not_ranked(result):
         return NOT_RANKED_NOTE
-    parts = [note for note in (left_out_note(result), compared_note(compared)) if note is not None]
+    first = NO_CHECKED_NOTE if nothing_checked(result) else None
+    parts = [note for note in (first, left_out_note(result), compared_note(compared)) if note is not None]
     return " ".join(parts) or None

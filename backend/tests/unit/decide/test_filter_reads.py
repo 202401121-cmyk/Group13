@@ -15,7 +15,17 @@ from __future__ import annotations
 
 from app.contracts import AlternativeValue, CheckedValue, DecideResult, HardRule, ResolvedValue, ValueState
 from app.decide import decide
-from tests.unit.decide.build import claim_id, decide_input, disputed, estimated, known, product, rubric, unknown
+from tests.unit.decide.build import (
+    claim_id,
+    decide_input,
+    disputed,
+    estimated,
+    group_of,
+    known,
+    product,
+    rubric,
+    unknown,
+)
 
 A, B, C = "prd_vivo_t5x", "prd_nova_phone_5", "prd_kestrel_phone"
 AT_LEAST_8 = HardRule(attribute="ram_gb", operator=">=", value=8, unit="GB", source_text="at least 8 GB RAM")
@@ -62,10 +72,17 @@ def test_rule_notes_are_empty_with_no_rule_at_all() -> None:
     assert [r.rule_notes for r in result.ranked] == [[]]
 
 
-def test_a_product_held_back_has_no_rule_notes_to_carry() -> None:
-    result = _decide(known(A, "ram_gb", value=6), names={A: "vivo T5x 8GB RAM"})  # no price: can't tell
+def test_a_product_in_the_unchecked_tier_keeps_how_its_rule_passed() -> None:
+    result = _decide(known(A, "ram_gb", value=6), names={A: "vivo T5x 8GB RAM"})  # no price: can't tell, so the tier
+    (ranked,) = result.ranked
+    assert ranked.unchecked == ["price_inr"] and result.filtered == []
+    assert ranked.rule_notes == [f'It meets "at least 8 GB RAM" in its 8 GB version{NAMED}']
+
+
+def test_a_product_filtered_out_has_no_rule_notes_to_carry() -> None:
+    result = _decide(known(A, "ram_gb", value=6), known(A, "price_inr", value=90000), names={A: "vivo T5x 8GB RAM"})
     assert result.ranked == []
-    assert [f.product_id for f in result.filtered] == [A]
+    assert [(f.product_id, f.group) for f in result.filtered] == [(A, "filtered_out")]
 
 
 # --- what the filter read ------------------------------------------------------------------------------------------
@@ -223,7 +240,7 @@ def test_a_one_sided_dispute_beside_a_named_version_says_which_came_from_the_nam
         disputed(B, "ram_gb", value=8), known(B, "price_inr", value=24999), rules=[sixteen],
         names={B: "Nova Phone 5 4GB RAM"},
     )  # fmt: skip
-    assert [f.group for f in result.filtered] == ["cant_tell"]  # the one side kept can't settle it
+    assert group_of(result, B) == "cant_tell"  # the one side kept can't settle it: the unchecked tier (D-103)
     read = _read(result, B, "ram_gb")
     assert (read.state, read.values, read.any_version, read.from_names) == (ValueState.DISPUTED, [8.0, 4.0], True, 1)
 
