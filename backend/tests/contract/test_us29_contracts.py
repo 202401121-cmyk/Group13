@@ -17,10 +17,11 @@ SHARED = Path(__file__).resolve().parents[3] / "shared" / "contracts"
 NEW = {"value", "unit", "score", "polarity", "claim_type", "retrieved_at"}
 
 
-def test_the_schema_version_is_1_11_0() -> None:
-    assert C.SCHEMA_VERSION == "1.11.0"
-    assert ex.search_result().schema_version == "1.11.0"
-    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == "1.11.0"
+def test_the_schema_version_is_at_least_1_11_0() -> None:
+    """US-31 moved it to 1.12.0 (tests/contract/test_us31_tier_contracts.py)."""
+    assert tuple(int(part) for part in C.SCHEMA_VERSION.split(".")) >= (1, 11, 0)
+    assert ex.search_result().schema_version == C.SCHEMA_VERSION
+    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == C.SCHEMA_VERSION
 
 
 def test_the_example_results_citations_keep_what_each_claim_said_and_when() -> None:

@@ -46,6 +46,7 @@ from app.contracts import (
     MatchResult,
     Money,
     Product,
+    RankedProduct,
     RecommenderCount,
     Rubric,
     SearchRequest,
@@ -485,14 +486,27 @@ def prices_lines(result: SearchResult, names: Mapping[str, str]) -> list[str]:
 
 
 def _ranked_lines(result: SearchResult, names: Mapping[str, str]) -> list[str]:
-    """Each ranked product with its score, or "not ranked" when decide had nothing to score (never a 0, DR-09)."""
+    """Each ranked product with its score, or "not ranked" when decide had nothing to score (never a 0, DR-09). The
+    unchecked tier (US-31, D-103) comes under its own heading, each with what couldn't be checked."""
     ranked = result.decision.ranked if result.decision else []
-    lines = ["\nRanked:" if ranked else "\nNo product passed your rules."]
+    checked = [r for r in ranked if not r.unchecked]
+    tier = [r for r in ranked if r.unchecked]
+    lines = ["\nRanked:" if checked else "\nNo product passed your rules."]
+    lines += _rows(result, names, checked)
+    if tier:
+        lines.append("\nCouldn't check every must-have (ranked below the rest):")
+        lines += _rows(result, names, tier)
+    return lines
+
+
+def _rows(result: SearchResult, names: Mapping[str, str], ranked: Sequence[RankedProduct]) -> list[str]:
+    lines: list[str] = []
     for r in ranked:
         name = names.get(r.product_id, r.product_id)
         chance = f"{r.chance_first:.0%}" if r.chance_first is not None else "n/a"
         score = "not ranked" if r.score is None else f"score {r.score:.1f}"
-        lines.append(f"  {r.rank}. {name}: {score}, coverage {r.coverage:.0%}, chance of being first {chance}")
+        why = f". {'; '.join(r.unchecked_reasons)}" if r.unchecked else ""
+        lines.append(f"  {r.rank}. {name}: {score}, coverage {r.coverage:.0%}, chance of being first {chance}{why}")
         lines += [f"       source: {url}" for url in top_sources(result, r.product_id)]
     return lines
 

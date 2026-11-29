@@ -839,6 +839,33 @@ The frontend doesn't receive these two yet. They are listed so the shapes aren't
 - **`RecommenderCount`** has `product_mention`, `distinct_recommenders` and `threads`, and is listed in
   `ResearchResult.recommender_counts`. Code counts these, never an LLM. Example: `recommender_counts.json`.
 
+## The unchecked tier (1.12.0, US-31, D-103)
+
+A product that fails none of the shopper's rules but has one decide couldn't check (no price found, no RAM value) used
+to sit in the filtered list's "can't tell" group, unranked. It is now **ranked, in a tier below every checked product**:
+
+- **`RankedProduct.unchecked`**: the hard-rule attributes decide couldn't check, such as `["price_inr"]` or
+  `["price_inr", "ram_gb"]`. Empty for a checked product, and on a result from before 1.12.0.
+- **`RankedProduct.unchecked_reasons`**: why, in the same words the "can't tell" group uses ("We couldn't find its
+  price"). Show them as the card's reason; never say the budget or rule is met.
+- **Order:** every checked product first, then the tier. Each tier is ordered and scored on its own, by the same rules
+  decide always uses, so a tier product may have a higher score than a checked one above it.
+- **Labels and confidence:** best match and runner-up go only to checked products. A tier product's confidence is
+  always `low`. With a checked product above it, its `chance_first` is 0; when nothing is checked, the tier stands
+  alone, keeps its own chances, has no label, and the coverage note's first sentence says why: "We couldn't check your
+  budget or must-haves for any of these products, so none is called the best match; each says what we couldn't check."
+- **Ties** (`tied_with`) are only ever within one tier.
+- **Still "can't tell":** a product the tier can't hold stays in `filtered` with group `cant_tell`. That is one with no
+  score at all (nothing to rank the tier on), or one past the ranking's 50 places. Results saved before 1.12.0 keep
+  their "can't tell" group and still open.
+- **Re-rank in the browser (US-23):** re-rank each tier on its own with `rescore()`, checked products first, then the
+  tier. `frontend/src/test/fixtures/parity.json` has `tier_cases` in the same shape as `cases`, one per tier, for that
+  (S6-2 adds them to the parity test). To re-filter, a tier product is "can't tell", as before: its `checked_values`
+  say what the filter read, and the filter cases list it as held, `cant_tell`, with these reasons.
+- **Example:** `shared/contracts/examples/decision_with_unchecked_tier.json`. The frontend display is S6-2.
+
+The change is D-103 (Om, 29 Nov 2026); Yashkumar and Manu are told, as D-23 asks.
+
 ## US-29 contracts (1.11.0)
 
 A `Citation` keeps what its claim said and when, so a saved result reopens with the same evidence: `value` (or the

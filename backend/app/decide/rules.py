@@ -101,7 +101,9 @@ class FilterOutcome:
     filtered: list[FilteredProduct]
     relaxation_hint: str | None
     checked: list[CheckedValue] = field(default_factory=list)  # what the filter read, for every product
-    rule_notes: dict[str, list[str]] = field(default_factory=dict)  # a shown product's id -> how a rule passed
+    rule_notes: dict[str, list[str]] = field(default_factory=dict)  # a shown or can't tell product's id -> how a rule
+    # passed. A "can't tell" product may be ranked in the unchecked tier (decision.py, D-103), so it keeps its notes too
+    unknowns: dict[str, list[str]] = field(default_factory=dict)  # a can't tell product's id -> what it couldn't check
 
 
 # --- reading values --------------------------------------------------------------------------------------------------
@@ -763,23 +765,29 @@ def filter_products(
     blocked: list[set[str]] = []
     checked: list[CheckedValue] = []
     notes: dict[str, list[str]] = {}
+    unknowns: dict[str, list[str]] = {}
     for product in products:
         checks = checks_for(product, budget, active, unique, values)
         group = _grouped(product, checks)
         checked += checked_values(product, rules, values)
-        if group is None:
-            shown.append(product)
+        if group is None or group.group == "cant_tell":
             passed = rule_notes(checks)
             if passed:
                 notes[product.id] = passed
-        else:
-            held.append(group)
-            blocked.append({c.rule for c in checks if c.verdict != "pass"})
+        if group is None:
+            shown.append(product)
+            continue
+        held.append(group)
+        blocked.append({c.rule for c in checks if c.verdict != "pass"})
+        if group.group == "cant_tell":
+            unknowns[product.id] = list(dict.fromkeys(c.attribute or c.rule for c in checks if c.verdict == "unknown"))
     hint = relaxation_hint(blocked, budget, active, unique) if products and not shown else None
     # By product id, so the products' order in the input changes nothing (US-19); each keeps its price first, then its
     # rules in the rubric's order.
     checked.sort(key=lambda v: v.product_id)
-    return FilterOutcome(shown=shown, filtered=held, relaxation_hint=hint, checked=checked, rule_notes=notes)
+    return FilterOutcome(
+        shown=shown, filtered=held, relaxation_hint=hint, checked=checked, rule_notes=notes, unknowns=unknowns
+    )
 
 
 # --- what the filter read (1.10.0) -----------------------------------------------------------------------------------

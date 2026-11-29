@@ -42,5 +42,6 @@ def test_a_run_that_works_is_real_and_not_a_sample() -> None:
     stage = WeightedDecideStage()
     out, report = run_stage(stage, _input(), _ctx(), 2.0)
     assert report.status is StageStatus.OK
-    assert out is not None and out.method == "weighted"
+    # The example verify holds no price, so every product is ranked in the unchecked tier and simulated (D-103)
+    assert out is not None and out.method == "monte_carlo" and all(r.unchecked for r in out.ranked)
     assert not made_by_placeholder(stage, report)

@@ -44,6 +44,7 @@ from functools import lru_cache
 from typing import Any
 
 from app.decide.units import attribute_words, number_text
+from app.explain.templates import UNCHECKED_LEAD, unchecked_sentence
 
 from .dedupe import split_merged
 from .reddit.subreddits import load_subreddits
@@ -229,6 +230,26 @@ def _strip_decision(saved: dict[str, Any], replaced: dict[tuple[Any, Any], _Repl
         if isinstance(item, dict) and item.get("product_id") in touched and item.get("rule_notes"):
             item["rule_notes"] = []
     _strip_reasons(decision, replaced, _hard_rules(saved))
+    _restate_unchecked(saved, decision, touched)
+
+
+def _restate_unchecked(saved: dict[str, Any], decision: dict[str, Any], touched: set[Any]) -> None:
+    """A tier product's explanation repeats its reasons (US-31, D-103), so its sentence is said again from the plain
+    reasons: a replaced value's words never stay in the saved explanation."""
+    reasons = {
+        item.get("product_id"): item["unchecked_reasons"]
+        for item in decision.get("ranked") or []
+        if isinstance(item, dict) and item.get("product_id") in touched and item.get("unchecked_reasons")
+    }
+    explanations = saved.get("explanations")
+    for explanation in explanations if isinstance(explanations, list) else []:
+        mine = reasons.get(explanation.get("product_id")) if isinstance(explanation, dict) else None
+        if mine is None:
+            continue
+        sentences = explanation.get("sentences")
+        for sentence in sentences if isinstance(sentences, list) else []:
+            if isinstance(sentence, dict) and str(sentence.get("text", "")).startswith(UNCHECKED_LEAD):
+                sentence["text"] = unchecked_sentence(mine)
 
 
 def _hard_rules(saved: dict[str, Any]) -> list[dict[str, Any]]:
@@ -249,15 +270,17 @@ def _strip_reasons(
     One reason becomes one plain reason, so the list never grows. A reason about another attribute, a budget on its
     own numbers or a leave-out stays as it was. Last, any other reason holding a replaced value's words as a whole
     becomes the plain reason that names no rule."""
-    held = decision.get("filtered")
     active = _active(rules)
-    for item in held if isinstance(held, list) else []:
-        if not isinstance(item, dict) or not isinstance(item.get("reasons"), list):
-            continue
-        pid = item.get("product_id")
-        mine = {attribute: found for (product_id, attribute), found in replaced.items() if product_id == pid}
-        if mine:
-            item["reasons"] = list(dict.fromkeys(_plain(r, mine, active) for r in item["reasons"]))[:MAX_REASONS]
+    # A held product's reasons, and a ranked one's in the unchecked tier (US-31, D-103): the same words, saved alike
+    for group, key in (("filtered", "reasons"), ("ranked", "unchecked_reasons")):
+        items = decision.get(group)
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict) or not isinstance(item.get(key), list):
+                continue
+            pid = item.get("product_id")
+            mine = {attribute: found for (product_id, attribute), found in replaced.items() if product_id == pid}
+            if mine:
+                item[key] = list(dict.fromkeys(_plain(r, mine, active) for r in item[key]))[:MAX_REASONS]
 
 
 def _active(rules: list[dict[str, Any]]) -> list[dict[str, Any]]:

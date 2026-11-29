@@ -167,7 +167,7 @@ def test_the_built_scenario_makes_the_worst_fitting_shown_product_the_most_menti
     assert sorted(counts.values())[-1] > sorted(counts.values())[-2]  # one product, uniquely the most mentioned
     from evals import checks
 
-    shown = decide(inp).ranked
+    shown = us51_decide.first_tier(decide(inp))
     fits = {r.product_id: checks.fit(inp.rubric, checks.by_product(inp.values).get(r.product_id, {})) for r in shown}
     assert fits[most] == min(f for f in fits.values() if f is not None)
 
@@ -336,7 +336,8 @@ def test_a_persona_whose_first_product_has_no_score_adds_no_pick(monkeypatch: py
 
     def unscored(given: DecideInput) -> Any:
         result = decide(given)
-        ranked = [{**r.model_dump(), "score": None, "label": None} for r in result.ranked]
+        # the checked products with no score; the unchecked tier always has one (D-103), so it goes
+        ranked = [{**r.model_dump(), "score": None, "label": None} for r in result.ranked if not r.unchecked]
         return type(result).model_validate({**result.model_dump(), "ranked": ranked})
 
     monkeypatch.setattr(us51_decide, "decide", unscored)

@@ -71,7 +71,9 @@
         "prd_kestrel_slim_15"
       ],
       "separating_criterion": "battery_life",
-      "rule_notes": []
+      "rule_notes": [],
+      "unchecked": [],
+      "unchecked_reasons": []
     },
     {
       "product_id": "prd_kestrel_slim_15",
@@ -144,7 +146,9 @@
         "prd_nova_book_14"
       ],
       "separating_criterion": "battery_life",
-      "rule_notes": []
+      "rule_notes": [],
+      "unchecked": [],
+      "unchecked_reasons": []
     },
     {
       "product_id": "prd_orion_play_15",
@@ -215,7 +219,9 @@
       "gap_to_leader": 11.25,
       "tied_with": [],
       "separating_criterion": null,
-      "rule_notes": []
+      "rule_notes": [],
+      "unchecked": [],
+      "unchecked_reasons": []
     }
   ],
   "filtered": [

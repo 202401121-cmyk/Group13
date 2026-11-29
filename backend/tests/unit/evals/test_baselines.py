@@ -63,8 +63,11 @@ def test_what_nothing_recorded_can_measure_is_marked_not_recorded() -> None:
 def test_a_shown_product_that_breaks_a_hard_rule_is_counted() -> None:
     inp = _brief("laptop_coding_70k")
     result = decide(inp)
-    shown = [p for p in inp.products if p.id in {r.product_id for r in result.ranked}]
+    shown = [p for p in inp.products if p.id in {r.product_id for r in result.ranked if not r.unchecked}]
     assert checks.shown_violations(inp.rubric, shown, inp.values) == (0, 0)
+    tier = [p for p in inp.products if p.id in {r.product_id for r in result.ranked if r.unchecked}]
+    broken, unsure = checks.shown_violations(inp.rubric, tier, inp.values)
+    assert tier and broken == 0 and 0 < unsure <= len(tier)  # the tier: rules it couldn't check, never one it breaks
     over_budget = next(p for p in inp.products if p.id == "prd_aurora_air_13")  # ₹84,990 against a ₹70,000 budget
     assert checks.shown_violations(inp.rubric, [*shown, over_budget], inp.values) == (1, 0)
 

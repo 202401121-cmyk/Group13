@@ -1187,12 +1187,14 @@ def test_with_no_fake_it_wraps_the_real_transport(tmp_path: Path, monkeypatch: p
 def test_a_whole_cli_run_is_recorded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The real CLI, wrapper and adapter: only the last hop is fake. A reply fitting no schema makes a stage retry."""
     monkeypatch.setattr("app.presearch.default_llm", lambda: build_llm_client(env={"GROQ_API_KEY": FAKE_KEY}))
-    argv = ["best laptop for coding under 70k", "--name", "demo", "--by", "Test Person"]
+    # The stub research finds no price, so every product is ranked in the unchecked tier (D-103) and explain asks the
+    # model about each: more calls than the default budget of 6
+    argv = ["best laptop for coding under 70k", "--name", "demo", "--by", "Test Person", "--budget", "groq=20"]
 
     assert main(argv, env=ENV, send=answer_chat, root=tmp_path) == 0
 
     recorded = calls(tmp_path)
-    assert 2 <= len(recorded) <= 6
+    assert 2 <= len(recorded) <= 20
     assert {call["url"] for call in recorded} == {GROQ}
     assert "best laptop for coding under 70k" in recorded[0]["request_body"]["messages"][1]["content"]
     assert FAKE_KEY not in written(tmp_path)

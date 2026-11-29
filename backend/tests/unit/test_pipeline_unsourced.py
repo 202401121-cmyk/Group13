@@ -357,3 +357,15 @@ def test_the_extract_stage_keeps_only_known_features_by_their_own_names() -> Non
     stage.ask_for_specs("srch_features01", ["ram_gb"], True, features=["my daughters glitter case", "Touch Screen"])
     ask = stage._ask_for("srch_features01")
     assert ask is not None and ask.features == ("touchscreen",)
+
+
+def test_dropping_the_only_checked_product_never_labels_the_unchecked_tier() -> None:
+    """US-31, D-103: best match and runner-up go only to checked products, so when verify drops the one checked product,
+    nothing above the tier is left to label: the tier product moves up to rank 1 with no label."""
+    tiered = ex.decision_with_unchecked_tier()
+    checked = [r.product_id for r in tiered.ranked if not r.unchecked]
+    out = without_products(tiered, set(checked[1:]))  # keep the best match: the tier is never runner-up
+    assert [r.label for r in out.ranked] == ["best_match", None]
+    alone = without_products(tiered, set(checked))
+    assert [r.rank for r in alone.ranked] == [1]
+    assert alone.ranked[0].unchecked == ["ram_gb"] and alone.ranked[0].label is None

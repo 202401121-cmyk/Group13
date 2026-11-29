@@ -1,0 +1,900 @@
+{
+ "generated": "2026-11-29",
+ "runner": "python -m evals.unchecked_tier (offline: decide rerun on recorded decide inputs, before and with the tier)",
+ "story": "US-31 (S6-1, D-103)",
+ "sources": [
+  "backend/evals/results/us51-live.json.gz",
+  "tests/fixtures/recorded/gate_*"
+ ],
+ "us51_searches": [
+  {
+   "input": "personas' shared brief",
+   "before": {
+    "ranked": 21,
+    "scored": 21,
+    "checked": 21,
+    "tier": 0,
+    "cant_tell": 48,
+    "filtered_out": 7,
+    "top": {
+     "id": "prd_oneplus_n6",
+     "name": "OnePlus N6",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 21,
+    "scored": 21,
+    "checked": 21,
+    "tier": 0,
+    "cant_tell": 48,
+    "filtered_out": 7,
+    "top": {
+     "id": "prd_oneplus_n6",
+     "name": "OnePlus N6",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "p01 a",
+   "before": {
+    "ranked": 19,
+    "scored": 19,
+    "checked": 19,
+    "tier": 0,
+    "cant_tell": 86,
+    "filtered_out": 4,
+    "top": {
+     "id": "prd_vivo_t4x",
+     "name": "vivo T4X",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 50,
+    "scored": 50,
+    "checked": 19,
+    "tier": 31,
+    "cant_tell": 55,
+    "filtered_out": 4,
+    "top": {
+     "id": "prd_vivo_t4x",
+     "name": "vivo T4X",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "p01 b",
+   "before": {
+    "ranked": 12,
+    "scored": 12,
+    "checked": 12,
+    "tier": 0,
+    "cant_tell": 29,
+    "filtered_out": 22,
+    "top": {
+     "id": "prd_honor_magic_9_pro_max",
+     "name": "Honor Magic 9 Pro Max",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 12,
+    "scored": 12,
+    "checked": 12,
+    "tier": 0,
+    "cant_tell": 29,
+    "filtered_out": 22,
+    "top": {
+     "id": "prd_honor_magic_9_pro_max",
+     "name": "Honor Magic 9 Pro Max",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "p02 a",
+   "before": {
+    "ranked": 4,
+    "scored": 4,
+    "checked": 4,
+    "tier": 0,
+    "cant_tell": 64,
+    "filtered_out": 22,
+    "top": {
+     "id": "prd_billion_bistro_lite_5l_air_fryer",
+     "name": "Billion Bistro Lite 5L Air Fryer",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 4,
+    "scored": 4,
+    "checked": 4,
+    "tier": 0,
+    "cant_tell": 64,
+    "filtered_out": 22,
+    "top": {
+     "id": "prd_billion_bistro_lite_5l_air_fryer",
+     "name": "Billion Bistro Lite 5L Air Fryer",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "p02 b",
+   "before": {
+    "ranked": 4,
+    "scored": 4,
+    "checked": 4,
+    "tier": 0,
+    "cant_tell": 82,
+    "filtered_out": 10,
+    "top": {
+     "id": "prd_billion_bistro_lite_5l_air_fryer",
+     "name": "Billion Bistro Lite 5L Air Fryer",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 4,
+    "scored": 4,
+    "checked": 4,
+    "tier": 0,
+    "cant_tell": 82,
+    "filtered_out": 10,
+    "top": {
+     "id": "prd_billion_bistro_lite_5l_air_fryer",
+     "name": "Billion Bistro Lite 5L Air Fryer",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "p03 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 53,
+    "filtered_out": 16,
+    "top": null
+   },
+   "after": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 53,
+    "filtered_out": 16,
+    "top": null
+   }
+  },
+  {
+   "input": "p03 b",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 14,
+    "filtered_out": 4,
+    "top": null
+   },
+   "after": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 14,
+    "filtered_out": 4,
+    "top": null
+   }
+  },
+  {
+   "input": "p04 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 31,
+    "filtered_out": 2,
+    "top": null
+   },
+   "after": {
+    "ranked": 31,
+    "scored": 31,
+    "checked": 0,
+    "tier": 31,
+    "cant_tell": 0,
+    "filtered_out": 2,
+    "top": {
+     "id": "prd_oneplus_nord_watch",
+     "name": "OnePlus Nord Watch",
+     "checked": false,
+     "label": null
+    }
+   }
+  },
+  {
+   "input": "p04 b",
+   "before": {
+    "ranked": 16,
+    "scored": 0,
+    "checked": 16,
+    "tier": 0,
+    "cant_tell": 55,
+    "filtered_out": 28,
+    "top": null
+   },
+   "after": {
+    "ranked": 16,
+    "scored": 0,
+    "checked": 16,
+    "tier": 0,
+    "cant_tell": 55,
+    "filtered_out": 28,
+    "top": null
+   }
+  },
+  {
+   "input": "p05 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 109,
+    "filtered_out": 0,
+    "top": null
+   },
+   "after": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 109,
+    "filtered_out": 0,
+    "top": null
+   }
+  },
+  {
+   "input": "p05 b",
+   "before": {
+    "ranked": 1,
+    "scored": 0,
+    "checked": 1,
+    "tier": 0,
+    "cant_tell": 109,
+    "filtered_out": 0,
+    "top": null
+   },
+   "after": {
+    "ranked": 1,
+    "scored": 0,
+    "checked": 1,
+    "tier": 0,
+    "cant_tell": 109,
+    "filtered_out": 0,
+    "top": null
+   }
+  },
+  {
+   "input": "p06 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 109,
+    "filtered_out": 4,
+    "top": null
+   },
+   "after": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 109,
+    "filtered_out": 4,
+    "top": null
+   }
+  },
+  {
+   "input": "p06 b",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 63,
+    "filtered_out": 4,
+    "top": null
+   },
+   "after": {
+    "ranked": 50,
+    "scored": 50,
+    "checked": 0,
+    "tier": 50,
+    "cant_tell": 13,
+    "filtered_out": 4,
+    "top": {
+     "id": "prd_ptron_studio_pro",
+     "name": "pTron Studio Pro",
+     "checked": false,
+     "label": null
+    }
+   }
+  },
+  {
+   "input": "p07 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 57,
+    "filtered_out": 6,
+    "top": null
+   },
+   "after": {
+    "ranked": 50,
+    "scored": 50,
+    "checked": 0,
+    "tier": 50,
+    "cant_tell": 7,
+    "filtered_out": 6,
+    "top": {
+     "id": "prd_lava_agni_4_5g",
+     "name": "Lava Agni 4 5G",
+     "checked": false,
+     "label": null
+    }
+   }
+  },
+  {
+   "input": "p07 b",
+   "before": {
+    "ranked": 20,
+    "scored": 20,
+    "checked": 20,
+    "tier": 0,
+    "cant_tell": 38,
+    "filtered_out": 8,
+    "top": {
+     "id": "prd_xiaomi_redmi_note_14_pro_plus_8gb_ram_plus_256gb",
+     "name": "Xiaomi Redmi Note 14 Pro Plus (8GB RAM + 256GB)",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 20,
+    "scored": 20,
+    "checked": 20,
+    "tier": 0,
+    "cant_tell": 38,
+    "filtered_out": 8,
+    "top": {
+     "id": "prd_xiaomi_redmi_note_14_pro_plus_8gb_ram_plus_256gb",
+     "name": "Xiaomi Redmi Note 14 Pro Plus (8GB RAM + 256GB)",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "p08 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 39,
+    "filtered_out": 2,
+    "top": null
+   },
+   "after": {
+    "ranked": 39,
+    "scored": 39,
+    "checked": 0,
+    "tier": 39,
+    "cant_tell": 0,
+    "filtered_out": 2,
+    "top": {
+     "id": "prd_hp_omnibook_5",
+     "name": "HP OmniBook 5",
+     "checked": false,
+     "label": null
+    }
+   }
+  },
+  {
+   "input": "p08 b",
+   "before": {
+    "ranked": 7,
+    "scored": 7,
+    "checked": 7,
+    "tier": 0,
+    "cant_tell": 83,
+    "filtered_out": 4,
+    "top": {
+     "id": "prd_lenovo_ideapad_gaming_3_82k1019bin_laptop_11th_gen_core_i5_16gb",
+     "name": "Lenovo IdeaPad Gaming 3 82K1019BIN Laptop (11th Gen Core i5/ 16GB/ 512GB SSD/ Win11 Home/ 4GB Graph)",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 50,
+    "scored": 50,
+    "checked": 7,
+    "tier": 43,
+    "cant_tell": 40,
+    "filtered_out": 4,
+    "top": {
+     "id": "prd_lenovo_ideapad_gaming_3_82k1019bin_laptop_11th_gen_core_i5_16gb",
+     "name": "Lenovo IdeaPad Gaming 3 82K1019BIN Laptop (11th Gen Core i5/ 16GB/ 512GB SSD/ Win11 Home/ 4GB Graph)",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "p09 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 27,
+    "filtered_out": 0,
+    "top": null
+   },
+   "after": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 27,
+    "filtered_out": 0,
+    "top": null
+   }
+  },
+  {
+   "input": "p09 b",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 22,
+    "filtered_out": 0,
+    "top": null
+   },
+   "after": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 22,
+    "filtered_out": 0,
+    "top": null
+   }
+  },
+  {
+   "input": "p10 a",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 37,
+    "filtered_out": 0,
+    "top": null
+   },
+   "after": {
+    "ranked": 37,
+    "scored": 37,
+    "checked": 0,
+    "tier": 37,
+    "cant_tell": 0,
+    "filtered_out": 0,
+    "top": {
+     "id": "prd_cmf_buds_2",
+     "name": "cmf buds 2",
+     "checked": false,
+     "label": null
+    }
+   }
+  },
+  {
+   "input": "p10 b",
+   "before": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 14,
+    "filtered_out": 0,
+    "top": null
+   },
+   "after": {
+    "ranked": 0,
+    "scored": 0,
+    "checked": 0,
+    "tier": 0,
+    "cant_tell": 14,
+    "filtered_out": 0,
+    "top": null
+   }
+  }
+ ],
+ "us51_totals": {
+  "before": {
+   "ranked": 104,
+   "scored": 87,
+   "checked": 104,
+   "tier": 0,
+   "cant_tell": 1169,
+   "with_a_pick": 7,
+   "searches": 21
+  },
+  "after": {
+   "ranked": 385,
+   "scored": 368,
+   "checked": 104,
+   "tier": 281,
+   "cant_tell": 888,
+   "with_a_pick": 12,
+   "searches": 21
+  }
+ },
+ "gate_runs": [
+  {
+   "input": "recorded gate_air_fryer",
+   "before": {
+    "ranked": 4,
+    "scored": 4,
+    "checked": 4,
+    "tier": 0,
+    "cant_tell": 38,
+    "filtered_out": 1,
+    "top": {
+     "id": "prd_baltra_jwel_baf202_6l_digital_air_fryer",
+     "name": "Baltra Jwel BAF-202 6L Digital Air Fryer",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 4,
+    "scored": 4,
+    "checked": 4,
+    "tier": 0,
+    "cant_tell": 38,
+    "filtered_out": 1,
+    "top": {
+     "id": "prd_baltra_jwel_baf202_6l_digital_air_fryer",
+     "name": "Baltra Jwel BAF-202 6L Digital Air Fryer",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "recorded gate_earbuds",
+   "before": {
+    "ranked": 1,
+    "scored": 0,
+    "checked": 1,
+    "tier": 0,
+    "cant_tell": 9,
+    "filtered_out": 0,
+    "top": null
+   },
+   "after": {
+    "ranked": 1,
+    "scored": 0,
+    "checked": 1,
+    "tier": 0,
+    "cant_tell": 9,
+    "filtered_out": 0,
+    "top": null
+   }
+  },
+  {
+   "input": "recorded gate_laptop",
+   "before": {
+    "ranked": 17,
+    "scored": 0,
+    "checked": 17,
+    "tier": 0,
+    "cant_tell": 73,
+    "filtered_out": 7,
+    "top": null
+   },
+   "after": {
+    "ranked": 17,
+    "scored": 0,
+    "checked": 17,
+    "tier": 0,
+    "cant_tell": 73,
+    "filtered_out": 7,
+    "top": null
+   }
+  },
+  {
+   "input": "recorded gate_smartphone",
+   "before": {
+    "ranked": 16,
+    "scored": 16,
+    "checked": 16,
+    "tier": 0,
+    "cant_tell": 96,
+    "filtered_out": 16,
+    "top": {
+     "id": "prd_vivo_t5x",
+     "name": "vivo T5x",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 50,
+    "scored": 50,
+    "checked": 16,
+    "tier": 34,
+    "cant_tell": 62,
+    "filtered_out": 16,
+    "top": {
+     "id": "prd_vivo_t5x",
+     "name": "vivo T5x",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  },
+  {
+   "input": "recorded gate_smartwatch",
+   "before": {
+    "ranked": 10,
+    "scored": 10,
+    "checked": 10,
+    "tier": 0,
+    "cant_tell": 47,
+    "filtered_out": 0,
+    "top": {
+     "id": "prd_amazfit_balance",
+     "name": "Amazfit Balance",
+     "checked": true,
+     "label": "best_match"
+    }
+   },
+   "after": {
+    "ranked": 10,
+    "scored": 10,
+    "checked": 10,
+    "tier": 0,
+    "cant_tell": 47,
+    "filtered_out": 0,
+    "top": {
+     "id": "prd_amazfit_balance",
+     "name": "Amazfit Balance",
+     "checked": true,
+     "label": "best_match"
+    }
+   }
+  }
+ ],
+ "gate_totals": {
+  "before": {
+   "ranked": 48,
+   "scored": 30,
+   "checked": 48,
+   "tier": 0,
+   "cant_tell": 263,
+   "with_a_pick": 3,
+   "searches": 5
+  },
+  "after": {
+   "ranked": 82,
+   "scored": 64,
+   "checked": 48,
+   "tier": 34,
+   "cant_tell": 229,
+   "with_a_pick": 3,
+   "searches": 5
+  }
+ },
+ "paraphrase": {
+  "before": 1,
+  "after": 1,
+  "after_checked_only": 1,
+  "pairs": [
+   {
+    "pair": "p01",
+    "before": {
+     "a": "vivo T4X",
+     "b": "Honor Magic 9 Pro Max",
+     "matched": false
+    },
+    "after": {
+     "a": "vivo T4X",
+     "b": "Honor Magic 9 Pro Max",
+     "matched": false
+    }
+   },
+   {
+    "pair": "p02",
+    "before": {
+     "a": "Billion Bistro Lite 5L Air Fryer",
+     "b": "Billion Bistro Lite 5L Air Fryer",
+     "matched": true
+    },
+    "after": {
+     "a": "Billion Bistro Lite 5L Air Fryer",
+     "b": "Billion Bistro Lite 5L Air Fryer",
+     "matched": true
+    }
+   },
+   {
+    "pair": "p03",
+    "before": {
+     "a": null,
+     "b": null,
+     "matched": false
+    },
+    "after": {
+     "a": null,
+     "b": null,
+     "matched": false
+    }
+   },
+   {
+    "pair": "p04",
+    "before": {
+     "a": null,
+     "b": null,
+     "matched": false
+    },
+    "after": {
+     "a": "OnePlus Nord Watch (unchecked tier)",
+     "b": null,
+     "matched": false
+    }
+   },
+   {
+    "pair": "p05",
+    "before": {
+     "a": null,
+     "b": null,
+     "matched": false
+    },
+    "after": {
+     "a": null,
+     "b": null,
+     "matched": false
+    }
+   },
+   {
+    "pair": "p06",
+    "before": {
+     "a": null,
+     "b": null,
+     "matched": false
+    },
+    "after": {
+     "a": null,
+     "b": "pTron Studio Pro (unchecked tier)",
+     "matched": false
+    }
+   },
+   {
+    "pair": "p07",
+    "before": {
+     "a": null,
+     "b": "Xiaomi Redmi Note 14 Pro Plus (8GB RAM + 256GB)",
+     "matched": false
+    },
+    "after": {
+     "a": "Lava Agni 4 5G (unchecked tier)",
+     "b": "Xiaomi Redmi Note 14 Pro Plus (8GB RAM + 256GB)",
+     "matched": false
+    }
+   },
+   {
+    "pair": "p08",
+    "before": {
+     "a": null,
+     "b": "Lenovo IdeaPad Gaming 3 82K1019BIN Laptop (11th Gen Core i5/ 16GB/ 512GB SSD/ Win11 Home/ 4GB Graph)",
+     "matched": false
+    },
+    "after": {
+     "a": "HP OmniBook 5 (unchecked tier)",
+     "b": "Lenovo IdeaPad Gaming 3 82K1019BIN Laptop (11th Gen Core i5/ 16GB/ 512GB SSD/ Win11 Home/ 4GB Graph)",
+     "matched": false
+    }
+   },
+   {
+    "pair": "p09",
+    "before": {
+     "a": null,
+     "b": null,
+     "matched": false
+    },
+    "after": {
+     "a": null,
+     "b": null,
+     "matched": false
+    }
+   },
+   {
+    "pair": "p10",
+    "before": {
+     "a": null,
+     "b": null,
+     "matched": false
+    },
+    "after": {
+     "a": "cmf buds 2 (unchecked tier)",
+     "b": null,
+     "matched": false
+    }
+   }
+  ],
+  "of": 10,
+  "target": 8,
+  "met_after": false
+ },
+ "personalisation": {
+  "before": 1,
+  "after": 1,
+  "of": 5,
+  "target": 3,
+  "met_after": false,
+  "rows": [
+   {
+    "persona": "photographer",
+    "before": "OnePlus N6",
+    "after": "OnePlus N6"
+   },
+   {
+    "persona": "gamer",
+    "before": "OnePlus N6",
+    "after": "OnePlus N6"
+   },
+   {
+    "persona": "field_worker",
+    "before": "OnePlus N6",
+    "after": "OnePlus N6"
+   },
+   {
+    "persona": "long_term_owner",
+    "before": "OnePlus N6",
+    "after": "OnePlus N6"
+   },
+   {
+    "persona": "practical_buyer",
+    "before": "OnePlus N6",
+    "after": "OnePlus N6"
+   }
+  ]
+ },
+ "early_research": "#175's early-research records were kept outside the repository and hold counts only, not decide's input, so decide can't be rerun on them. Its laptop brief held 97 products as can't tell (87 by an unknown price, 10 by an unknown RAM) and ranked 2, with no score.",
+ "targets_moved": false
+}

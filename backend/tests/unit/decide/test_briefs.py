@@ -55,10 +55,14 @@ def _input(name: str) -> DecideInput:
 
 
 def _groups(result: DecideResult) -> dict[str, Any]:
+    """The filter's groups, as the briefs label them: a product ranked in the unchecked tier (US-31, D-103) is still
+    "can't tell" to the filter, with the same reasons, so the labels hold as written."""
+    tier = {r.product_id: list(r.unchecked_reasons) for r in result.ranked if r.unchecked}
+    held = {f.product_id: list(f.reasons) for f in result.filtered if f.group == "cant_tell"}
     return {
-        "shown": [r.product_id for r in result.ranked],
+        "shown": [r.product_id for r in result.ranked if not r.unchecked],
         "filtered_out": {f.product_id: list(f.reasons) for f in result.filtered if f.group == "filtered_out"},
-        "cant_tell": {f.product_id: list(f.reasons) for f in result.filtered if f.group == "cant_tell"},
+        "cant_tell": {**held, **tier},
         "left_out": left_out(result),
         "relaxation_hint": result.relaxation_hint,
     }
@@ -176,7 +180,11 @@ def test_no_shown_product_breaks_a_rule_in_any_brief(name: str) -> None:
     result = decide(inp)
     for ranked in result.ranked:
         values = {v.criterion_key: v for v in inp.values if v.product_id == ranked.product_id}
-        assert _breaks(inp, ranked.product_id, values) == [], ranked.product_id
+        breaks = _breaks(inp, ranked.product_id, values)
+        if ranked.unchecked:  # the unchecked tier (D-103): only what couldn't be checked, never a rule it breaks
+            assert breaks and all(b.endswith("unknown") for b in breaks), (ranked.product_id, breaks)
+        else:
+            assert breaks == [], ranked.product_id
     for item in result.filtered:  # and the check itself is not blind: every product held back breaks something
         values = {v.criterion_key: v for v in inp.values if v.product_id == item.product_id}
         assert _breaks(inp, item.product_id, values), item.product_id

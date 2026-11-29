@@ -236,10 +236,14 @@ def trust(paths: Paths) -> tuple[list[Measure], dict[str, Any]]:
 
 
 def _groups(result: DecideResult) -> dict[str, Any]:
+    """The filter's groups, as the briefs label them: a product in the unchecked tier (US-31, D-103) is ranked, but to
+    the filter it is still "can't tell", with the same reasons."""
+    tier = {r.product_id: list(r.unchecked_reasons) for r in result.ranked if r.unchecked}
+    held = {f.product_id: list(f.reasons) for f in result.filtered if f.group == "cant_tell"}
     return {
-        "shown": [r.product_id for r in result.ranked],
+        "shown": [r.product_id for r in result.ranked if not r.unchecked],
         "filtered_out": {f.product_id: list(f.reasons) for f in result.filtered if f.group == "filtered_out"},
-        "cant_tell": {f.product_id: list(f.reasons) for f in result.filtered if f.group == "cant_tell"},
+        "cant_tell": {**held, **tier},
         "left_out": left_out(result),
         "relaxation_hint": result.relaxation_hint,
     }
@@ -259,7 +263,9 @@ def decide_briefs(paths: Paths) -> tuple[list[Measure], dict[str, Any]]:
         brief = json.loads(path.read_text(encoding="utf-8"))
         inp = DecideInput.model_validate(brief["input"])
         result = decide(inp)
-        shown_ids = {r.product_id for r in result.ranked}
+        checked = [r for r in result.ranked if not r.unchecked]  # the unchecked tier is counted apart (D-103)
+        tier = len(result.ranked) - len(checked)
+        shown_ids = {r.product_id for r in checked}
         b, u = checks.shown_violations(inp.rubric, [p for p in inp.products if p.id in shown_ids], inp.values)
         counts = {p.id: p.recommender_count for p in inp.products}
         indexed = checks.by_product(inp.values)
@@ -267,12 +273,13 @@ def decide_briefs(paths: Paths) -> tuple[list[Measure], dict[str, Any]]:
         wins = checks.most_mentioned_wins_fitting_worst([(r.product_id, r.rank) for r in result.ranked], fits, counts)
         as_expected = _groups(result) == brief["expect"]
         broken, unknown, popular, expected = broken + b, unknown + u, popular + int(wins), expected + int(as_expected)
-        coverages += [r.coverage for r in result.ranked]
+        coverages += [r.coverage for r in checked]
         per_brief[path.stem] = {
-            "shown": len(result.ranked),
-            "held_back": len(result.filtered),
-            "coverage": [round(r.coverage, 4) for r in result.ranked],
+            "shown": len(checked),
+            "held_back": len(result.filtered) + tier,
+            "coverage": [round(r.coverage, 4) for r in checked],
             "as_expected": as_expected,
+            "unchecked_tier": tier,
         }
     out = [
         measure(

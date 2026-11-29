@@ -80,7 +80,9 @@ def test_the_default_pipeline_runs_end_to_end_with_the_real_verify_and_decide() 
     result = PipelineRunner(default_search_stages(), store).run(_request())
     assert [r.stage for r in result.stage_reports] == ORDER
     assert C.SearchResult.model_validate_json(result.model_dump_json()) == result
-    assert result.decision is not None and result.decision.method == "weighted"
+    # The stub research finds no price, so every product is ranked in the unchecked tier and simulated (D-103)
+    assert result.decision is not None and result.decision.method == "monte_carlo"
+    assert result.decision.ranked and all(r.unchecked and r.label is None for r in result.decision.ranked)
     held = {f.product_id for f in result.decision.filtered} | {r.product_id for r in result.decision.ranked}
     assert held == {p.product.id for p in result.products}  # every product decided, and none a sample
     assert store.results == [result]
