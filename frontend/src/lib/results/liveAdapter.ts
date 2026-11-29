@@ -305,6 +305,9 @@ export function resultFromSearch(
       // Unscored, every contribution is unknown (decide's _unranked): there are no reasons it ranks anywhere.
       reasons: r.score === null ? [] : reasonsFor(r, rows, label),
       label: r.label,
+      // The unchecked tier (US-31, D-103): what decide couldn't check, in its own words. Empty for a checked product.
+      unchecked: uncheckedOf(r),
+      uncheckedReasons: uncheckedReasonsOf(r),
       gapToLeader: r.score === null ? null : r.gap_to_leader,
       criteria: rows,
       offers: offersFor(r.product_id),
@@ -401,14 +404,18 @@ function rerankOf(
       title: label(w.key),
       weight: w.weight,
     })),
-    scored: ranked.map((r) => ({
-      productId: r.product_id,
-      contributions: r.contributions.map((c) => ({
-        criterionKey: c.criterion_key,
-        score: c.score,
-        state: c.state,
+    scored: ranked
+      .filter((r) => uncheckedOf(r).length === 0)
+      .map((r) => ({ productId: r.product_id, contributions: contributionsOf(r) })),
+    // Decide's unchecked tier (D-103), in its order, with what each couldn't check.
+    tier: ranked
+      .filter((r) => uncheckedOf(r).length > 0)
+      .map((r) => ({
+        productId: r.product_id,
+        contributions: contributionsOf(r),
+        reasons: uncheckedReasonsOf(r),
+        attributes: uncheckedOf(r),
       })),
-    })),
     budget: money
       ? {
           min: rubric.budget?.min?.amount ?? null,
@@ -437,6 +444,26 @@ function rerankOf(
     canRefilter:
       decision.checked_values.length > 0 || decision.ranked.length + decision.filtered.length === 0,
   };
+}
+
+/**
+ * What decide couldn't check (1.12.0). A saved result from before 1.12.0 has neither field, though the generated type
+ * says both are there: it reads as checked, as it was decided then.
+ */
+function uncheckedOf(r: RankedProduct): string[] {
+  return (r as Partial<RankedProduct>).unchecked ?? [];
+}
+
+function uncheckedReasonsOf(r: RankedProduct): string[] {
+  return (r as Partial<RankedProduct>).unchecked_reasons ?? [];
+}
+
+function contributionsOf(r: RankedProduct): RerankData["scored"][number]["contributions"] {
+  return r.contributions.map((c) => ({
+    criterionKey: c.criterion_key,
+    score: c.score,
+    state: c.state,
+  }));
 }
 
 /** What the shopper said for the rule that filtered out the most products; "" when no rule matches. */

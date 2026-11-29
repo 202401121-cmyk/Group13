@@ -38,6 +38,8 @@ export const MOCK_SCENARIOS = [
   { id: "offer-24h", label: "A price exactly 24 hours old" },
   { id: "left-out", label: "Products left out" },
   { id: "couldnt-check", label: "Couldn't check some" },
+  { id: "unchecked-tier", label: "Some ranked, not checked yet" },
+  { id: "all-unchecked", label: "None checked yet" },
   { id: "partial", label: "Partial results" },
   { id: "relaxation", label: "Relaxation hint" },
   { id: "withheld-quote", label: "A Reddit quote not kept" },

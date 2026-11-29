@@ -450,6 +450,7 @@ export function ResultCard({
       data-motion-loop
       data-float-phase={index % 3}
       aria-labelledby={headingId}
+      aria-describedby={p.uncheckedReasons?.length ? uncheckedId(p.id) : undefined}
       className={cn(
         "interactive-card min-w-0 rounded-2xl border bg-card shadow-soft",
         featured ? "border-primary/40 p-6 sm:p-8" : "border-border p-5 sm:p-6",
@@ -567,7 +568,16 @@ const BODY_FIELDS = [
   "sourcedPrice",
   "criteria",
   "dataCoverage",
+  "uncheckedReasons",
 ] as const satisfies readonly (keyof ProductResult)[];
+
+/** The id of a card's "Not checked" line, which the card names as its description so it is read with the card. */
+const uncheckedId = (productId: string) => `not-checked-${productId}`;
+
+/** "We couldn't find its price." A reason from decide has no full stop; each gets one. */
+function uncheckedText(reasons: string[]): string {
+  return reasons.map((r) => (/[.!?]$/.test(r) ? r : `${r}.`)).join(" ");
+}
 
 /**
  * A card's explanation, reasons, offers and criteria. Memoised: a re-rank (US-23) gives a product a new rank, score
@@ -696,6 +706,17 @@ const CardBody = memo(
           <h4 className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
             Store offers
           </h4>
+          {/* The unchecked tier (US-31, D-103): what we couldn't check, next to the price, never "within budget". */}
+          {p.uncheckedReasons && p.uncheckedReasons.length > 0 && (
+            <p
+              id={uncheckedId(p.id)}
+              data-unchecked
+              className="mt-2 rounded-xl border border-border bg-muted px-3 py-2 text-sm text-foreground"
+            >
+              <span className="font-semibold">Not checked:</span>{" "}
+              {uncheckedText(p.uncheckedReasons)}
+            </p>
+          )}
           {p.offers.length ? (
             <ul className="divide-y divide-border">
               {p.offers.map((o) => (

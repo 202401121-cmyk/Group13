@@ -19,7 +19,16 @@ import {
   type ShowSources,
 } from "@/components/results/ResultCard";
 import { SourceDrawer, type SourceTarget } from "@/components/results/SourceDrawer";
-import { formatCheckTime, giveFocusBack, latestOnly, tieGroups, tiesFor } from "@/lib/results/view";
+import {
+  formatCheckTime,
+  gapBehind,
+  giveFocusBack,
+  latestOnly,
+  leaderScore,
+  sameReasons,
+  tieGroups,
+  tiesFor,
+} from "@/lib/results/view";
 import { cachedLine } from "@/lib/results/cachedLine";
 import { moveText } from "@/lib/results/moves";
 import { sourcesFor } from "@/lib/results/controller";
@@ -41,6 +50,15 @@ const COMPARE_LIMIT = "You can compare up to 4 products. Remove one to pick anot
 const NOT_SCORED = "Not scored for these priorities. Run the search again to score it.";
 const CONFIDENCE_LINE = "Confidence was worked out for your original priorities.";
 const ORIGINAL_DETAILS = "So were each product's reasons, points and data coverage.";
+const NOT_CHECKED_TITLE = "Not checked yet";
+const NOT_CHECKED_LINE =
+  "We couldn't check these against all your must-haves, so they're ranked below the rest. Each says what we couldn't check.";
+
+/** No reasons: one array, so a product's card body isn't drawn again on every re-rank (US-23). */
+const NONE: string[] = [];
+
+/** In the unchecked tier (US-31, D-103): ranked, but held by a must-have we couldn't check. */
+const isUnchecked = (p: ProductResult) => (p.uncheckedReasons?.length ?? 0) > 0;
 
 /**
  * The page after the shopper changed what matters (US-23): the products in their new order, each with how far it
@@ -51,7 +69,8 @@ function changedView(result: ResearchResult, o: Outcome) {
   const rerank = result.rerank!;
   const byId = new Map([...result.products, ...rerank.others].map((p) => [p.id, p]));
   const titles = new Map(rerank.weights.map((w) => [w.criterionId, w.title]));
-  const leader = o.allZero ? null : (o.shown[0]?.score ?? null);
+  // As decide measures it: from the first product with a score, checked or, with none, the tier's (D-103).
+  const leader = o.allZero ? null : leaderScore([...o.shown, ...o.tier]);
   const products = o.shown.flatMap((row, i): ProductResult[] => {
     const p = byId.get(row.productId);
     if (!p) return [];
@@ -65,16 +84,38 @@ function changedView(result: ResearchResult, o: Outcome) {
         chanceFirst: null,
         label: i === 0 ? "best_match" : i === 1 ? "runner_up" : null,
         separatingCriterion: null,
-        gapToLeader:
-          leader !== null && score != null ? Math.round((leader - score) * 100) / 100 : null,
+        gapToLeader: gapBehind(leader, score),
+        // Checked now: a tier product a change let through says nothing more about what it couldn't check.
+        ...(isUnchecked(p) ? { unchecked: NONE, uncheckedReasons: NONE } : {}),
+      },
+    ];
+  });
+  // The unchecked tier after the change: ranked on, below every checked product, never labelled (D-103).
+  const tier = o.tier.flatMap((row, i): ProductResult[] => {
+    const p = byId.get(row.productId);
+    if (!p) return [];
+    const score = o.allZero ? (p.score ?? null) : row.score;
+    return [
+      {
+        ...p,
+        rank: products.length + i + 1,
+        score,
+        confidence: null,
+        chanceFirst: null,
+        label: null,
+        separatingCriterion: null,
+        gapToLeader: gapBehind(leader, score),
+        // What it can't check now, when the browser's own filter names it; else decide's, as the card holds it.
+        ...(row.attribute ? { unchecked: [row.attribute] } : {}),
+        uncheckedReasons: sameReasons(p.uncheckedReasons, row.reasons),
       },
     ];
   });
   const name = (id: string) => byId.get(id)?.name ?? id;
   return {
-    products,
+    products: [...products, ...tier],
     letIn: o.letIn.flatMap((id) => byId.get(id) ?? []),
-    moves: new Map(o.shown.map((row) => [row.productId, moveText(row.move)])),
+    moves: new Map([...o.shown, ...o.tier].map((row) => [row.productId, moveText(row.move)])),
     leftOut: o.filteredOut.map((h): ExcludedProduct => ({
       name: name(h.productId),
       reason: h.reasons.join("; "),
@@ -128,14 +169,18 @@ export function ResultsView({
       ? { hint: outcome.hint, mustHave: "" }
       : null
     : result.relaxation;
-  // With no product scored there is no order: no best match, no runner-up, no #1 (S4-30).
-  const scored = products.some((p) => p.score != null);
-  const best = scored ? products[0] : undefined;
+  // The unchecked tier comes after every checked product, under its own heading (D-103).
+  const checked = products.filter((p) => !isUnchecked(p));
+  const tier = products.filter(isUnchecked);
+  // With no checked product scored there is no order: no best match, no runner-up, no #1 (S4-30). A tier product is
+  // never the best match.
+  const scored = checked.some((p) => p.score != null);
+  const best = scored ? checked[0] : undefined;
   const ties = tieGroups(products);
   // A tie for first has no single best match, so every tied product stands together at the top.
   const firstTie = ties.find((t) => t.products[0] === best);
   const leaders = firstTie?.products ?? (best ? [best] : []);
-  const others = products.filter((p) => !leaders.includes(p));
+  const others = checked.filter((p) => !leaders.includes(p));
   const everyCard = [...result.products, ...(result.rerank?.others ?? [])];
   const pick = (p: ProductResult) => ({
     checked: picked.includes(p.id),
@@ -167,7 +212,9 @@ export function ResultsView({
   const changed = (o: Outcome | null) => {
     setOutcome(o);
     keepPicks(
-      o ? [...o.shown.map((r) => r.productId), ...o.letIn] : result.products.map((p) => p.id),
+      o
+        ? [...o.shown.map((r) => r.productId), ...o.tier.map((r) => r.productId), ...o.letIn]
+        : result.products.map((p) => p.id),
     );
     if (!o) {
       if (outcome) setAnnounce("Back to your original priorities.");
@@ -179,6 +226,10 @@ export function ResultsView({
     else if (first) setAnnounce(`List changed. ${first} is first.`);
     else if (o.letIn.length > 0)
       setAnnounce(`None is ranked. ${o.letIn.length} found, not scored.`);
+    else if (o.tier.length > 0)
+      setAnnounce(
+        `None could be checked against these must-haves. ${o.tier.length} not checked yet.`,
+      );
     else setAnnounce("No option matches these must-haves.");
   };
 
@@ -242,9 +293,11 @@ export function ResultsView({
           ? `${count}. ${listInWords(leaders.map((p) => p.name))} are too close to call.`
           : best
             ? `${count}, best match ${best.name}.`
-            : result.products.length > 0
-              ? `${count} found, not ranked.`
-              : "Results ready. No options matched.",
+            : tier.length > 0 && checked.length === 0
+              ? `${count}. None could be checked against all your must-haves.`
+              : result.products.length > 0
+                ? `${count} found, not ranked.`
+                : "Results ready. No options matched.",
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -442,16 +495,14 @@ export function ResultsView({
             {view.letIn.map((p, i) => unscored(p, i))}
           </ul>
         </>
-      ) : view ? (
-        <p className="mt-10 text-lg text-muted-foreground">No option matches these must-haves.</p>
-      ) : result.products.length > 0 ? (
+      ) : tier.length > 0 && checked.length === 0 ? null : checked.length > 0 ? (
         <>
           <h2 className="mt-10 font-serif text-2xl text-foreground">Found, not ranked</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             We couldn't score these on what matters to you, so they are in no particular order.
           </p>
           <ul className="mt-4 space-y-5" aria-label="Found, not ranked">
-            {result.products.map((p, i) => (
+            {checked.map((p, i) => (
               <li key={p.id}>
                 <ResultCard
                   product={p}
@@ -464,10 +515,24 @@ export function ResultsView({
             ))}
           </ul>
         </>
+      ) : view ? (
+        <p className="mt-10 text-lg text-muted-foreground">No option matches these must-haves.</p>
       ) : result.llmUnavailable ? null : (
         <p className="mt-10 text-lg text-muted-foreground">
           No option matched your brief this time.
         </p>
+      )}
+
+      {tier.length > 0 && (
+        <section aria-labelledby="not-checked-title" className="mt-12">
+          <h2 id="not-checked-title" className="font-serif text-2xl text-foreground">
+            {NOT_CHECKED_TITLE}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{NOT_CHECKED_LINE}</p>
+          <ol className="mt-4 space-y-5" start={checked.length + 1} aria-label={NOT_CHECKED_TITLE}>
+            {tier.map((p, i) => ranked(p, checked.length + i, false))}
+          </ol>
+        </section>
       )}
 
       {couldntCheck.length > 0 && (

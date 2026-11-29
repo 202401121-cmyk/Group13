@@ -113,9 +113,39 @@ export function mockRerank(products: ProductResult[], rubric: RubricItem[]): Rer
     rules: [RAM_RULE],
     checked: Object.fromEntries(products.map((p) => [p.id, reads(checkedPrice(p), 16, true)])),
     exclusions: [],
+    tier: [],
     held: [],
     others: [],
     canRefilter: true,
+  };
+}
+
+/** Why a product with no price is in the tier: decide's own words for an unknown price. */
+export const NO_PRICE = "We couldn't find its price";
+
+/**
+ * The unchecked tier (US-31, D-103): `checked` passed every rule; each of `tier` has no price, so the budget can't be
+ * checked. Each pool is scored on its own, as decide scores it, and the tier ranks below every checked product.
+ */
+export function mockTier(
+  checked: ProductResult[],
+  tier: ProductResult[],
+  rubric: RubricItem[],
+): RerankData {
+  const base = mockRerank([...checked, ...tier], rubric)!;
+  return {
+    ...base,
+    budget: MOCK_BUDGET,
+    scored: checked.length ? scoredOf(checked, rubric) : [],
+    tier: scoredOf(tier, rubric).map((s) => ({
+      ...s,
+      reasons: [NO_PRICE],
+      attributes: ["price_inr"],
+    })),
+    checked: Object.fromEntries([
+      ...checked.map((p) => [p.id, reads(checkedPrice(p), 16, true)] as const),
+      ...tier.map((p) => [p.id, reads(null, 16, true)] as const),
+    ]),
   };
 }
 

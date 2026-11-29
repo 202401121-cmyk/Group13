@@ -1,8 +1,9 @@
 /**
  * US-21, US-18 (criterion 6) and US-17 on the real results page in mock mode, by keyboard only: each main reason
  * shows its state and sources, "Where this comes from" opens with Enter and closes with Escape, a disputed value
- * shows both sides, a quote that wasn't kept says why, and the left-out, can't-tell and relaxation states read
- * right. axe at 390 and 1440 px, light and dark. Set SHOTS_DIR to save full-page screenshots of each state.
+ * shows both sides, a quote that wasn't kept says why, the left-out, can't-tell and relaxation states read right,
+ * and the unchecked tier ranks below the rest with its reasons (D-103). axe at 390 and 1440 px, light and dark. Set
+ * SHOTS_DIR to save full-page screenshots of each state.
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -285,6 +286,26 @@ test.describe("where each result comes from", () => {
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  test("products we couldn't check against every must-have rank below the rest, each saying why", async ({
+    page,
+  }) => {
+    const id = await reachBrief(page);
+    await showScenario(page, id, "unchecked-tier");
+    const heading = page.getByRole("heading", { level: 2, name: "Not checked yet" });
+    await expect(heading).toBeVisible();
+    const tier = page.getByRole("list", { name: "Not checked yet" });
+    await expect(tier.getByRole("article")).toHaveCount(2);
+    await expect(tier).not.toContainText("Best match");
+    const card = tier.getByRole("article", { name: /Sample laptop C/ });
+    // The reason is the card's description, so a screen reader reads it with the card
+    await expect(card).toHaveAccessibleDescription("Not checked: We couldn't find its price.");
+    await expect(page.getByRole("list", { name: "Best match" })).toContainText("Sample laptop A");
+    // The tier comes after every checked product on the page
+    const best = await page.getByRole("list", { name: "Best match" }).boundingBox();
+    const below = await heading.boundingBox();
+    expect(below!.y).toBeGreaterThan(best!.y);
+  });
+
   test("with nothing left, the relaxation hint says which must-have to loosen", async ({
     page,
   }) => {
@@ -336,6 +357,8 @@ test.describe("where each result comes from", () => {
         ["left-out", "left-out", null],
         ["couldnt-check", "couldnt-check", null],
         ["relaxation", "relaxation", null],
+        ["unchecked-tier", "unchecked-tier", null],
+        ["all-unchecked", "all-unchecked", null],
       ];
       for (const [scenario, name, open] of states) {
         await showScenario(page, id, scenario);

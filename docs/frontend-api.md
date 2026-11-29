@@ -858,11 +858,17 @@ to sit in the filtered list's "can't tell" group, unranked. It is now **ranked, 
 - **Still "can't tell":** a product the tier can't hold stays in `filtered` with group `cant_tell`. That is one with no
   score at all (nothing to rank the tier on), or one past the ranking's 50 places. Results saved before 1.12.0 keep
   their "can't tell" group and still open.
-- **Re-rank in the browser (US-23):** re-rank each tier on its own with `rescore()`, checked products first, then the
-  tier. `frontend/src/test/fixtures/parity.json` has `tier_cases` in the same shape as `cases`, one per tier, for that
-  (S6-2 adds them to the parity test). To re-filter, a tier product is "can't tell", as before: its `checked_values`
-  say what the filter read, and the filter cases list it as held, `cant_tell`, with these reasons.
-- **Example:** `shared/contracts/examples/decision_with_unchecked_tier.json`. The frontend display is S6-2.
+- **Re-rank in the browser (US-23, S6-2):** `RerankData.tier` holds the tier apart from `scored`, and `outcome()`
+  re-ranks each tier on its own with `rescore()`, checked products first, then the tier (`Outcome.tier`). To re-filter,
+  a tier product is "can't tell", as before: its `checked_values` say what the filter read. A change moves products
+  between the two as decide would: one whose unknown rule is switched off joins the checked products, one a new rule
+  can't check joins the tier, a known failure still takes it out, and a tier with a product it can't score goes back
+  to "can't tell". `parity.test.ts` runs the fixture's 21 `tier_cases` through `outcome()`.
+- **On the page (S6-2):** the checked products as before, then a "Not checked yet" heading (a real `h2`) and the tier,
+  numbered on. Each tier card says "Not checked: We couldn't find its price." in its store offers, beside the price
+  line, and names that line as its description, so a screen reader reads it with the card. No best-match or runner-up
+  badge in the tier. Mock scenarios: `unchecked-tier` and `all-unchecked`.
+- **Example:** `shared/contracts/examples/decision_with_unchecked_tier.json`.
 
 The change is D-103 (Om, 29 Nov 2026); Yashkumar and Manu are told, as D-23 asks.
 

@@ -1,13 +1,15 @@
 /**
  * US-23 (S5-5 DECIDED 2): the browser's re-rank scores exactly as decide does. Every case in fixtures/parity.json was
  * written by backend/scripts/export_parity_cases.py: decide's own shown products and contributions, new slider
- * weights, and the real decide code's weighted ranking with them. The same order, and scores within 1e-6.
+ * weights, and the real decide code's weighted ranking with them. The same order, and scores within 1e-6. Its tier
+ * cases do the same for decide's unchecked tier alone (D-103), which the browser re-ranks on its own too.
  */
 import { describe, expect, it } from "vitest";
 import parity from "./fixtures/parity.json";
 import { pyRound, rescore, type ScoreInput } from "@/lib/results/score";
 import { refilter, relaxationHint, type Budget } from "@/lib/results/refilter";
-import type { CheckedRead, RerankRule } from "@/lib/results/types";
+import { outcome } from "@/lib/results/rerank";
+import type { CheckedRead, RerankData, RerankRule } from "@/lib/results/types";
 
 interface Case {
   id: string;
@@ -50,6 +52,63 @@ describe("parity with decide's weighted score", () => {
       expect(Math.abs(g.coverage - want.coverage)).toBeLessThanOrEqual(1e-6);
     });
   });
+});
+
+// --- the unchecked tier (US-31, S6-1/S6-2, D-103): decide scores it on its own, so the browser does too -------------
+
+const tierCases = (parity as unknown as { tier_cases: Case[] }).tier_cases;
+
+/** One tier case as the re-rank holds it: no checked product, the tier alone, decide's weights other than the case's. */
+function tierData(c: Case): RerankData {
+  return {
+    weights: c.weights.map((w) => ({ criterionId: w.key, title: w.key, weight: w.weight + 1 })),
+    scored: [],
+    tier: inputs(c).map((p) => ({
+      productId: p.productId,
+      contributions: p.contributions,
+      reasons: ["We couldn't find its price"],
+      attributes: ["price_inr"],
+    })),
+    budget: null,
+    rules: [],
+    checked: {},
+    exclusions: [],
+    held: [],
+    others: [],
+    canRefilter: false,
+  };
+}
+
+describe("parity with decide's unchecked tier", () => {
+  it("has the tier cases the backend wrote, some of them re-ordered", () => {
+    expect(tierCases).toHaveLength(21);
+    expect(
+      tierCases.filter(
+        (c) =>
+          c.expected.map((e) => e.product_id).join() !== c.products.map((p) => p.product_id).join(),
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it.each(tierCases.map((c) => [c.id, c] as const))(
+    "%s: the re-rank's tier has decide's order, and scores within 1e-6",
+    (_id, c) => {
+      const data = tierData(c);
+      const o = outcome(data, {
+        weights: Object.fromEntries(c.weights.map((w) => [w.key, w.weight])),
+        budget: null,
+        rulesOn: {},
+      });
+      expect(o.shown).toEqual([]);
+      expect(o.tier.map((t) => t.productId)).toEqual(c.expected.map((e) => e.product_id));
+      o.tier.forEach((t, i) => {
+        const want = c.expected[i]!;
+        if (want.score === null) expect(t.score).toBeNull();
+        else expect(Math.abs(t.score! - want.score)).toBeLessThanOrEqual(1e-6);
+        expect(t.reasons).toEqual(["We couldn't find its price"]);
+      });
+    },
+  );
 });
 
 describe("Python's rounding", () => {

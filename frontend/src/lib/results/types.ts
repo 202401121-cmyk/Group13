@@ -169,7 +169,7 @@ export interface ProductResult {
   /**
    * The unchecked tier (US-31, D-103; contract 1.12.0): the hard-rule attributes decide couldn't check for this
    * product, such as "price_inr". Empty or absent for a checked product. A product with any is ranked below every
-   * checked one and is never called the best match; S6-2 shows the tier.
+   * checked one and is never called the best match; the results page lists it under "Not checked yet".
    */
   unchecked?: string[];
   /** Why, in the words the "can't tell" group uses ("We couldn't find its price"): the budget or rule is never met. */
@@ -212,7 +212,7 @@ export interface ExcludedProduct {
 export interface RerankData {
   /** The search's own rubric, in its order: each criterion's slider weight, 0 to 10. */
   weights: { criterionId: string; title: string; weight: number }[];
-  /** Decide's shown products, in its order, each with every criterion's score as decide gave it. */
+  /** Decide's checked products, in its order, each with every criterion's score as decide gave it. */
   scored: {
     productId: string;
     contributions: { criterionKey: string; score: number | null; state: string }[];
@@ -224,6 +224,16 @@ export interface RerankData {
   checked: Record<string, CheckedRead[]>;
   /** The rubric's leave-outs, in its order: never changed here, but the hint can name one, as decide's does. */
   exclusions: RerankExclusion[];
+  /**
+   * Decide's unchecked tier (US-31, D-103), in its order: each product held only by a rule it couldn't check, scored
+   * on its own, with what it couldn't check. Always ranked below every product in `scored`.
+   */
+  tier: {
+    productId: string;
+    contributions: { criterionKey: string; score: number | null; state: string }[];
+    reasons: string[];
+    attributes: string[];
+  }[];
   /** The products decide held back, with its own reasons. */
   held: { productId: string; group: "filtered_out" | "cant_tell"; reasons: string[] }[];
   /** A card for each product decide held back, for one a change lets back in (P-47). */
