@@ -3,7 +3,7 @@
  * searched, and every result is marked source "mock". Only a finished mock search needs them, so the mock service
  * fetches this file when a search starts and no page loads it first (D-45 first-load budget).
  */
-import { mockRefilter, mockRerank } from "./mockRerank";
+import { NO_PRICE, mockRefilter, mockRerank, mockTier } from "./mockRerank";
 import type {
   ClaimView,
   CriterionValue,
@@ -394,6 +394,41 @@ export function buildMockResult(
         },
       ];
       break;
+    case "unchecked-tier":
+    case "all-unchecked": {
+      // US-31, D-103: products with no price can't be checked against the budget, so they rank below every checked
+      // product, with the reason, never as the best match. Each pool is scored on its own: a tier product may score
+      // higher than a checked one and still come after it.
+      const unchecked = (p: ProductResult, rank: number, score: number): ProductResult => ({
+        ...p,
+        rank,
+        score,
+        confidence: "low",
+        chanceFirst: 0,
+        label: null,
+        unchecked: ["price_inr"],
+        uncheckedReasons: [NO_PRICE],
+        offers: [],
+        storeSearchUrl: `https://www.google.com/search?tbm=shop&q=${encodeURIComponent(p.name)}`,
+        value: { calculated: false, reason: "No price was found, so value can't be worked out." },
+      });
+      const all = scenario === "all-unchecked";
+      const d = product("D", cat, 4, 0, r, now);
+      const tier = all
+        ? [unchecked(a, 1, 88), unchecked(b, 2, 74), unchecked(c, 3, 69)]
+        : [unchecked(c, 3, 88), unchecked(d, 4, 64)];
+      const checked = all ? [] : [a, b];
+      if (!all) b.label = "runner_up";
+      if (all) {
+        tier[0]!.chanceFirst = 71;
+        tier[1]!.chanceFirst = 29;
+        res.coverageNote =
+          "We couldn't check your budget or must-haves for any of these products, so none is called the best match; each says what we couldn't check.";
+      }
+      res.products = [...checked, ...tier];
+      res.rerank = mockTier(checked, tier, r);
+      break;
+    }
     case "partial":
       res.partial = true;
       res.coverageNote =

@@ -219,6 +219,7 @@ function chanceOrder(): RerankData {
       { criterionId: "b", title: "B", weight: 5 },
     ],
     scored: [scored("Y", 6, 7), scored("X", 8, 7), scored("Z", 5, 5)],
+    tier: [],
     budget: { min: null, max: 80000, currency: "INR" },
     rules: [
       rule({

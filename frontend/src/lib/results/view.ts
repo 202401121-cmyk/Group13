@@ -152,6 +152,29 @@ export function formatCheckTime(iso: string | null | undefined) {
   });
 }
 
+/**
+ * The score others are measured from after a change, as decide gives gap_to_leader: the first product's with a score,
+ * checked or, with none checked, the unchecked tier's (D-103). Null when none has one.
+ */
+export function leaderScore(rows: { score: number | null }[]): number | null {
+  return rows.find((r) => r.score !== null)?.score ?? null;
+}
+
+/** Points behind the leader, to 2 places; null when either score is missing, never a made-up 0. */
+export function gapBehind(leader: number | null, score: number | null | undefined): number | null {
+  return leader === null || score == null
+    ? null
+    : Math.round(Math.max(0, leader - score) * 100) / 100;
+}
+
+/**
+ * The reasons a card already holds, when a re-rank gives the same words, so its body isn't drawn again (US-23);
+ * else the new ones.
+ */
+export function sameReasons(kept: string[] | undefined, now: string[]): string[] {
+  return kept?.length === now.length && kept.every((r, i) => r === now[i]) ? kept : now;
+}
+
 /** Names of products sharing this product's rank. Never invents a tie-break. */
 export function tiesFor(products: ProductResult[], p: ProductResult) {
   if (p.rank == null) return [];

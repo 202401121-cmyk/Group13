@@ -99,7 +99,8 @@ export default function RerankPanel({
         sent anywhere.
       </p>
 
-      {data.scored.length > 0 && (
+      {/* Something to re-weight: the checked products, or the unchecked tier, scored on its own (D-103). */}
+      {data.scored.length + data.tier.length > 0 && (
         <fieldset className="mt-5">
           <legend className="text-sm font-semibold text-foreground">
             How much each one matters
