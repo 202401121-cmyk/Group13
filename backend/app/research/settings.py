@@ -84,13 +84,22 @@ def _default_caps() -> dict[str, ProviderCap]:
 
 class FirecrawlLimits(BaseModel):
     """Firecrawl's own limits for our plan (docs.firecrawl.dev/rate-limits): readers.FirecrawlGate keeps inside them.
-    The defaults are the free plan's (read 25 Nov 2026): 10 requests a minute, 2 at once; a 429 pauses it a minute."""
+    The free plan (read 25 Nov 2026) allows 10 requests a minute and 2 at once for the whole account; we pace at 8
+    (S6-7), so a run on another machine or a retry doesn't tip it over. A 429 with no Retry-After pauses Firecrawl for
+    cool_s, doubled for each one in a row; a pause, Retry-After's too, is never longer than cool_max_s."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    per_minute: int = Field(default=10, ge=1)
+    per_minute: int = Field(default=8, ge=1)
     at_once: int = Field(default=2, ge=1)
     cool_s: float = Field(default=60.0, ge=0)
+    cool_max_s: float = Field(default=300.0, ge=0)
+
+    @model_validator(mode="after")
+    def _check(self) -> FirecrawlLimits:
+        if self.cool_max_s < self.cool_s:
+            raise ValueError("cool_max_s is the longest pause, so it can't be shorter than cool_s")
+        return self
 
 
 WebSearchProvider = Literal["serper", "firecrawl"]

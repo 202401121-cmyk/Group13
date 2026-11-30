@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from time import monotonic
+from typing import Any
 
 from app.commerce.matching import query_for
 from app.commerce.store_pages import MAX_STORE_MAPS
@@ -101,3 +102,110 @@ def test_a_fourth_map_is_never_sent() -> None:
     pages.maps = MAX_STORE_MAPS
     assert pages._mapped(VIVOBOOK, "gameloot.in", book().search(), monotonic() + 30) is None
     assert _maps(web) == []
+
+
+# --- S6-7 (S5-22's gap): only maps sent are one of the 3 ------------------------------------------------------------
+
+
+def test_a_kept_map_is_not_one_of_the_three() -> None:
+    from app.commerce.store_pages import StorePageChecker
+
+    web = StoreWeb()
+    _, pages = web.wiring()
+    assert isinstance(pages, StorePageChecker)
+    usage = book().search()
+    for _ in range(4):  # the same store and model, four times: the map is sent once and then kept for the day
+        assert pages._mapped(VIVOBOOK, "gameloot.in", usage, monotonic() + 30) is None
+    assert pages.maps == 1
+    for product in (VICTUS, IDEAPAD):
+        assert pages._mapped(product, "gameloot.in", usage, monotonic() + 30) is None
+    assert [m["search"] for m in _maps(web)] == [query_for(p) for p in (VIVOBOOK, VICTUS, IDEAPAD)]
+
+
+def test_a_map_refused_before_it_left_is_not_one_of_the_three() -> None:
+    from app.commerce.store_pages import StorePageChecker
+    from app.research.settings import ProviderCap
+
+    web = StoreWeb()
+    _, pages = web.wiring()
+    assert isinstance(pages, StorePageChecker)
+    no_credits = book(firecrawl=ProviderCap(per_search=0, per_day=300)).search()
+    for product in (VIVOBOOK, VICTUS, IDEAPAD):
+        assert pages._mapped(product, "gameloot.in", no_credits, monotonic() + 30) is None  # our own cap: not sent
+    assert pages.maps == 0 and _maps(web) == []
+    assert pages._mapped(VIVOBOOK, "gameloot.in", book().search(), monotonic() + 30) is None
+    assert pages.maps == 1 and len(_maps(web)) == 1  # the three are still there for maps that go
+
+
+def test_a_map_firecrawl_refused_is_one_of_the_three() -> None:
+    from app.commerce.store_pages import StorePageChecker
+
+    web = StoreWeb()
+    web.firecrawl_status = 402  # it left, and Firecrawl said no: it was sent
+    _, pages = web.wiring()
+    assert isinstance(pages, StorePageChecker)
+    assert pages._mapped(VIVOBOOK, "gameloot.in", book().search(), monotonic() + 30) is None
+    assert pages.maps == 1
+
+
+def test_a_kept_map_that_cant_be_read_sends_nothing_and_counts_nothing() -> None:
+    from app.commerce.store_pages import StorePageChecker
+    from app.research.cache import ResearchCache
+    from tests.fakes.store_web import NOW
+
+    cache = ResearchCache(folder=None, now=lambda: NOW)
+    cache.put_text(("firecrawl_map", GAMELOOT_SITE, query_for(VIVOBOOK)), "not a list")
+    web = StoreWeb()
+    _, pages = web.wiring(cache)
+    assert isinstance(pages, StorePageChecker)
+    assert pages._mapped(VIVOBOOK, "gameloot.in", book().search(), monotonic() + 30) is None
+    assert pages.maps == 0 and _maps(web) == []
+
+
+def test_a_map_firecrawl_refused_with_a_429_is_not_one_of_the_three() -> None:
+    from app.commerce.store_pages import StorePageChecker
+
+    web = StoreWeb()
+    web.firecrawl_status = 429  # no map made, no credit spent: and the gate now pauses Firecrawl
+    _, pages = web.wiring()
+    assert isinstance(pages, StorePageChecker)
+    for product in (VIVOBOOK, VICTUS, IDEAPAD):
+        assert pages._mapped(product, "gameloot.in", book().search(), monotonic() + 30) is None
+    assert pages.maps == 0
+    assert len(_maps(web)) == 1  # the next two were refused by the paused gate before they left
+
+
+def _checker(web: StoreWeb) -> Any:
+    from app.commerce.store_pages import StorePageChecker
+
+    _, pages = web.wiring()
+    assert isinstance(pages, StorePageChecker) and pages.firecrawl is not None
+    return pages
+
+
+def test_a_map_the_gate_paced_gives_its_count_back() -> None:
+    web = StoreWeb()
+    pages = _checker(web)
+    gate = pages.firecrawl.gate
+    assert gate.try_start() is None
+    gate.finish(429, "60")  # another stage's request was refused: Firecrawl pauses for every stage
+    assert pages._mapped(VIVOBOOK, "gameloot.in", book().search(), monotonic() + 30) is None
+    assert pages.maps == 0 and _maps(web) == []
+
+
+def test_a_map_with_firecrawl_switched_off_gives_its_count_back() -> None:
+    web = StoreWeb()
+    pages = _checker(web)
+    gate = pages.firecrawl.gate
+    assert gate.try_start() is None
+    gate.finish(401)  # switched off for the run
+    assert pages._mapped(VIVOBOOK, "gameloot.in", book().search(), monotonic() + 30) is None
+    assert pages.maps == 0 and _maps(web) == []
+
+
+def test_a_map_with_no_time_left_to_ask_gives_its_count_back() -> None:
+    web = StoreWeb()
+    pages = _checker(web)
+    # past commerce's own 0.5 s step, but under the 1 s Firecrawl needs: never sent
+    assert pages._mapped(VIVOBOOK, "gameloot.in", book().search(), monotonic() + 0.8) is None
+    assert pages.maps == 0 and _maps(web) == []

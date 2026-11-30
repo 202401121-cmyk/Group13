@@ -43,6 +43,20 @@ is in the coverage table at the end.
 - These use live searches, so they count against the day's caps (`backend/.cache/research/usage.json`). Run one
   search, not several.
 
+### Firecrawl during a demo: one search source at a time
+
+Firecrawl's limits (10 requests a minute, 2 at once) cover the whole account, not one machine. The app paces at 8 a
+minute, and the processes on one laptop share that pace through `backend/.cache/research/firecrawl_pace.json` (S6-7).
+Different machines can't share it, so staging and a laptop, or two laptops, searching in the same minute can still go
+past the account's 10 and get refused (HTTP 429).
+
+- **During a demo, run one search source at a time against the Firecrawl account:** staging or one laptop, not both.
+  Don't run a drill, `scripts/smoke_sources.py` or a live evaluation on another machine while a demo search runs.
+- **If a search was refused anyway:** the backend's log says Firecrawl asked us to slow down, and for how long (its
+  Retry-After, or 1 minute doubled for each refusal in a row, at most 5). Every stage on that machine waits it out;
+  the search goes on with the other readers, and the note under the results names Firecrawl. Wait that long, then
+  search again.
+
 ## 3. The database: down or asleep
 
 - **The switch, down:** `DATABASE_URL=postgresql://postgres:postgres@localhost:1/postgres python scripts/dev.py`.

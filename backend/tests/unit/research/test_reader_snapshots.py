@@ -167,14 +167,16 @@ def test_a_jina_snapshot_needs_room() -> None:
 
 
 def test_firecrawls_limits_are_read_from_research_yaml() -> None:
-    assert load_research_settings(env={}).firecrawl_limits == FirecrawlLimits(per_minute=10, at_once=2, cool_s=60)
+    shipped = FirecrawlLimits(per_minute=8, at_once=2, cool_s=60, cool_max_s=300)  # S6-7: 8 of the account's 10
+    assert load_research_settings(env={}).firecrawl_limits == shipped
     assert firecrawl_limits() == load_research_settings(env={}).firecrawl_limits
     assert shared_gate() is shared_gate()  # one gate a process
 
 
 def test_the_gate_keeps_to_the_limits_it_is_given() -> None:
     now = [0.0]
-    gate = FirecrawlGate(lambda: now[0], limits=FirecrawlLimits(per_minute=3, at_once=1, cool_s=5), wait_s=0.01)
+    limits = FirecrawlLimits(per_minute=3, at_once=1, cool_s=5)
+    gate = FirecrawlGate(lambda: now[0], limits=limits, wait_s=0.01, jitter=lambda: 0.0)
     assert gate.try_start() is None
     assert gate.try_start() == "rate_limited"  # one at a time
     gate.finish(429)
