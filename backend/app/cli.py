@@ -255,11 +255,12 @@ def budget_text(budget: Budget | None) -> str:
 
 
 def money(value: Money) -> str:
-    """₹1,50,000 in Indian digit grouping; other currencies as $800."""
-    whole = int(value.amount)
+    """₹1,50,000 in Indian digit grouping; other currencies as $800. Paise to 2 places, rounded first, so ₹64,990.999
+    is ₹64,991, never ₹64,990.00."""
+    whole, paise = divmod(round(value.amount * 100), 100)
     amount = _indian_grouping(whole) if value.currency == "INR" else f"{whole:,}"
-    if value.amount != whole:
-        amount += f"{value.amount - whole:.2f}"[1:]
+    if paise:
+        amount += f".{paise:02d}"
     return f"{_SYMBOLS.get(value.currency, value.currency + ' ')}{amount}"
 
 
