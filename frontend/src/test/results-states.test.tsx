@@ -2,9 +2,10 @@
  * The awkward result states, from the data to the card: ties, old prices, no offer and disputed values. The
  * shared example goes through the real adapter, so what is shown is what the contract carries.
  */
-import type { ReactElement } from "react";
+import { act, type ReactElement } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import searchExample from "@contracts/examples/search_result.json";
 import { NotSavedNotice } from "@/components/results/primitives";
 import { CouldntCheckItem, ResultCard, TooCloseToCall } from "@/components/results/ResultCard";
@@ -554,5 +555,229 @@ describe("a product with no score", () => {
     expect(text).toContain("No score");
     expect(text).not.toMatch(/Score 0\b/);
     expect(text).not.toContain("points behind");
+  });
+});
+
+describe("a card's rarer parts", () => {
+  const source = (id: string, url = `https://${id}.example.com/review`) => ({
+    id,
+    name: `${id}.example.com`,
+    typeLabel: "Review",
+    url,
+    dateLabel: null,
+  });
+  const claimFrom = (id: string, url?: string) => ({
+    claimId: `clm_${id}`,
+    side: "supporting" as const,
+    quote: "a quote",
+    quoteWithheld: null,
+    source: source(id, url),
+  });
+  const LONG =
+    "Its keyboard is the most comfortable of the three laptops we compared for long coding days";
+  const base: ProductResult = {
+    id: "prd_nova",
+    name: "Nova Book 14",
+    rank: 1,
+    criteria: [],
+    offers: [],
+  };
+
+  it("an older result's card: its two strongest and its weakest criteria stand in for main reasons", () => {
+    const c = card({
+      ...base,
+      explanation: "A strong all-rounder.",
+      contributions: [
+        { criterionId: "weight", label: "Weight", points: 3 },
+        { criterionId: "cpu", label: "CPU performance", points: 30 },
+        { criterionId: "battery", label: "Battery life", points: 20 },
+      ],
+    });
+    expect(c.querySelector("[data-explanation]")).toBeNull();
+    expect(c).toHaveTextContent("A strong all-rounder.");
+    const dl = c.querySelector("dl")!;
+    expect([...dl.querySelectorAll("dt")].map((d) => d.textContent)).toEqual([
+      "Strongest",
+      "Weakest",
+    ]);
+    expect([...dl.querySelectorAll("dd")].map((d) => d.textContent)).toEqual([
+      "CPU performance",
+      "Battery life",
+      "Weight",
+    ]);
+  });
+
+  it("with only two criteria, names the strongest and no weakest", () => {
+    const c = card({
+      ...base,
+      contributions: [
+        { criterionId: "cpu", label: "CPU performance", points: 30 },
+        { criterionId: "battery", label: "Battery life", points: 20 },
+      ],
+    });
+    expect([...c.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Strongest"]);
+  });
+
+  it("with no drawer, a sentence links at most two of its sources, each once, and only web addresses", () => {
+    const c = card({
+      ...base,
+      explanation: "Light and quick.",
+      explanationParts: [
+        {
+          text: "Light and quick.",
+          claims: [
+            claimFrom("first"),
+            claimFrom("first"),
+            claimFrom("odd", "ftp://odd.example.com/file"),
+            claimFrom("second"),
+            claimFrom("third"),
+          ],
+        },
+      ],
+    });
+    const links = [...c.querySelectorAll("[data-explanation] a")];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "https://first.example.com/review",
+      "https://second.example.com/review",
+    ]);
+    expect(c.querySelector("[data-explanation]")?.textContent).toContain(
+      "Light and quick. (first.example.com, the source for this sentence (opens in a new tab), second.example.com",
+    );
+  });
+
+  it("names a long sentence's sources button by its first words, never cut mid-word", () => {
+    const c = show(
+      <ResultCard
+        product={{
+          ...base,
+          explanation: `${LONG}.`,
+          explanationParts: [
+            { text: `${LONG}.`, claims: [claimFrom("first")] },
+            { text: ` ${"x".repeat(70)}`, claims: [claimFrom("second")] },
+            { text: "Short and sweet.", claims: [claimFrom("third")] },
+          ],
+        }}
+        tiedWith={[]}
+        index={0}
+        onShowSources={() => {}}
+      />,
+    );
+    const labels = [...c.querySelectorAll("button")]
+      .map((b) => b.getAttribute("aria-label") ?? "")
+      .filter((l) => l.startsWith("Sentence"));
+    expect(labels).toEqual([
+      "Sentence 1 sources: Its keyboard is the most comfortable of the three laptops we…",
+      // One word longer than the limit, after a space: cut at the limit, the only place there is.
+      `Sentence 2 sources:  ${"x".repeat(59)}…`,
+      "Sentence 3 sources: Short and sweet.",
+    ]);
+  });
+
+  it("with the drawer, a sentence with no sources gets no button, and the others keep their numbers", () => {
+    const c = show(
+      <ResultCard
+        product={{
+          ...base,
+          explanation: "Nothing backs this. Short and sweet.",
+          explanationParts: [
+            { text: "Nothing backs this.", claims: [] },
+            { text: "Short and sweet.", claims: [claimFrom("first")] },
+          ],
+        }}
+        tiedWith={[]}
+        index={0}
+        onShowSources={() => {}}
+      />,
+    );
+    const sentences = [...c.querySelectorAll("button")]
+      .map((b) => b.textContent)
+      .filter((t) => t?.startsWith("Sentence"));
+    expect(sentences).toEqual(["Sentence 2"]);
+    expect([...c.querySelectorAll("[data-explanation] sup")].map((s) => s.textContent)).toEqual([
+      "2",
+    ]);
+  });
+
+  it("a sentence's sources open in the drawer, with no check result when it wasn't checked", () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const onShowSources = vi.fn();
+    const part = { text: "Short and sweet.", claims: [claimFrom("first")] };
+    const product = { ...base, explanation: part.text, explanationParts: [part] };
+    const host = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(host);
+    act(() =>
+      root.render(
+        <ResultCard product={product} tiedWith={[]} index={0} onShowSources={onShowSources} />,
+      ),
+    );
+    const button = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Sentence 1 sources: Short and sweet."]',
+    )!;
+    act(() => button.click());
+    expect(onShowSources).toHaveBeenCalledWith(
+      product,
+      { criterionId: "", label: "Short and sweet.", state: "verified", claims: part.claims },
+      button,
+      { supported: null },
+    );
+    act(() => root.unmount());
+    host.remove();
+  });
+
+  it("shows the product's picture only from a web address", () => {
+    const pictured = card({ ...base, imageUrl: "https://img.example.com/nova.png" });
+    expect(pictured.querySelector("img")?.getAttribute("src")).toBe(
+      "https://img.example.com/nova.png",
+    );
+    expect(pictured.querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(
+      card({ ...base, imageUrl: "data:image/png;base64,AAAA" }).querySelector("img"),
+    ).toBeNull();
+  });
+
+  it("a value that wasn't worked out says so, with or without a reason", () => {
+    const badge = (c: HTMLElement) =>
+      [...c.querySelectorAll("span")].find((s) => s.textContent?.startsWith("Value not worked out"))
+        ?.textContent;
+    expect(badge(card({ ...base, value: { calculated: false } }))).toBe("Value not worked out");
+    expect(badge(card({ ...base, value: { calculated: false, reason: "no price" } }))).toBe(
+      "Value not worked out: no price",
+    );
+  });
+
+  it("a price from sources that disagree says so", () => {
+    const c = card({
+      ...base,
+      sourcedPrice: {
+        text: "₹28,980",
+        site: "91mobiles.com",
+        seen: null,
+        state: "disputed",
+        claims: [],
+      },
+    });
+    expect(c.querySelector("[data-sourced-price]")?.textContent).toBe(
+      "Price seen in a source: ₹28,980 on 91mobiles.com (sources disagree)",
+    );
+  });
+
+  it("a criterion with no claims has no sources button, even with the drawer", () => {
+    const c = show(
+      <ResultCard
+        product={{
+          ...base,
+          criteria: [
+            { criterionId: "ram", label: "Memory", state: "verified", value: "16 GB" },
+            { criterionId: "screen", label: "Screen", state: "disputed", value: null },
+          ],
+        }}
+        tiedWith={[]}
+        index={0}
+        onShowSources={() => {}}
+      />,
+    );
+    const labels = [...c.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+    expect(labels).toEqual(["Where this comes from: Screen"]);
+    expect(c).toHaveTextContent("16 GB");
   });
 });

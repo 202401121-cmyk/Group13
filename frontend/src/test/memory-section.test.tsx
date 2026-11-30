@@ -4,7 +4,7 @@
  * seconds, or at once when the page is left; a 404 refreshes the list; a 503 offers to try again; the export is a
  * .json file with no embedding; and the delete dialog refuses anything but "delete" without a call.
  */
-import { act, type ReactElement } from "react";
+import { act, useState, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_MEMORY, MemorySection } from "@/components/account/MemorySection";
@@ -19,6 +19,7 @@ import {
   MemoryError,
   UNDO_MS,
   type MemoryService,
+  type RememberedItem,
 } from "@/lib/account/memory";
 import {
   createMockMemoryService,
@@ -593,5 +594,483 @@ describe("the delete dialog", () => {
     );
     expect(auth.signedOut).toEqual([]);
     expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+  });
+});
+
+type Method = "list" | "edit" | "forget" | "forgetAll" | "download" | "deleteAccount";
+
+/**
+ * The next call of `name` waits until the test lets it go on to the service, or fails it. With `answer`, letting it
+ * go answers that instead, as a backend would that has already done it.
+ */
+function holdNext(name: Method, answer?: { value: unknown }) {
+  const methods = service as unknown as Record<Method, (...args: unknown[]) => Promise<unknown>>;
+  const original = methods[name];
+  let release!: () => void;
+  let fail!: (e: Error) => void;
+  const ready = new Promise<void>((resolve, reject) => {
+    release = resolve;
+    fail = reject;
+  });
+  methods[name] = (...args: unknown[]) => {
+    methods[name] = original;
+    return ready.then(() => (answer ? answer.value : original(...args)));
+  };
+  return { release, fail };
+}
+
+/** The next call of `name` fails with `e`; it is recorded like any other. */
+function failNextOf(name: Method, e: Error) {
+  const methods = service as unknown as Record<Method, (...args: unknown[]) => Promise<unknown>>;
+  const original = methods[name];
+  methods[name] = (...args: unknown[]) => {
+    methods[name] = original;
+    service.calls.push({ name, args });
+    return Promise.reject(e);
+  };
+}
+
+/** The next list answers exactly these items. */
+function listOnce(items: RememberedItem[]) {
+  const original = service.list;
+  service.list = async () => {
+    service.list = original;
+    service.calls.push({ name: "list", args: [] });
+    return items;
+  };
+}
+
+function pageShow(persisted: boolean) {
+  const event = new Event("pageshow");
+  Object.defineProperty(event, "persisted", { value: persisted });
+  act(() => {
+    window.dispatchEvent(event);
+  });
+}
+
+const BATTERY = "Battery life: high importance";
+const RAM = "Must have: at least 16 GB RAM";
+const alerts = () => [...document.querySelectorAll('[role="alert"]')].map((a) => a.textContent);
+const statusText = () => document.querySelector('[role="status"]')?.textContent;
+
+const item = (fields: Partial<RememberedItem>): RememberedItem => ({
+  id: "10000000-0000-4000-9000-000000000001",
+  kind: "weight",
+  category: "laptop",
+  text: "Screen: some importance",
+  weight: 4,
+  active: null,
+  createdAt: Date.parse("2026-11-01T08:00:00Z"),
+  updatedAt: Date.parse("2026-11-02T08:00:00Z"),
+  ...fields,
+});
+
+async function confirmForgetAll() {
+  await act(async () => {
+    await import("@/components/account/ForgetAllDialog"); // the lazy dialog, ready before it is opened
+  });
+  click(button("Forget everything"));
+  await settle();
+  const confirm = [
+    ...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button'),
+  ].find((b) => b.textContent?.trim() === "Forget everything")!;
+  click(confirm);
+  await settle();
+}
+
+describe("what we remember, the rarer moments", () => {
+  it("a failure that isn't the memory's own says something went wrong", async () => {
+    failNextOf("list", new Error("boom"));
+    await showSection();
+    expect(alerts()[0]).toContain(MEMORY_MESSAGES.unknown);
+    expect(button("Try again")).toBeTruthy();
+  });
+
+  it("a list answered after the page has gone changes nothing and signs nobody out", async () => {
+    const { auth, dropped } = fakeAuth();
+    setAuthServiceForTests(auth);
+    const list = holdNext("list");
+    await showSection();
+    expect(document.body.textContent).toContain("Loading what we remember…");
+    act(() => root?.unmount());
+    root = null;
+    list.fail(new MemoryError("signedOut"));
+    await settle();
+    expect(dropped()).toBe(0);
+  });
+
+  it("a 404 whose fresh list then fails closes the open form and offers Try again", async () => {
+    await showSection();
+    failNextOf("forget", new MemoryError("notFound"));
+    failNextOf("list", new MemoryError("unavailable"));
+    click(button(`Forget "${BATTERY}"`));
+    click(button('Change "Light enough to carry to college every day"'));
+    expect(document.querySelector("form")).not.toBeNull();
+    await tick(UNDO_MS);
+    await settle();
+    expect(document.querySelector("form")).toBeNull();
+    expect(alerts()).toEqual([MEMORY_MESSAGES.notFound, `${MEMORY_MESSAGES.unavailable}Try again`]);
+    expect(rows()).toHaveLength(0);
+  });
+
+  it("a page brought back from the browser's cache reads the list again; a fresh page doesn't", async () => {
+    await showSection();
+    pageShow(false);
+    expect(calls("list")).toHaveLength(1);
+
+    const forgetting = holdNext("forget");
+    click(button(`Forget "${BATTERY}"`));
+    await tick(UNDO_MS); // the forget is on its way
+    const listing = holdNext("list");
+    pageShow(true);
+    expect(calls("list")).toHaveLength(1); // held, so still loading
+    expect(document.body.textContent).toContain("Loading what we remember…");
+    expect(() => button(/^Undo/)).toThrow();
+
+    forgetting.release(); // answered while the list is loading
+    await settle();
+    expect(statusText()).toBe(`Forgotten: ${BATTERY}`);
+    listing.release();
+    await settle();
+    expect(calls("list")).toHaveLength(2);
+    expect(texts()).not.toContain(BATTERY);
+    expect(texts().length).toBeGreaterThan(0);
+  });
+
+  it("a forget that fails after Forget everything has covered it says nothing more", async () => {
+    await showSection();
+    const forgetting = holdNext("forget");
+    click(button(`Forget "${BATTERY}"`));
+    await tick(UNDO_MS);
+    await confirmForgetAll();
+    expect(calls("forgetAll")).toHaveLength(1);
+    expect(statusText()).toBe("Everything ShopSense remembered about you is forgotten.");
+    expect(document.body.textContent).toContain(EMPTY_MEMORY);
+    expect(document.activeElement?.id).toBe("memory-title");
+
+    forgetting.fail(new MemoryError("unavailable"));
+    await settle();
+    expect(alerts()).toEqual([]);
+    expect(statusText()).toBe("Everything ShopSense remembered about you is forgotten.");
+    expect(rows()).toHaveLength(0);
+  });
+
+  it("Forget everything with one thing remembered says so, and Keep them keeps it", async () => {
+    listOnce([item({})]);
+    await showSection();
+    await act(async () => {
+      await import("@/components/account/ForgetAllDialog");
+    });
+    click(button("Forget everything"));
+    await settle();
+    const dialog = document.querySelector('[role="alertdialog"]')!;
+    expect(dialog.textContent).toContain(
+      "This deletes the 1 thing ShopSense remembers about you. Your saved searches and your account stay.",
+    );
+    const keep = [...dialog.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Keep them",
+    )!;
+    click(keep);
+    await settle();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(calls("forgetAll")).toEqual([]);
+    expect(texts()).toEqual(["Screen: some importance"]);
+  });
+
+  it("Undo pressed just as the 5 seconds end keeps nothing: the forget has gone", async () => {
+    await showSection();
+    click(button(`Forget "${BATTERY}"`));
+    await tick(UNDO_MS - 1);
+    const undo = button(`Undo: keep "${BATTERY}"`);
+    act(() => {
+      vi.advanceTimersByTime(1); // the forget goes
+      undo.click(); // the same moment, before the Undo is taken away
+    });
+    await settle();
+    expect(calls("forget")).toHaveLength(1);
+    expect(texts()).not.toContain(BATTERY);
+    expect(statusText()).toBe(`Forgotten: ${BATTERY}`);
+  });
+
+  it("a change answered while the list is being read again is kept by the fresh list", async () => {
+    await showSection();
+    const editing = holdNext("edit");
+    click(button(`Switch off "${RAM}"`));
+    const listing = holdNext("list");
+    pageShow(true);
+    editing.release();
+    await settle();
+    expect(statusText()).toBe(`Saved: ${RAM}`);
+    listing.release();
+    await settle();
+    expect(button(`Switch on "${RAM}"`)).toBeTruthy();
+  });
+
+  it("a must-have changed meanwhile (409) leaves another item's open form open", async () => {
+    await showSection();
+    click(button(`Change "${BATTERY}"`));
+    failNextOf("edit", new MemoryError("changed"));
+    click(button(`Switch off "${RAM}"`));
+    await settle();
+    expect(alerts()).toContain(MEMORY_MESSAGES.changed);
+    expect(document.querySelector("form")?.getAttribute("aria-label")).toBe(`Change "${BATTERY}"`);
+    expect(document.activeElement?.id).toBe("memory-title");
+  });
+
+  it("Download my data pressed twice makes one file, and the file's address is let go after a second", async () => {
+    const created = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:memory");
+    const revoked = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    await showSection();
+    const downloading = holdNext("download");
+    click(button("Download my data"));
+    expect(statusText()).toBe("Preparing your file…");
+    expect(button("Download my data").getAttribute("aria-disabled")).toBe("true");
+    click(button("Download my data"));
+    downloading.release();
+    await settle();
+    expect(calls("download")).toHaveLength(1);
+    expect(created).toHaveBeenCalledTimes(1);
+    expect(statusText()).toBe(`Your file is downloading: ${EXPORT_FILE}`);
+    expect(revoked).not.toHaveBeenCalled();
+    await tick(1_000);
+    expect(revoked).toHaveBeenCalledWith("blob:memory");
+  });
+
+  it("a download that fails says so and clears the status", async () => {
+    await showSection();
+    failNextOf("download", new MemoryError("unavailable"));
+    click(button("Download my data"));
+    await settle();
+    expect(statusText()).toBe("");
+    expect(alerts()).toEqual([`We couldn't make your file. ${MEMORY_MESSAGES.unavailable}`]);
+  });
+
+  it("a priority with no weight yet starts with an empty number box, which must be filled", async () => {
+    listOnce([item({ weight: null })]);
+    await showSection();
+    click(button('Change "Screen: some importance"'));
+    const weight = document.querySelector<HTMLInputElement>('form input[type="number"]')!;
+    expect(weight.value).toBe("");
+    submit(document.querySelector("form")!);
+    expect(document.querySelector("form")?.textContent).toContain("Use a number from 0 to 10.");
+    expect(weight.getAttribute("aria-invalid")).toBe("true");
+    expect(calls("edit")).toEqual([]);
+  });
+
+  it("saving with nothing changed closes the form without a call", async () => {
+    await showSection();
+    click(button(`Change "${BATTERY}"`));
+    submit(document.querySelector("form")!);
+    await tick();
+    expect(document.querySelector("form")).toBeNull();
+    expect(calls("edit")).toEqual([]);
+  });
+
+  it("Save pressed again while saving sends nothing more", async () => {
+    await showSection();
+    click(button(`Change "${BATTERY}"`));
+    const form = document.querySelector("form")!;
+    type(form.querySelector<HTMLInputElement>('input[type="number"]')!, "5");
+    const editing = holdNext("edit");
+    submit(form);
+    await tick();
+    expect(form.querySelector('button[type="submit"]')?.textContent).toBe("Saving…");
+    submit(form);
+    editing.release();
+    await settle();
+    expect(calls("edit")).toHaveLength(1);
+    expect(texts()).toContain("Battery life: medium importance");
+  });
+
+  it("a change that can't be saved says why inside the form, which stays open", async () => {
+    await showSection();
+    click(button(`Change "${BATTERY}"`));
+    const form = document.querySelector("form")!;
+    type(form.querySelector<HTMLInputElement>('input[type="number"]')!, "2");
+    failNextOf("edit", new MemoryError("unavailable"));
+    submit(form);
+    await settle();
+    expect(form.querySelector('[role="alert"]')?.textContent).toBe(MEMORY_MESSAGES.unavailable);
+    expect(document.querySelector("form")).toBe(form);
+  });
+});
+
+describe("what we remember, while busy", () => {
+  it("a forget answered after Forget everything leaves its sentence in place", async () => {
+    await showSection();
+    const forgetting = holdNext("forget", { value: undefined });
+    click(button(`Forget "${BATTERY}"`));
+    await tick(UNDO_MS);
+    await confirmForgetAll();
+    forgetting.release();
+    await settle();
+    expect(statusText()).toBe("Everything ShopSense remembered about you is forgotten.");
+    expect(alerts()).toEqual([]);
+  });
+
+  it("when the forget goes while its Undo has focus, focus moves to the heading", async () => {
+    await showSection();
+    click(button(`Forget "${BATTERY}"`));
+    // Forget moves focus to its Undo once the frame is drawn.
+    await act(async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+    expect(document.activeElement).toBe(button(`Undo: keep "${BATTERY}"`));
+    await tick(UNDO_MS);
+    expect(document.activeElement?.id).toBe("memory-title");
+  });
+
+  it("Download my data does nothing until the list has loaded", async () => {
+    failNextOf("list", new MemoryError("unavailable"));
+    await showSection();
+    expect(button("Download my data").getAttribute("aria-disabled")).toBe("true");
+    click(button("Download my data"));
+    await settle();
+    expect(calls("download")).toEqual([]);
+    expect(statusText()).toBe("");
+  });
+
+  it("while a must-have is saving, its switch and Forget do nothing", async () => {
+    await showSection();
+    const editing = holdNext("edit");
+    click(button(`Switch off "${RAM}"`));
+    await tick();
+    const saving = button(`Saving… "${RAM}"`);
+    expect(saving.getAttribute("aria-disabled")).toBe("true");
+    click(saving);
+    click(button(`Forget "${RAM}"`));
+    expect(calls("holdForget")).toEqual([]);
+    expect(texts()).toContain(RAM);
+    editing.release();
+    await settle();
+    expect(calls("edit")).toHaveLength(1);
+    expect(button(`Switch on "${RAM}"`)).toBeTruthy();
+  });
+
+  it("keys other than Escape leave the change form open", async () => {
+    await showSection();
+    click(button(`Change "${BATTERY}"`));
+    const weight = document.querySelector<HTMLInputElement>('form input[type="number"]')!;
+    act(() => {
+      weight.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(document.querySelector("form")).not.toBeNull();
+    expect(calls("edit")).toEqual([]);
+  });
+});
+
+describe("the delete dialog, more ways", () => {
+  async function openDialog(onClose: () => void = () => {}) {
+    const auth = fakeAuth();
+    setAuthServiceForTests(auth.auth);
+    await render(<DeleteAccountDialog onClose={onClose} />);
+    const box = document.querySelector<HTMLInputElement>("#confirm-delete")!;
+    return { auth, box, form: box.closest("form")! };
+  }
+
+  function escape() {
+    act(() => {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    });
+  }
+
+  it("starts in the box; Keep my account and Escape close it", async () => {
+    const onClose = vi.fn();
+    const { box } = await openDialog(onClose);
+    expect(document.activeElement).toBe(box);
+    escape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const keep = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Keep my account",
+    )!;
+    click(keep);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(calls("deleteAccount")).toEqual([]);
+  });
+
+  it("gives focus back to the button that opened it", async () => {
+    const auth = fakeAuth();
+    setAuthServiceForTests(auth.auth);
+    function Account() {
+      const [open, setOpen] = useState(false);
+      return (
+        <main>
+          <h1 tabIndex={-1}>Your profile</h1>
+          <button type="button" onClick={() => setOpen(true)}>
+            Delete account
+          </button>
+          {open && <DeleteAccountDialog onClose={() => setOpen(false)} />}
+        </main>
+      );
+    }
+    await render(<Account />);
+    const opener = button("Delete account");
+    opener.focus();
+    click(opener);
+    await tick();
+    click(button("Keep my account"));
+    await tick();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("while deleting, says so, can't be closed, and a second press sends nothing more", async () => {
+    const onClose = vi.fn();
+    const { auth, box, form } = await openDialog(onClose);
+    type(box, "Delete ");
+    const deleting = holdNext("deleteAccount");
+    submit(form);
+    await tick();
+    const dialog = document.querySelector('[role="alertdialog"]')!;
+    expect(dialog.getAttribute("aria-busy")).toBe("true");
+    expect(dialog.querySelector('[role="status"]')?.textContent).toBe("Deleting your account…");
+    expect(dialog.querySelector('button[type="submit"]')?.textContent).toBe("Deleting…");
+    expect(box.readOnly).toBe(true);
+    submit(form);
+    escape();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+    deleting.release();
+    await settle();
+    expect(calls("deleteAccount")).toHaveLength(1);
+    expect(auth.signedOut).toEqual([DELETED_PATH]);
+  });
+
+  it("a sign-in no longer accepted closes it and signs the shopper out here", async () => {
+    const onClose = vi.fn();
+    const { auth, box, form } = await openDialog(onClose);
+    type(box, "delete");
+    failNextOf("deleteAccount", new MemoryError("signedOut"));
+    submit(form);
+    await settle();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(auth.dropped()).toBe(1);
+    expect(auth.signedOut).toEqual([]);
+    expect(document.querySelector("#confirm-delete-problem")).toBeNull();
+  });
+
+  it("any other failure says something went wrong, and stays open", async () => {
+    const { auth, box, form } = await openDialog();
+    type(box, "delete");
+    failNextOf("deleteAccount", new Error("boom"));
+    submit(form);
+    await settle();
+    expect(document.querySelector("#confirm-delete-problem")?.textContent).toBe(
+      MEMORY_MESSAGES.unknown,
+    );
+    expect(box.getAttribute("aria-invalid")).toBeNull();
+    expect(auth.signedOut).toEqual([]);
+  });
+
+  it("still signs out to the confirmation page when the tab can't store the note", async () => {
+    const { auth, box, form } = await openDialog();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage is off");
+    });
+    type(box, "delete");
+    submit(form);
+    await settle();
+    expect(auth.signedOut).toEqual([DELETED_PATH]);
   });
 });

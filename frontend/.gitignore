@@ -43,3 +43,6 @@ playwright-report/
 *.njsproj
 *.sln
 *.sw?
+
+# Coverage reports (vitest run --coverage)
+coverage/

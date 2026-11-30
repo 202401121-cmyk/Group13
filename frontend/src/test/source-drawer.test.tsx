@@ -1,10 +1,12 @@
 /**
- * US-21 on screen: what "Where this comes from" says for each state, and the main reasons on a card. Static
- * renders: these tests read what is said; the e2e spec checks how the drawer behaves.
+ * US-21 on screen: what "Where this comes from" says for each state, and the main reasons on a card. Mostly static
+ * renders, which read what is said; a few open the drawer on the page, with a stand-in for the browser's modal
+ * dialog. The e2e spec checks how the drawer behaves in a real browser.
  */
-import type { ReactElement } from "react";
+import { act, StrictMode, type ReactElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import searchExample from "@contracts/examples/search_result.json";
 import { ResultCard } from "@/components/results/ResultCard";
 import { SourceDrawer, type SourceTarget } from "@/components/results/SourceDrawer";
@@ -241,5 +243,117 @@ describe("main reasons on a card", () => {
     const orion = r.products.find((p) => p.name === "Orion Play 15")!;
     const c = show(<ResultCard product={orion} tiedWith={[]} index={2} />);
     expect(c).toHaveTextContent("11.3 points behind the top score");
+  });
+});
+
+describe("the drawer, open on the page", () => {
+  let root: Root | null = null;
+  let showModal: ReturnType<typeof vi.fn>;
+
+  beforeAll(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  });
+
+  // jsdom has no modal dialogs: a stand-in that opens and closes as a browser's does, with its "close" event.
+  beforeEach(() => {
+    showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, "open", {
+      configurable: true,
+      get(this: HTMLDialogElement) {
+        return this.hasAttribute("open");
+      },
+    });
+    HTMLDialogElement.prototype.showModal = showModal as unknown as () => void;
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  });
+
+  afterEach(() => {
+    act(() => root?.unmount());
+    root = null;
+    document.body.innerHTML = "";
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).open;
+  });
+
+  function mount(ui: ReactElement) {
+    const host = document.body.appendChild(document.createElement("div"));
+    root = createRoot(host);
+    act(() => root!.render(ui));
+    return host;
+  }
+
+  it("opens as a modal with focus on Close, and Close closes it", () => {
+    const onClose = vi.fn();
+    const host = mount(
+      <SourceDrawer
+        target={target("verified", [maker])}
+        evidence={answered("verified", [maker])}
+        onClose={onClose}
+      />,
+    );
+    const dialog = host.querySelector("dialog")!;
+    expect(showModal).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toBe(true);
+    const close = host.querySelector("button")!;
+    expect(document.activeElement).toBe(close);
+    act(() => close.click());
+    expect(dialog.open).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens only once, even when its opening runs twice (React's strict mode)", () => {
+    const host = mount(
+      <StrictMode>
+        <SourceDrawer target={target("verified", [maker])} evidence={null} onClose={() => {}} />
+      </StrictMode>,
+    );
+    expect(showModal).toHaveBeenCalledTimes(1);
+    expect(host.querySelector("dialog")!.open).toBe(true);
+  });
+});
+
+describe("what the drawer shows, rarer cases", () => {
+  it("a source that isn't a web address gets no link, and a withheld quote with no reason says the usual words", () => {
+    const odd: ClaimView = {
+      ...maker,
+      quote: null,
+      quoteWithheld: null,
+      valueText: null,
+      source: { ...maker.source, url: "javascript:alert(1)", typeLabel: "", dateLabel: "" },
+    };
+    const d = drawer(target("verified", [odd]), answered("verified", [odd]));
+    expect(d.querySelector("a")).toBeNull();
+    expect(d).toHaveTextContent(WITHHELD.other);
+    expect(d).not.toHaveTextContent("Says:");
+    const item = d.querySelector("li")!;
+    expect(item.querySelectorAll("p")).toHaveLength(2); // the name and the withheld note: no empty "about" line
+  });
+
+  it("a disputed value with no source on one side says so for that side", () => {
+    const d = drawer(target("disputed", [maker]), answered("disputed", [maker]));
+    const [supports, disagrees] = [...d.querySelectorAll("section")];
+    expect(supports).toHaveTextContent("kestrel.example.com");
+    expect(disagrees).toHaveTextContent("No source on this side was kept.");
+  });
+
+  it("for a sentence: no state badge, and it says when the sources don't confirm it", () => {
+    const sentence = (supported: boolean | null): SourceTarget => ({
+      ...target("verified", [maker]),
+      sentence: { supported },
+    });
+    const unconfirmed = drawer(sentence(false), answered(null, [maker]));
+    expect(unconfirmed).toHaveTextContent("These sources don't confirm this sentence.");
+    expect(unconfirmed).not.toHaveTextContent("Known");
+    for (const supported of [true, null]) {
+      const d = drawer(sentence(supported), answered(null, [maker]));
+      expect(d).not.toHaveTextContent("These sources don't confirm this sentence.");
+      expect(d).not.toHaveTextContent("Known");
+    }
   });
 });

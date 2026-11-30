@@ -7,10 +7,14 @@ import { act, type ReactElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { AccountControls, SignInError } from "@/components/shopsense/AccountControls";
+import { AccountMenu } from "@/components/account/AccountMenu";
 import { setAccountServiceForTests } from "@/lib/account/service";
 import { AccountError, type AccountService } from "@/lib/account/types";
 import { setAuthServiceForTests } from "@/lib/auth/service";
 import { SIGN_IN_FAILED, type AuthService, type AuthState } from "@/lib/auth/types";
+
+/** Where the router says the shopper is; a test can move them to another page. */
+const router = vi.hoisted(() => ({ href: "/privacy?x=1" }));
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
@@ -40,7 +44,8 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
-  useRouterState: () => "/privacy?x=1",
+  useRouterState: ({ select }: { select: (s: { location: { href: string } }) => string }) =>
+    select({ location: { href: router.href } }),
 }));
 
 function link(name: string): HTMLAnchorElement | undefined {
@@ -59,6 +64,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   setAuthServiceForTests(null);
   setAccountServiceForTests(null);
+  router.href = "/privacy?x=1";
 });
 
 async function render(element: ReactElement) {
@@ -279,5 +285,145 @@ describe("a failed sign-in", () => {
     fakeAuth({ status: "guest" });
     await render(<SignInError />);
     expect(document.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe("the account controls, more ways", () => {
+  it("in the small-screen menu a guest's Sign in fills the row and closes the menu", async () => {
+    fakeAuth({ status: "guest" });
+    const onNavigate = vi.fn();
+    await render(<AccountControls layout="panel" onNavigate={onNavigate} />);
+    const signIn = link("Sign in")!;
+    expect(signIn.getAttribute("href")).toBe("/sign-in?next=%2Fprivacy%3Fx%3D1");
+    expect(signIn.className).toContain("flex-1");
+    act(() => signIn.click());
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("in the small-screen menu shows the shopper's email, and Sign out comes back here", async () => {
+    fakeAccount(async () => ({ signedIn: true, displayName: null }));
+    const auth = fakeAuth({
+      status: "signedIn",
+      user: { ...user("m1"), email: "asha@example.test" },
+    });
+    const host = await render(<AccountControls layout="panel" />);
+    expect(host.textContent).toContain("asha@example.test");
+    act(() => button("Sign out")!.click());
+    expect(auth.signOut).toHaveBeenCalledWith("/privacy?x=1");
+  });
+});
+
+describe("the account menu itself", () => {
+  const shopper = { id: "menu-1", name: "Asha Rao", email: "asha@example.test" };
+
+  function menuFor(onSignOut: () => void, busy = false) {
+    return <AccountMenu user={shopper} name="Asha Rao" busy={busy} onSignOut={onSignOut} />;
+  }
+
+  async function renderMenu(onSignOut: () => void = vi.fn()) {
+    const host = await render(menuFor(onSignOut));
+    return { host, menuButton: host.querySelector<HTMLButtonElement>("button[aria-haspopup]")! };
+  }
+
+  function keyOn(el: Element, key: string) {
+    act(() => {
+      el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    });
+  }
+
+  it("Down on the button opens the menu on its first item; Up and Down wrap round the items", async () => {
+    const { host, menuButton } = await renderMenu();
+    menuButton.focus();
+    keyOn(menuButton, "ArrowDown");
+    expect(menuButton.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement?.textContent?.trim()).toBe("My searches");
+    const menu = host.querySelector('[role="menu"]')!;
+    keyOn(menu, "ArrowUp");
+    expect(document.activeElement?.textContent?.trim()).toBe("Sign out");
+    keyOn(menu, "ArrowDown");
+    expect(document.activeElement?.textContent?.trim()).toBe("My searches");
+  });
+
+  it("other keys are left to the browser", async () => {
+    const { host, menuButton } = await renderMenu();
+    act(() => menuButton.click());
+    const menu = host.querySelector('[role="menu"]')!;
+    const typed = new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true });
+    act(() => {
+      menu.dispatchEvent(typed);
+    });
+    expect(typed.defaultPrevented).toBe(false);
+    expect(document.activeElement?.textContent?.trim()).toBe("My searches");
+    keyOn(menuButton, "Enter"); // on the button, only the arrows open the menu themselves
+    expect(host.querySelector('[role="menu"]')).not.toBeNull();
+  });
+
+  it("a second press of the button closes the menu", async () => {
+    const { host, menuButton } = await renderMenu();
+    act(() => menuButton.click());
+    expect(menuButton.className).toContain("bg-secondary");
+    act(() => menuButton.click());
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+    expect(menuButton.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("choosing My searches or Privacy closes the menu and gives focus back to its button", async () => {
+    const { host, menuButton } = await renderMenu();
+    act(() => menuButton.click());
+    expect(link("My searches")?.getAttribute("href")).toBe("/my-searches");
+    act(() => link("My searches")!.click());
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(menuButton);
+
+    act(() => menuButton.click());
+    expect(link("Privacy")?.getAttribute("href")).toBe("/privacy");
+    act(() => link("Privacy")!.click());
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(menuButton);
+  });
+
+  it("Sign out closes the menu and signs out; while signing out it can't be pressed again", async () => {
+    const onSignOut = vi.fn();
+    const { host, menuButton } = await renderMenu(onSignOut);
+    act(() => menuButton.click());
+    act(() => button("Sign out")!.click());
+    expect(onSignOut).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+
+    act(() => root!.render(menuFor(onSignOut, true)));
+    act(() => menuButton.click());
+    expect(button("Sign out")!.disabled).toBe(true);
+  });
+
+  it("going to another page closes an open menu, and a closed one stays closed", async () => {
+    const onSignOut = vi.fn();
+    const { host, menuButton } = await renderMenu(onSignOut);
+    router.href = "/account"; // a new page while the menu is closed: it stays closed
+    act(() => root!.render(menuFor(onSignOut)));
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+
+    act(() => menuButton.click());
+    expect(host.querySelector('[role="menu"]')).not.toBeNull();
+    router.href = "/my-searches"; // the browser's Back button, say
+    act(() => root!.render(menuFor(onSignOut)));
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+    expect(menuButton.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("a press on a menu item, or on the button, is not taken as a click outside", async () => {
+    const { host, menuButton } = await renderMenu();
+    act(() => menuButton.click());
+    const item = host.querySelector('[role="menuitem"]')!;
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    act(() => {
+      item.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      item.dispatchEvent(down);
+    });
+    expect(down.defaultPrevented).toBe(false); // the item takes focus as usual
+    expect(host.querySelector('[role="menu"]')).not.toBeNull();
+    act(() => {
+      menuButton.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    });
+    expect(host.querySelector('[role="menu"]')).not.toBeNull();
   });
 });
