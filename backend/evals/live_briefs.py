@@ -66,6 +66,7 @@ from typing import Any
 
 import httpx
 
+from app.commerce.links import VIA_GOOGLE
 from app.contracts import (
     CriteriaSet,
     DataClass,
@@ -84,6 +85,7 @@ from app.contracts import (
     StageStatus,
     ValueState,
 )
+from app.enrich.targets import readable_price
 from app.extract.settings import ExtractSettings
 from app.llm.client import CUT_OFF_ROOM
 from app.research import usage
@@ -100,6 +102,8 @@ BRIEF_CATEGORIES = (
     "headphones",
     "monitor",
     "phone",
+    "electric_kettle",  # S6-3: the twenty briefs' (evals/briefs/twenty.yaml) other two categories
+    "vacuum_cleaner",
 )  # US-41: the hand-written decide briefs'  # most rows in listings.csv, in order
 # Firecrawl in credits: a fact search that reads its results costs 5 (D-101), so a brief needs about 15 of them.
 BUDGET = {"llm": 60, "serper": 30, "reddit": 30, "jina": 30, "firecrawl": 75}
@@ -134,6 +138,19 @@ _LIST_TITLE = re.compile(r"\b(best|top|under|below|vs|versus|compared|comparison
 _DISCOUNT = re.compile(r"\b(off|discount|save|saving|savings|cashback|emi)\b", re.IGNORECASE)
 _SCALED = re.compile(r"\d\s*(k|lakh|lakhs|lac|crore|cr)\b", re.IGNORECASE)
 PAGE_KINDS = {"reddit": "thread", "web_search": "snippet", "retailer": "store", "manufacturer": "maker"}
+
+
+def priced_offers(offers: Sequence[Any]) -> dict[str, int]:
+    """S6-3 (D-104 item 4): the result's store offers with a price, and how many link the store's own page (D-99)
+    rather than its Google Shopping listing. Counts only."""
+    priced = [o for o in offers if o.price is not None]
+    own = sum(1 for o in priced if not str(o.store).endswith(VIA_GOOGLE))
+    return {
+        "products": len({o.product_id for o in priced}),
+        "offers": len(priced),
+        "store_own_page": own,
+        "via_google_shopping": len(priced) - own,
+    }
 
 
 def page_kind(source_type: str, title: str, products: int) -> str:
@@ -816,6 +833,7 @@ def _numbers(
     quote_checked = reached_quote + dropped.get("quote", 0)
     given = Counter(type_of.get(out.source_id, "unknown") for out in extractions)
     filtered = result.decision.filtered if result.decision is not None else []
+    offers = list(result.commerce.offers) if result.commerce is not None else []
     return {
         "category": category,
         "finished": True,
@@ -836,7 +854,11 @@ def _numbers(
             "filtered_out": sum(1 for f in filtered if f.group == "filtered_out"),
             "cant_tell": sum(1 for f in filtered if f.group == "cant_tell"),
             "coverage": [round(r.coverage, 4) for r in ranked],
+            # S6-3 (D-104): ranked in the unchecked tier (D-103), and the kept products whose price decide can read
+            "unchecked_tier": sum(1 for r in ranked if r.unchecked),
+            "priced": sum(1 for pid in products if readable_price(indexed.get(pid, {}).get(checks.PRICE_KEY))),
         },
+        "offers": priced_offers(offers),
         "checks": {
             "rule_check": "independent",
             "hard_rule_violations_shown": broken,

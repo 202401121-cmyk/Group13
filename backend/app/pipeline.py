@@ -23,12 +23,12 @@ import os
 import re
 import secrets
 import threading
-from collections.abc import Callable, Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from time import monotonic
-from typing import Literal, Protocol, TypeVar
+from typing import Any, Literal, Protocol, TypeVar
 from uuid import UUID
 
 import httpx
@@ -63,6 +63,7 @@ from app.contracts import (
     RecommenderCount,
     ResearchInput,
     ResearchResult,
+    ResolvedValue,
     SearchRequest,
     SearchResult,
     Source,
@@ -83,6 +84,7 @@ from app.decide import PRICE_KEY, WeightedDecideStage
 from app.decide.features import feature_key, known_feature
 from app.decide.rules import NO_SINGLE_CHANGE
 from app.enrich import default_enrich_stage, price_targets
+from app.enrich.batch import PriceBatch, batch_queries, category_label
 from app.enrich.facts import FactAsk, other_site, spec_label, stand_in_label
 from app.enrich.stage import LATER_S as ENRICH_LATER_S
 from app.enrich.stage import MIN_LOOKUP_S as ENRICH_MIN_LOOKUP_S
@@ -749,6 +751,8 @@ class _Search:
         self.enrich_note: str | None = None  # how many prices came from store listings (US-41)
         self.enrich_sources: list[Source] = []  # the listings enrich's claims came from, once verify took them
         self._fact_ranking: list[str] = []  # the first ranking's product ids, best first (D-101)
+        self._price_batch: PriceBatch | None = None  # the category-wide price searches (D-104)
+        self._batch_listings: Any = None  # what they matched to each product, for commerce's offers (D-104 item 4)
         self.enrich_other_facts = 0  # of the facts verify took, those from another checked page only (D-102)
         self.research_note: str | None = None  # which readers read the hard pages (D-100 item 1)
         self.commerce_note: str | None = None  # how many products couldn't be priced (US-24, S4-26)
@@ -1149,7 +1153,9 @@ class _Search:
         targets = self._enrich_targets(products)
         _hook("use_products", getattr(stage, "use_products", None), self.ctx.search_id, products)
         _hook("use_search", getattr(stage, "use_search", None), self.ctx.search_id, self._fact_ask())
+        _hook("use_price_batch", getattr(stage, "use_price_batch", None), self.ctx.search_id, self._price_batch)
         self.enrich_out, report = self._run(stage, EnrichInput(targets=targets))
+        self._batch_listings = _hook("listings_for", getattr(stage, "listings_for", None), self.ctx.search_id)
         found = _hook("sources_for", getattr(stage, "sources_for", None), self.ctx.search_id)
         sources = [s for s in found if isinstance(s, Source)] if isinstance(found, list) else []
         claims = self.enrich_out.new_claims if self.enrich_out is not None else []
@@ -1179,8 +1185,30 @@ class _Search:
         if self.verify_out is None or self.match_out is None or stub or not self.verify_ok:
             return []
         source_of = {claim.id: claim.source_id for claim in self.claims}
-        prices = price_targets(self.rubric, products, self.verify_out.values, self.match_out.alias_map, source_of)
+        values, aliases = self.verify_out.values, self.match_out.alias_map
+        prices = price_targets(self.rubric, products, values, aliases, source_of)
+        self._price_batch = self._batch_for(products, values, aliases, source_of) if prices else None
         return self._fact_targets(products, prices)
+
+    def _batch_for(
+        self,
+        products: list[Product],
+        values: Sequence[ResolvedValue],
+        aliases: Mapping[str, str],
+        source_of: Mapping[str, str],
+    ) -> PriceBatch | None:
+        """The category-wide price searches (D-104): the category's own label and the budget's number, and every kept
+        product with no readable price as a candidate, in D-95 (c)'s order. None for a category the lexicon doesn't
+        list, so the shopper's own words never go to Serper (D-53); any error is no batch (build rule 9)."""
+        try:
+            queries = batch_queries(self.rubric, category_label(self.rubric.category))
+            if not queries:
+                return None
+            every = price_targets(self.rubric, products, values, aliases, source_of, limit=None)
+            return PriceBatch(queries=queries, candidates=tuple(every))
+        except Exception as exc:  # the per-product look-ups go as before
+            log.warning("enrich's category-wide searches were not set up: %s", type(exc).__name__)
+            return None
 
     def _fact_targets(self, products: list[Product], prices: list[EnrichTarget]) -> list[EnrichTarget]:
         """The top products' criteria with no evidence, after a first ranking (US-41, DECIDED 1), sharing enrich's
@@ -1366,7 +1394,10 @@ class _Search:
         if not products:
             return _skipped(StageName.COMMERCE, "no product was ranked, so there was nothing to price")
         inp = CommerceInput(products=products, budget=self.rubric.budget)
-        self.commerce_out, report = self._run(self.stages.commerce, inp)
+        stage = self.stages.commerce
+        if self._batch_listings:  # D-104 item 4: the category-wide searches' listings, for the offers they match
+            _hook("use_listings", getattr(stage, "use_listings", None), self.ctx.search_id, self._batch_listings)
+        self.commerce_out, report = self._run(stage, inp)
         self.commerce_note = self._stage_note(self.stages.commerce)
         return report
 

@@ -425,6 +425,15 @@ actually saw. Quotes are copied from the provider's page.
   - each request counts one Serper unit in the same 60 a day and 2,400 in total as web search (`usage.json`), and a
     retry counts too;
   - commerce's own cap is 6 a search (`research.yaml`);
+  - **category-wide searches (S6-3, D-104):** before enrich's per-product price look-ups, at most 2 shopping queries
+    built from the category's own label in `categories.yaml` and the budget's number ("laptop under 70000", then
+    "best laptop under 70000"), only while more products are unpriced than the per-product look-ups left could reach,
+    and only for a category the lexicon lists (never the shopper's own words). Each one sent counts inside enrich's 6
+    a search. Every listing is matched to every kept product with commerce's exact-model check; one naming two
+    products, or a RAM or storage the product doesn't come in, is used for neither. Commerce reuses the listings
+    matched to a top product instead of searching for it again. Serper's docs (read 30 Nov 2026) give no page or count
+    option for `/shopping`: docs.serper.dev did not resolve, and serper.dev doesn't describe the endpoint; one answer
+    holds about 40 listings;
   - an answer is cached with the time it was fetched; the research cache keeps search answers up to 23 h 16 m, so a
     cached price keeps its true age.
 - **Retries (S4-12's rule):**

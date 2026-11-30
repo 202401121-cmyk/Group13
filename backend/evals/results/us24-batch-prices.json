@@ -1,0 +1,7835 @@
+{
+ "story": "US-24 (S6-3, D-104)",
+ "generated": "2026-11-30",
+ "runner": "python -m evals.live_briefs --briefs <b01,b06,b07,b11,b16 of evals/briefs/twenty.yaml> (live, --no-db)",
+ "plan": "a warm-up run on main (research cache cold, Serper 30), then 'before' on main and 'after' on this branch, each Serper 25, Firecrawl 60, LLM 80; never above D-78's 80 a day (78 used)",
+ "caveat": "criteria and extraction were not identical between the runs (the after run asked the model for one brief's criteria again, and extraction is not fully cached), so products ranked moved for reasons other than enrich; prices_from_listings and enrich_searches are enrich's own",
+ "totals": {
+  "before": {
+   "searches": 5,
+   "priced": 76,
+   "ranked": 183,
+   "checked": 45,
+   "unchecked_tier": 138,
+   "prices_from_listings": 2,
+   "enrich_searches": 27,
+   "serper": 25,
+   "offers": 5,
+   "store_own_page": 1,
+   "via_google_shopping": 4
+  },
+  "after": {
+   "searches": 5,
+   "priced": 89,
+   "ranked": 105,
+   "checked": 23,
+   "unchecked_tier": 82,
+   "prices_from_listings": 6,
+   "enrich_searches": 21,
+   "serper": 23,
+   "offers": 3,
+   "store_own_page": 0,
+   "via_google_shopping": 3
+  }
+ },
+ "warm_up_calls": {
+  "llm": 64,
+  "serper": 30,
+  "reddit": 13,
+  "jina": 5,
+  "firecrawl": 43
+ },
+ "before": {
+  "generated": "2026-11-30",
+  "commit": "c635b65",
+  "runner": "python -m evals.live_briefs (live)",
+  "budget_note": "limits {'llm': 80, 'serper': 25, 'reddit': 30, 'jina': 30, 'firecrawl': 60}, EXTRACT_MAX_SOURCES=8, MATCHER=fuzzy",
+  "calls_used": {
+   "llm": 66,
+   "serper": 25,
+   "reddit": 27,
+   "jina": 0,
+   "firecrawl": 32
+  },
+  "measures": [
+   {
+    "id": "live.briefs_finished",
+    "value": 5.0,
+    "unit": "briefs",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "of 5"
+   },
+   {
+    "id": "live.briefs_with_a_score",
+    "value": 5.0,
+    "unit": "briefs",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "briefs where at least one shown product has a score (S3-10b's 'not ranked' risk)"
+   },
+   {
+    "id": "live.claims_per_source.manufacturer",
+    "value": 5.2,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "26 claims from 5 manufacturer sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.reddit",
+    "value": 0.0789,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "6 claims from 76 reddit sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.retailer",
+    "value": 4.6667,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "70 claims from 15 retailer sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.review_site",
+    "value": 1.12,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "28 claims from 25 review_site sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.youtube",
+    "value": 0.3333,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "7 claims from 21 youtube sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source_given",
+    "value": 0.6782,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "137 claims kept from 202 sources given to extract. Search snippets and sources past the 8-source cap count too: extract passes them over without a model call"
+   },
+   {
+    "id": "live.coverage_mean",
+    "value": 0.1148,
+    "unit": "rate",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "mean coverage over 183 ranked products"
+   },
+   {
+    "id": "live.hard_rule_violations_shown",
+    "value": 0.0,
+    "unit": "products",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "shown products breaking a rule, by evals/checks.py's own reading of the rubric"
+   },
+   {
+    "id": "live.most_mentioned_worst_fit_wins",
+    "value": 0.0,
+    "unit": "briefs",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "briefs where the most-mentioned product ranks first while it fits worst (fit: weights times each value's own score)"
+   },
+   {
+    "id": "live.pages_direct",
+    "value": 39.0,
+    "unit": "pages",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "pages read by a plain fetch"
+   },
+   {
+    "id": "live.pages_firecrawl",
+    "value": 1.0,
+    "unit": "pages",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "pages read through Firecrawl"
+   },
+   {
+    "id": "live.pages_jina",
+    "value": 5.0,
+    "unit": "pages",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "pages read through Jina Reader"
+   },
+   {
+    "id": "live.quote_found_share",
+    "value": 0.9695,
+    "unit": "rate",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "claims whose quote is in their source, of 164 the parser checked (5 dropped). Kept claims are counted after duplicates go; a claim dropped because the answer passed its room counts as found; a quote found but refused as an instruction counts as not found"
+   },
+   {
+    "id": "live.ranked_products",
+    "value": 183.0,
+    "unit": "products",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "shown"
+   },
+   {
+    "id": "live.search_seconds_max",
+    "value": 89.22,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest search"
+   },
+   {
+    "id": "live.sources_per_brief",
+    "value": 54.4,
+    "unit": "sources",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "sources the search kept, mean per brief"
+   },
+   {
+    "id": "live.stage_seconds_max.commerce",
+    "value": 4.26,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest commerce stage"
+   },
+   {
+    "id": "live.stage_seconds_max.decide",
+    "value": 0.03,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest decide stage"
+   },
+   {
+    "id": "live.stage_seconds_max.enrich",
+    "value": 9.98,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest enrich stage"
+   },
+   {
+    "id": "live.stage_seconds_max.explain",
+    "value": 1.7,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest explain stage"
+   },
+   {
+    "id": "live.stage_seconds_max.extract",
+    "value": 71.59,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest extract stage"
+   },
+   {
+    "id": "live.stage_seconds_max.match",
+    "value": 0.01,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest match stage"
+   },
+   {
+    "id": "live.stage_seconds_max.research",
+    "value": 23.72,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest research stage"
+   },
+   {
+    "id": "live.stage_seconds_max.verify",
+    "value": 0.03,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest verify stage"
+   },
+   {
+    "id": "live.unsourced_shown",
+    "value": 29.0,
+    "unit": "products",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "shown products named in no source and citing no claim from one"
+   }
+  ],
+  "briefs": [
+   {
+    "category": "smartphone",
+    "finished": true,
+    "search_seconds": 86.36,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 8.06
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 68.16
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 7.45
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.02
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 2.5
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "monte_carlo"
+    },
+    "products": {
+     "ranked": 13,
+     "with_a_score": 13,
+     "not_ranked": 0,
+     "filtered_out": 4,
+     "cant_tell": 52,
+     "coverage": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "unchecked_tier": 0,
+     "priced": 17
+    },
+    "offers": {
+     "products": 0,
+     "offers": 0,
+     "store_own_page": 0,
+     "via_google_shopping": 0
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 13,
+     "unsourced_recheck": 0,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 56,
+     "sources_by_type": {
+      "manufacturer": 1,
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 7,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 25,
+      "direct": 10,
+      "jina": 1,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 30,
+     "sources_with_claims": 5,
+     "sources_given_by_type": {
+      "manufacturer": 1,
+      "reddit": 14,
+      "retailer": 3,
+      "review_site": 7,
+      "youtube": 5
+     },
+     "claims_kept": 29,
+     "claims_by_source_type": {
+      "manufacturer": 1,
+      "retailer": 22,
+      "review_site": 6
+     },
+     "dropped_by_reason": {
+      "quote": 4
+     },
+     "quote_found_share": 0.8788
+    },
+    "funnel": {
+     "sources": {
+      "found": 56,
+      "by_type": {
+       "manufacturer": 1,
+       "reddit": 20,
+       "retailer": 3,
+       "review_site": 7,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 25,
+       "direct": 10,
+       "jina": 1,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 30,
+      "not_started_time_limit": 26,
+      "not_reached": 6,
+      "search_snippet": 0,
+      "over_source_cap": 22,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 1,
+      "no_answer_by_reason": {
+       "no_room": 1
+      },
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 12,
+      "by_provider": {
+       "gemini": {
+        "public": 6
+       },
+       "groq": {
+        "reddit": 5
+       },
+       "mistral": {
+        "public": 1
+       }
+      },
+      "by_outcome": {
+       "error": 1,
+       "ok": 8,
+       "rate_limited": 3
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "ok": 6
+       },
+       "groq": {
+        "held": 2,
+        "ok": 2,
+        "rate_limited": 1
+       },
+       "mistral": {
+        "error": 1
+       }
+      },
+      "failed": 4,
+      "cut_off": 0,
+      "no_room": 3
+     },
+     "claims": {
+      "returned": 33,
+      "dropped_by_reason": {
+       "quote": 4
+      },
+      "kept": 29,
+      "kept_by_kind": {
+       "value": 29
+      },
+      "kept_by_key": {
+       "rubric": 12,
+       "spec": 17,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "manufacturer": 1,
+       "retailer": 22,
+       "review_site": 6
+      },
+      "scorable": 0
+     },
+     "match": {
+      "claims_matching_a_product": 29,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 13,
+      "with_a_score": 13,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 9,
+       "unknown": 108
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 12,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 13,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 9,
+        "unknown": 4
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 13
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 4,
+      "cant_tell": 52,
+      "cant_tell_for_price": 52
+     },
+     "price": {
+      "asked": true,
+      "returned": 17,
+      "dropped_by_reason": {},
+      "kept": 17,
+      "kept_unusable_by_reason": {},
+      "attached": 17,
+      "products_with_a_price": 17,
+      "shown_with_a_price": 13,
+      "cant_tell_for_price": 52,
+      "filtered_for_price": 4,
+      "by_source": {
+       "manufacturer.maker": {
+        "reached": 1,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 1,
+        "price_returned": 0
+       },
+       "reddit.thread": {
+        "reached": 14,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 12
+       },
+       "review_site.list": {
+        "reached": 2,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 1,
+        "price_returned": 5
+       },
+       "review_site.review": {
+        "reached": 5,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 3,
+      "of_criteria": 9,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 86.36,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 1.31,
+     "criteria": 0.02,
+     "interview": 0.03
+    },
+    "steps": {
+     "sources_found": 56,
+     "read": 8,
+     "extracted": 5,
+     "claims_kept": 29,
+     "products_kept": 69,
+     "with_a_price": 17,
+     "with_any_score": 0,
+     "ranked": 13
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.0185,
+     "after": 0.0185,
+     "after_final_top": 0.0185,
+     "rankings": 2,
+     "ranked_before": 13,
+     "ranked_after": 13,
+     "look_ups": {
+      "price_targets": 3,
+      "fact_targets": 3,
+      "searches": 5,
+      "llm_calls": 1,
+      "fact_claims": 0,
+      "price_claims": 0
+     },
+     "looked_up": 6,
+     "looked_up_before": 0.0309,
+     "looked_up_after": 0.0309
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 5,
+        "answered": 5
+       },
+       "groq": {
+        "sent": 4,
+        "answered": 3,
+        "no_room": 2,
+        "refused_429": 1
+       },
+       "mistral": {
+        "sent": 1,
+        "other": 1
+       }
+      }
+     },
+     {
+      "minute": 1,
+      "providers": {
+       "gemini": {
+        "sent": 1,
+        "answered": 1
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "ok": [
+       [
+        253,
+        1.47
+       ],
+       [
+        170,
+        0.95
+       ],
+       [
+        1216,
+        3.01
+       ],
+       [
+        1368,
+        3.25
+       ],
+       [
+        1189,
+        2.98
+       ],
+       [
+        5,
+        1.01
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        313,
+        1.16
+       ],
+       [
+        25,
+        0.58
+       ],
+       [
+        588,
+        1.84
+       ]
+      ]
+     }
+    },
+    "fact_call": [
+     {
+      "provider": "gemini",
+      "outcome": "ok",
+      "input_tokens": 2456,
+      "output_tokens": 5,
+      "seconds": 1.01
+     }
+    ],
+    "began_utc": {
+     "hour": 5,
+     "minute": 53
+    },
+    "readers": {
+     "read_cache": 11,
+     "wanted": 11
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 11,
+     "serper": 5,
+     "reddit": 5,
+     "jina": 0,
+     "firecrawl": 5
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "laptop",
+    "finished": true,
+    "search_seconds": 80.53,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 0.28
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 66.03
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 9.55
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.83
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 3.77
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "monte_carlo"
+    },
+    "products": {
+     "ranked": 20,
+     "with_a_score": 20,
+     "not_ranked": 0,
+     "filtered_out": 5,
+     "cant_tell": 41,
+     "coverage": [
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "unchecked_tier": 0,
+     "priced": 25
+    },
+    "offers": {
+     "products": 0,
+     "offers": 0,
+     "store_own_page": 0,
+     "via_google_shopping": 0
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 0,
+     "unsourced_recheck": 0,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 55,
+     "sources_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 5,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 25,
+      "direct": 8,
+      "jina": 2,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 55,
+     "sources_with_claims": 3,
+     "sources_given_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 5,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 40,
+     "claims_by_source_type": {
+      "manufacturer": 15,
+      "retailer": 15,
+      "review_site": 10
+     },
+     "dropped_by_reason": {
+      "room": 15
+     },
+     "quote_found_share": 1.0
+    },
+    "funnel": {
+     "sources": {
+      "found": 55,
+      "by_type": {
+       "manufacturer": 2,
+       "reddit": 20,
+       "retailer": 3,
+       "review_site": 5,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 25,
+       "direct": 8,
+       "jina": 2,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 55,
+      "not_started_time_limit": 0,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 27,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 1,
+      "no_answer_by_reason": {
+       "failed": 1
+      },
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 16,
+      "by_provider": {
+       "gemini": {
+        "public": 11
+       },
+       "groq": {
+        "public": 3,
+        "reddit": 2
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 4,
+       "ok": 9,
+       "rate_limited": 3
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "invalid_output": 4,
+        "ok": 7
+       },
+       "groq": {
+        "held": 2,
+        "ok": 2,
+        "rate_limited": 1
+       }
+      },
+      "failed": 7,
+      "cut_off": 4,
+      "no_room": 3
+     },
+     "claims": {
+      "returned": 55,
+      "dropped_by_reason": {
+       "room": 15
+      },
+      "kept": 40,
+      "kept_by_kind": {
+       "value": 40
+      },
+      "kept_by_key": {
+       "rubric": 15,
+       "spec": 25,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "manufacturer": 15,
+       "retailer": 15,
+       "review_site": 10
+      },
+      "scorable": 0
+     },
+     "match": {
+      "claims_matching_a_product": 40,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 20,
+      "with_a_score": 20,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 5,
+       "unknown": 175
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 12,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 13,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 14,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 15,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 16,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 17,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 18,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 19,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 20,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 3,
+        "unknown": 17
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 20
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 20
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 20
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 2,
+        "unknown": 18
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 20
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 20
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 20
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 20
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 5,
+      "cant_tell": 41,
+      "cant_tell_for_price": 41
+     },
+     "price": {
+      "asked": true,
+      "returned": 25,
+      "dropped_by_reason": {},
+      "kept": 25,
+      "kept_unusable_by_reason": {},
+      "attached": 25,
+      "products_with_a_price": 25,
+      "shown_with_a_price": 20,
+      "cant_tell_for_price": 41,
+      "filtered_for_price": 5,
+      "by_source": {
+       "manufacturer.maker": {
+        "reached": 2,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 2,
+        "price_returned": 5
+       },
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 15
+       },
+       "review_site.list": {
+        "reached": 3,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 1,
+        "price_returned": 5
+       },
+       "review_site.review": {
+        "reached": 2,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 5,
+      "of_criteria": 9,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 80.55,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 1.05,
+     "criteria": 0.02,
+     "interview": 0.0
+    },
+    "steps": {
+     "sources_found": 55,
+     "read": 8,
+     "extracted": 3,
+     "claims_kept": 40,
+     "products_kept": 66,
+     "with_a_price": 25,
+     "with_any_score": 0,
+     "ranked": 20
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.0735,
+     "after": 0.0735,
+     "after_final_top": 0.0735,
+     "rankings": 2,
+     "ranked_before": 20,
+     "ranked_after": 20,
+     "look_ups": {
+      "price_targets": 3,
+      "fact_targets": 3,
+      "searches": 5,
+      "llm_calls": 0,
+      "fact_claims": 0,
+      "price_claims": 0
+     },
+     "looked_up": 6,
+     "looked_up_before": 0.0,
+     "looked_up_after": 0.0
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 9,
+        "answered": 5,
+        "other": 4
+       },
+       "groq": {
+        "sent": 4,
+        "answered": 3,
+        "no_room": 2,
+        "refused_429": 1
+       }
+      }
+     },
+     {
+      "minute": 1,
+      "providers": {
+       "gemini": {
+        "sent": 2,
+        "answered": 2
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "invalid_output": [
+       [
+        1996,
+        4.14
+       ],
+       [
+        1996,
+        4.48
+       ],
+       [
+        1996,
+        4.42
+       ],
+       [
+        3996,
+        7.55
+       ]
+      ],
+      "ok": [
+       [
+        317,
+        1.64
+       ],
+       [
+        60,
+        0.94
+       ],
+       [
+        914,
+        2.56
+       ],
+       [
+        2093,
+        4.44
+       ],
+       [
+        2017,
+        4.28
+       ],
+       [
+        31,
+        0.8
+       ],
+       [
+        36,
+        0.8
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        198,
+        1.03
+       ],
+       [
+        35,
+        0.59
+       ],
+       [
+        758,
+        2.11
+       ]
+      ]
+     }
+    },
+    "fact_call": [],
+    "began_utc": {
+     "hour": 5,
+     "minute": 55
+    },
+    "readers": {
+     "read_cache": 10,
+     "wanted": 10
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 15,
+     "serper": 5,
+     "reddit": 0,
+     "jina": 0,
+     "firecrawl": 10
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "laptop",
+    "finished": true,
+    "search_seconds": 89.22,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 1.56
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 71.59
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 9.94
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 1.7
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 4.26
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "monte_carlo"
+    },
+    "products": {
+     "ranked": 50,
+     "with_a_score": 50,
+     "not_ranked": 0,
+     "filtered_out": 7,
+     "cant_tell": 9,
+     "coverage": [
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.104,
+      0.0,
+      0.0,
+      0.896
+     ],
+     "unchecked_tier": 47,
+     "priced": 10
+    },
+    "offers": {
+     "products": 1,
+     "offers": 3,
+     "store_own_page": 0,
+     "via_google_shopping": 3
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 47,
+     "unsourced_recheck": 1,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 58,
+     "sources_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 4,
+      "review_site": 7,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 26,
+      "direct": 9,
+      "firecrawl": 1,
+      "jina": 2,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 57,
+     "sources_with_claims": 3,
+     "sources_given_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 7,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 26,
+     "claims_by_source_type": {
+      "manufacturer": 10,
+      "reddit": 6,
+      "retailer": 10
+     },
+     "dropped_by_reason": {
+      "criterion": 1,
+      "product": 3
+     },
+     "quote_found_share": 1.0
+    },
+    "funnel": {
+     "sources": {
+      "found": 58,
+      "by_type": {
+       "manufacturer": 2,
+       "reddit": 20,
+       "retailer": 4,
+       "review_site": 7,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 26,
+       "direct": 9,
+       "firecrawl": 1,
+       "jina": 2,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 57,
+      "not_started_time_limit": 1,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 29,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 0,
+      "no_answer_by_reason": {},
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 13,
+      "by_provider": {
+       "gemini": {
+        "public": 10
+       },
+       "groq": {
+        "reddit": 3
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 1,
+       "ok": 11,
+       "rate_limited": 1
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "invalid_output": 1,
+        "ok": 9
+       },
+       "groq": {
+        "ok": 2,
+        "rate_limited": 1
+       }
+      },
+      "failed": 2,
+      "cut_off": 1,
+      "no_room": 1
+     },
+     "claims": {
+      "returned": 30,
+      "dropped_by_reason": {
+       "criterion": 1,
+       "product": 3
+      },
+      "kept": 26,
+      "kept_by_kind": {
+       "score": 5,
+       "value": 21
+      },
+      "kept_by_key": {
+       "rubric": 14,
+       "spec": 12,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "manufacturer": 10,
+       "reddit": 6,
+       "retailer": 10
+      },
+      "scorable": 5
+     },
+     "match": {
+      "claims_matching_a_product": 26,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 50,
+      "with_a_score": 50,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 9,
+       "unknown": 391
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": true,
+        "known": 2,
+        "disputed": 0,
+        "unknown": 6,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": true,
+        "known": 2,
+        "disputed": 0,
+        "unknown": 6,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 12,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 13,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 14,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 15,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 16,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 17,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 18,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 19,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 20,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 21,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 22,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 23,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 24,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 25,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 26,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 27,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 28,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 29,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 30,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 31,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 32,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 33,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 34,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 35,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 36,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 37,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 38,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 39,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 40,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 41,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 42,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 43,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 44,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 45,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 46,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 47,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 48,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 49,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 50,
+        "scored": true,
+        "known": 4,
+        "disputed": 0,
+        "unknown": 4,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 3,
+        "unknown": 47
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 1,
+        "unknown": 49
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 1,
+        "unknown": 49
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 3,
+        "unknown": 47
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 1,
+        "unknown": 49
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 7,
+      "cant_tell": 9,
+      "cant_tell_for_price": 9
+     },
+     "price": {
+      "asked": true,
+      "returned": 12,
+      "dropped_by_reason": {},
+      "kept": 12,
+      "kept_unusable_by_reason": {},
+      "attached": 12,
+      "products_with_a_price": 10,
+      "shown_with_a_price": 3,
+      "cant_tell_for_price": 9,
+      "filtered_for_price": 7,
+      "by_source": {
+       "manufacturer.maker": {
+        "reached": 2,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 2,
+        "price_returned": 8
+       },
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 4
+       },
+       "review_site.list": {
+        "reached": 7,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 1,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 6,
+      "of_criteria": 8,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 89.23,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 1.12,
+     "criteria": 0.0,
+     "interview": 0.02
+    },
+    "steps": {
+     "sources_found": 58,
+     "read": 8,
+     "extracted": 3,
+     "claims_kept": 26,
+     "products_kept": 66,
+     "with_a_price": 10,
+     "with_any_score": 3,
+     "ranked": 50
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.1182,
+     "after": 0.1182,
+     "after_final_top": 0.1182,
+     "rankings": 2,
+     "ranked_before": 50,
+     "ranked_after": 50,
+     "look_ups": {
+      "price_targets": 3,
+      "fact_targets": 3,
+      "searches": 6,
+      "llm_calls": 1,
+      "fact_claims": 0,
+      "price_claims": 1
+     },
+     "looked_up": 5,
+     "looked_up_before": 0.2409,
+     "looked_up_after": 0.2409
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 7,
+        "answered": 6,
+        "other": 1
+       },
+       "groq": {
+        "sent": 4,
+        "answered": 3,
+        "refused_429": 1
+       }
+      }
+     },
+     {
+      "minute": 1,
+      "providers": {
+       "gemini": {
+        "sent": 3,
+        "answered": 3
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "invalid_output": [
+       [
+        1996,
+        4.09
+       ]
+      ],
+      "ok": [
+       [
+        162,
+        1.41
+       ],
+       [
+        60,
+        0.88
+       ],
+       [
+        10,
+        0.81
+       ],
+       [
+        1157,
+        3.17
+       ],
+       [
+        568,
+        1.59
+       ],
+       [
+        1238,
+        2.89
+       ],
+       [
+        5,
+        0.88
+       ],
+       [
+        37,
+        0.62
+       ],
+       [
+        37,
+        1.67
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        335,
+        1.12
+       ],
+       [
+        749,
+        1.38
+       ],
+       [
+        536,
+        1.75
+       ]
+      ]
+     }
+    },
+    "fact_call": [
+     {
+      "provider": "gemini",
+      "outcome": "ok",
+      "input_tokens": 1604,
+      "output_tokens": 5,
+      "seconds": 0.88
+     }
+    ],
+    "began_utc": {
+     "hour": 5,
+     "minute": 56
+    },
+    "readers": {
+     "read_cache": 12,
+     "wanted": 12
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 14,
+     "serper": 5,
+     "reddit": 1,
+     "jina": 0,
+     "firecrawl": 7
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "electric_kettle",
+    "finished": true,
+    "search_seconds": 82.88,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 23.72
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 52.28
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.01
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 5.16
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.02
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 1.48
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 0.11
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "monte_carlo"
+    },
+    "products": {
+     "ranked": 50,
+     "with_a_score": 50,
+     "not_ranked": 0,
+     "filtered_out": 0,
+     "cant_tell": 5,
+     "coverage": [
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "unchecked_tier": 50,
+     "priced": 0
+    },
+    "offers": {
+     "products": 0,
+     "offers": 0,
+     "store_own_page": 0,
+     "via_google_shopping": 0
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 50,
+     "unsourced_recheck": 28,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 50,
+     "sources_by_type": {
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 2,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 25,
+      "direct": 5,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 8,
+     "sources_with_claims": 2,
+     "sources_given_by_type": {
+      "reddit": 2,
+      "retailer": 3,
+      "review_site": 2,
+      "youtube": 1
+     },
+     "claims_kept": 7,
+     "claims_by_source_type": {
+      "review_site": 7
+     },
+     "dropped_by_reason": {
+      "quote": 1
+     },
+     "quote_found_share": 0.875
+    },
+    "funnel": {
+     "sources": {
+      "found": 50,
+      "by_type": {
+       "reddit": 20,
+       "retailer": 3,
+       "review_site": 2,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 25,
+       "direct": 5,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 8,
+      "not_started_time_limit": 42,
+      "not_reached": 22,
+      "search_snippet": 0,
+      "over_source_cap": 0,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 3,
+      "no_answer_by_reason": {
+       "failed": 3
+      },
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 23,
+      "by_provider": {
+       "gemini": {
+        "public": 11
+       },
+       "groq": {
+        "public": 9,
+        "reddit": 3
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 5,
+       "ok": 7,
+       "rate_limited": 11
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "held": 2,
+        "invalid_output": 5,
+        "ok": 4
+       },
+       "groq": {
+        "held": 9,
+        "ok": 3
+       }
+      },
+      "failed": 16,
+      "cut_off": 5,
+      "no_room": 11
+     },
+     "claims": {
+      "returned": 8,
+      "dropped_by_reason": {
+       "quote": 1
+      },
+      "kept": 7,
+      "kept_by_kind": {
+       "value": 7
+      },
+      "kept_by_key": {
+       "rubric": 7,
+       "spec": 0,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "review_site": 7
+      },
+      "scorable": 0
+     },
+     "match": {
+      "claims_matching_a_product": 7,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 50,
+      "with_a_score": 50,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 5,
+       "unknown": 395
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 12,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 13,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 14,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 15,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 16,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 17,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 18,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 19,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 20,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 21,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 22,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 23,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 24,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 25,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 26,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 27,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 28,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 29,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 30,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 31,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 32,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 33,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 34,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 35,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 36,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 37,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 38,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 39,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 40,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 41,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 42,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 43,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 44,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 45,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 46,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 47,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 48,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 49,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 50,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 5,
+        "unknown": 45
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 0,
+      "cant_tell": 5,
+      "cant_tell_for_price": 5
+     },
+     "price": {
+      "asked": true,
+      "returned": 0,
+      "dropped_by_reason": {},
+      "kept": 0,
+      "kept_unusable_by_reason": {},
+      "attached": 0,
+      "products_with_a_price": 0,
+      "shown_with_a_price": 0,
+      "cant_tell_for_price": 5,
+      "filtered_for_price": 0,
+      "by_source": {
+       "reddit.thread": {
+        "reached": 2,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 0
+       },
+       "review_site.list": {
+        "reached": 2,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 2,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 1,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 3,
+      "of_criteria": 8,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 82.88,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 1.06,
+     "criteria": 7.67,
+     "interview": 0.01
+    },
+    "steps": {
+     "sources_found": 50,
+     "read": 8,
+     "extracted": 2,
+     "claims_kept": 7,
+     "products_kept": 55,
+     "with_a_price": 0,
+     "with_any_score": 0,
+     "ranked": 50
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.0585,
+     "after": 0.0585,
+     "after_final_top": 0.0585,
+     "rankings": 2,
+     "ranked_before": 50,
+     "ranked_after": 50,
+     "look_ups": {
+      "price_targets": 5,
+      "fact_targets": 1,
+      "searches": 6,
+      "llm_calls": 0,
+      "fact_claims": 0,
+      "price_claims": 0
+     },
+     "looked_up": 5,
+     "looked_up_before": 0.1463,
+     "looked_up_after": 0.1463
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 7,
+        "answered": 2,
+        "no_room": 2,
+        "other": 5
+       },
+       "groq": {
+        "sent": 5,
+        "answered": 5,
+        "no_room": 9
+       }
+      }
+     },
+     {
+      "minute": 1,
+      "providers": {
+       "gemini": {
+        "sent": 2,
+        "answered": 2
+       },
+       "groq": {
+        "sent": 1,
+        "answered": 1
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "invalid_output": [
+       [
+        1996,
+        4.5
+       ],
+       [
+        1996,
+        4.26
+       ],
+       [
+        1996,
+        4.48
+       ],
+       [
+        3996,
+        7.84
+       ],
+       [
+        3996,
+        7.7
+       ]
+      ],
+      "ok": [
+       [
+        456,
+        1.83
+       ],
+       [
+        798,
+        2.48
+       ],
+       [
+        45,
+        1.14
+       ],
+       [
+        45,
+        1.45
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        339,
+        1.06
+       ],
+       [
+        2659,
+        5.95
+       ],
+       [
+        1213,
+        1.72
+       ],
+       [
+        26,
+        0.56
+       ],
+       [
+        681,
+        1.77
+       ],
+       [
+        335,
+        1.33
+       ]
+      ]
+     }
+    },
+    "fact_call": [],
+    "began_utc": {
+     "hour": 5,
+     "minute": 58
+    },
+    "readers": {
+     "read_cache": 5,
+     "wanted": 5
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 15,
+     "serper": 5,
+     "reddit": 12,
+     "jina": 0,
+     "firecrawl": 5
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "vacuum_cleaner",
+    "finished": true,
+    "search_seconds": 80.58,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 23.01
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 47.09
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 9.98
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 0.33
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "weighted"
+    },
+    "products": {
+     "ranked": 50,
+     "with_a_score": 41,
+     "not_ranked": 9,
+     "filtered_out": 15,
+     "cant_tell": 7,
+     "coverage": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "unchecked_tier": 41,
+     "priced": 24
+    },
+    "offers": {
+     "products": 1,
+     "offers": 2,
+     "store_own_page": 1,
+     "via_google_shopping": 1
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 44,
+     "unsourced_recheck": 0,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 53,
+     "sources_by_type": {
+      "reddit": 20,
+      "retailer": 4,
+      "review_site": 4,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 26,
+      "direct": 7,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 52,
+     "sources_with_claims": 5,
+     "sources_given_by_type": {
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 4,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 35,
+     "claims_by_source_type": {
+      "retailer": 23,
+      "review_site": 5,
+      "youtube": 7
+     },
+     "dropped_by_reason": {
+      "contract": 7,
+      "product": 2
+     },
+     "quote_found_share": 1.0
+    },
+    "funnel": {
+     "sources": {
+      "found": 53,
+      "by_type": {
+       "reddit": 20,
+       "retailer": 4,
+       "review_site": 4,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 26,
+       "direct": 7,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 52,
+      "not_started_time_limit": 1,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 24,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 0,
+      "no_answer_by_reason": {},
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 10,
+      "by_provider": {
+       "gemini": {
+        "public": 8
+       },
+       "groq": {
+        "reddit": 2
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 1,
+       "ok": 9
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "invalid_output": 1,
+        "ok": 7
+       },
+       "groq": {
+        "ok": 2
+       }
+      },
+      "failed": 1,
+      "cut_off": 1,
+      "no_room": 0
+     },
+     "claims": {
+      "returned": 44,
+      "dropped_by_reason": {
+       "contract": 7,
+       "product": 2
+      },
+      "kept": 35,
+      "kept_by_kind": {
+       "score": 1,
+       "value": 34
+      },
+      "kept_by_key": {
+       "rubric": 7,
+       "spec": 28,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "retailer": 23,
+       "review_site": 5,
+       "youtube": 7
+      },
+      "scorable": 1
+     },
+     "match": {
+      "claims_matching_a_product": 35,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 50,
+      "with_a_score": 41,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 7,
+       "unknown": 393
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": false,
+        "known": 3,
+        "disputed": 0,
+        "unknown": 5,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 2,
+        "disputed": 0,
+        "unknown": 6,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 12,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 13,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 14,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 15,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 16,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 17,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 18,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 19,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 20,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 21,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 22,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 23,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 24,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 25,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 26,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 27,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 28,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 29,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 30,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 31,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 32,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 33,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 34,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 35,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 36,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 37,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 38,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 39,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 40,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 41,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 42,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 43,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 44,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 45,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 46,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 47,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 48,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 49,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 50,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 2,
+        "unknown": 48
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 1,
+        "unknown": 49
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 4,
+        "unknown": 46
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 15,
+      "cant_tell": 7,
+      "cant_tell_for_price": 7
+     },
+     "price": {
+      "asked": true,
+      "returned": 35,
+      "dropped_by_reason": {
+       "contract": 7
+      },
+      "kept": 28,
+      "kept_unusable_by_reason": {},
+      "attached": 28,
+      "products_with_a_price": 24,
+      "shown_with_a_price": 9,
+      "cant_tell_for_price": 7,
+      "filtered_for_price": 15,
+      "by_source": {
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 30
+       },
+       "review_site.list": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 5
+       },
+       "review_site.review": {
+        "reached": 1,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 2,
+      "of_criteria": 8,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 80.58,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 0.86,
+     "criteria": 0.02,
+     "interview": 0.0
+    },
+    "steps": {
+     "sources_found": 53,
+     "read": 8,
+     "extracted": 5,
+     "claims_kept": 35,
+     "products_kept": 72,
+     "with_a_price": 24,
+     "with_any_score": 1,
+     "ranked": 41
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.0,
+     "after": 0.0,
+     "after_final_top": 0.0756,
+     "rankings": 2,
+     "ranked_before": 42,
+     "ranked_after": 41,
+     "look_ups": {
+      "price_targets": 3,
+      "fact_targets": 3,
+      "searches": 5,
+      "llm_calls": 1,
+      "fact_claims": 0,
+      "price_claims": 1
+     },
+     "looked_up": 6,
+     "looked_up_before": 0.1148,
+     "looked_up_after": 0.1148
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 7,
+        "answered": 6,
+        "other": 1
+       },
+       "groq": {
+        "sent": 3,
+        "answered": 3
+       }
+      }
+     },
+     {
+      "minute": 1,
+      "providers": {
+       "gemini": {
+        "sent": 1,
+        "answered": 1
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "invalid_output": [
+       [
+        1996,
+        4.64
+       ]
+      ],
+      "ok": [
+       [
+        442,
+        1.69
+       ],
+       [
+        426,
+        1.64
+       ],
+       [
+        1478,
+        3.73
+       ],
+       [
+        795,
+        2.26
+       ],
+       [
+        1729,
+        3.92
+       ],
+       [
+        2259,
+        4.86
+       ],
+       [
+        5,
+        0.81
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        281,
+        0.86
+       ],
+       [
+        76,
+        0.64
+       ],
+       [
+        1131,
+        3.41
+       ]
+      ]
+     }
+    },
+    "fact_call": [
+     {
+      "provider": "gemini",
+      "outcome": "ok",
+      "input_tokens": 1382,
+      "output_tokens": 5,
+      "seconds": 0.81
+     }
+    ],
+    "began_utc": {
+     "hour": 5,
+     "minute": 59
+    },
+    "readers": {
+     "read_cache": 7,
+     "wanted": 8
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 11,
+     "serper": 5,
+     "reddit": 9,
+     "jina": 0,
+     "firecrawl": 5
+    },
+    "cache": "as_found",
+    "early": false
+   }
+  ]
+ },
+ "after": {
+  "generated": "2026-11-30",
+  "commit": "c635b65",
+  "runner": "python -m evals.live_briefs (live)",
+  "budget_note": "limits {'llm': 80, 'serper': 25, 'reddit': 30, 'jina': 30, 'firecrawl': 60}, EXTRACT_MAX_SOURCES=8, MATCHER=fuzzy",
+  "calls_used": {
+   "llm": 58,
+   "serper": 23,
+   "reddit": 0,
+   "jina": 1,
+   "firecrawl": 44
+  },
+  "measures": [
+   {
+    "id": "live.briefs_finished",
+    "value": 5.0,
+    "unit": "briefs",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "of 5"
+   },
+   {
+    "id": "live.briefs_with_a_score",
+    "value": 3.0,
+    "unit": "briefs",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "briefs where at least one shown product has a score (S3-10b's 'not ranked' risk)"
+   },
+   {
+    "id": "live.claims_per_source.manufacturer",
+    "value": 5.2,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "26 claims from 5 manufacturer sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.reddit",
+    "value": 0.07,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "7 claims from 100 reddit sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.retailer",
+    "value": 4.7333,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "71 claims from 15 retailer sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.review_site",
+    "value": 1.48,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "37 claims from 25 review_site sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source.youtube",
+    "value": 0.08,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "2 claims from 25 youtube sources given to extract"
+   },
+   {
+    "id": "live.claims_per_source_given",
+    "value": 0.5296,
+    "unit": "claims",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "143 claims kept from 270 sources given to extract. Search snippets and sources past the 8-source cap count too: extract passes them over without a model call"
+   },
+   {
+    "id": "live.coverage_mean",
+    "value": 0.1048,
+    "unit": "rate",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "mean coverage over 105 ranked products"
+   },
+   {
+    "id": "live.hard_rule_violations_shown",
+    "value": 0.0,
+    "unit": "products",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "shown products breaking a rule, by evals/checks.py's own reading of the rubric"
+   },
+   {
+    "id": "live.most_mentioned_worst_fit_wins",
+    "value": 0.0,
+    "unit": "briefs",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "briefs where the most-mentioned product ranks first while it fits worst (fit: weights times each value's own score)"
+   },
+   {
+    "id": "live.pages_direct",
+    "value": 39.0,
+    "unit": "pages",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "pages read by a plain fetch"
+   },
+   {
+    "id": "live.pages_firecrawl",
+    "value": 1.0,
+    "unit": "pages",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "pages read through Firecrawl"
+   },
+   {
+    "id": "live.pages_jina",
+    "value": 5.0,
+    "unit": "pages",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "pages read through Jina Reader"
+   },
+   {
+    "id": "live.quote_found_share",
+    "value": 0.9635,
+    "unit": "rate",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "claims whose quote is in their source, of 192 the parser checked (7 dropped). Kept claims are counted after duplicates go; a claim dropped because the answer passed its room counts as found; a quote found but refused as an instruction counts as not found"
+   },
+   {
+    "id": "live.ranked_products",
+    "value": 105.0,
+    "unit": "products",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "shown"
+   },
+   {
+    "id": "live.search_seconds_max",
+    "value": 90.88,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest search"
+   },
+   {
+    "id": "live.sources_per_brief",
+    "value": 55.2,
+    "unit": "sources",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "sources the search kept, mean per brief"
+   },
+   {
+    "id": "live.stage_seconds_max.commerce",
+    "value": 14.0,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest commerce stage"
+   },
+   {
+    "id": "live.stage_seconds_max.decide",
+    "value": 0.03,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest decide stage"
+   },
+   {
+    "id": "live.stage_seconds_max.enrich",
+    "value": 9.47,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest enrich stage"
+   },
+   {
+    "id": "live.stage_seconds_max.explain",
+    "value": 0.86,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest explain stage"
+   },
+   {
+    "id": "live.stage_seconds_max.extract",
+    "value": 71.09,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest extract stage"
+   },
+   {
+    "id": "live.stage_seconds_max.match",
+    "value": 0.02,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest match stage"
+   },
+   {
+    "id": "live.stage_seconds_max.research",
+    "value": 0.53,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest research stage"
+   },
+   {
+    "id": "live.stage_seconds_max.verify",
+    "value": 0.03,
+    "unit": "seconds",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "the longest verify stage"
+   },
+   {
+    "id": "live.unsourced_shown",
+    "value": 22.0,
+    "unit": "products",
+    "status": "measured",
+    "source": "backend/evals/live_briefs.py, 5 live briefs, --no-db",
+    "detail": "shown products named in no source and citing no claim from one"
+   }
+  ],
+  "briefs": [
+   {
+    "category": "smartphone",
+    "finished": true,
+    "search_seconds": 72.2,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 0.33
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 65.55
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.02
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 6.08
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "commerce": {
+      "status": "skipped",
+      "seconds": 0.0
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "weighted"
+    },
+    "products": {
+     "ranked": 0,
+     "with_a_score": 0,
+     "not_ranked": 0,
+     "filtered_out": 13,
+     "cant_tell": 65,
+     "coverage": [],
+     "unchecked_tier": 0,
+     "priced": 34
+    },
+    "offers": {
+     "products": 0,
+     "offers": 0,
+     "store_own_page": 0,
+     "via_google_shopping": 0
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 0,
+     "unsourced_recheck": 0,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 58,
+     "sources_by_type": {
+      "manufacturer": 1,
+      "reddit": 20,
+      "retailer": 5,
+      "review_site": 7,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 27,
+      "direct": 10,
+      "jina": 1,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 56,
+     "sources_with_claims": 6,
+     "sources_given_by_type": {
+      "manufacturer": 1,
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 7,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 39,
+     "claims_by_source_type": {
+      "manufacturer": 1,
+      "retailer": 22,
+      "review_site": 16
+     },
+     "dropped_by_reason": {
+      "quote": 4
+     },
+     "quote_found_share": 0.907
+    },
+    "funnel": {
+     "sources": {
+      "found": 58,
+      "by_type": {
+       "manufacturer": 1,
+       "reddit": 20,
+       "retailer": 5,
+       "review_site": 7,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 27,
+       "direct": 10,
+       "jina": 1,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 56,
+      "not_started_time_limit": 2,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 28,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 1,
+      "no_answer_by_reason": {
+       "no_room": 1
+      },
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 11,
+      "by_provider": {
+       "gemini": {
+        "public": 6
+       },
+       "groq": {
+        "reddit": 4
+       },
+       "mistral": {
+        "public": 1
+       }
+      },
+      "by_outcome": {
+       "error": 1,
+       "ok": 7,
+       "rate_limited": 3
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "ok": 6
+       },
+       "groq": {
+        "held": 2,
+        "ok": 1,
+        "rate_limited": 1
+       },
+       "mistral": {
+        "error": 1
+       }
+      },
+      "failed": 4,
+      "cut_off": 0,
+      "no_room": 3
+     },
+     "claims": {
+      "returned": 43,
+      "dropped_by_reason": {
+       "quote": 4
+      },
+      "kept": 39,
+      "kept_by_kind": {
+       "value": 39
+      },
+      "kept_by_key": {
+       "rubric": 7,
+       "spec": 32,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "manufacturer": 1,
+       "retailer": 22,
+       "review_site": 16
+      },
+      "scorable": 0
+     },
+     "match": {
+      "claims_matching_a_product": 39,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 0,
+      "with_a_score": 0,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 0,
+       "unknown": 0
+      },
+      "per_product": [],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 0
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 13,
+      "cant_tell": 65,
+      "cant_tell_for_price": 44
+     },
+     "price": {
+      "asked": true,
+      "returned": 32,
+      "dropped_by_reason": {},
+      "kept": 32,
+      "kept_unusable_by_reason": {},
+      "attached": 32,
+      "products_with_a_price": 34,
+      "shown_with_a_price": 0,
+      "cant_tell_for_price": 44,
+      "filtered_for_price": 13,
+      "by_source": {
+       "manufacturer.maker": {
+        "reached": 1,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 1,
+        "price_returned": 0
+       },
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 22
+       },
+       "review_site.list": {
+        "reached": 3,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 2,
+        "price_returned": 10
+       },
+       "review_site.review": {
+        "reached": 4,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 3,
+      "of_criteria": 8,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 1
+     }
+    },
+    "confirm_to_result_seconds": 72.19,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 1.22,
+     "criteria": 5.58,
+     "interview": 0.03
+    },
+    "steps": {
+     "sources_found": 58,
+     "read": 8,
+     "extracted": 6,
+     "claims_kept": 39,
+     "products_kept": 78,
+     "with_a_price": 34,
+     "with_any_score": 0,
+     "ranked": 0
+    },
+    "top5_evidence": {
+     "top": 0,
+     "before": null,
+     "after": null,
+     "after_final_top": null,
+     "rankings": 2,
+     "ranked_before": 0,
+     "ranked_after": 0,
+     "look_ups": {
+      "price_targets": 5,
+      "fact_targets": 1,
+      "searches": 3,
+      "llm_calls": 0,
+      "fact_claims": 0,
+      "price_claims": 2
+     },
+     "looked_up": 5,
+     "looked_up_before": 0.0409,
+     "looked_up_after": 0.0409
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 6,
+        "answered": 6
+       },
+       "groq": {
+        "sent": 5,
+        "answered": 4,
+        "no_room": 2,
+        "refused_429": 1
+       },
+       "mistral": {
+        "sent": 1,
+        "other": 1
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "ok": [
+       [
+        269,
+        1.36
+       ],
+       [
+        170,
+        1.24
+       ],
+       [
+        1291,
+        3.12
+       ],
+       [
+        1386,
+        3.47
+       ],
+       [
+        888,
+        2.17
+       ],
+       [
+        1179,
+        3.12
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        372,
+        1.09
+       ],
+       [
+        1573,
+        3.8
+       ],
+       [
+        1392,
+        1.69
+       ],
+       [
+        25,
+        0.61
+       ]
+      ]
+     }
+    },
+    "fact_call": [],
+    "began_utc": {
+     "hour": 6,
+     "minute": 1
+    },
+    "readers": {
+     "read_cache": 11,
+     "wanted": 11
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 12,
+     "serper": 2,
+     "reddit": 0,
+     "jina": 0,
+     "firecrawl": 5
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "laptop",
+    "finished": true,
+    "search_seconds": 38.27,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 0.28
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 25.55
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 9.47
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.01
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.77
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 1.92
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "monte_carlo"
+    },
+    "products": {
+     "ranked": 11,
+     "with_a_score": 11,
+     "not_ranked": 0,
+     "filtered_out": 7,
+     "cant_tell": 22,
+     "coverage": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "unchecked_tier": 0,
+     "priced": 18
+    },
+    "offers": {
+     "products": 0,
+     "offers": 0,
+     "store_own_page": 0,
+     "via_google_shopping": 0
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 0,
+     "unsourced_recheck": 0,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 57,
+     "sources_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 5,
+      "review_site": 5,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 27,
+      "direct": 8,
+      "jina": 2,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 55,
+     "sources_with_claims": 3,
+     "sources_given_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 5,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 35,
+     "claims_by_source_type": {
+      "manufacturer": 15,
+      "retailer": 10,
+      "review_site": 10
+     },
+     "dropped_by_reason": {
+      "contract": 10,
+      "room": 8
+     },
+     "quote_found_share": 1.0
+    },
+    "funnel": {
+     "sources": {
+      "found": 57,
+      "by_type": {
+       "manufacturer": 2,
+       "reddit": 20,
+       "retailer": 5,
+       "review_site": 5,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 27,
+       "direct": 8,
+       "jina": 2,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 55,
+      "not_started_time_limit": 2,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 27,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 0,
+      "no_answer_by_reason": {},
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 11,
+      "by_provider": {
+       "gemini": {
+        "public": 9
+       },
+       "groq": {
+        "reddit": 2
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 2,
+       "ok": 9
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "invalid_output": 2,
+        "ok": 7
+       },
+       "groq": {
+        "ok": 2
+       }
+      },
+      "failed": 2,
+      "cut_off": 2,
+      "no_room": 0
+     },
+     "claims": {
+      "returned": 53,
+      "dropped_by_reason": {
+       "contract": 10,
+       "room": 8
+      },
+      "kept": 35,
+      "kept_by_kind": {
+       "value": 35
+      },
+      "kept_by_key": {
+       "rubric": 16,
+       "spec": 19,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "manufacturer": 15,
+       "retailer": 10,
+       "review_site": 10
+      },
+      "scorable": 0
+     },
+     "match": {
+      "claims_matching_a_product": 35,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 11,
+      "with_a_score": 11,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 11,
+       "unknown": 88
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": true,
+        "known": 2,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 9,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 2,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 2,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 11
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 11
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 11
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 9,
+        "unknown": 2
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 11
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 11
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 11
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 11
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 7,
+      "cant_tell": 22,
+      "cant_tell_for_price": 22
+     },
+     "price": {
+      "asked": true,
+      "returned": 23,
+      "dropped_by_reason": {
+       "contract": 4
+      },
+      "kept": 19,
+      "kept_unusable_by_reason": {},
+      "attached": 19,
+      "products_with_a_price": 18,
+      "shown_with_a_price": 11,
+      "cant_tell_for_price": 22,
+      "filtered_for_price": 7,
+      "by_source": {
+       "manufacturer.maker": {
+        "reached": 2,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 2,
+        "price_returned": 10
+       },
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 9
+       },
+       "review_site.list": {
+        "reached": 3,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 1,
+        "price_returned": 4
+       },
+       "review_site.review": {
+        "reached": 2,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 5,
+      "of_criteria": 9,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 38.28,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 0.76,
+     "criteria": 0.0,
+     "interview": 0.0
+    },
+    "steps": {
+     "sources_found": 57,
+     "read": 8,
+     "extracted": 3,
+     "claims_kept": 35,
+     "products_kept": 40,
+     "with_a_price": 18,
+     "with_any_score": 0,
+     "ranked": 11
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.1388,
+     "after": 0.1388,
+     "after_final_top": 0.1184,
+     "rankings": 2,
+     "ranked_before": 9,
+     "ranked_after": 11,
+     "look_ups": {
+      "price_targets": 3,
+      "fact_targets": 3,
+      "searches": 5,
+      "llm_calls": 0,
+      "fact_claims": 0,
+      "price_claims": 2
+     },
+     "looked_up": 6,
+     "looked_up_before": 0.051,
+     "looked_up_after": 0.051
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 9,
+        "answered": 7,
+        "other": 2
+       },
+       "groq": {
+        "sent": 3,
+        "answered": 3
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "invalid_output": [
+       [
+        1996,
+        4.55
+       ],
+       [
+        1996,
+        4.47
+       ]
+      ],
+      "ok": [
+       [
+        115,
+        1.41
+       ],
+       [
+        10,
+        0.97
+       ],
+       [
+        1893,
+        4.33
+       ],
+       [
+        946,
+        2.47
+       ],
+       [
+        971,
+        2.69
+       ],
+       [
+        3377,
+        6.73
+       ],
+       [
+        31,
+        0.75
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        198,
+        0.75
+       ],
+       [
+        35,
+        0.75
+       ],
+       [
+        555,
+        1.91
+       ]
+      ]
+     }
+    },
+    "fact_call": [],
+    "began_utc": {
+     "hour": 6,
+     "minute": 2
+    },
+    "readers": {
+     "read_cache": 10,
+     "wanted": 10
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 12,
+     "serper": 5,
+     "reddit": 0,
+     "jina": 0,
+     "firecrawl": 10
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "laptop",
+    "finished": true,
+    "search_seconds": 90.88,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 0.26
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 71.02
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 4.61
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.01
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.86
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 14.0
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "monte_carlo"
+    },
+    "products": {
+     "ranked": 35,
+     "with_a_score": 35,
+     "not_ranked": 0,
+     "filtered_out": 7,
+     "cant_tell": 0,
+     "coverage": [
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "unchecked_tier": 32,
+     "priced": 10
+    },
+    "offers": {
+     "products": 1,
+     "offers": 3,
+     "store_own_page": 0,
+     "via_google_shopping": 3
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 32,
+     "unsourced_recheck": 0,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 59,
+     "sources_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 5,
+      "review_site": 7,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 27,
+      "direct": 9,
+      "firecrawl": 1,
+      "jina": 2,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 57,
+     "sources_with_claims": 4,
+     "sources_given_by_type": {
+      "manufacturer": 2,
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 7,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 28,
+     "claims_by_source_type": {
+      "manufacturer": 10,
+      "reddit": 7,
+      "retailer": 10,
+      "youtube": 1
+     },
+     "dropped_by_reason": {
+      "quote": 1
+     },
+     "quote_found_share": 0.9655
+    },
+    "funnel": {
+     "sources": {
+      "found": 59,
+      "by_type": {
+       "manufacturer": 2,
+       "reddit": 20,
+       "retailer": 5,
+       "review_site": 7,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 27,
+       "direct": 9,
+       "firecrawl": 1,
+       "jina": 2,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 57,
+      "not_started_time_limit": 2,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 29,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 1,
+      "no_answer_by_reason": {
+       "failed": 1
+      },
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 13,
+      "by_provider": {
+       "gemini": {
+        "public": 7
+       },
+       "groq": {
+        "reddit": 6
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 1,
+       "ok": 9,
+       "rate_limited": 3
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "ok": 7
+       },
+       "groq": {
+        "held": 3,
+        "invalid_output": 1,
+        "ok": 2
+       }
+      },
+      "failed": 4,
+      "cut_off": 1,
+      "no_room": 3
+     },
+     "claims": {
+      "returned": 29,
+      "dropped_by_reason": {
+       "quote": 1
+      },
+      "kept": 28,
+      "kept_by_kind": {
+       "score": 1,
+       "value": 27
+      },
+      "kept_by_key": {
+       "rubric": 17,
+       "spec": 11,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "manufacturer": 10,
+       "reddit": 7,
+       "retailer": 10,
+       "youtube": 1
+      },
+      "scorable": 1
+     },
+     "match": {
+      "claims_matching_a_product": 28,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 35,
+      "with_a_score": 35,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 11,
+       "unknown": 269
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": true,
+        "known": 2,
+        "disputed": 0,
+        "unknown": 6,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": true,
+        "known": 2,
+        "disputed": 0,
+        "unknown": 6,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 12,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 13,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 14,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 15,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 16,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 17,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 18,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 19,
+        "scored": true,
+        "known": 4,
+        "disputed": 0,
+        "unknown": 4,
+        "estimated": 0
+       },
+       {
+        "rank": 20,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 21,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 22,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 23,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 24,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 25,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 26,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 27,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 28,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 29,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 30,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 31,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 32,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 33,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 34,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 35,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 2,
+        "unknown": 33
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 35
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 35
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 35
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 1,
+        "unknown": 34
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 4,
+        "unknown": 31
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 1,
+        "unknown": 34
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 3,
+        "unknown": 32
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 7,
+      "cant_tell": 0,
+      "cant_tell_for_price": 0
+     },
+     "price": {
+      "asked": true,
+      "returned": 11,
+      "dropped_by_reason": {},
+      "kept": 11,
+      "kept_unusable_by_reason": {},
+      "attached": 11,
+      "products_with_a_price": 10,
+      "shown_with_a_price": 3,
+      "cant_tell_for_price": 0,
+      "filtered_for_price": 7,
+      "by_source": {
+       "manufacturer.maker": {
+        "reached": 2,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 2,
+        "price_returned": 7
+       },
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 4
+       },
+       "review_site.list": {
+        "reached": 7,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 6,
+      "of_criteria": 8,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 90.88,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 0.89,
+     "criteria": 0.0,
+     "interview": 0.0
+    },
+    "steps": {
+     "sources_found": 59,
+     "read": 8,
+     "extracted": 4,
+     "claims_kept": 28,
+     "products_kept": 42,
+     "with_a_price": 10,
+     "with_any_score": 1,
+     "ranked": 35
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.1182,
+     "after": 0.1182,
+     "after_final_top": 0.1182,
+     "rankings": 2,
+     "ranked_before": 36,
+     "ranked_after": 35,
+     "look_ups": {
+      "price_targets": 3,
+      "fact_targets": 3,
+      "searches": 5,
+      "llm_calls": 0,
+      "fact_claims": 0,
+      "price_claims": 2
+     },
+     "looked_up": 5,
+     "looked_up_before": 0.1182,
+     "looked_up_after": 0.1182
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 5,
+        "answered": 5
+       },
+       "groq": {
+        "sent": 4,
+        "answered": 3,
+        "no_room": 3,
+        "other": 1
+       }
+      }
+     },
+     {
+      "minute": 1,
+      "providers": {
+       "gemini": {
+        "sent": 2,
+        "answered": 2
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "ok": [
+       [
+        175,
+        1.2
+       ],
+       [
+        47,
+        1.33
+       ],
+       [
+        10,
+        1.0
+       ],
+       [
+        1214,
+        2.89
+       ],
+       [
+        1238,
+        3.69
+       ],
+       [
+        31,
+        0.7
+       ],
+       [
+        36,
+        0.83
+       ]
+      ]
+     },
+     "groq": {
+      "invalid_output": [
+       [
+        1200,
+        2.72
+       ]
+      ],
+      "ok": [
+       [
+        281,
+        0.88
+       ],
+       [
+        450,
+        1.44
+       ],
+       [
+        693,
+        1.33
+       ]
+      ]
+     }
+    },
+    "fact_call": [],
+    "began_utc": {
+     "hour": 6,
+     "minute": 3
+    },
+    "readers": {
+     "read_cache": 12,
+     "wanted": 12
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 11,
+     "serper": 5,
+     "reddit": 0,
+     "jina": 1,
+     "firecrawl": 14
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "electric_kettle",
+    "finished": true,
+    "search_seconds": 77.72,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 0.3
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 71.09
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 3.83
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 2.38
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "monte_carlo"
+    },
+    "products": {
+     "ranked": 50,
+     "with_a_score": 50,
+     "not_ranked": 0,
+     "filtered_out": 1,
+     "cant_tell": 0,
+     "coverage": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "unchecked_tier": 50,
+     "priced": 1
+    },
+    "offers": {
+     "products": 0,
+     "offers": 0,
+     "store_own_page": 0,
+     "via_google_shopping": 0
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 50,
+     "unsourced_recheck": 22,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 50,
+     "sources_by_type": {
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 2,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 25,
+      "direct": 5,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 50,
+     "sources_with_claims": 3,
+     "sources_given_by_type": {
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 2,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 7,
+     "claims_by_source_type": {
+      "retailer": 1,
+      "review_site": 6
+     },
+     "dropped_by_reason": {
+      "contract": 9,
+      "quote": 2
+     },
+     "quote_found_share": 0.8889
+    },
+    "funnel": {
+     "sources": {
+      "found": 50,
+      "by_type": {
+       "reddit": 20,
+       "retailer": 3,
+       "review_site": 2,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 25,
+       "direct": 5,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 50,
+      "not_started_time_limit": 0,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 22,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 2,
+      "no_answer_by_reason": {
+       "failed": 2
+      },
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 17,
+      "by_provider": {
+       "gemini": {
+        "public": 8
+       },
+       "groq": {
+        "public": 6,
+        "reddit": 3
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 5,
+       "ok": 6,
+       "rate_limited": 6
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "invalid_output": 5,
+        "ok": 3
+       },
+       "groq": {
+        "held": 6,
+        "ok": 3
+       }
+      },
+      "failed": 11,
+      "cut_off": 5,
+      "no_room": 6
+     },
+     "claims": {
+      "returned": 18,
+      "dropped_by_reason": {
+       "contract": 9,
+       "quote": 2
+      },
+      "kept": 7,
+      "kept_by_kind": {
+       "value": 7
+      },
+      "kept_by_key": {
+       "rubric": 6,
+       "spec": 1,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "retailer": 1,
+       "review_site": 6
+      },
+      "scorable": 0
+     },
+     "match": {
+      "claims_matching_a_product": 7,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 50,
+      "with_a_score": 50,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 6,
+       "unknown": 394
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 10,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 11,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 12,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 13,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 14,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 15,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 16,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 17,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 18,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 19,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 20,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 21,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 22,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 23,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 24,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 25,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 26,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 27,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 28,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 29,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 30,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 31,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 32,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 33,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 34,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 35,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 36,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 37,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 38,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 39,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 40,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 41,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 42,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 43,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 44,
+        "scored": true,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 45,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 46,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 47,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 48,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 49,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       },
+       {
+        "rank": 50,
+        "scored": true,
+        "known": 1,
+        "disputed": 0,
+        "unknown": 7,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 6,
+        "unknown": 44
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 50
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 1,
+      "cant_tell": 0,
+      "cant_tell_for_price": 0
+     },
+     "price": {
+      "asked": true,
+      "returned": 6,
+      "dropped_by_reason": {
+       "contract": 5
+      },
+      "kept": 1,
+      "kept_unusable_by_reason": {},
+      "attached": 1,
+      "products_with_a_price": 1,
+      "shown_with_a_price": 0,
+      "cant_tell_for_price": 0,
+      "filtered_for_price": 1,
+      "by_source": {
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 6
+       },
+       "review_site.list": {
+        "reached": 2,
+        "sent": 2,
+        "gave_up": 0,
+        "price_asked": 2,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 3,
+      "of_criteria": 8,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 77.72,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 0.92,
+     "criteria": 0.0,
+     "interview": 0.01
+    },
+    "steps": {
+     "sources_found": 50,
+     "read": 8,
+     "extracted": 3,
+     "claims_kept": 7,
+     "products_kept": 51,
+     "with_a_price": 1,
+     "with_any_score": 0,
+     "ranked": 50
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.0,
+     "after": 0.0,
+     "after_final_top": 0.0,
+     "rankings": 2,
+     "ranked_before": 50,
+     "ranked_after": 50,
+     "look_ups": {
+      "price_targets": 5,
+      "fact_targets": 1,
+      "searches": 3,
+      "llm_calls": 0,
+      "fact_claims": 0,
+      "price_claims": 0
+     },
+     "looked_up": 5,
+     "looked_up_before": 0.1463,
+     "looked_up_after": 0.1463
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 8,
+        "answered": 3,
+        "other": 5
+       },
+       "groq": {
+        "sent": 4,
+        "answered": 4,
+        "no_room": 6
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "invalid_output": [
+       [
+        1996,
+        4.91
+       ],
+       [
+        1996,
+        4.81
+       ],
+       [
+        1996,
+        4.45
+       ],
+       [
+        3996,
+        7.74
+       ],
+       [
+        3996,
+        8.03
+       ]
+      ],
+      "ok": [
+       [
+        483,
+        1.75
+       ],
+       [
+        488,
+        2.25
+       ],
+       [
+        2275,
+        4.88
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        226,
+        0.92
+       ],
+       [
+        681,
+        1.8
+       ],
+       [
+        25,
+        0.89
+       ],
+       [
+        458,
+        1.88
+       ]
+      ]
+     }
+    },
+    "fact_call": [],
+    "began_utc": {
+     "hour": 6,
+     "minute": 5
+    },
+    "readers": {
+     "read_cache": 5,
+     "wanted": 5
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 12,
+     "serper": 5,
+     "reddit": 0,
+     "jina": 0,
+     "firecrawl": 5
+    },
+    "cache": "as_found",
+    "early": false
+   },
+   {
+    "category": "vacuum_cleaner",
+    "finished": true,
+    "search_seconds": 83.24,
+    "stages": {
+     "research": {
+      "status": "ok",
+      "seconds": 0.53
+     },
+     "extract": {
+      "status": "ok",
+      "seconds": 71.09
+     },
+     "match": {
+      "status": "ok",
+      "seconds": 0.02
+     },
+     "verify": {
+      "status": "ok",
+      "seconds": 0.03
+     },
+     "enrich": {
+      "status": "ok",
+      "seconds": 9.09
+     },
+     "decide": {
+      "status": "ok",
+      "seconds": 0.0
+     },
+     "explain": {
+      "status": "ok",
+      "seconds": 0.01
+     },
+     "commerce": {
+      "status": "ok",
+      "seconds": 2.42
+     }
+    },
+    "methods": {
+     "match": "fuzzy",
+     "trust": "learned",
+     "decide": "weighted"
+    },
+    "products": {
+     "ranked": 9,
+     "with_a_score": 0,
+     "not_ranked": 9,
+     "filtered_out": 17,
+     "cant_tell": 45,
+     "coverage": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "unchecked_tier": 0,
+     "priced": 26
+    },
+    "offers": {
+     "products": 0,
+     "offers": 0,
+     "store_own_page": 0,
+     "via_google_shopping": 0
+    },
+    "checks": {
+     "rule_check": "independent",
+     "hard_rule_violations_shown": 0,
+     "shown_with_unknown_rule": 9,
+     "unsourced_recheck": 0,
+     "dropped_unsourced": 0,
+     "popularity_by_fit": false
+    },
+    "research": {
+     "sources": 52,
+     "sources_by_type": {
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 4,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "pages_by_via": {
+      "api": 25,
+      "direct": 7,
+      "search_snippet": 20
+     }
+    },
+    "extraction": {
+     "sources_given": 52,
+     "sources_with_claims": 5,
+     "sources_given_by_type": {
+      "reddit": 20,
+      "retailer": 3,
+      "review_site": 4,
+      "web_search": 20,
+      "youtube": 5
+     },
+     "claims_kept": 34,
+     "claims_by_source_type": {
+      "retailer": 28,
+      "review_site": 5,
+      "youtube": 1
+     },
+     "dropped_by_reason": {
+      "contract": 8,
+      "room": 7
+     },
+     "quote_found_share": 1.0
+    },
+    "funnel": {
+     "sources": {
+      "found": 52,
+      "by_type": {
+       "reddit": 20,
+       "retailer": 3,
+       "review_site": 4,
+       "web_search": 20,
+       "youtube": 5
+      },
+      "by_via": {
+       "api": 25,
+       "direct": 7,
+       "search_snippet": 20
+      }
+     },
+     "extract": {
+      "reached_the_stage": 52,
+      "not_started_time_limit": 0,
+      "not_reached": 0,
+      "search_snippet": 20,
+      "over_source_cap": 24,
+      "over_reddit_budget": 0,
+      "over_reddit_share": 0,
+      "sent": 8,
+      "sent_with_no_criteria": 0,
+      "no_valid_answer": 0,
+      "no_answer_by_reason": {},
+      "timed_out": 0,
+      "failed": 0
+     },
+     "llm": {
+      "calls": 10,
+      "by_provider": {
+       "gemini": {
+        "public": 7
+       },
+       "groq": {
+        "reddit": 3
+       }
+      },
+      "by_outcome": {
+       "invalid_output": 1,
+       "ok": 8,
+       "rate_limited": 1
+      },
+      "by_provider_outcome": {
+       "gemini": {
+        "invalid_output": 1,
+        "ok": 6
+       },
+       "groq": {
+        "ok": 2,
+        "rate_limited": 1
+       }
+      },
+      "failed": 2,
+      "cut_off": 1,
+      "no_room": 1
+     },
+     "claims": {
+      "returned": 49,
+      "dropped_by_reason": {
+       "contract": 8,
+       "room": 7
+      },
+      "kept": 34,
+      "kept_by_kind": {
+       "value": 34
+      },
+      "kept_by_key": {
+       "rubric": 1,
+       "spec": 33,
+       "neither": 0
+      },
+      "kept_by_source_type": {
+       "retailer": 28,
+       "review_site": 5,
+       "youtube": 1
+      },
+      "scorable": 0
+     },
+     "match": {
+      "claims_matching_a_product": 34,
+      "claims_matching_nothing": 0,
+      "nothing_by_reason": {}
+     },
+     "shown": {
+      "products": 9,
+      "with_a_score": 0,
+      "states": {
+       "disputed": 0,
+       "estimated": 0,
+       "known": 0,
+       "unknown": 72
+      },
+      "per_product": [
+       {
+        "rank": 1,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 2,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 3,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 4,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 5,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 6,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 7,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 8,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       },
+       {
+        "rank": 9,
+        "scored": false,
+        "known": 0,
+        "disputed": 0,
+        "unknown": 8,
+        "estimated": 0
+       }
+      ],
+      "by_criterion": [
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       },
+       {
+        "disputed": 0,
+        "estimated": 0,
+        "known": 0,
+        "unknown": 9
+       }
+      ]
+     },
+     "held_back": {
+      "filtered_out": 17,
+      "cant_tell": 45,
+      "cant_tell_for_price": 45
+     },
+     "price": {
+      "asked": true,
+      "returned": 47,
+      "dropped_by_reason": {
+       "contract": 7,
+       "room": 7
+      },
+      "kept": 33,
+      "kept_unusable_by_reason": {},
+      "attached": 33,
+      "products_with_a_price": 26,
+      "shown_with_a_price": 9,
+      "cant_tell_for_price": 45,
+      "filtered_for_price": 17,
+      "by_source": {
+       "reddit.thread": {
+        "reached": 20,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "retailer.store": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 42
+       },
+       "review_site.list": {
+        "reached": 3,
+        "sent": 3,
+        "gave_up": 0,
+        "price_asked": 3,
+        "price_returned": 5
+       },
+       "review_site.review": {
+        "reached": 1,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "web_search.snippet": {
+        "reached": 20,
+        "sent": 0,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       },
+       "youtube.list": {
+        "reached": 5,
+        "sent": 1,
+        "gave_up": 0,
+        "price_asked": 0,
+        "price_returned": 0
+       }
+      }
+     },
+     "public_prompt": {
+      "criteria": 2,
+      "of_criteria": 8,
+      "spec_keys": 1,
+      "price_asked": true,
+      "rules_asked": 0,
+      "rules": 0
+     }
+    },
+    "confirm_to_result_seconds": 83.25,
+    "early_taken_over": false,
+    "asked_again": 0,
+    "presearch_seconds": {
+     "intake": 2.09,
+     "criteria": 0.0,
+     "interview": 0.02
+    },
+    "steps": {
+     "sources_found": 52,
+     "read": 8,
+     "extracted": 5,
+     "claims_kept": 34,
+     "products_kept": 71,
+     "with_a_price": 26,
+     "with_any_score": 0,
+     "ranked": 0
+    },
+    "top5_evidence": {
+     "top": 5,
+     "before": 0.0,
+     "after": 0.0,
+     "after_final_top": 0.0,
+     "rankings": 2,
+     "ranked_before": 0,
+     "ranked_after": 0,
+     "look_ups": {
+      "price_targets": 3,
+      "fact_targets": 3,
+      "searches": 5,
+      "llm_calls": 0,
+      "fact_claims": 0,
+      "price_claims": 0
+     },
+     "looked_up": 6,
+     "looked_up_before": 0.037,
+     "looked_up_after": 0.037
+    },
+    "attempts_by_minute": [
+     {
+      "minute": 0,
+      "providers": {
+       "gemini": {
+        "sent": 7,
+        "answered": 6,
+        "other": 1
+       },
+       "groq": {
+        "sent": 4,
+        "answered": 3,
+        "refused_429": 1
+       }
+      }
+     }
+    ],
+    "answer_sizes": {
+     "gemini": {
+      "invalid_output": [
+       [
+        1996,
+        4.56
+       ]
+      ],
+      "ok": [
+       [
+        442,
+        1.89
+       ],
+       [
+        426,
+        1.69
+       ],
+       [
+        1061,
+        2.88
+       ],
+       [
+        795,
+        2.3
+       ],
+       [
+        1931,
+        4.31
+       ],
+       [
+        2259,
+        4.66
+       ]
+      ]
+     },
+     "groq": {
+      "ok": [
+       [
+        241,
+        2.08
+       ],
+       [
+        100,
+        0.75
+       ],
+       [
+        700,
+        3.41
+       ]
+      ]
+     }
+    },
+    "fact_call": [],
+    "began_utc": {
+     "hour": 6,
+     "minute": 6
+    },
+    "readers": {
+     "read_cache": 7,
+     "wanted": 8
+    },
+    "answers": 0,
+    "calls": {
+     "llm": 11,
+     "serper": 6,
+     "reddit": 0,
+     "jina": 0,
+     "firecrawl": 10
+    },
+    "cache": "as_found",
+    "early": false
+   }
+  ]
+ }
+}

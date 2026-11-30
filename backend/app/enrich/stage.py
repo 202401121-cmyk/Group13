@@ -21,6 +21,15 @@ these claims, so decide sees the price, and its note counts the prices verify to
 the search for verify and decide, and none is sent without MIN_LOOKUP_S. No LLM is called. Any failure gives no new
 claims, and the search goes on.
 
+Category-wide searches (D-104, batch.py): before the per-product look-ups, at most 2 Serper shopping searches built
+from the category's label and the budget ("laptop under 70000") price many candidates at once, inside the prices' share
+of enrich's searches: each one that leaves the machine, answered or not, leaves one fewer per-product look-up (a cached
+answer costs nothing). One goes only while more candidates are unpriced than the per-product look-ups left could reach,
+and they end by BATCH_SHARE of the look-ups' time. The per-product look-ups then go only to products still unpriced,
+the pipeline's own order first. A batch search that never left (our cap, no key) or raised changes nothing: the
+per-product look-ups go as before. The listings matched to each product are kept for commerce's offers
+(`listings_for`).
+
 EnrichStage is the Sprint 1 stub, kept as the fallback: it adds nothing, so it can never make a result a sample.
 """
 
@@ -75,6 +84,7 @@ from app.research.settings import ResearchSettings, load_research_settings
 from app.research.shopping import Listing, SerperShopping, ShoppingResult
 from app.research.usage import SearchUsage, UsageBook
 
+from .batch import MAX_BATCH_SEARCHES, BatchFound, Matched, PriceBatch, match_listings
 from .facts import NOTHING, FactAsk, FactLookup, FactsFound, nothing_sent, other_page
 
 log = logging.getLogger(__name__)
@@ -84,6 +94,7 @@ LOOKUP_DEADLINE_S = 15.0  # inside the stage's 20 s: a late look-up is no answer
 MARGIN_S = 1.0  # the stage hands its answer back this long before its limit
 LATER_S = 6.0  # kept for verify again (2 s), decide (2 s) and a little over: enrich never eats their time
 MIN_LOOKUP_S = 3.0  # with less than this for the look-ups, none is sent: its answer would come too late
+BATCH_SHARE = 0.5  # D-104: the category-wide searches end by half the look-ups' time, so the per-product ones keep half
 PRICES_FIRST_S = 2.0  # the fact look-up starts once the price look-ups are sent and answered, or after this
 MAX_KEPT = 64  # searches whose products, sources or note are kept at once
 MAX_QUOTE = 600  # Claim.quote
@@ -155,6 +166,8 @@ class PriceLookupStage:
         self._sources = _Kept()
         self._asks = _Kept()
         self._fact_counts = _Kept()
+        self._batches = _Kept()
+        self._listings = _Kept()
 
     # --- what the pipeline tells it, and reads back ---------------------------------------------------------------
 
@@ -165,6 +178,14 @@ class PriceLookupStage:
     def use_search(self, search_id: str, ask: FactAsk) -> None:
         """What the fact look-up needs to know about the search: its category, region and the pages research read."""
         self._asks.put(search_id, ask)
+
+    def use_price_batch(self, search_id: str, batch: PriceBatch | None) -> None:
+        """The category-wide searches' queries and candidates (D-104). Read once, by run()."""
+        self._batches.put(search_id, batch)
+
+    def listings_for(self, search_id: str) -> dict[str, tuple[Matched, ...]]:
+        """The batch's listings matched to each product, for commerce's offers (D-104 item 4). Read once."""
+        return dict(self._listings.pop(search_id) or {})
 
     def sources_for(self, search_id: str) -> list[Source]:
         """The listings and pages this search's new claims came from. Read once; anything else kept for it goes too."""
@@ -177,6 +198,7 @@ class PriceLookupStage:
     def run(self, inp: EnrichInput, ctx: StageContext) -> EnrichResult:
         products: dict[str, Product] = self._products.pop(ctx.search_id) or {}
         ask: FactAsk | None = self._asks.pop(ctx.search_id)
+        batch: PriceBatch | None = self._batches.pop(ctx.search_id)
         known = [(target, products[target.product_id]) for target in inp.targets if target.product_id in products]
         pairs = [(t, p) for t, p in known if t.criterion_key == PRICE_KEY][:MAX_ENRICH_SEARCHES]
         facts = [(t, p) for t, p in known if t.criterion_key != PRICE_KEY and ask is not None]
@@ -191,22 +213,39 @@ class PriceLookupStage:
         lookups_end = started + room
         retry = RetryClock(time_left=lambda: lookups_end - monotonic())  # a retry goes only while it can be used
         usage = (self._usage or _shared_book()).search(per_search={"serper": MAX_ENRICH_SEARCHES})  # its own room
-        pool = ThreadPoolExecutor(max_workers=len(pairs) + 1, thread_name_prefix="enrich")
+        room_for_prices = len(pairs)  # the prices' share of enrich's searches (DECIDED 1): the batch's come out of it
+        use_batch = batch is not None and bool(batch.queries) and bool(batch.candidates) and room_for_prices > 0
+        pool = ThreadPoolExecutor(max_workers=MAX_ENRICH_SEARCHES + 1, thread_name_prefix="enrich")
         pending: list[Future[Any]] = []
         client: httpx.Client | None = None
+        batch_answers: list[ShoppingResult] = []
+        batched = BatchFound()
         try:
             answers: list[ShoppingResult] = []
             futures: list[Future[ShoppingResult]] = []
+
+            def facts_job() -> Future[FactsFound] | None:
+                if not facts or ask is None:
+                    return None
+                return pool.submit(
+                    self._find_facts, facts, ask, usage, lookups_end, retry, ctx.search_id, room_for_prices
+                )
+
+            fact_job: Future[FactsFound] | None = None
             if pairs:
                 shopping, client = self._wire(retry)
+                if use_batch and batch is not None:
+                    fact_job = facts_job()  # the facts' own share: they never wait on the category-wide searches
+                    batch_end = monotonic() + (lookups_end - monotonic()) * BATCH_SHARE
+                    batch_answers, batched = self._batch(
+                        shopping, batch, products, usage, (pool, pending, batch_end), room_for_prices
+                    )
+                    pairs = still_unpriced(pairs, batch, batched, products, room_for_prices - _sent(batch_answers))
                 futures = [pool.submit(look_up, shopping, query_for(p), usage, lookups_end) for _, p in pairs]
                 # Prices first (DECIDED 1): each look-up takes its Serper unit as it is sent, so the facts get the rest.
                 wait(futures, timeout=max(0.0, min(PRICES_FIRST_S, lookups_end - monotonic())))
-            fact_job = (
-                pool.submit(self._find_facts, facts, ask, usage, lookups_end, retry, ctx.search_id, len(pairs))
-                if facts and ask is not None
-                else None
-            )
+            if fact_job is None:
+                fact_job = facts_job()
             if futures:
                 done, _ = wait(futures, timeout=max(0.0, lookups_end - monotonic()))
                 pending += [future for future in futures if future not in done]
@@ -218,7 +257,13 @@ class PriceLookupStage:
             if client is not None:
                 _close_when_done(client, pending)
         found = [self._price(target, product, answer) for (target, product), answer in zip(pairs, answers, strict=True)]
+        found += [
+            listing_claim(price.target, products[pid], price.listing, price.amount, price.fetched_at, self._now())
+            for pid, price in batched.prices.items()
+        ]
         kept = [each for each in found if each is not None]
+        if batched.listings:
+            self._listings.put(ctx.search_id, batched.listings)
         failed = sum(1 for answer in answers if answer.failure is not None)
         if failed:  # the counts only, never a query
             log.info("enrich: %d of %d price look-ups failed", failed, len(answers))
@@ -226,11 +271,12 @@ class PriceLookupStage:
         if sources:
             self._sources.put(ctx.search_id, list({source.id: source for source in sources}.values()))
         # Every search sent, prices' and facts' alike, whichever service answered a fact search (DECIDED 1).
-        sent = min(len(pairs) - _cached(answers) + found_facts.searches, MAX_ENRICH_SEARCHES)
+        sent = len(batch_answers) - _cached(batch_answers) + len(pairs) - _cached(answers) + found_facts.searches
+        priced_by_batch = [price.target for price in batched.prices.values()]
         return EnrichResult(
             new_claims=[*(each.claim for each in kept), *found_facts.claims],
-            attempted=[target for target, _ in [*pairs, *facts]],
-            searches_used=sent,
+            attempted=[*priced_by_batch, *(target for target, _ in [*pairs, *facts])],
+            searches_used=min(sent, MAX_ENRICH_SEARCHES),
             llm_calls_used=min(found_facts.llm_calls, MAX_ENRICH_LLM_CALLS),
         )
 
@@ -270,7 +316,52 @@ class PriceLookupStage:
     def fallback(self, inp: EnrichInput, ctx: StageContext, error: Exception) -> EnrichResult:
         """The stub's: nothing added, so the search goes on as if enrich had found nothing."""
         self._products.pop(ctx.search_id)
+        self._batches.pop(ctx.search_id)
         return EnrichStage().fallback(inp, ctx, error)
+
+    @staticmethod
+    def _batch(
+        shopping: ShoppingLike,
+        batch: PriceBatch,
+        products: dict[str, Product],
+        usage: SearchUsage,
+        running: tuple[ThreadPoolExecutor, list[Future[Any]], float],
+        room: int,
+    ) -> tuple[list[ShoppingResult], BatchFound]:
+        """The category-wide searches, one after another, never more than the prices' share, and only until
+        BATCH_SHARE of the look-ups' time is gone: a late one is no answer, and the per-product look-ups keep the rest.
+        One goes only while more candidates are unpriced than the per-product look-ups left could reach: with fewer, a
+        look-up of each is surer. Any error is no batch at all: the per-product look-ups go as before."""
+        pool, pending, ends = running
+        answers: list[ShoppingResult] = []
+        found = BatchFound()
+        try:
+            for query in batch.queries[:MAX_BATCH_SEARCHES]:
+                unpriced = sum(1 for c in batch.candidates if c.product_id not in found.prices)
+                if unpriced <= room - _sent(answers):
+                    break
+                job = pool.submit(look_up, shopping, query, usage, ends)
+                done, _ = wait([job], timeout=max(0.0, ends - monotonic()))
+                if job not in done:
+                    pending.append(job)  # its client closes once it ends
+                    answers.append(ShoppingResult(failure="timeout", detail="shopping: no answer in time"))
+                    break
+                answers.append(job.result())
+                found = match_listings(answers, products, batch.candidates)
+                if answers[-1].failure is not None:
+                    break  # Serper failed it: the next would most likely fail too, and the look-ups need the room
+        except Exception as exc:  # build rule 9: the per-product look-ups go as before
+            log.warning("enrich: the category-wide price search failed (%s)", type(exc).__name__)
+            return [], BatchFound()
+        failed = sum(1 for answer in answers if answer.failure is not None)
+        log.info(
+            "enrich: %d category-wide searches (%d failed) priced %d of %d candidates",
+            len(answers),
+            failed,
+            len(found.prices),
+            len(batch.candidates),
+        )
+        return answers, found
 
     def _price(self, target: EnrichTarget, product: Product, answer: ShoppingResult) -> Found | None:
         if answer.failure is not None or answer.fetched_at is None:
@@ -338,6 +429,33 @@ class PriceLookupStage:
         cache = ResearchCache(enabled=settings.cache_on)
         limiter = shared_limiter(settings.serper_interval_s)
         return SerperShopping(client, key, cache=cache, limiter=limiter, retry=retry), client
+
+
+def _sent(answers: Sequence[ShoppingResult]) -> int:
+    """Category-wide searches that left the machine, answered or not (a late one went too): each takes the place of
+    one per-product look-up, so the prices never use more than their share. A cached answer, or one our own cap, no
+    key or no time kept from leaving (facts.nothing_sent), costs nothing, and the per-product look-ups go as before."""
+    return len(answers) - _cached(answers)
+
+
+def still_unpriced(
+    pairs: Sequence[tuple[EnrichTarget, Product]],
+    batch: PriceBatch,
+    batched: BatchFound,
+    products: dict[str, Product],
+    room: int,
+) -> list[tuple[EnrichTarget, Product]]:
+    """The per-product look-ups after the batch (D-104 item 3): the pipeline's own targets first, then the other
+    candidates, in D-95 (c)'s order, leaving out every product the batch priced; at most `room`."""
+    rest = [(c, products[c.product_id]) for c in batch.candidates if c.product_id in products]
+    seen: set[str] = set()
+    out: list[tuple[EnrichTarget, Product]] = []
+    for target, product in [*pairs, *rest]:
+        if target.product_id in batched.prices or target.product_id in seen:
+            continue
+        seen.add(target.product_id)
+        out.append((target, product))
+    return out[: max(0, room)]
 
 
 def _cached(answers: Sequence[ShoppingResult]) -> int:
