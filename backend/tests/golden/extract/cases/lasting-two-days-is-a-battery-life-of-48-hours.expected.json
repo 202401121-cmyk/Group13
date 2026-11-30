@@ -1,0 +1,31 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "On light use the Aspire Go 15 lasts 2 days between charges.",
+    "category": "laptop",
+    "criteria": [
+      "battery_life",
+      "weight"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Aspire Go 15",
+        "is_product": true
+      }
+    ],
+    "claims": [
+      {
+        "product_mention": "Aspire Go 15",
+        "criterion_key": "battery_life",
+        "value": 2,
+        "unit": "days",
+        "quote": "lasts 2 days between charges",
+        "claim_type": "experience",
+        "polarity": "positive"
+      }
+    ]
+  }
+}

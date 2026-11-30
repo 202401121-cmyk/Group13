@@ -88,7 +88,7 @@ def test_the_helper_catches_a_system_prompt_without_the_rule() -> None:
 @pytest.mark.parametrize("data_class", [DataClass.PUBLIC, DataClass.REDDIT])
 def test_a_capped_source_fits_every_model_on_the_extraction_routes(data_class: DataClass) -> None:
     """Fitting must never have to trim a capped source, because trimming could cut the block's closing marker."""
-    from app.criteria.fallback import load_category_sets, load_fallback_sets
+    from app.criteria.fallback import fallback_criteria, load_category_sets, load_fallback_sets
     from app.extract.parsing import RawExtraction
     from app.extract.prompts import (
         BASE_CLAIMS,
@@ -96,10 +96,12 @@ def test_a_capped_source_fits_every_model_on_the_extraction_routes(data_class: D
         MAX_PROMPT_KEYS,
         SYSTEM_PROMPT,
         PromptCriteria,
+        measured,
         system_prompt,
         user_message,
     )
     from app.extract.settings import load_extract_settings
+    from app.intake.lexicon import load_lexicon
     from app.llm.output import build_system_prompt
     from app.llm.pool import ModelPool
     from app.research.settings import load_research_settings
@@ -117,6 +119,12 @@ def test_a_capped_source_fits_every_model_on_the_extraction_routes(data_class: D
     cap_bytes = load_research_settings(env={}).max_source_tokens * 3
     sets = [*load_fallback_sets().values(), *load_category_sets().values()]
     lines = [f"- {c.key}: {c.definition}" for family in sets for c in family.criteria]
+    # With what each measured criterion means (S6-16), as every category's prompt writes it.
+    lines += [
+        f"- {c.key}: {c.definition}{measured(c.key, category, f'- {c.key}: {c.definition}')}"
+        for category in load_lexicon().categories
+        for c in fallback_criteria(category).criteria
+    ]
     extract = load_extract_settings(env={})  # a public prompt may also ask for spec keys and the price (US-14)
     lines += [f"- {key}: {text}" for key, text in extract.public_spec_keys.items()]
     lines.append(f"- price_inr: {extract.price_definition}")

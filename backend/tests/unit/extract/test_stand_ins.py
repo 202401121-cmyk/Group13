@@ -16,7 +16,7 @@ from app.criteria.fallback import fallback_criteria
 from app.decide.directions import stand_in
 from app.extract import GuardedExtractStage
 from app.extract.parsing import RawClaim, RawExtraction
-from app.extract.prompts import allowed_criteria, user_message
+from app.extract.prompts import MAX_LINE_CHARS, allowed_criteria, measured, user_message
 from app.extract.settings import load_extract_settings
 from app.intake.lexicon import load_lexicon
 from tests.fakes.llm import FakeLLMClient
@@ -116,6 +116,31 @@ def _generated_rubric(category: str) -> list[str]:
     return keys + [f"zebra_{key}_for_grandma" for key in sorted(_fixed(category))][:6]  # 10 keys, the most a rubric has
 
 
+def test_a_measured_criterion_says_what_it_means_and_its_units_in_the_prompt() -> None:
+    """S6-16: every call names each measured criterion's units, from our config only (config/criterion_units.yaml), and
+    what it means where the line has room; the system prompt says a value is given only in its line's units. Room is
+    MAX_LINE_CHARS: a prompt of such lines must still fit Groq with a capped page whole (test_data_block.py)."""
+    for data_class in (DataClass.PUBLIC, DataClass.REDDIT):
+        criteria = allowed_criteria(
+            ExtractInput(source=PAGE, criterion_keys=["battery_life", "weight"], category_label="laptop"),
+            data_class,
+            None,
+            SETTINGS,
+        )
+        battery = next(line for line in criteria.lines if line.startswith("- battery_life:"))
+        assert "on one charge" in battery and battery.endswith(" (h, min or days)"), data_class
+        assert next(line for line in criteria.lines if line.startswith("- weight:")).endswith(" (kg, g, lb or oz)")
+        assert "Only in its line's units." in criteria.system
+    kettle = allowed_criteria(
+        ExtractInput(source=PAGE, criterion_keys=["power"], category_label="electric_kettle"), DataClass.PUBLIC
+    )
+    assert kettle.lines[-1].endswith(" (W or kW: how much power it draws)")  # room for what it means too
+    for category in load_lexicon().categories:
+        for c in fallback_criteria(category).criteria:
+            line = f"- {c.key}: {c.definition}"
+            assert len(line + measured(c.key, category, line)) <= max(len(line), MAX_LINE_CHARS), (category, c.key)
+
+
 def test_no_generated_text_appears_in_any_public_prompt() -> None:
     """For every category the lexicon knows, a public prompt carries only fixed keys and our own definitions (D-51)."""
     for category in load_lexicon().categories:
@@ -131,7 +156,10 @@ def test_no_generated_text_appears_in_any_public_prompt() -> None:
         assert lines, category
         for key, text in lines:
             assert key in ours, (category, key)
-            assert text == ours[key], (category, key)  # our own definition, never words from the generated key
+            assert text == ours[key] + measured(key, category, f"- {key}: {ours[key]}"), (
+                category,
+                key,
+            )  # ours, never the generated key's
         assert set(criteria.renames.values()) <= set(keys)  # claims come back under the search's own keys
 
 

@@ -1,0 +1,21 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "The Aspire Go 15 has a 15.6 inch screen and weighs 1.8 kg.",
+    "category": "laptop",
+    "criteria": [
+      "battery_life",
+      "weight"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Aspire Go 15",
+        "is_product": true
+      }
+    ],
+    "claims": []
+  }
+}

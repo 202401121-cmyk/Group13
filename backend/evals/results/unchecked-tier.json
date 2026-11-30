@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29",
+ "generated": "2026-11-30",
  "runner": "python -m evals.unchecked_tier (offline: decide rerun on recorded decide inputs, before and with the tier)",
  "story": "US-31 (S6-1, D-103)",
  "sources": [
@@ -648,8 +648,8 @@
     "cant_tell": 96,
     "filtered_out": 16,
     "top": {
-     "id": "prd_vivo_t5x",
-     "name": "vivo T5x",
+     "id": "prd_motorola_edge_60_fusion",
+     "name": "Motorola Edge 60 Fusion",
      "checked": true,
      "label": "best_match"
     }
@@ -662,8 +662,8 @@
     "cant_tell": 62,
     "filtered_out": 16,
     "top": {
-     "id": "prd_vivo_t5x",
-     "name": "vivo T5x",
+     "id": "prd_motorola_edge_60_fusion",
+     "name": "Motorola Edge 60 Fusion",
      "checked": true,
      "label": "best_match"
     }

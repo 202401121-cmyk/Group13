@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from app.contracts import CriteriaInput, CriteriaSet, Criterion, Direction
 from app.contracts.criteria import VAGUE_CRITERIA
+from app.decide.units import criterion_units, unit_we_know
 from app.interview.terms import is_plain, label_terms
 from app.llm.output import looks_like_instruction
 
@@ -109,7 +110,7 @@ class RawCriteria(BaseModel):
 
 def to_criteria_set(raw: RawCriteria, inp: CriteriaInput) -> CriteriaSet | None:
     """A generated CriteriaSet, or None if fewer than 6 usable criteria remain after cleaning."""
-    criteria = clean_criteria(raw, fallback_criteria(inp.category).value_for_money)
+    criteria = clean_criteria(raw, fallback_criteria(inp.category).value_for_money, inp.category)
     if len(criteria) < MIN_CRITERIA:
         log.info("criteria: only %d usable criteria for %s", len(criteria), inp.category)
         return None
@@ -120,12 +121,12 @@ def to_criteria_set(raw: RawCriteria, inp: CriteriaInput) -> CriteriaSet | None:
         return None
 
 
-def clean_criteria(raw: RawCriteria, family_value_for_money: Criterion) -> list[Criterion]:
+def clean_criteria(raw: RawCriteria, family_value_for_money: Criterion, category: str = "") -> list[Criterion]:
     """The usable criteria in the LLM's order, with exactly one value-for-money criterion and at most 10."""
     kept: list[Criterion] = []
     has_value_for_money = False
     for item in raw.criteria:
-        criterion = _clean_one(item)
+        criterion = _clean_one(item, category)
         if criterion is None:
             continue
         if any(c.key == criterion.key for c in kept):
@@ -198,7 +199,7 @@ def is_vague(key: str) -> bool:
     return bool(key) and (key in VAGUE_CRITERIA or all(word in VAGUE_WORDS for word in key.split("_")))
 
 
-def _clean_one(item: RawCriterion) -> Criterion | None:
+def _clean_one(item: RawCriterion, category: str = "") -> Criterion | None:
     key = slugify(item.key or item.label or "")
     if not key:
         return _drop("no key or label")
@@ -219,7 +220,7 @@ def _clean_one(item: RawCriterion) -> Criterion | None:
         return _drop(f"{key} has a weight outside 0-10")
 
     label = item.label if item.label and 2 <= len(item.label) <= MAX_LABEL_CHARS else _label_from(key)
-    unit = item.unit if item.unit and len(item.unit) <= MAX_UNIT_CHARS else None
+    unit = _checked_unit(key, item.unit, category)
     try:
         return Criterion(
             key=key,
@@ -232,6 +233,20 @@ def _clean_one(item: RawCriterion) -> Criterion | None:
         )
     except ValidationError as exc:
         return _drop(f"{key} failed validation ({exc.error_count()} errors)")
+
+
+def _checked_unit(key: str, unit: str | None, category: str) -> str | None:
+    """The model's unit for a criterion, as it wrote it, when code can stand behind it (S6-16): a unit
+    app/decide/units.py knows, and one the criterion accepts when config/criterion_units.yaml says (through the fixed
+    criterion it stands for). Anything else is left out, with the key in the log, never the model's words."""
+    if not unit or len(unit) > MAX_UNIT_CHARS:
+        return None
+    named = unit_we_know(unit)
+    accepts = criterion_units(key, category)
+    if named is None or (accepts is not None and named not in accepts.units):
+        log.info("criteria: a unit was left out of %s", key)
+        return None
+    return unit
 
 
 def _direction(value: str | None) -> Direction:

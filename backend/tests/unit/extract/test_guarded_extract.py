@@ -349,11 +349,104 @@ def test_a_yes_or_no_fact_is_stored_as_text(given: object, stored: str) -> None:
     assert claim.value == stored
 
 
-@pytest.mark.parametrize("given", [1.4, 16, "1.4 kg", "aluminium"])
+@pytest.mark.parametrize("given", [1.4, 16, "9.5 hours", "aluminium"])
 def test_other_values_stay_as_given(given: object) -> None:
     raw = RawExtraction(mentions=[], claims=[_claim(score=None, value=given)])
     (claim,) = to_extraction_result(raw, PAGE, KEYS, NOW).claims
     assert claim.value == given
+
+
+# --- a value is used for a criterion only when its unit fits it (S6-16, US-14, US-17) ---------------------------------
+
+
+def _valued(key: str, value: object, unit: str | None, quote: str, product: str = "Nova Book 14") -> RawClaim:
+    return _claim(product_mention=product, criterion_key=key, score=None, value=value, unit=unit, quote=quote)
+
+
+def test_a_value_in_a_unit_its_criterion_does_not_take_is_dropped_with_a_count(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The Sprint 5 review's case: "2 years" from a Reddit post, read as the battery life that ranked a laptop first."""
+    page = review_source(str(PAGE.url), text="Nova Book 14 comes with 2 years of warranty. Nova Book 14 weighs 1.4 kg.")
+    claims = [
+        _valued("battery_life", 2, "years", "comes with 2 years of warranty"),
+        _valued("battery_life", "1.4 kg", None, "Nova Book 14 weighs 1.4 kg"),
+    ]
+    with caplog.at_level(logging.INFO, logger="app.extract.parsing"):
+        result = to_extraction_result(RawExtraction(mentions=[], claims=claims), page, KEYS, NOW, category="laptop")
+    assert result.claims == []
+    assert "{'unit': 2}" in caplog.text
+    assert "2 years" not in caplog.text and "warranty" not in caplog.text  # counts only, never the page's words
+
+
+def test_a_value_goes_to_the_one_other_criterion_its_unit_fits_and_its_quote_names(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    text = "Frostline 260 has 10 years warranty on the compressor."
+    page = review_source(str(PAGE.url), text=text)
+    raw = RawExtraction(
+        mentions=[], claims=[_valued("capacity", 10, "years", "10 years warranty on the compressor", "Frostline 260")]
+    )
+    keys = ["capacity", "warranty_length"]
+    with caplog.at_level(logging.INFO, logger="app.extract.parsing"):
+        (claim,) = to_extraction_result(raw, page, keys, NOW, category="refrigerator").claims
+    assert (claim.criterion_key, claim.value, claim.unit) == ("warranty_length", 10, "years")
+    assert "{'moved': 1}" in caplog.text
+    assert "warranty_length" not in caplog.text  # a count only: a search's own key can hold the shopper's words
+
+
+def test_a_value_no_one_other_criterion_clearly_takes_is_dropped() -> None:
+    page = review_source(str(PAGE.url), text="Its battery lasts 2 years. Frostline 260 has 2 years of service.")
+    phone = to_extraction_result(
+        RawExtraction(mentions=[], claims=[_valued("battery_life", 2, "years", "Its battery lasts 2 years")]),
+        page,
+        ["battery_life", "software_updates"],  # takes years, but the quote doesn't name it
+        NOW,
+        category="smartphone",
+    )
+    assert phone.claims == []
+    both = to_extraction_result(
+        RawExtraction(mentions=[], claims=[_valued("capacity", 2, "years", "has 2 years of service", "Frostline 260")]),
+        page,
+        ["capacity", "warranty_length", "service_years"],
+        NOW,
+        category="refrigerator",
+    )
+    assert both.claims == []  # the quote names neither: never a guess
+
+
+def test_a_value_two_other_criteria_would_take_is_dropped_never_guessed() -> None:
+    page = review_source(str(PAGE.url), text="Frostline 260 has 10 years warranty on the compressor.")
+    raw = RawExtraction(
+        mentions=[], claims=[_valued("capacity", 10, "years", "10 years warranty on the compressor", "Frostline 260")]
+    )
+    keys = ["capacity", "warranty_length", "warranty_years"]  # warranty_years stands in for warranty_length too
+    assert to_extraction_result(raw, page, keys, NOW, category="refrigerator").claims == []
+
+
+def test_spec_keys_are_judged_by_their_own_unit_and_a_price_never() -> None:
+    """A hard rule's or spec key's unit is its name's ("battery_mah"): a battery's capacity is never read as hours of
+    use. A price is read by rupee_price, which takes "25k" and "1.2 lakh", so the check never drops one."""
+    text = "Vivo Fold has a 7200 mAh battery. Vivo Fold costs 25k. Vivo Fold weighs 210 g."
+    page = review_source(str(PAGE.url), text=text)
+    claims = [
+        _valued("battery_mah", 7200, "mAh", "has a 7200 mAh battery", "Vivo Fold"),
+        _valued("price_inr", "25k", None, "costs 25k", "Vivo Fold"),
+        _valued("battery_mah", 210, "g", "weighs 210 g", "Vivo Fold"),
+    ]
+    keys = ["battery_mah", "price_inr"]
+    result = to_extraction_result(RawExtraction(mentions=[], claims=claims), page, keys, NOW, category="smartphone")
+    assert [(c.criterion_key, c.value) for c in result.claims] == [("battery_mah", 7200), ("price_inr", "25k")]
+
+
+def test_a_value_its_criterion_takes_is_kept_as_given_and_a_score_is_never_judged() -> None:
+    page = review_source(str(PAGE.url), text="Nova Book 14 lasts 2 days. Nova Book 14 battery is great.")
+    claims = [
+        _valued("battery_life", 2, "days", "Nova Book 14 lasts 2 days"),
+        _claim(quote="Nova Book 14 battery is great", score=9.0),
+    ]
+    result = to_extraction_result(RawExtraction(mentions=[], claims=claims), page, KEYS, NOW, category="laptop")
+    assert [(c.value, c.unit, c.score) for c in result.claims] == [(2, "days", None), (None, None, 9.0)]
 
 
 def test_the_same_claim_gets_the_same_id_and_counts_once() -> None:

@@ -1,0 +1,21 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "Expect a 2-year battery lifespan from the Aspire Go 15.",
+    "category": "laptop",
+    "criteria": [
+      "battery_life",
+      "weight"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Aspire Go 15",
+        "is_product": true
+      }
+    ],
+    "claims": []
+  }
+}

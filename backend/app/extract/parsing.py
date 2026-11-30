@@ -26,6 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from app.contracts import Claim, ClaimType, ExtractionResult, ProductMention, Source, SourceTier
 from app.decide.rules import PRICE_KEY
+from app.decide.units import criterion_units, misfit
 from app.entities.normalise import Vocabulary, load_vocabulary, parse_name, plain_name
 from app.intake.lexicon import load_lexicon
 from app.llm.output import looks_like_instruction
@@ -39,6 +40,7 @@ MAX_CLAIMS = 200
 YES_OR_NO = {"yes", "no"}
 _POSSESSIVE = re.compile("['’]s\\b")  # "Dell's": the recommender count's rule (app/research/reddit/recommenders.py)
 _MARKS = str.maketrans(dict.fromkeys("™®©", " "))  # trademark, registered and copyright signs
+_QUOTE_WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 class _Strict(BaseModel):
@@ -201,6 +203,7 @@ def to_extraction_result(
     claims: dict[str, Claim] = {}
     dropped: Counter[str] = Counter()
     price_dropped: Counter[str] = Counter()  # the price's own, for the live funnel (US-14)
+    moved: Counter[str] = Counter()  # claims whose value went to the criterion its unit fits (S6-16)
     for item in raw.claims:
         quote = found_quote(item.quote, parts)
         reason: str | None = None
@@ -212,7 +215,10 @@ def to_extraction_result(
             reason = "brand_only"  # names no product, so the claim is about none (US-15, S4-23)
         elif quote is None or looks_like_instruction(quote):
             reason = "quote"
+        elif (fitted := _fitted(item, quote, criterion_keys, category, moved)) is None:
+            reason = "unit"  # its unit isn't one its criterion accepts, and no other criterion here takes it (S6-16)
         else:
+            item = fitted
             kind = _name_key(item.product_mention) in types
             claim = _claim(item, source, quote, kind, claim_type, now)
             if claim is None:
@@ -232,10 +238,42 @@ def to_extraction_result(
         log.info("extract: claims dropped from a %s source: %s", source.type.value, dict(dropped))
     if price_dropped:
         log.info("extract: price claims dropped from a %s source: %s", source.type.value, dict(price_dropped))
+    if moved:  # the count only: never the keys, the value or the page's words
+        log.info(
+            "extract: values moved to the criterion their unit fits, from a %s source: %s",
+            source.type.value,
+            dict(moved),
+        )
     mentions, brand_names = _mentions(raw, lowered, types, claims.values(), only_brand)
     if brand_names:  # the count only, never a name; shaped as the claims' line, so the live funnel can read it too
         log.info("extract: names dropped from a %s source: %s", source.type.value, {"brand_only": brand_names})
     return ExtractionResult(source_id=source.id, mentions=mentions, claims=list(claims.values()))
+
+
+def _fitted(
+    item: RawClaim, quote: str, criterion_keys: Sequence[str], category: str, moved: Counter[str]
+) -> RawClaim | None:
+    """The claim as it can be used (S6-16, US-14, US-17): as it is when its value's unit fits its criterion (or there
+    is no unit to judge); else under the one other criterion here whose units it fits and whose name the quote says
+    ("10 years warranty" under capacity goes to warranty_length); else None, and it is dropped. A value is never
+    converted between kinds: "2 years" is never a battery life, whatever it would be in hours."""
+    key = item.criterion_key or ""
+    accepts = criterion_units(key, category)
+    if accepts is None or misfit(item.value, item.unit, accepts) is None:
+        return item
+    words = set(_QUOTE_WORD.findall(quote.casefold()))
+    homes = [
+        other
+        for other in criterion_keys
+        if other != key
+        and (fits := criterion_units(other, category)) is not None
+        and misfit(item.value, item.unit, fits) is None
+        and other.split("_")[0] in words
+    ]
+    if len(homes) != 1:
+        return None
+    moved["moved"] += 1  # a count only: a search's own key can hold the shopper's words
+    return RawClaim.model_validate({**item.model_dump(), "criterion_key": homes[0]})
 
 
 def _within_room(
