@@ -81,7 +81,7 @@ def grid() -> list[BeliefSettings]:
 
 def distance(settings: BeliefSettings) -> float:
     """How far the settings are from D-69's: the sum of each number's change relative to D-69's."""
-    return sum(abs(a - b) / b for a, b in zip(astuple(settings), astuple(D69), strict=True))
+    return float(sum(abs(a - b) / b for a, b in zip(astuple(settings), astuple(D69), strict=True)))
 
 
 def choose(rows: Sequence[Row], fixed_accuracy: float) -> Row:

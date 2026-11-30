@@ -16,11 +16,13 @@ AVX2 and an AVX-512 machine; run this once on each.
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import platform
 import statistics
 import sys
 import time
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -76,7 +78,10 @@ def reference_json(reference: dict[str, Any]) -> str:
 def machine() -> dict[str, Any]:
     import numpy
     import onnxruntime
-    from numpy._core._multiarray_umath import __cpu_features__ as features
+
+    # numpy's table of the processor features it found. It lives in a compiled module numpy ships no types for, so it
+    # is read through importlib, whose module attributes are typed as unknown, and given its type here.
+    features: Mapping[str, bool] = importlib.import_module("numpy._core._multiarray_umath").__cpu_features__
 
     return {
         "processor": platform.processor() or platform.machine(),

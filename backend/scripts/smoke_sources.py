@@ -100,10 +100,14 @@ def readers(http: httpx.Client, env: dict[str, str]) -> list[str]:
     key = env.get("FIRECRAWL_API_KEY", "").strip() or None
     firecrawl = FirecrawlClient(http, key, cache=ResearchCache(folder=None), gate=FirecrawlGate())
     lines = [f"{'reader':<13} {'works':<6} {'latency':<9} note"]
-    for name, read in (
-        ("jina", lambda: jina.read(READER_TEST_PAGE, usage)),
-        ("firecrawl", lambda: firecrawl.scrape(READER_TEST_PAGE, usage) if key else ("blocked", "not configured")),
-    ):
+
+    def read_jina() -> ReaderText | tuple[str, str]:
+        return jina.read(READER_TEST_PAGE, usage)
+
+    def read_firecrawl() -> ReaderText | tuple[str, str]:
+        return firecrawl.scrape(READER_TEST_PAGE, usage) if key else ("blocked", "not configured")
+
+    for name, read in (("jina", read_jina), ("firecrawl", read_firecrawl)):
         started = monotonic()
         try:
             found = read()

@@ -13,7 +13,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import yaml  # type: ignore[import-untyped]
+import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
 from pydantic import BaseModel, ConfigDict
 
 from app.contracts import Budget, IntakeInput, Intent, StageContext
@@ -52,7 +52,8 @@ def load_cases(path: Path = QUERIES_PATH) -> list[Case]:
 def budget_of(budget: Budget | None) -> tuple[float | None, float | None, str | None]:
     if budget is None:
         return (None, None, None)
-    currency = (budget.max or budget.min).currency if (budget.max or budget.min) else None
+    side = budget.max or budget.min
+    currency = side.currency if side is not None else None
     return (
         budget.min.amount if budget.min else None,
         budget.max.amount if budget.max else None,
