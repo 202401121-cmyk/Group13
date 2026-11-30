@@ -184,6 +184,85 @@ def test_a_signed_in_user_never_shows_its_id() -> None:
     assert repr(user) == "SignedInUser(id=<hidden>)" and str(USER) not in repr(user)
 
 
+def test_a_request_during_the_first_fetch_waits_for_it_instead_of_being_refused() -> None:
+    """The race behind CI's failure on main (f7c0432): the first fetch had set its time but had no keys yet, so a second
+    request saw no keys and no fetch allowed, and was refused "no signing key could be had". It now waits for that
+    fetch, and only one fetch is made."""
+    signer = TestSigner()
+    fetch = FakeKeyFetch(jwks(signer))
+    started, gate = threading.Event(), threading.Event()
+
+    def slow() -> Any:
+        started.set()
+        gate.wait(5)  # the project's key set, slow to answer
+        return fetch()
+
+    keys = KeySet(slow, clock=Clock())
+    first: list[str] = []
+    worker = threading.Thread(target=lambda: first.append(keys.key_for(signer.kid).key_id or ""))
+    worker.start()
+    assert started.wait(5)
+    threading.Timer(0.2, gate.set).start()
+    assert keys.key_for(signer.kid).key_id == signer.kid  # waited, never refused
+    worker.join(5)
+    assert first == [signer.kid] and fetch.calls == 1
+
+
+def test_a_request_waiting_on_a_first_fetch_that_fails_is_refused_with_no_second_fetch() -> None:
+    signer = TestSigner()
+    fetch = FakeKeyFetch(jwks(signer))
+    fetch.fail = True
+    started, gate = threading.Event(), threading.Event()
+
+    def slow() -> Any:
+        started.set()
+        gate.wait(5)
+        return fetch()
+
+    keys = KeySet(slow, clock=Clock())
+    refused: list[str] = []
+
+    def first() -> None:
+        with contextlib.suppress(auth_keys.AuthUnavailable):
+            keys.key_for(signer.kid)
+        refused.append("first")
+
+    worker = threading.Thread(target=first)
+    worker.start()
+    assert started.wait(5)
+    threading.Timer(0.2, gate.set).start()
+    with pytest.raises(auth_keys.AuthUnavailable):
+        keys.key_for(signer.kid)  # waited for the first fetch, which failed: refused, and no fetch of its own
+    worker.join(5)
+    assert refused == ["first"] and fetch.calls == 1
+
+
+def test_the_wait_for_a_fetch_under_way_is_bounded() -> None:
+    signer = TestSigner()
+    fetch = FakeKeyFetch(jwks(signer))
+    keys = KeySet(fetch, clock=Clock(), deadline_s=0.1)
+    assert keys._fetching.acquire()  # a fetch that never ends, as far as this request can tell
+    try:
+        began = time.monotonic()
+        with pytest.raises(auth_keys.AuthUnavailable):
+            keys.key_for(signer.kid)
+        assert time.monotonic() - began < 3.0  # its deadline and a second, never forever
+    finally:
+        keys._fetching.release()
+    assert fetch.calls == 0
+
+
+def test_with_no_keys_and_no_fetch_allowed_a_request_is_refused_at_once() -> None:
+    signer = TestSigner()
+    fetch = FakeKeyFetch(jwks(signer))
+    fetch.fail = True
+    keys = KeySet(fetch, clock=Clock())
+    for _ in range(2):  # the second comes inside the gap: no fetch, refused straight away
+        with pytest.raises(auth_keys.AuthUnavailable):
+            keys.key_for(signer.kid)
+    assert fetch.calls == 1
+
+
 def test_threads_share_one_key_set_safely() -> None:
     signer = TestSigner()
     fetch = FakeKeyFetch(jwks(signer))

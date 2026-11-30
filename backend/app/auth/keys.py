@@ -103,9 +103,13 @@ class KeySet:
         self._fetching = threading.Lock()  # one fetch at a time
 
     def key_for(self, kid: str) -> PyJWK:
-        """The key with this id. Raises UnknownKey, or AuthUnavailable when no key set can be had."""
+        """The key with this id. Raises UnknownKey, or AuthUnavailable when no key set can be had.
+
+        With no usable keys, a request waits for the fetch another request has under way, rather than being refused
+        while it runs (the first requests after a start arrive together). With none under way and none allowed yet
+        (the last one failed less than the gap ago), it is refused at once, with no fetch."""
         keys, wanted = self._view(kid)
-        if wanted:
+        if wanted or not keys:
             keys = self._refresh(kid, wait=not keys)
         if kid in keys:
             return keys[kid]
