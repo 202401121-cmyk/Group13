@@ -4,6 +4,10 @@ The same rubric always gives the same 4 to 6 queries: no dates, no randomness. T
 so they never leave the app. A query holds a use only if the use case names a known one, and then only as we spell it.
 Anything else counts as no use, so a name, place, email or phone number in the use case can't reach Serper or PullPush.
 
+The budget goes only in the shopping and price query, "best <category> <budget>" (S6-9, #181), and never adds or
+drops a query. A review query never carries it: "under 15000 rupees" sent to the review sites pulled their pages on
+other products under that price.
+
 Serper may be sent 6 queries a search, and a comparison query can only be known after the first round. So the first
 round sends at most 5, and one slot is held: it goes to "X vs Y" if two candidates are known, otherwise to the sixth
 query.
@@ -62,7 +66,8 @@ class SearchQuery:
 
 
 def build_queries(rubric: Rubric, known_uses: Sequence[str] = DEFAULT_KNOWN_USES) -> list[SearchQuery]:
-    """4 to 6 queries. It takes only the rubric, so the shopper's raw request can't reach them."""
+    """4 to 6 queries. It takes only the rubric, so the shopper's raw request can't reach them. Only the first, a web
+    query, holds the budget; with a use, the review sites are also asked about the category as a whole."""
     category = _category(rubric.category)
     use = known_use(rubric.use_case, known_uses)
     budget = _budget_words(rubric.budget)
@@ -75,9 +80,8 @@ def build_queries(rubric: Rubric, known_uses: Sequence[str] = DEFAULT_KNOWN_USES
         SearchQuery(_join(category, "buying guide", region), "web"),
         SearchQuery(_join(f"{category}{for_use}", "recommendations"), "web"),
     ]
-    if budget:
-        queries.append(SearchQuery(_join(category, budget, "review", region), "review"))
     if use:
+        queries.append(SearchQuery(_join(category, "review", region), "review"))
         queries.append(SearchQuery(_join(f"{category}{for_use}", "comparison", region), "web"))
     return queries
 
@@ -99,10 +103,11 @@ def reddit_query(rubric: Rubric, known_uses: Sequence[str] = DEFAULT_KNOWN_USES)
 
 
 def youtube_query(rubric: Rubric, known_uses: Sequence[str] = DEFAULT_KNOWN_USES) -> str:
-    """The one YouTube search (US-38): "best <category> [for <known use>] [budget] review", from the rubric only."""
+    """The one YouTube search (US-38): "best <category> [for <known use>] review", from the rubric only. A review
+    search, so no budget (S6-9)."""
     use = known_use(rubric.use_case, known_uses)
     for_use = f" for {use}" if use else ""
-    return _join("best", f"{_category(rubric.category)}{for_use}", _budget_words(rubric.budget), "review")
+    return _join("best", f"{_category(rubric.category)}{for_use}", "review")
 
 
 def comparison_query(known: Sequence[str], titles: Iterable[tuple[str, str]], category: str) -> SearchQuery | None:

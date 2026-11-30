@@ -172,7 +172,7 @@ def test_the_same_inputs_give_the_same_order_however_the_threads_finish() -> Non
         "laptop for coding review India",
         "laptop buying guide India",
         "laptop for coding recommendations",
-        "laptop under 70000 rupees review India",
+        "laptop review India",
         "laptop for coding comparison India",
     ]
     fixed = {q: answers(q) for q in queries}

@@ -26,7 +26,7 @@ from app.research.youtube import COMMENT_SEPARATOR, MAX_SOURCE_TOKENS, YouTubeSo
 
 NOW = datetime(2026, 11, 17, 9, 0, tzinfo=UTC)
 KEY = "not-a-real-youtube-key"
-QUERY = "best earbuds under 5000 rupees review"
+QUERY = "best earbuds review"
 CAPS = {name: cap for name, cap in ResearchSettings().caps.items() if name.startswith("youtube")}  # the real caps
 
 

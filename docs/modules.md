@@ -9,16 +9,17 @@ Stages talk only through these contracts (D-23). The first three run before a se
 (`app/presearch.py`), the next eight in the search, in this order (`app/pipeline.py`). Config names a
 file in `backend/config/` or an environment variable. A category, an LLM provider or research's
 web-search provider changes in config only: `categories.yaml`, `criteria_fallback.yaml` and
-`reddit_subreddits.yaml`, `models.yaml` routes, and `research.yaml` `web_search`. `web_search` is
-research's alone: enrich's fact searches (D-101), commerce's store-page search (D-99) and the
-shopping look-ups keep their own decided order, and each provider can be stopped by its cap.
+`reddit_categories.yaml` (a category's one Reddit file), `models.yaml` routes, and `research.yaml`
+`web_search`. `web_search` is research's alone: enrich's fact searches (D-101), commerce's store-page
+search (D-99) and the shopping look-ups keep their own decided order, and each provider can be stopped
+by its cap.
 
 | Module | Code | Input | Output | Fallback | Time limit | Config |
 |---|---|---|---|---|---|---|
 | intake | app/intake/ | IntakeInput | Intent | Keyword rules (categories.yaml) when no provider answers | 5 s | categories.yaml, models.yaml, exclusions.yaml, reddit_quality.yaml |
 | criteria | app/criteria/ | CriteriaInput | CriteriaSet | Saved criteria first; then the category's or family's fixed set, else the generic set | 10 s | criteria_fallback.yaml, categories.yaml, models.yaml |
 | interview | app/interview/ | InterviewTurn | InterviewStep | The next unasked question in the fixed order; a reply it can't read keeps the usual weight | 5 s a turn | interview_rules.yaml, plain_words.yaml, technical_terms.yaml, models.yaml |
-| research | app/research/ | ResearchInput | ResearchResult | A source that fails is skipped and named in the note; the stage failing gives one query, no sources | 40 s | reddit_quality.yaml, reddit_subreddits.yaml, research.yaml |
+| research | app/research/ | ResearchInput | ResearchResult | A source that fails is skipped and named in the note; the stage failing gives one query, no sources | 40 s | reddit_categories.yaml, reddit_quality.yaml, research.yaml |
 | extract | app/extract/ | ExtractInput | ExtractionResult | That source gives no claims; the others are still read | 15 s a source | extract.yaml, models.yaml, categories.yaml, criteria_fallback.yaml, reddit_quality.yaml |
 | match | app/entities/ | MatchInput | MatchResult | Fuzzy matching (the trained matcher's baseline); failing that, every name kept apart | 5 s | matcher.yaml, reddit_quality.yaml |
 | verify | app/verify/ | VerifyInput | VerifyResult | Tier order in place of trust weighting (trust_method tier_order) | 2 s | trust.yaml |

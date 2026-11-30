@@ -29,6 +29,7 @@ from app.pipeline import (
     EARLY_UNFINISHED,
     READ_HERE,
     SAMPLE_NOTE,
+    SEARCH_TIME_LIMIT_S,
     STAGE_TIME_LIMITS_S,
     CancelFlag,
     InMemoryResultStore,
@@ -658,17 +659,17 @@ def test_the_note_from_asking_again_stands_alone_when_the_job_kept_none() -> Non
 
 
 class Unfinished:
-    """A job whose extraction never ended in the search's window."""
+    """A job whose extraction never ended in the search's window. Each wait keeps the moment it was asked for."""
 
     def __init__(self, job: EarlyJob) -> None:
         self.job = job
-        self.waits: list[tuple[float, float]] = []
+        self.waits: list[tuple[float, float, float]] = []
 
     def researched(self) -> tuple[_Search, C.StageReport]:
         return self.job.researched()
 
     def extracted(self, until: float, wait_s: float, stopped: Callable[[], bool]) -> C.StageReport | None:
-        self.waits.append((until, wait_s))
+        self.waits.append((until, wait_s, time.monotonic()))
         return None
 
 
@@ -683,9 +684,17 @@ def test_a_job_that_left_no_report_with_the_window_still_open_is_read_by_the_sea
     assert report.status is C.StageStatus.OK and READ_HERE in report.notes
     assert sorted(extract.read_by(result.search_id)) == ALL_SOURCES
     assert len(result.stage_reports) == 8  # every later stage still ran
-    [(until, wait_s)] = handover.waits
-    # It waited for the search's own send window, plus one read's limit and the grace, and no longer.
-    assert wait_s == pytest.approx(until - time.monotonic() + STAGE_TIME_LIMITS_S[C.StageName.EXTRACT] + 1.0, abs=0.5)
+    [(until, wait_s, asked_at)] = handover.waits
+    # It waited for the search's own send window, plus one read's limit and the grace, and no longer. Measured from
+    # when it asked, never from the end of the search: the later stages' first loads in a fresh process (config files
+    # read once and kept, modules imported on first use) are not the wait's (S6-9: this test failed alone).
+    assert wait_s == pytest.approx(until - asked_at + STAGE_TIME_LIMITS_S[C.StageName.EXTRACT] + 1.0, abs=0.05)
+    # The window is the search's own: its whole time, less one read's limit and every later stage's, less the moments
+    # research took here. Never the whole time left.
+    later = [C.StageName.MATCH, C.StageName.VERIFY, C.StageName.ENRICH, C.StageName.DECIDE]
+    later += [C.StageName.EXPLAIN, C.StageName.COMMERCE]
+    window = SEARCH_TIME_LIMIT_S - STAGE_TIME_LIMITS_S[C.StageName.EXTRACT] - sum(STAGE_TIME_LIMITS_S[s] for s in later)
+    assert window - 5.0 < until - asked_at <= window
 
 
 def test_a_job_that_did_not_end_in_the_window_leaves_extract_skipped() -> None:
@@ -872,3 +881,39 @@ def test_a_thread_that_cannot_start_leaves_no_job_and_its_worker_free(
     assert start(early) is False
     assert not early.running(SID) and free(early._workers, 2)
     assert "RuntimeError" in caplog.text
+
+
+# --- the citation service is woken once a search (S6-9, #182) -----------------------------------------------------
+
+
+def test_an_early_job_and_its_confirmed_search_wake_the_citation_service_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With NLI=remote, each build of the search's stages asks to wake the citation service: the early job's during
+    the interview, then the confirmed search's own. One GET /health reaches it."""
+    import httpx
+
+    from app.explain.nli import shared_nli
+    from app.explain.nli_settings import load_nli_settings
+
+    monkeypatch.setenv("NLI", "remote")
+    monkeypatch.setenv("NLI_URL", "https://nli.example")
+    monkeypatch.setenv("NLI_SECRET", "s" * 40)  # made up for this test
+    asked: list[str] = []
+
+    def service(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        return httpx.Response(200, json={"status": "ok"})
+
+    holder = shared_nli(load_nli_settings())
+    holder.scorer.http = httpx.Client(transport=httpx.MockTransport(service))  # type: ignore[attr-defined]
+    job, factory = taken_over(CountingResearch(), SpecExtract())
+    wait_until(lambda: asked == ["/health"], "the early job's wake")
+    _wakes_ended()
+    factory().run(final_request(), early=job)
+    _wakes_ended()
+    assert asked.count("/health") == 1
+
+
+def _wakes_ended() -> None:
+    for thread in threading.enumerate():
+        if thread.name == "nli-wake":
+            thread.join(timeout=WAIT_S)

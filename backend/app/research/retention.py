@@ -99,12 +99,10 @@ def without_reddit_text(result: dict[str, Any]) -> dict[str, Any]:
 def _searched_subreddits() -> frozenset[str]:
     """Every subreddit research lists threads from, so the only ones a merged thread can be in. None if unreadable."""
     try:
-        config = load_subreddits()
+        every = load_subreddits().every_subreddit()
     except Exception:  # a save must never fail on this: with no list, no merged line can be kept
         return frozenset()
-    names = [name for names in config.categories.values() for name in names]
-    names += [name for group in config.shared for name in group.subreddits]
-    return frozenset(name.lower() for name in names)
+    return frozenset(name.lower() for name in every)
 
 
 def _kept_link(line: str) -> bool:

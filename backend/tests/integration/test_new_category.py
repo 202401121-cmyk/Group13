@@ -119,12 +119,14 @@ def test_the_new_category_keeps_the_data_class_rules(monkeypatch: pytest.MonkeyP
     assert {call.data_class for call in extraction if call not in reddit} == {DataClass.PUBLIC}
 
 
-def test_added_to_categories_and_subreddits_yaml_reddit_joins_with_no_code_change(
+def test_added_to_reddit_categories_yaml_alone_reddit_joins_with_no_code_change(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """As config stands the new category has no subreddit, so Reddit adds nothing (the main test). Added to copies of
-    categories.yaml and reddit_subreddits.yaml, its thread is found, read and counted, with the same ranking."""
+    """As config stands the new category has no subreddit, so Reddit adds nothing (the main test). With its entry in a
+    copy of reddit_categories.yaml, its one Reddit file (S6-9, #181), and categories.yaml untouched, its thread is
+    found, read and counted, with the same ranking."""
     world = pw.new_world(monkeypatch, tmp_path, reddit=True)
+    assert load_lexicon().family_of(pw.SLUG) is None  # categories.yaml still doesn't name it
     result = pw.search(world, pw.presearch(world.llm))
     assert pw.ranked_names(result) == pw.SHOWN
     found = world.spies["research"].outputs[0].sources

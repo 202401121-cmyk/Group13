@@ -120,9 +120,9 @@ def test_the_youtube_query_is_built_from_known_words_only() -> None:
     tube = FakeYouTube()
     _run(_stage(tube))
     assert tube.queries == [youtube_query(rubric(), load_research_settings(env={}).known_uses)]
-    assert tube.queries == ["best laptop for coding under 70000 rupees review"]
+    assert tube.queries == ["best laptop for coding review"]  # no budget: a review search (S6-9)
     private = rubric(use="coding for my friend Asha's startup")
-    assert youtube_query(private) == "best laptop for coding under 70000 rupees review"  # her words never go further
+    assert youtube_query(private) == "best laptop for coding review"  # her words never go further
 
 
 @pytest.mark.parametrize(

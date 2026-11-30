@@ -4,7 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from app.research.queries import build_queries, candidate_names, comparison_query, first_round, held_query, reddit_query
+from app.research.queries import (
+    build_queries,
+    candidate_names,
+    comparison_query,
+    first_round,
+    held_query,
+    reddit_query,
+    youtube_query,
+)
 from tests.fakes.research import rubric
 
 
@@ -22,7 +30,7 @@ def test_the_queries_for_the_example_rubric_are_pinned() -> None:
         "laptop for coding review India",
         "laptop buying guide India",
         "laptop for coding recommendations",
-        "laptop under 70000 rupees review India",
+        "laptop review India",
         "laptop for coding comparison India",
     ]
     assert [q.goes_to for q in build_queries(rubric())] == ["web", "review", "web", "web", "review", "web"]
@@ -37,25 +45,48 @@ def test_no_budget_and_no_use_still_give_4_queries() -> None:
     ]
 
 
-def test_budget_only_and_use_only_give_5_queries() -> None:
+def test_a_budget_adds_no_query_and_a_use_adds_the_whole_category_review_and_the_comparison() -> None:
     assert _texts(use=None) == [
         "best laptop under 70000 rupees India",
         "laptop review India",
         "laptop buying guide India",
         "laptop recommendations",
-        "laptop under 70000 rupees review India",
     ]
     assert _texts(at_most=None) == [
         "best laptop for coding India",
         "laptop for coding review India",
         "laptop buying guide India",
         "laptop for coding recommendations",
+        "laptop review India",
         "laptop for coding comparison India",
     ]
 
 
 def test_budget_and_use_give_6_queries() -> None:
     assert len(_texts()) == 6
+
+
+BUDGETS = [
+    {"at_most": 15000},
+    {"at_least": 50000, "at_most": 70000},
+    {"at_least": 50000, "at_most": None},
+]
+
+
+@pytest.mark.parametrize("budget", BUDGETS, ids=["under", "between", "above"])
+@pytest.mark.parametrize("use", [None, "coding"])
+def test_no_review_query_carries_the_budget(budget: dict[str, float | None], use: str | None) -> None:
+    """S6-9 (#181): "under 15000 rupees" sent to the review sites pulled their pages on other products under that price
+    (geysers, phones, washing machines). The budget stays in the shopping and price query, "best <category> <budget>".
+    """
+    queries = build_queries(rubric(category="air_fryer", use=use, **budget))  # type: ignore[arg-type]
+    for query in queries:
+        has_budget = "rupees" in query.text
+        assert has_budget is (query is queries[0]), query
+        assert not (has_budget and query.goes_to == "review"), query
+    review = ["air fryer for coding review India", "air fryer review India"] if use else ["air fryer review India"]
+    assert [q.text for q in queries if q.goes_to == "review"] == review
+    assert "rupees" not in youtube_query(rubric(category="air_fryer", use=use, **budget))  # type: ignore[arg-type]
 
 
 def test_a_budget_range_and_a_minimum_read_plainly() -> None:
@@ -125,13 +156,11 @@ def test_a_category_slug_reads_as_words() -> None:
 
 def test_the_first_round_holds_back_a_slot_only_when_there_are_6() -> None:
     six = build_queries(rubric())
-    assert [q.text for q in first_round(six)] == [q.text for q in six[:5]]
-    held = held_query(six)
-    assert held is not None
-    assert held.text == six[5].text
-    five = build_queries(rubric(use=None))
-    assert len(first_round(five)) == 5
-    assert held_query(five) is None
+    assert first_round(six) == six[:5]
+    assert held_query(six) == six[5]
+    four = build_queries(rubric(use=None))
+    assert first_round(four) == four
+    assert held_query(four) is None
 
 
 def test_reddit_uses_the_recommendations_query() -> None:

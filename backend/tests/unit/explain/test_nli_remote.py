@@ -21,7 +21,7 @@ from app.contracts import examples
 from app.explain import ExplainStage, nli_remote
 from app.explain import nli as nli_module
 from app.explain.nli import NliHolder, NliUnavailable, clear_shared_nli, sentence_probabilities, shared_nli
-from app.explain.nli_remote import CALL_TIMEOUT_S, HEADER, MAX_PAIRS, RemoteHolder, RemoteNli
+from app.explain.nli_remote import CALL_TIMEOUT_S, HEADER, MAX_PAIRS, WAKE_EVERY_S, RemoteHolder, RemoteNli
 from app.explain.nli_settings import NliSettings, load_nli_settings, nli_mode
 from app.pipeline import InMemoryResultStore, PipelineRunner, SearchStages
 from tests.unit.test_sample_label import stub_stages
@@ -276,6 +276,122 @@ def test_a_wake_call_that_fails_is_silent(caplog: pytest.LogCaptureFixture) -> N
             time.sleep(0.01)
         time.sleep(0.05)
     assert service.requests and caplog.records == []
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 500.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def _wakes(service: Service) -> int:
+    return sum(r.url.path == "/health" for r in service.requests)
+
+
+def _settled(holder: RemoteHolder) -> None:
+    """Every wake thread this holder started has ended."""
+    for thread in threading.enumerate():
+        if thread.name == "nli-wake":
+            thread.join(timeout=2.0)
+    assert not holder._waking
+
+
+def test_a_search_built_twice_wakes_the_service_once() -> None:
+    """S6-9 (#182): early research builds the search's stages during the interview and the confirm builds them again,
+    each calling start(). The service answered the first wake moments ago, so the second sends nothing."""
+    service = Service()
+    clock = Clock()
+    holder = RemoteHolder(remote(), service.client(), clock=clock)
+    ExplainStage(ByProduct(), settings=remote(), nli=holder)  # the early job's stages
+    _settled(holder)
+    clock.now += 120.0  # the interview goes on
+    ExplainStage(ByProduct(), settings=remote(), nli=holder)  # the confirmed search's own
+    _settled(holder)
+    assert _wakes(service) == 1
+
+
+def test_a_wake_still_on_its_way_is_never_sent_twice() -> None:
+    gate = threading.Event()
+    asked: list[httpx.Request] = []
+
+    def asleep(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        gate.wait(5)  # a free host starting up
+        return httpx.Response(200, json={"status": "ok"})
+
+    holder = RemoteHolder(remote(), httpx.Client(transport=httpx.MockTransport(asleep)))
+    holder.start()
+    for _ in range(200):
+        if asked:
+            break
+        time.sleep(0.01)
+    holder.start()
+    holder.start()
+    gate.set()
+    _settled(holder)
+    assert len(asked) == 1
+
+
+def test_the_service_is_woken_again_once_its_last_answer_is_old() -> None:
+    service = Service()
+    clock = Clock()
+    holder = RemoteHolder(remote(), service.client(), clock=clock)
+    holder.start()
+    _settled(holder)
+    clock.now += WAKE_EVERY_S - 1.0
+    holder.start()
+    _settled(holder)
+    assert _wakes(service) == 1
+    clock.now += 1.0  # the host may be near its 15 minutes asleep: the next search wakes it
+    holder.start()
+    _settled(holder)
+    assert _wakes(service) == 2
+    assert WAKE_EVERY_S + 150.0 < 15 * 60.0  # a whole search (150 s) still ends before a woken host sleeps again
+
+
+def test_a_wake_that_failed_is_tried_again_by_the_next_search() -> None:
+    service = Service(down=True)
+    holder = RemoteHolder(remote(), service.client(), clock=Clock())
+    holder.start()
+    _settled(holder)
+    holder.start()
+    _settled(holder)
+    assert _wakes(service) == 2
+
+
+@pytest.mark.parametrize("status", [502, 503, 404])
+def test_a_wake_the_host_answered_with_an_error_is_tried_again(status: int) -> None:
+    asked: list[httpx.Request] = []
+
+    def starting(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        return httpx.Response(status)  # the host's own page while the service starts or redeploys
+
+    holder = RemoteHolder(remote(), httpx.Client(transport=httpx.MockTransport(starting)), clock=Clock())
+    holder.start()
+    _settled(holder)
+    holder.start()
+    _settled(holder)
+    assert len(asked) == 2
+
+
+def test_with_no_thread_to_be_had_the_next_search_tries_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    service = Service()
+    holder = RemoteHolder(remote(), service.client())
+
+    class NoThread:
+        def __init__(self, *_: Any, **__: Any) -> None:
+            raise RuntimeError("can't start new thread")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(nli_remote.threading, "Thread", NoThread)
+        holder.start()
+    assert not holder._waking
+    holder.start()
+    _settled(holder)
+    assert _wakes(service) == 1
 
 
 def test_with_no_thread_to_be_had_the_wake_call_is_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
