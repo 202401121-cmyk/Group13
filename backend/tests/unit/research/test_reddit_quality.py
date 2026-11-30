@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 
 from app.contracts import Source, SourceComment
-from app.intake.lexicon import load_lexicon
 from app.research.capping import cap_source
 from app.research.reddit import quality as quality_module
 from app.research.reddit.archive import comments_to_tree
@@ -26,10 +25,11 @@ from app.research.reddit.quality import (
     score_threads,
 )
 from app.research.reddit.recommenders import ProductMatcher
-from app.research.reddit.subreddits import subreddits_for
+from app.research.reddit.subreddits import load_subreddits, subreddits_for
 from tests.fakes.research import thread
 
 SETTINGS = load_quality_settings()
+LAPTOP = load_subreddits().relevance_of("laptop")  # the laptop rows (config/reddit_categories.yaml)
 CATEGORY = "laptop"
 
 
@@ -62,7 +62,7 @@ def test_the_thread_score_follows_the_formula() -> None:
     t = SETTINGS.thread
     upvotes = math.log1p(50) / math.log1p(t.upvotes_full_at)
     comments = math.log1p(20) / math.log1p(t.comments_full_at)
-    relevance = SETTINGS.relevance.categories["laptop"]["laptops"]
+    relevance = LAPTOP["laptops"]
     expected = t.upvotes_weight * upvotes + t.comments_weight * comments + t.relevance_weight * relevance
     assert _score(_thread()) == pytest.approx(expected, abs=1e-5)
 
@@ -94,7 +94,7 @@ def test_negative_upvotes_count_as_none() -> None:
 @pytest.mark.parametrize(
     ("subreddit", "expected"),
     [
-        pytest.param("SuggestALaptop", SETTINGS.relevance.categories["laptop"]["SuggestALaptop"], id="in-the-map"),
+        pytest.param("SuggestALaptop", LAPTOP["SuggestALaptop"], id="in-the-map"),
         pytest.param("IndiaTech", SETTINGS.relevance.listed, id="searched-but-not-in-the-map"),
         pytest.param("pics", SETTINGS.relevance.unknown, id="unknown"),
     ],
@@ -115,15 +115,17 @@ def test_a_category_we_have_no_list_for_uses_the_default() -> None:
 
 def test_a_subreddit_matches_in_any_case() -> None:
     source = thread("aaa", upvotes=0, comment_count=0, subreddit="SUGGESTALAPTOP", text="A made-up post.")
-    best = SETTINGS.relevance.categories["laptop"]["SuggestALaptop"]
+    best = LAPTOP["SuggestALaptop"]
     assert _score(source) == pytest.approx(SETTINGS.thread.relevance_weight * best, abs=1e-5)
 
 
-def test_the_map_names_only_real_categories_and_their_own_subreddits() -> None:
-    known = set(load_lexicon().categories)
-    for category, subreddits in SETTINGS.relevance.categories.items():
-        assert category in known, category
-        assert set(subreddits) <= set(subreddits_for(category)), category
+def test_the_rows_name_only_a_categorys_own_subreddits() -> None:
+    config = load_subreddits()
+    assert LAPTOP == {"SuggestALaptop": 1.0, "laptops": 0.9, "GamingLaptops": 0.6}
+    for category, entry in config.categories.items():
+        own = set(entry.subreddits)
+        assert set(config.relevance_of(category)) <= own <= set(subreddits_for(category, 99)), category
+    assert config.relevance_of("no_such_category") == {}
 
 
 # --- age ------------------------------------------------------------------------------------------
@@ -513,9 +515,11 @@ def test_the_values_come_from_the_config_file() -> None:
         pytest.param("- a list", id="not-a-mapping"),
         pytest.param("half_life_days: 0\n", id="a-bad-half-life"),
         pytest.param("surprise: 1\n", id="an-unknown-key"),
-        pytest.param("relevance:\n  categories:\n    laptop:\n      laptops: 10\n", id="relevance-above-1"),
-        pytest.param("relevance:\n  categories:\n    laptop:\n      laptops: -1\n", id="relevance-below-0"),
-        pytest.param("relevance:\n  categories:\n    laptop:\n      laptops: .nan\n", id="relevance-not-a-number"),
+        pytest.param("relevance:\n  listed: 10\n", id="relevance-above-1"),
+        pytest.param("relevance:\n  unknown: -1\n", id="relevance-below-0"),
+        pytest.param("relevance:\n  listed: .nan\n", id="relevance-not-a-number"),
+        # A category's rows live in config/reddit_categories.yaml now (S6-9): a file still holding them is refused.
+        pytest.param("relevance:\n  categories:\n    laptop:\n      laptops: 0.9\n", id="per-category-rows"),
         pytest.param("thread:\n  upvotes_weight: 0.9\n", id="weights-that-do-not-add-up"),
         pytest.param("comment:\n  model_weight: 0.9\n", id="comment-weights-that-do-not-add-up"),
     ],

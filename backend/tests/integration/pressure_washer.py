@@ -54,7 +54,6 @@ from app.enrich import PriceLookupStage
 from app.entities import ModelMatchStage
 from app.explain import ExplainStage
 from app.extract import GuardedExtractStage
-from app.intake import lexicon
 from app.interview import AdaptiveInterviewStage
 from app.pipeline import InMemoryResultStore, PipelineRunner, ResultStore, SearchStages
 from app.presearch import make_criteria, start_request
@@ -245,7 +244,7 @@ class Spy:
 
 
 PRICES: dict[str, str] = {"AquaJet 140": "₹12,990", "Torrent Pro 2000": "₹16,490", "Splash Mini 110": "₹5,990"}
-SUBREDDIT = "PressureWashing"  # made up for this world: only a copy of reddit_subreddits.yaml ever names it
+SUBREDDIT = "PressureWashing"  # made up for this world: only a copy of reddit_categories.yaml ever names it
 THREAD_TITLE = "Which pressure washer for a car?"
 KEY = "not-a-real-key"
 ARCHIVE = "arctic-shift.photon-reddit.com"
@@ -339,9 +338,9 @@ def wire(monkeypatch: Any, web: FakeWeb, tmp_path: Path, *, reddit: bool = False
     """Where a live run would build its clients, build them on the fake internet. Only keys that are not real are set;
     Firecrawl, Jina and YouTube have none, as on a machine without them.
 
-    `reddit`: the category added to copies of categories.yaml and reddit_subreddits.yaml, a few lines of config and no
-    code (the subreddit list takes only a category categories.yaml names). Without them, as config stands, the new
-    category has no subreddit, so the archive is never asked."""
+    `reddit`: the category's entry added to a copy of reddit_categories.yaml, its one Reddit file (S6-9): three lines
+    of config, no code, and categories.yaml untouched. Without it, as config stands, the new category has no
+    subreddit, so the archive is never asked."""
     for module in ("app.research.stage", "app.enrich.stage"):  # enrich's fact look-up builds its own (D-101)
         monkeypatch.setattr(f"{module}.build_research_client", web.client)
         monkeypatch.setattr(f"{module}.load_dotenv", lambda: None)
@@ -353,14 +352,9 @@ def wire(monkeypatch: Any, web: FakeWeb, tmp_path: Path, *, reddit: bool = False
     for name in ("FIRECRAWL_API_KEY", "JINA_API_KEY", "YOUTUBE_API_KEY"):
         monkeypatch.setenv(name, "")
     if reddit:
-        known = yaml.safe_load(lexicon.DEFAULT_LEXICON_PATH.read_text(encoding="utf-8"))
-        known["categories"].append({"slug": SLUG, "label": LABEL, "family": "generic", "synonyms": ["pressure washer"]})
-        lexicon_copy = tmp_path / "categories.yaml"
-        lexicon_copy.write_text(yaml.safe_dump(known, sort_keys=False), encoding="utf-8")
-        monkeypatch.setattr(lexicon, "DEFAULT_LEXICON_PATH", lexicon_copy)
         raw = yaml.safe_load(subreddits.DEFAULT_SUBREDDITS_PATH.read_text(encoding="utf-8"))
-        raw["categories"][SLUG] = [SUBREDDIT]
-        copy = tmp_path / "reddit_subreddits.yaml"
+        raw["categories"][SLUG] = {"subreddits": [SUBREDDIT], "family": "generic"}
+        copy = tmp_path / "reddit_categories.yaml"
         copy.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
         monkeypatch.setattr(subreddits, "DEFAULT_SUBREDDITS_PATH", copy)
 

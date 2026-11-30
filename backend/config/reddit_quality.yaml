@@ -59,43 +59,7 @@ comment:
   length_full_at: 500
 
 relevance:
-  listed: 0.7 # a subreddit we search for this category (config/reddit_subreddits.yaml) with no row below
+  # A category's own rows (advice subreddits above general or fan ones) are in config/reddit_categories.yaml, with its
+  # subreddits (S6-9). These two are for every other thread.
+  listed: 0.7 # a subreddit we search for this category (config/reddit_categories.yaml) with no row there
   unknown: 0.3 # any other subreddit
-  categories: # where a category's subreddits differ: advice subreddits above general or fan ones
-    laptop:
-      SuggestALaptop: 1.0
-      laptops: 0.9
-      GamingLaptops: 0.6
-    tablet:
-      tablets: 0.9
-      AndroidTablets: 0.7
-      ipad: 0.7
-    monitor:
-      Monitors: 1.0
-      ultrawidemasterrace: 0.6
-    keyboard:
-      MechanicalKeyboards: 0.9
-      keyboards: 0.8
-    smartphone:
-      PickAnAndroidForMe: 1.0
-      smartphones: 0.8
-      Android: 0.6
-    earbuds:
-      Earbuds: 1.0
-      HeadphoneAdvice: 0.9
-    headphones:
-      HeadphoneAdvice: 1.0
-      headphones: 0.9
-      BudgetAudiophile: 0.7
-    bluetooth_speaker:
-      audiophile: 0.6
-      JBL: 0.6
-      BudgetAudiophile: 0.7
-    television:
-      4kTV: 0.9
-      televisions: 0.9
-      OLED: 0.6
-    smartwatch:
-      smartwatch: 0.9
-      GalaxyWatch: 0.6
-      Garmin: 0.6

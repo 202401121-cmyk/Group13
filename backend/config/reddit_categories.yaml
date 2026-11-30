@@ -1,0 +1,143 @@
+# Each category's Reddit settings, in this one file (US-12, US-13; S6-9). Loaded and checked by
+# app/research/reddit/subreddits.py: a typo stops the app at startup rather than sending a bad request mid-search.
+#
+# categories: a category's slug, with
+#   subreddits  the subreddits searched for it, best first. One request each; at most 4 a search, shared ones counted.
+#   relevance   optional: how much a thread in one of its own subreddits counts (0 to 1), where advice subreddits beat
+#               general or fan ones. A searched subreddit with no row counts relevance.listed in reddit_quality.yaml.
+#   family      only for a category config/categories.yaml doesn't name: which shared subreddits below it also gets.
+#               A category categories.yaml names takes its family from there.
+#   Every category in config/categories.yaml needs an entry here (the loader refuses a missing one). A new category
+#   needs only its entry here to be searched on Reddit (S6-9, #181).
+# shared: subreddits added after a category's own, for every category in these product families.
+#
+# What stays the same, whatever is listed here: Reddit is read only through the archives (Arctic Shift, then PullPush)
+# or Reddit's own API (REDDIT_SOURCE, app/research/reddit/settings.py), never scraped and never through keyless
+# .json or RSS endpoints (D-53). Usernames are kept only as a salted hash (REDDIT_USER_SALT), and Reddit data is
+# cached for at most 24 hours. Nothing here can name an address: the loader takes only these keys.
+#
+# Every name was checked on 3 Nov 2026 through Arctic Shift (its newest post): all have posts from the last few
+# weeks. ipad and headphones are so busy that the archive answers only with a date window (after=...), which the
+# Reddit source always sends. Dropped because nothing was posted for over a year: webcams, BluetoothSpeakers,
+# IndianWatchCommunity, ceilingfan, electrictoothbrush, CarSeats.
+#
+# Ask the owner of US-12 before adding a subreddit, and check it the same way.
+
+checked: 2026-11-03
+
+categories:
+  laptop:
+    subreddits: [SuggestALaptop, laptops, GamingLaptops]
+    relevance: {SuggestALaptop: 1.0, laptops: 0.9, GamingLaptops: 0.6}
+  tablet:
+    subreddits: [tablets, AndroidTablets, ipad]
+    relevance: {tablets: 0.9, AndroidTablets: 0.7, ipad: 0.7}
+  monitor:
+    subreddits: [Monitors, ultrawidemasterrace]
+    relevance: {Monitors: 1.0, ultrawidemasterrace: 0.6}
+  keyboard:
+    subreddits: [MechanicalKeyboards, keyboards]
+    relevance: {MechanicalKeyboards: 0.9, keyboards: 0.8}
+  mouse:
+    subreddits: [MouseReview]
+  printer:
+    subreddits: [printers]
+  router:
+    subreddits: [HomeNetworking, wifi]
+  webcam:
+    subreddits: [Logitech, streaming]
+  smartphone:
+    subreddits: [PickAnAndroidForMe, smartphones, Android]
+    relevance: {PickAnAndroidForMe: 1.0, smartphones: 0.8, Android: 0.6}
+  power_bank:
+    subreddits: [Powerbanks, UsbCHardware]
+  gaming_console:
+    subreddits: [consoles, gaming]
+  earbuds:
+    subreddits: [Earbuds, HeadphoneAdvice]
+    relevance: {Earbuds: 1.0, HeadphoneAdvice: 0.9}
+  headphones:
+    subreddits: [headphones, HeadphoneAdvice, BudgetAudiophile]
+    relevance: {HeadphoneAdvice: 1.0, headphones: 0.9, BudgetAudiophile: 0.7}
+  bluetooth_speaker:
+    subreddits: [audiophile, JBL, BudgetAudiophile]
+    relevance: {audiophile: 0.6, JBL: 0.6, BudgetAudiophile: 0.7}
+  home_theatre:
+    subreddits: [hometheater, Soundbars]
+  smart_speaker:
+    subreddits: [amazonecho, googlehome, smarthome]
+  smartwatch:
+    subreddits: [smartwatch, GalaxyWatch, Garmin]
+    relevance: {smartwatch: 0.9, GalaxyWatch: 0.6, Garmin: 0.6}
+  fitness_band:
+    subreddits: [fitbit, amazfit]
+  analog_watch:
+    subreddits: [Watches, Seiko]
+  television:
+    subreddits: [4kTV, televisions, OLED]
+    relevance: {4kTV: 0.9, televisions: 0.9, OLED: 0.6}
+  projector:
+    subreddits: [projectors]
+  camera:
+    subreddits: [Cameras, photography]
+  refrigerator:
+    subreddits: [Appliances]
+  washing_machine:
+    subreddits: [laundry, Appliances]
+  air_conditioner:
+    subreddits: [hvacadvice]
+  water_purifier:
+    subreddits: [WaterTreatment]
+  geyser:
+    subreddits: [Plumbing]
+  dishwasher:
+    subreddits: [dishwashers]
+  air_purifier:
+    subreddits: [AirPurifiers]
+  ceiling_fan:
+    subreddits: [HomeImprovement]
+  vacuum_cleaner:
+    subreddits: [VacuumCleaners, RobotVacuums]
+  iron:
+    subreddits: [Appliances]
+  mixer_grinder:
+    subreddits: [IndianFood, Cooking]
+  microwave:
+    subreddits: [Appliances]
+  induction_cooktop:
+    subreddits: [inductioncooking]
+  electric_kettle:
+    subreddits: [tea, Coffee]
+  air_fryer:
+    subreddits: [airfryer]
+  kitchen_chimney:
+    subreddits: [Appliances]
+  trimmer:
+    subreddits: [malegrooming, wicked_edge]
+  hair_dryer:
+    subreddits: [HaircareScience]
+  electric_toothbrush:
+    subreddits: [Sonicare, Dentistry]
+  mattress:
+    subreddits: [Mattress]
+  office_chair:
+    subreddits: [OfficeChairs]
+  standing_desk:
+    subreddits: [StandingDesk]
+  running_shoes:
+    subreddits: [RunningShoeGeeks, running]
+  backpack:
+    subreddits: [onebag]
+  pram:
+    subreddits: [Strollers, beyondthebump]
+  car_seat:
+    subreddits: [BabyBumps, beyondthebump]
+  baby_monitor:
+    subreddits: [NewParents]
+
+# Added after a category's own subreddits, for every category in these product families.
+shared:
+  - subreddits: [IndiaTech, IndianGaming]  # Indian prices, shops and warranty service
+    families: [computing, phone, generic, audio, wearable, tv_and_camera]
+  - subreddits: [BuyItForLife]  # what lasts
+    families: [large_appliance, home_comfort, kitchen_appliance, furniture, footwear_and_bags, baby]

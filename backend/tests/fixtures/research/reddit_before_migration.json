@@ -1,0 +1,307 @@
+{
+  "note": "Each category's subreddits (own, then shared by family) and relevance rows before S6-9 moved them into config/reddit_categories.yaml, from main 6f3cb4a.",
+  "subreddits": {
+    "air_conditioner": [
+      "hvacadvice",
+      "BuyItForLife"
+    ],
+    "air_fryer": [
+      "airfryer",
+      "BuyItForLife"
+    ],
+    "air_purifier": [
+      "AirPurifiers",
+      "BuyItForLife"
+    ],
+    "analog_watch": [
+      "Watches",
+      "Seiko",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "baby_monitor": [
+      "NewParents",
+      "BuyItForLife"
+    ],
+    "backpack": [
+      "onebag",
+      "BuyItForLife"
+    ],
+    "bluetooth_speaker": [
+      "audiophile",
+      "JBL",
+      "BudgetAudiophile",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "camera": [
+      "Cameras",
+      "photography",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "car_seat": [
+      "BabyBumps",
+      "beyondthebump",
+      "BuyItForLife"
+    ],
+    "ceiling_fan": [
+      "HomeImprovement",
+      "BuyItForLife"
+    ],
+    "dishwasher": [
+      "dishwashers",
+      "BuyItForLife"
+    ],
+    "earbuds": [
+      "Earbuds",
+      "HeadphoneAdvice",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "electric_kettle": [
+      "tea",
+      "Coffee",
+      "BuyItForLife"
+    ],
+    "electric_toothbrush": [
+      "Sonicare",
+      "Dentistry"
+    ],
+    "fitness_band": [
+      "fitbit",
+      "amazfit",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "gaming_console": [
+      "consoles",
+      "gaming",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "geyser": [
+      "Plumbing",
+      "BuyItForLife"
+    ],
+    "hair_dryer": [
+      "HaircareScience"
+    ],
+    "headphones": [
+      "headphones",
+      "HeadphoneAdvice",
+      "BudgetAudiophile",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "home_theatre": [
+      "hometheater",
+      "Soundbars",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "induction_cooktop": [
+      "inductioncooking",
+      "BuyItForLife"
+    ],
+    "iron": [
+      "Appliances",
+      "BuyItForLife"
+    ],
+    "keyboard": [
+      "MechanicalKeyboards",
+      "keyboards",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "kitchen_chimney": [
+      "Appliances",
+      "BuyItForLife"
+    ],
+    "laptop": [
+      "SuggestALaptop",
+      "laptops",
+      "GamingLaptops",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "mattress": [
+      "Mattress",
+      "BuyItForLife"
+    ],
+    "microwave": [
+      "Appliances",
+      "BuyItForLife"
+    ],
+    "mixer_grinder": [
+      "IndianFood",
+      "Cooking",
+      "BuyItForLife"
+    ],
+    "monitor": [
+      "Monitors",
+      "ultrawidemasterrace",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "mouse": [
+      "MouseReview",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "office_chair": [
+      "OfficeChairs",
+      "BuyItForLife"
+    ],
+    "power_bank": [
+      "Powerbanks",
+      "UsbCHardware",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "pram": [
+      "Strollers",
+      "beyondthebump",
+      "BuyItForLife"
+    ],
+    "printer": [
+      "printers",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "projector": [
+      "projectors",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "refrigerator": [
+      "Appliances",
+      "BuyItForLife"
+    ],
+    "router": [
+      "HomeNetworking",
+      "wifi",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "running_shoes": [
+      "RunningShoeGeeks",
+      "running",
+      "BuyItForLife"
+    ],
+    "smart_speaker": [
+      "amazonecho",
+      "googlehome",
+      "smarthome",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "smartphone": [
+      "PickAnAndroidForMe",
+      "smartphones",
+      "Android",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "smartwatch": [
+      "smartwatch",
+      "GalaxyWatch",
+      "Garmin",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "standing_desk": [
+      "StandingDesk",
+      "BuyItForLife"
+    ],
+    "tablet": [
+      "tablets",
+      "AndroidTablets",
+      "ipad",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "television": [
+      "4kTV",
+      "televisions",
+      "OLED",
+      "IndiaTech",
+      "IndianGaming"
+    ],
+    "trimmer": [
+      "malegrooming",
+      "wicked_edge"
+    ],
+    "vacuum_cleaner": [
+      "VacuumCleaners",
+      "RobotVacuums",
+      "BuyItForLife"
+    ],
+    "washing_machine": [
+      "laundry",
+      "Appliances",
+      "BuyItForLife"
+    ],
+    "water_purifier": [
+      "WaterTreatment",
+      "BuyItForLife"
+    ],
+    "webcam": [
+      "Logitech",
+      "streaming",
+      "IndiaTech",
+      "IndianGaming"
+    ]
+  },
+  "relevance": {
+    "bluetooth_speaker": {
+      "audiophile": 0.6,
+      "JBL": 0.6,
+      "BudgetAudiophile": 0.7
+    },
+    "earbuds": {
+      "Earbuds": 1.0,
+      "HeadphoneAdvice": 0.9
+    },
+    "headphones": {
+      "HeadphoneAdvice": 1.0,
+      "headphones": 0.9,
+      "BudgetAudiophile": 0.7
+    },
+    "keyboard": {
+      "MechanicalKeyboards": 0.9,
+      "keyboards": 0.8
+    },
+    "laptop": {
+      "SuggestALaptop": 1.0,
+      "laptops": 0.9,
+      "GamingLaptops": 0.6
+    },
+    "monitor": {
+      "Monitors": 1.0,
+      "ultrawidemasterrace": 0.6
+    },
+    "smartphone": {
+      "PickAnAndroidForMe": 1.0,
+      "smartphones": 0.8,
+      "Android": 0.6
+    },
+    "smartwatch": {
+      "smartwatch": 0.9,
+      "GalaxyWatch": 0.6,
+      "Garmin": 0.6
+    },
+    "tablet": {
+      "tablets": 0.9,
+      "AndroidTablets": 0.7,
+      "ipad": 0.7
+    },
+    "television": {
+      "4kTV": 0.9,
+      "televisions": 0.9,
+      "OLED": 0.6
+    }
+  },
+  "listed": 0.7,
+  "unknown": 0.3
+}

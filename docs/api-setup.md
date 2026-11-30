@@ -1164,9 +1164,11 @@ call, or as a 429. A call still running when the search ends isn't in the summar
 Each attempt may take 9 of a source's 15 seconds. Flash Lite answered in 1.2 to 3.2 seconds earlier that day, on the same
 pages, so its speed changes from one run to the next.
 
-**Which subreddits.** `backend/config/reddit_subreddits.yaml` lists them for each of the 49 categories, plus shared
-India-wide and buy-it-for-life lists by product family. Every name was checked on Arctic Shift on 3 Nov 2026; six
-stale ones were dropped. Add a subreddit only after the same check, and tell the US-12 owner.
+**Which subreddits.** `backend/config/reddit_categories.yaml` is each category's one Reddit file (S6-9). It lists the
+subreddits for each of the 49 categories, with how much a thread in each counts where that differs, plus shared
+India-wide and buy-it-for-life lists by product family. A new category is searched on Reddit from its entry there
+alone, with a `family` for the shared lists. Every name was checked on Arctic Shift on 3 Nov 2026; six stale ones were
+dropped. Add a subreddit only after the same check, and tell the US-12 owner.
 
 **PullPush is unconfirmed.** Its documentation could not be read on 3 Nov 2026 (`pullpush.io` showed a Cloudflare
 challenge, `api.pullpush.io` answered HTTP 522 and later timed out). The code follows the Pushshift-style API it

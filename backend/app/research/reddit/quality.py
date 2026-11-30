@@ -14,14 +14,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING
 
 import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.contracts import Source, SourceComment
 
-from .subreddits import subreddits_for
+from .subreddits import load_subreddits, subreddits_for
 
 if TYPE_CHECKING:
     from .recommenders import ProductMatcher
@@ -92,7 +92,6 @@ class Relevance(BaseModel):
 
     listed: float = Field(default=0.7, ge=0, le=1)
     unknown: float = Field(default=0.3, ge=0, le=1)
-    categories: dict[str, dict[str, Annotated[float, Field(ge=0, le=1)]]] = Field(default_factory=dict)
 
 
 class CountingWords(BaseModel):
@@ -168,7 +167,7 @@ def _mean(values: Sequence[float | None], *, default: float) -> float:
 
 def _relevance(thread: Source, category: str, settings: Relevance) -> float:
     name = (thread.community or "").removeprefix("r/").casefold()
-    rows = {sub.casefold(): value for sub, value in settings.categories.get(category, {}).items()}
+    rows = {sub.casefold(): value for sub, value in load_subreddits().relevance_of(category).items()}
     if name in rows:
         return rows[name]
     listed = {sub.casefold() for sub in subreddits_for(category)}
