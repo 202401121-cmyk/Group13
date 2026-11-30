@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import pytest
 
 from app.contracts import CriteriaInput, CriteriaSet, Direction
@@ -142,6 +144,27 @@ def test_direction_units_and_labels_are_cleaned() -> None:
     assert (weight.direction, weight.unit) == (Direction.LOWER_IS_BETTER, "kg")
     assert (noise.direction, noise.unit) == (Direction.HIGHER_IS_BETTER, None)
     assert vram.label == "Vram"
+
+
+def test_a_generated_criterions_unit_is_kept_only_when_code_knows_it_and_it_fits(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """S6-16: the criteria step gives a generated criterion its unit, and code checks it: a unit app/decide/units.py
+    knows, and one the fixed criterion it stands for accepts (config/criterion_units.yaml)."""
+    rows = [
+        crit("battery_life", unit="hours"),
+        crit("battery_backup", unit="years"),  # stands in for battery_life, which takes hours: never years
+        crit("fan_noise", unit="dB"),
+        crit("thermal_headroom", unit="parsecs"),  # not a unit code knows
+        crit("weight", unit="kg"),
+    ]
+    with caplog.at_level(logging.INFO, logger="app.criteria.parsing"):
+        battery, backup, noise, headroom, weight, _ = clean_criteria(
+            RawCriteria.model_validate({"criteria": rows}), VFM, "laptop"
+        )
+    assert [c.unit for c in (battery, backup, noise, headroom, weight)] == ["hours", None, "dB", None, "kg"]
+    assert caplog.text.count("criteria: a unit was left out") == 2
+    assert "years" not in caplog.text and "parsecs" not in caplog.text  # the key only, never the model's words
 
 
 def test_aliases_for_common_field_names_are_accepted() -> None:

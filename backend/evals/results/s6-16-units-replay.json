@@ -1,0 +1,128 @@
+{
+  "recordings": [
+    {
+      "recording": "gate_air_fryer",
+      "claims_before": 12,
+      "claims_after": 12,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "Baltra Jwel BAF-202 6L Digital Air Fryer",
+        "Lifelong LLHF421 4.5 L Air Fryer",
+        "Wonderchef Platinum Manual 4.5L Air Fryer"
+      ],
+      "top_after": [
+        "Baltra Jwel BAF-202 6L Digital Air Fryer",
+        "Lifelong LLHF421 4.5 L Air Fryer",
+        "Wonderchef Platinum Manual 4.5L Air Fryer"
+      ]
+    },
+    {
+      "recording": "gate_earbuds",
+      "claims_before": 1,
+      "claims_after": 1,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "TWS Earbuds"
+      ],
+      "top_after": [
+        "TWS Earbuds"
+      ]
+    },
+    {
+      "recording": "gate_laptop",
+      "claims_before": 37,
+      "claims_after": 37,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "Acer AL15-52H UN.347SI.01G Standard Laptop",
+        "Acer Aspire 3 A325-45 UN.344SI.013 Standard Laptop",
+        "Acer Aspire Pro AP14-55 UN.37SSI.003 Laptop"
+      ],
+      "top_after": [
+        "Acer AL15-52H UN.347SI.01G Standard Laptop",
+        "Acer Aspire 3 A325-45 UN.344SI.013 Standard Laptop",
+        "Acer Aspire Pro AP14-55 UN.37SSI.003 Laptop"
+      ]
+    },
+    {
+      "recording": "gate_smartphone",
+      "claims_before": 47,
+      "claims_after": 44,
+      "claims_gone": [
+        [
+          "Motorola Edge 70 Fusion",
+          "battery_life",
+          "7000 mAh",
+          ""
+        ],
+        [
+          "Samsung Galaxy F70 Pro 5G",
+          "battery_life",
+          "6000 mAh",
+          ""
+        ],
+        [
+          "vivo T5x",
+          "battery_life",
+          "7200 mAh",
+          ""
+        ]
+      ],
+      "claims_moved_in": [],
+      "values_changed": [
+        {
+          "product": "Motorola Edge 70 Fusion",
+          "criterion": "battery_life",
+          "before": "7000 mAh",
+          "after": "over 9 hours"
+        },
+        {
+          "product": "Samsung Galaxy F70 Pro 5G",
+          "criterion": "battery_life",
+          "before": "6000 mAh",
+          "after": null
+        },
+        {
+          "product": "vivo T5x",
+          "criterion": "battery_life",
+          "before": "7200 mAh",
+          "after": null
+        }
+      ],
+      "top_before": [
+        "vivo T5x",
+        "POCO X8 Power 5G",
+        "REDMI Note 15 SE 5G Snapdragon (Crimson Reserve, 128 GB)"
+      ],
+      "top_after": [
+        "Motorola Edge 60 Fusion",
+        "OnePlus N6 5G (Fresh Mint, 128 GB)",
+        "vivo T4 5G"
+      ]
+    },
+    {
+      "recording": "gate_smartwatch",
+      "claims_before": 19,
+      "claims_after": 19,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "Amazfit Balance",
+        "Titan Smart Pro",
+        "Amazfit Active 2 Square"
+      ],
+      "top_after": [
+        "Amazfit Balance",
+        "Titan Smart Pro",
+        "Amazfit Active 2 Square"
+      ]
+    }
+  ]
+}

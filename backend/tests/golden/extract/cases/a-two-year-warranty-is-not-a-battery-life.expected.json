@@ -1,0 +1,21 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "The Aspire Go 15 comes with 2 years of warranty.",
+    "category": "laptop",
+    "criteria": [
+      "battery_life",
+      "weight"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Aspire Go 15",
+        "is_product": true
+      }
+    ],
+    "claims": []
+  }
+}

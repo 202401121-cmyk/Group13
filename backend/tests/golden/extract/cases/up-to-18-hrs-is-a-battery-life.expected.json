@@ -1,0 +1,30 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "The maker claims up to 18 hrs for the Aspire Go 15.",
+    "category": "laptop",
+    "criteria": [
+      "battery_life",
+      "weight"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Aspire Go 15",
+        "is_product": true
+      }
+    ],
+    "claims": [
+      {
+        "product_mention": "Aspire Go 15",
+        "criterion_key": "battery_life",
+        "value": "up to 18 hrs",
+        "quote": "claims up to 18 hrs",
+        "claim_type": "experience",
+        "polarity": "neutral"
+      }
+    ]
+  }
+}

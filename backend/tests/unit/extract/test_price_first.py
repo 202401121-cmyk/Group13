@@ -37,8 +37,9 @@ SETTINGS = load_extract_settings(env={})
 NOW = datetime(2026, 11, 16, 9, 0, tzinfo=UTC)
 CTX = StageContext(search_id="srch_pricefirst")
 # SYSTEM_PROMPT, which Reddit calls and public calls asked for no price or rule key still send byte for byte. Changed on
-# purpose once since S4-1: US-49 (20 Nov 2026) asks for every product a source names, as bare names, up to 60.
-SYSTEM_PROMPT_BEFORE = "398b3790fc5593942ee30229f2e1c7ea302563e6eefbf7319cdc8ac898810253"
+# purpose twice since S4-1: US-49 (20 Nov 2026) asks for every product a source names, as bare names, up to 60; S6-16
+# (30 Nov 2026) asks for a value only in its line's units.
+SYSTEM_PROMPT_BEFORE = "9002fd12bacc8c9e115a73d7eb48a46afc58b250bb68e6a8ca27ec61a2b5aa06"
 
 NAMES = ["Alto One", "Brio Two", "Cora Three", "Dune Four", "Echo Five", "Fable Six", "Gala Seven", "Halo Eight"]
 NAMES += ["Iris Nine", "Juno Ten", "Kite Eleven", "Lumo Twelve"]

@@ -7,11 +7,22 @@ makers label storage. A unit we don't know compares only with itself, never with
 
 from __future__ import annotations
 
+import logging
 import math
 import re
 import unicodedata
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
+from functools import cache
+from pathlib import Path
+from typing import Literal
+
+import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .directions import _sets, _synonyms, fixed_keys, stand_in
+
+log = logging.getLogger(__name__)
 
 # Each unit we convert: (its dimension, how many of the dimension's base unit one of it is).
 _UNITS: dict[str, tuple[str, float]] = {
@@ -470,3 +481,206 @@ def rupees(amount: float) -> str:
 
 def money(amount: float, currency: str) -> str:
     return rupees(amount) if currency == "INR" else f"{currency} {number_text(amount)}"
+
+
+# --- the units a criterion accepts (US-14, US-17; S6-16) ------------------------------------------------------------
+#
+# config/criterion_units.yaml says, for each measured criterion, the units a value for it may have, the believable range
+# and what it means. Extract checks each claimed value against it before keeping it for a criterion (misfit), so "2
+# years" can never become a battery life. A value converts only within one kind (_UNITS). The units below are named for
+# this check only and convert to nothing: a month or a year has no exact length, and decibels, atmospheres and an air
+# conditioner's tons measure nothing else here. So a value in years is never hours, whatever the criterion. They are
+# kept out of unit_key, so rules, verify and the browser's re-filter read units exactly as before.
+
+CRITERION_UNITS_PATH = Path(__file__).resolve().parents[2] / "config" / "criterion_units.yaml"
+MAX_MEANS_CHARS = 120
+_NAMED_ONLY: dict[str, str] = {
+    "year": "year",
+    "years": "year",
+    "yr": "year",
+    "yrs": "year",
+    "month": "month",
+    "months": "month",
+    "mth": "month",
+    "mths": "month",
+    "db": "db",
+    "decibel": "db",
+    "decibels": "db",
+    "dba": "db",
+    "atm": "atm",
+    "ton": "ton",
+    "tons": "ton",
+}
+_NAMED_LABELS = {"year": "years", "month": "months", "db": "dB", "atm": "ATM", "ton": "tons"}
+_CHECK_ALIASES = {"kilo": "kg", "kilos": "kg"}  # read for the check only, as unit_key doesn't
+_GLUED_UNIT = re.compile(r"\d\s*-\s*([^\W\d_]+)", re.UNICODE)  # "2-year", "18-hour": a unit joined by a hyphen
+Misfit = Literal["unit", "range"]
+
+
+@dataclass(frozen=True)
+class Accepts:
+    """What a criterion's value may be measured in: our names for its units (the first is the one its range is in),
+    the believable range in that unit or None, and what it means, in plain public words."""
+
+    units: tuple[str, ...]
+    plausible: tuple[float, float] | None = None
+    means: str = ""
+
+    def units_text(self) -> str:
+        """The units for a reader: "h, min or days"."""
+        labels = [_NAMED_LABELS.get(unit, unit_label(unit)) for unit in self.units]
+        return labels[0] if len(labels) == 1 else f"{', '.join(labels[:-1])} or {labels[-1]}"
+
+
+def _check_unit(text: str) -> str | None:
+    """Our name for a unit in the check: one we convert, or one named only for it ("years" -> "year"); else None."""
+    key = unit_key(text)
+    if key is None:
+        return None
+    key = _CHECK_ALIASES.get(key, key)
+    return key if key in _UNITS else _NAMED_ONLY.get(key)
+
+
+def _our_units(units: list[str] | None) -> list[str] | None:
+    if units is None:
+        return None
+    ours = [_check_unit(unit) for unit in units]
+    unknown = [unit for unit, key in zip(units, ours, strict=True) if key is None]
+    if unknown:
+        raise ValueError(f"not a unit app/decide/units.py knows: {unknown}")
+    if len(set(ours)) != len(ours):
+        raise ValueError(f"a unit is listed twice: {units}")
+    return [key for key in ours if key is not None]
+
+
+def _believable(value: tuple[float, float] | None) -> tuple[float, float] | None:
+    if value is not None:
+        low, high = value
+        if not (math.isfinite(low) and math.isfinite(high) and 0 <= low < high):
+            raise ValueError(f"plausible must be a low from 0 and a higher high: {list(value)}")
+    return value
+
+
+class _SetEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    units: list[str] | None = Field(default=None, min_length=1)
+    plausible: tuple[float, float] | None = None
+    means: str | None = Field(default=None, min_length=1, max_length=MAX_MEANS_CHARS)
+
+    _units = field_validator("units")(_our_units)
+    _range = field_validator("plausible")(_believable)
+
+
+class UnitEntry(BaseModel):
+    """One criterion's row: its units, range and meaning, and the sets that measure it differently."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    units: list[str] = Field(min_length=1)
+    plausible: tuple[float, float] | None = None
+    means: str = Field(default="", max_length=MAX_MEANS_CHARS)
+    sets: dict[str, _SetEntry] = Field(default_factory=dict)
+
+    _units = field_validator("units")(_our_units)
+    _range = field_validator("plausible")(_believable)
+
+    def for_sets(self, names: list[str]) -> Accepts:
+        """The row as the first named set that has its own sees it, else as written."""
+        own = next((self.sets[name] for name in names if name in self.sets), None)
+        units = own.units if own is not None and own.units is not None else self.units
+        plausible = own.plausible if own is not None and own.plausible is not None else self.plausible
+        means = own.means if own is not None and own.means is not None else self.means
+        return Accepts(tuple(units), plausible, means)
+
+
+class _UnitFile(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    criteria: dict[str, UnitEntry]
+
+
+def load_criterion_units(path: Path = CRITERION_UNITS_PATH) -> dict[str, UnitEntry]:
+    """Every row of config/criterion_units.yaml. Raises (ValueError, OSError) if the file is broken or missing."""
+    return _UnitFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8"))).criteria
+
+
+@cache
+def _table(path: Path) -> dict[str, UnitEntry] | None:
+    """The rows, read once for the process. An unreadable file means no check, said once, never a failed search
+    (build rule 9)."""
+    try:
+        return load_criterion_units(path)
+    except Exception as exc:  # the type only
+        log.warning("criterion units not read: %s", type(exc).__name__)
+        return None
+
+
+def criterion_units(key: str, category: str, path: Path = CRITERION_UNITS_PATH) -> Accepts | None:
+    """The units a criterion's value may have in this category, or None when any value will do.
+
+    A fixed criterion has its row, as its category or set sees it. A generated one takes the row of the fixed criterion
+    it stands for, found as directions.py finds its direction; a fixed key of another set, carried to Reddit as written,
+    takes its own. A key that ends in a unit ("ram_gb", "battery_mah": a hard rule's or a spec key) takes that row only
+    if the row accepts its unit, else the unit's kind: a battery's capacity is never hours of use. Money never: a price
+    is read by rupee_price, which takes "25k" and "1.2 lakh" too."""
+    unit = attribute_unit(key)
+    if unit is not None and _UNITS[unit][0].startswith("money"):
+        return None
+    row = _row(key, category, path)
+    if unit is None or (row is not None and unit in row.units):
+        return row
+    kind = _UNITS[unit][0]
+    return Accepts(tuple(u for u, (dimension, _) in _UNITS.items() if dimension == kind))
+
+
+def _row(key: str, category: str, path: Path) -> Accepts | None:
+    table = _table(path)
+    if table is None:
+        return None
+    fixed = fixed_keys(category)
+    found = key if key in fixed else stand_in(key, fixed, _synonyms())
+    name = found if found is not None else key
+    if name not in table:
+        return None
+    _, _, family_of = _sets()
+    return table[name].for_sets([category, family_of.get(category, "")])  # a category's own row, else its family's
+
+
+def _named_unit(text: str | None) -> str | None:
+    """The unit a claim gives, in the check's names: its first word ("hours of video" -> "h"), or None when that is
+    not a unit we know ("full", "OS", "₹/year")."""
+    if text is None:
+        return None
+    word = _UNIT_WORD.match(text.strip())
+    return _check_unit(word.group(0)) if word else _check_unit(text)
+
+
+def unit_we_know(text: str | None) -> str | None:
+    """Our name for a unit, from text such as "hours" or "dB", when it is one we convert or one a criterion may name
+    (S6-16); None for anything else."""
+    return _named_unit(text)
+
+
+def misfit(value: object, unit: str | None, accepts: Accepts) -> Misfit | None:
+    """Why this value can't be used for a criterion that accepts these units, or None when it can.
+
+    "unit": the claim's unit, or one its value states ("2 years", "2-year"), is a unit we know and not among them.
+    "range": in its unit, converted to the first accepted one, it falls outside the believable range. A value with no
+    unit we know, or no single number, passes: nothing says it is the wrong kind. Units are never converted between
+    kinds."""
+    amount = quantity(value)
+    glued = _GLUED_UNIT.search(value) if isinstance(value, str) else None
+    stated = [_named_unit(unit), _named_unit(amount.unit) if amount is not None else None]
+    stated.append(_named_unit(glued.group(1)) if glued else None)
+    named = [u for u in stated if u is not None]
+    if any(u not in accepts.units for u in named):
+        return "unit"
+    if accepts.plausible is None or amount is None or not named:
+        return None
+    first, own = accepts.units[0], named[0]
+    if own not in _UNITS or first not in _UNITS or _UNITS[own][0] != _UNITS[first][0]:
+        return None  # a unit named only, or (for a mixed row) of another kind than the range's: no range to hold
+    amount_in_first = amount.number * _UNITS[own][1] / _UNITS[first][1]
+    low, high = accepts.plausible
+    return None if low <= amount_in_first <= high else "range"

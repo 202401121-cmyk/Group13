@@ -1,0 +1,31 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "The Aspire Go 15 ran for 10 hours in our video test.",
+    "category": "laptop",
+    "criteria": [
+      "battery_life",
+      "weight"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Aspire Go 15",
+        "is_product": true
+      }
+    ],
+    "claims": [
+      {
+        "product_mention": "Aspire Go 15",
+        "criterion_key": "battery_life",
+        "value": 10,
+        "unit": "hours",
+        "quote": "ran for 10 hours in our video test",
+        "claim_type": "experience",
+        "polarity": "positive"
+      }
+    ]
+  }
+}

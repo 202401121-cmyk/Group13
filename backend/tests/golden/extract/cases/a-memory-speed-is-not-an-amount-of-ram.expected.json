@@ -1,0 +1,24 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "The Aspire Go 15 has 8 GB of 3200 MHz memory.",
+    "comments": [
+      "Same here, it is fine for coding."
+    ],
+    "category": "laptop",
+    "criteria": [
+      "battery_life",
+      "ram_gb"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Aspire Go 15",
+        "is_product": true
+      }
+    ],
+    "claims": []
+  }
+}

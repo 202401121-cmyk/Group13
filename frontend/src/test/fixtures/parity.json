@@ -6225,59 +6225,6 @@
    ],
    "products": [
     {
-     "product_id": "prd_vivo_t5x",
-     "contributions": [
-      {
-       "criterion_key": "camera_quality",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "battery_life",
-       "score": 9.0,
-       "state": "known",
-       "basis": "compared"
-      },
-      {
-       "criterion_key": "processor_speed",
-       "score": 8.3,
-       "state": "known",
-       "basis": "opinion"
-      },
-      {
-       "criterion_key": "display_quality",
-       "score": 8.3,
-       "state": "known",
-       "basis": "opinion"
-      },
-      {
-       "criterion_key": "software_updates",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "storage_space",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "build_durability",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "value_for_money",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      }
-     ]
-    },
-    {
      "product_id": "prd_motorola_edge_70_fusion",
      "contributions": [
       {
@@ -6288,9 +6235,9 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 7.67,
-       "state": "known",
-       "basis": "compared"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -6341,9 +6288,9 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -6353,9 +6300,9 @@
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
       },
       {
        "criterion_key": "software_updates",
@@ -6394,19 +6341,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6447,19 +6394,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6500,19 +6447,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6553,72 +6500,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "software_updates",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "storage_space",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "build_durability",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "value_for_money",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      }
-     ]
-    },
-    {
-     "product_id": "prd_poco_x8_power_5g",
-     "contributions": [
-      {
-       "criterion_key": "camera_quality",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "processor_speed",
-       "score": 8.4,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6659,19 +6553,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6712,19 +6606,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6765,19 +6659,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6818,19 +6712,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6871,19 +6765,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6924,19 +6818,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -6977,21 +6871,74 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_poco_x8_power_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
       },
       {
        "criterion_key": "software_updates",
@@ -7030,9 +6977,62 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 1.0,
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 8.3,
        "state": "known",
-       "basis": "compared"
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_vivo_t5x",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -7076,82 +7076,82 @@
    "expected": [
     {
      "product_id": "prd_motorola_edge_70_fusion",
-     "score": 84.53,
-     "coverage": 1.0
-    },
-    {
-     "product_id": "prd_vivo_t5x",
-     "score": 84.09,
+     "score": 85.98,
      "coverage": 1.0
     },
     {
      "product_id": "prd_realme_p4_power",
-     "score": 80.75,
-     "coverage": 0.526
+     "score": 85.0,
+     "coverage": 1.0
     },
     {
      "product_id": "prd_iqoo_z11xa_5g_titan_black_128gb",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_motorola_edge_60_fusion",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_nothing_phone_3a",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_oneplus_n6_5g_fresh_mint_128gb",
-     "score": 80.25,
-     "coverage": 0.0
-    },
-    {
-     "product_id": "prd_poco_x8_power_5g",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_realme_p4_5g_steel_grey_256gb",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_redmi_note_15_se_5g_snapdragon_crimson_reserve_128gb",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_a17",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_a36_5g_dark_green_128gb",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_f70_5g",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_vivo_t4_5g",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
      "product_id": "prd_vivo_t5x_5g_cosmic_green_128gb",
-     "score": 80.25,
+     "score": 84.0,
      "coverage": 0.0
     },
     {
+     "product_id": "prd_poco_x8_power_5g",
+     "score": 83.0,
+     "coverage": 1.0
+    },
+    {
      "product_id": "prd_samsung_galaxy_f70_pro_5g",
-     "score": 71.59,
+     "score": 83.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_vivo_t5x",
+     "score": 83.0,
      "coverage": 1.0
     }
    ]
@@ -7194,59 +7194,6 @@
    ],
    "products": [
     {
-     "product_id": "prd_vivo_t5x",
-     "contributions": [
-      {
-       "criterion_key": "camera_quality",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "battery_life",
-       "score": 9.0,
-       "state": "known",
-       "basis": "compared"
-      },
-      {
-       "criterion_key": "processor_speed",
-       "score": 8.3,
-       "state": "known",
-       "basis": "opinion"
-      },
-      {
-       "criterion_key": "display_quality",
-       "score": 8.3,
-       "state": "known",
-       "basis": "opinion"
-      },
-      {
-       "criterion_key": "software_updates",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "storage_space",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "build_durability",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "value_for_money",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      }
-     ]
-    },
-    {
      "product_id": "prd_motorola_edge_70_fusion",
      "contributions": [
       {
@@ -7257,9 +7204,9 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 7.67,
-       "state": "known",
-       "basis": "compared"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -7310,9 +7257,9 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -7322,9 +7269,9 @@
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
       },
       {
        "criterion_key": "software_updates",
@@ -7363,19 +7310,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7416,19 +7363,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7469,19 +7416,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7522,72 +7469,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "software_updates",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "storage_space",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "build_durability",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "value_for_money",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      }
-     ]
-    },
-    {
-     "product_id": "prd_poco_x8_power_5g",
-     "contributions": [
-      {
-       "criterion_key": "camera_quality",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "processor_speed",
-       "score": 8.4,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7628,19 +7522,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7681,19 +7575,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7734,19 +7628,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7787,19 +7681,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7840,19 +7734,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7893,19 +7787,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -7946,21 +7840,74 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_poco_x8_power_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
       },
       {
        "criterion_key": "software_updates",
@@ -7999,9 +7946,62 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 1.0,
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 8.3,
        "state": "known",
-       "basis": "compared"
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_vivo_t5x",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -8045,82 +8045,82 @@
    "expected": [
     {
      "product_id": "prd_motorola_edge_70_fusion",
-     "score": 85.37,
+     "score": 85.76,
      "coverage": 1.0
     },
     {
      "product_id": "prd_realme_p4_power",
-     "score": 83.71,
-     "coverage": 0.662
-    },
-    {
-     "product_id": "prd_vivo_t5x",
-     "score": 83.3,
+     "score": 85.0,
      "coverage": 1.0
     },
     {
      "product_id": "prd_iqoo_z11xa_5g_titan_black_128gb",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_motorola_edge_60_fusion",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_nothing_phone_3a",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_oneplus_n6_5g_fresh_mint_128gb",
-     "score": 83.06,
-     "coverage": 0.0
-    },
-    {
-     "product_id": "prd_poco_x8_power_5g",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_realme_p4_5g_steel_grey_256gb",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_redmi_note_15_se_5g_snapdragon_crimson_reserve_128gb",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_a17",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_a36_5g_dark_green_128gb",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_f70_5g",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_vivo_t4_5g",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
      "product_id": "prd_vivo_t5x_5g_cosmic_green_128gb",
-     "score": 83.06,
+     "score": 83.96,
      "coverage": 0.0
     },
     {
+     "product_id": "prd_poco_x8_power_5g",
+     "score": 83.0,
+     "coverage": 1.0
+    },
+    {
      "product_id": "prd_samsung_galaxy_f70_pro_5g",
-     "score": 79.83,
+     "score": 83.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_vivo_t5x",
+     "score": 83.0,
      "coverage": 1.0
     }
    ]
@@ -8163,59 +8163,6 @@
    ],
    "products": [
     {
-     "product_id": "prd_vivo_t5x",
-     "contributions": [
-      {
-       "criterion_key": "camera_quality",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "battery_life",
-       "score": 9.0,
-       "state": "known",
-       "basis": "compared"
-      },
-      {
-       "criterion_key": "processor_speed",
-       "score": 8.3,
-       "state": "known",
-       "basis": "opinion"
-      },
-      {
-       "criterion_key": "display_quality",
-       "score": 8.3,
-       "state": "known",
-       "basis": "opinion"
-      },
-      {
-       "criterion_key": "software_updates",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "storage_space",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "build_durability",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "value_for_money",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      }
-     ]
-    },
-    {
      "product_id": "prd_motorola_edge_70_fusion",
      "contributions": [
       {
@@ -8226,9 +8173,9 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 7.67,
-       "state": "known",
-       "basis": "compared"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -8279,9 +8226,9 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -8291,9 +8238,9 @@
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": 8.5,
+       "state": "known",
+       "basis": "opinion"
       },
       {
        "criterion_key": "software_updates",
@@ -8332,19 +8279,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8385,19 +8332,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8438,19 +8385,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8491,72 +8438,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "software_updates",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "storage_space",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "build_durability",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "value_for_money",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      }
-     ]
-    },
-    {
-     "product_id": "prd_poco_x8_power_5g",
-     "contributions": [
-      {
-       "criterion_key": "camera_quality",
-       "score": null,
-       "state": "unknown",
-       "basis": null
-      },
-      {
-       "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "processor_speed",
-       "score": 8.4,
-       "state": "estimated",
-       "basis": "estimated"
-      },
-      {
-       "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8597,19 +8491,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8650,19 +8544,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8703,19 +8597,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8756,19 +8650,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8809,19 +8703,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8862,19 +8756,19 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
       },
@@ -8915,21 +8809,74 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 5.89,
-       "state": "estimated",
-       "basis": "estimated"
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
-       "score": 8.4,
+       "score": 8.38,
        "state": "estimated",
        "basis": "estimated"
       },
       {
        "criterion_key": "display_quality",
-       "score": 8.45,
+       "score": 8.43,
        "state": "estimated",
        "basis": "estimated"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_poco_x8_power_5g",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
       },
       {
        "criterion_key": "software_updates",
@@ -8968,9 +8915,62 @@
       },
       {
        "criterion_key": "battery_life",
-       "score": 1.0,
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "processor_speed",
+       "score": 8.3,
        "state": "known",
-       "basis": "compared"
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "display_quality",
+       "score": 8.3,
+       "state": "known",
+       "basis": "opinion"
+      },
+      {
+       "criterion_key": "software_updates",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "storage_space",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "build_durability",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "value_for_money",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      }
+     ]
+    },
+    {
+     "product_id": "prd_vivo_t5x",
+     "contributions": [
+      {
+       "criterion_key": "camera_quality",
+       "score": null,
+       "state": "unknown",
+       "basis": null
+      },
+      {
+       "criterion_key": "battery_life",
+       "score": null,
+       "state": "unknown",
+       "basis": null
       },
       {
        "criterion_key": "processor_speed",
@@ -9013,83 +9013,83 @@
    ],
    "expected": [
     {
-     "product_id": "prd_vivo_t5x",
-     "score": 86.18,
-     "coverage": 1.0
-    },
-    {
      "product_id": "prd_motorola_edge_70_fusion",
-     "score": 81.66,
+     "score": 85.8,
      "coverage": 1.0
     },
     {
      "product_id": "prd_realme_p4_power",
-     "score": 73.05,
-     "coverage": 0.423
+     "score": 85.0,
+     "coverage": 1.0
     },
     {
      "product_id": "prd_iqoo_z11xa_5g_titan_black_128gb",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_motorola_edge_60_fusion",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_nothing_phone_3a",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_oneplus_n6_5g_fresh_mint_128gb",
-     "score": 72.68,
-     "coverage": 0.0
-    },
-    {
-     "product_id": "prd_poco_x8_power_5g",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_realme_p4_5g_steel_grey_256gb",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_redmi_note_15_se_5g_snapdragon_crimson_reserve_128gb",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_a17",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_a36_5g_dark_green_128gb",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_samsung_galaxy_f70_5g",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_vivo_t4_5g",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
      "product_id": "prd_vivo_t5x_5g_cosmic_green_128gb",
-     "score": 72.68,
+     "score": 83.97,
      "coverage": 0.0
     },
     {
+     "product_id": "prd_poco_x8_power_5g",
+     "score": 83.0,
+     "coverage": 1.0
+    },
+    {
      "product_id": "prd_samsung_galaxy_f70_pro_5g",
-     "score": 49.82,
+     "score": 83.0,
+     "coverage": 1.0
+    },
+    {
+     "product_id": "prd_vivo_t5x",
+     "score": 83.0,
      "coverage": 1.0
     }
    ]
@@ -19670,14 +19670,12 @@
    "rules": [],
    "exclusions": [],
    "shown": [
-    "prd_vivo_t5x",
     "prd_motorola_edge_70_fusion",
     "prd_realme_p4_power",
     "prd_iqoo_z11xa_5g_titan_black_128gb",
     "prd_motorola_edge_60_fusion",
     "prd_nothing_phone_3a",
     "prd_oneplus_n6_5g_fresh_mint_128gb",
-    "prd_poco_x8_power_5g",
     "prd_realme_p4_5g_steel_grey_256gb",
     "prd_redmi_note_15_se_5g_snapdragon_crimson_reserve_128gb",
     "prd_samsung_galaxy_a17",
@@ -19685,7 +19683,9 @@
     "prd_samsung_galaxy_f70_5g",
     "prd_vivo_t4_5g",
     "prd_vivo_t5x_5g_cosmic_green_128gb",
-    "prd_samsung_galaxy_f70_pro_5g"
+    "prd_poco_x8_power_5g",
+    "prd_samsung_galaxy_f70_pro_5g",
+    "prd_vivo_t5x"
    ],
    "held": [
     {

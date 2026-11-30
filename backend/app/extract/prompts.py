@@ -31,6 +31,7 @@ from app.criteria.fallback import fallback_criteria
 from app.decide.directions import stand_in
 from app.decide.features import feature_key, known_feature
 from app.decide.rules import PRICE_KEY
+from app.decide.units import criterion_units
 from app.intake.lexicon import load_lexicon
 from app.llm.config import LLMConfigError, load_llm_config
 from app.llm.data_block import DATA_RULE, wrap_as_data
@@ -48,7 +49,7 @@ Fill in:
   - is_product_type: true if it is a kind of product and not one you can buy.
   - criterion_key: the key from the list, exactly.
   - value: a measured fact, as a number or a few words, with unit if it has one, such as 1.4 with unit kg. For a yes or
-    no fact, use "yes" or "no".
+    no fact, use "yes" or "no". Only in its line's units.
   - score: an opinion, from 0 (very bad) to 10 (excellent), such as about 8 for "great" and about 3 for "poor". Anything
     that is not a measured fact is a score. Give a value or a score, never both.
   - quote: the source's own words, copied exactly, at most 25 words.
@@ -244,7 +245,7 @@ def allowed_criteria(
     room = BASE_CLAIMS
     if may_hold_their_words:
         keys = tuple(inp.criterion_keys)
-        lines = tuple(f"- {key}: {fixed.get(key, _words(key))}" for key in keys)
+        lines = tuple(_line(key, fixed.get(key, _words(key)), slug) for key in keys)
     else:
         settings = settings if settings is not None else ExtractSettings()
         ask = specs if specs is not None else SpecAsk()
@@ -254,13 +255,36 @@ def allowed_criteria(
         keys = first + tuple(key for key in public.criteria + public.specs if key not in first)
         renames = public.renames
         ours = {**fixed, **public.definitions, **settings.public_spec_keys, PRICE_KEY: settings.price_definition}
-        lines = tuple(f"- {key}: {ours[key]}" for key in keys)
+        lines = tuple(_line(key, ours[key], slug) for key in keys)
         room = claim_room(first, answer_tokens if answer_tokens is not None else public_answer_tokens(settings))
     system = system_prompt(room, len(first))
     if slug in lexicon.categories:
         return PromptCriteria(keys, lines, lexicon.label(slug), renames, first, room, system)
     label = _words(slug) if may_hold_their_words and slug else None
     return PromptCriteria(keys, lines, label, renames, first, room, system)
+
+
+# The longest a criterion's line may grow with what it measures (S6-16): a full prompt of such lines still fits Groq
+# with a capped page whole (tests/unit/llm/test_data_block.py), and the Reddit budget still holds its threads.
+MAX_LINE_CHARS = 142
+
+
+def measured(key: str, category: str, line: str = "") -> str:
+    """What a measured criterion's value means and the units it takes (S6-16), from config/criterion_units.yaml only,
+    so it is public text: " (h, min or days: use per charge, not a warranty or lifespan)". Only the units when the
+    whole would make `line` longer than MAX_LINE_CHARS, and nothing when even they would; nothing for an opinion."""
+    accepts = criterion_units(key, category)
+    if accepts is None or not accepts.means:
+        return ""
+    for text in (f" ({accepts.units_text()}: {accepts.means})", f" ({accepts.units_text()})"):
+        if len(line) + len(text) <= MAX_LINE_CHARS:
+            return text
+    return ""
+
+
+def _line(key: str, text: str, category: str) -> str:
+    line = f"- {key}: {text}"
+    return line + measured(key, category, line)
 
 
 def source_text(source: Source) -> str:

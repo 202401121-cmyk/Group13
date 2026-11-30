@@ -1,0 +1,108 @@
+# The units each measured criterion accepts (US-14, US-17; S6-16). Loaded by app/decide/units.py, which extract uses to
+# check a claimed value before it is kept for a criterion: "2 years" can never become a battery life.
+#
+# criteria: a fixed criterion's key (config/criteria_fallback.yaml), with
+#   units      the units a value for it may have, the first being the one its range is in. A value whose unit is not
+#              listed is not used for this criterion. Units convert only within one kind (app/decide/units.py): days
+#              to hours, g to kg; years, months, decibels and tons convert to nothing, so years are never hours.
+#   plausible  optional: the lowest and highest believable value, in the first unit. A value outside it is not used.
+#   means      what the criterion measures, in a few plain words. It goes into the extraction prompt beside our own
+#              definition and the units, where the line has room (app/extract/prompts.py MAX_LINE_CHARS: a capped page
+#              must still fit Groq whole), so it must be public text: never anything a shopper typed.
+#   sets       optional: a fixed set (a category's own or a family's, as in criteria_fallback.yaml) that measures it
+#              differently, or a category that uses its family's set but measures it differently itself (an
+#              analog watch). Its units, plausible or means replace the criterion's; the category's own row wins.
+# A value with no unit at all is kept: nothing says it is the wrong kind. A criterion not listed here takes any value,
+# as before. A generated criterion takes the entry of the fixed criterion it stands for (app/decide/directions.py
+# stand_in); a key that ends in a unit ("ram_gb", "weight_g") accepts that unit's kind.
+
+criteria:
+  battery_life:
+    units: [h, min, day]
+    plausible: [1, 200]
+    means: use per charge, not a warranty or lifespan
+    sets:
+      laptop:
+        plausible: [1, 60]
+      wearable:
+        units: [day, h, week]
+        plausible: [0.2, 60]  # "10 hours with GPS" is 0.42 days
+      smartwatch:
+        units: [day, h, week]
+        plausible: [0.2, 60]
+      analog_watch:
+        units: [year, month, day]  # a cell lasts years: "before it needs a charge or a new battery"
+        means: how long it runs before a charge or a new battery
+      personal_care:
+        units: [min, h, day, week]
+        plausible: [5, 129600]  # minutes: a trimmer's 60 min to a toothbrush's 3 weeks and more
+  weight:
+    units: [kg, g, lb, oz]
+    means: how heavy it is, never a size or a load it carries
+    sets:
+      laptop:
+        plausible: [0.5, 5]
+      baby:
+        plausible: [1, 30]
+      footwear_and_bags:
+        plausible: [0.05, 5]
+  water_resistance:
+    units: [m, atm]  # an IP rating has no unit, so it is kept
+    means: how deep or how wet it may get, in metres, ATM or an IP rating
+  loudness:
+    units: [db, w]
+    means: how loud it plays, in decibels or watts
+  size_and_weight:
+    units: [kg, g, lb, oz, cm, mm, inch]
+    means: how heavy or how big it is
+  software_updates:
+    units: [year, month]
+    plausible: [1, 10]
+    means: years of software updates the maker promises
+  warranty_length:
+    units: [year, month]
+    plausible: [0.5, 25]
+    means: years of the maker's warranty
+  storage_space:
+    units: [gb, tb]
+    plausible: [8, 4000]
+    means: built-in storage
+  motion_handling:
+    units: [hz]
+    plausible: [24, 500]
+    means: the screen's refresh rate
+  load_capacity:
+    units: [kg, lb]
+    plausible: [10, 500]
+    means: the most weight it holds safely
+  power:
+    units: [w, kw]
+    plausible: [100, 5000]
+    means: how much power it draws
+  temperature_range:
+    units: [celsius]
+    plausible: [30, 400]
+    means: how hot it gets
+  capacity:
+    units: [l, ml, kg, ton]
+    means: how much it holds
+    sets:
+      air_fryer:
+        units: [l, ml]
+        plausible: [0.5, 30]
+        means: how much the basket holds, in litres
+      microwave:
+        units: [l, ml]
+        plausible: [10, 80]
+        means: how much it holds, in litres
+      electric_kettle:
+        units: [l, ml]
+        plausible: [0.2, 5]
+        means: how much water it boils at once, in litres
+  noise_level:
+    units: [db]
+    plausible: [10, 120]
+    means: how loud it is when running, in decibels
+  running_cost:
+    units: [inr]
+    means: what it costs later to keep it working
