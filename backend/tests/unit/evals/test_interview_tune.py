@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -115,3 +117,58 @@ def test_another_seed_or_size_never_replaces_the_committed_record() -> None:
     with pytest.raises(SystemExit):
         tune.main(["--shoppers", "2"])
     assert tune.TUNE_OUT.read_bytes() == before
+
+
+# --- main, with the simulator faked ---------------------------------------------------------------------------------
+
+
+def _fake_tune(seed: int, shoppers: int) -> dict[str, Any]:
+    chosen = row(2.0, 1.5, 0.9, questions=4.0, accuracy=0.9).as_dict()
+    d69 = row(2.5, 1.5, 1.2, questions=5.0, accuracy=0.88).as_dict()
+    fixed = {"questions_mean": 6.0, "accuracy": 0.875, "mae_mean": 1.25}
+    return {"settings": {"seed": seed, "shoppers_per_category": shoppers}, "fixed": fixed, "chosen": chosen, "d69": d69}
+
+
+@pytest.fixture
+def faked_tune(monkeypatch: pytest.MonkeyPatch) -> None:
+    import scripts.eval_trust
+
+    monkeypatch.setattr(tune, "tune", _fake_tune)
+    monkeypatch.setattr(scripts.eval_trust, "current_commit", lambda: "abc1234")
+
+
+def test_main_with_another_seed_writes_only_to_its_own_folder(
+    faked_tune: None, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out_dir = tmp_path / "tune"
+    assert tune.main(["--seed", "11", "--shoppers", "2", "--out-dir", str(out_dir)]) == 0
+    written = json.loads((out_dir / tune.TUNE_OUT.name).read_text(encoding="utf-8"))
+    assert written["commit"] == "abc1234" and written["runner"] == tune.RUNNER
+    assert written["settings"] == {"seed": 11, "shoppers_per_category": 2}
+    out = capsys.readouterr().out
+    assert "fixed order" in out and "D-69's numbers 2.5/1.5/1.2" in out and "chosen 2.0/1.5/0.9" in out
+    assert f"Written: {(out_dir / tune.TUNE_OUT.name).as_posix()}" in out
+
+
+def test_main_leaves_a_plain_stream_alone(faked_tune: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import io
+    import sys
+
+    stream = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", stream)
+    assert tune.main(["--out-dir", str(tmp_path)]) == 0
+    assert "Written:" in stream.getvalue()
+
+
+def test_running_the_module_parses_its_arguments(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import runpy
+    import sys
+
+    monkeypatch.setattr(sys, "argv", ["evals.interview_tune", "--help"])
+    monkeypatch.delitem(sys.modules, "evals.interview_tune", raising=False)
+    with pytest.raises(SystemExit) as stop:
+        runpy.run_module("evals.interview_tune", run_name="__main__")
+    assert stop.value.code == 0
+    assert "--out-dir" in capsys.readouterr().out
