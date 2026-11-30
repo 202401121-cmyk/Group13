@@ -54,7 +54,7 @@ jobs:
           ruff check .
           ruff format --check .
       - name: Types
-        run: mypy app
+        run: mypy app evals scripts
       - name: Tests (no live APIs)
         run: pytest -q -m "not live" --cov --cov-report=term-missing
       - name: Coverage gates (70% on core modules, 80% on app/decide/)

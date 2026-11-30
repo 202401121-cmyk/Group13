@@ -3,6 +3,7 @@
 Run from backend/:
     python -m evals.thresholds --check    validate the file, and check every measured value against its floor
     python -m evals.thresholds --write    rewrite the file from evals/results/ (a team decision: say so in the PR)
+    python -m evals.thresholds --write --drop <id>    the same, letting that floor go (S6-10: say why in the PR)
 
 Every measured value has exactly one floor. How each floor is set:
 - safety: exact. Zero rule breaks among shown products, zero unsourced shown products, and popularity never wins.
@@ -24,7 +25,7 @@ import io
 import json
 import math
 import sys
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -412,26 +413,81 @@ HEADER = """\
 """
 
 
+def floors_in(path: Path) -> dict[str, Mapping[str, Any]]:
+    """The floors a thresholds file holds now, by measure id, read as written: none when there is no file yet.
+    Raises (OSError, yaml.YAMLError, ValueError) when the file can't be read as floors."""
+    if not path.exists():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    measures = data.get("measures") if isinstance(data, Mapping) else None
+    if not isinstance(measures, Mapping):
+        raise ValueError("it holds no measures")
+    return {str(key): value if isinstance(value, Mapping) else {} for key, value in measures.items()}
+
+
+def dropped_floors(before: Mapping[str, Mapping[str, Any]], after: Mapping[str, Any]) -> list[str]:
+    """The floors a write would drop: there now, and no longer measured (#171)."""
+    return sorted(set(before) - set(after))
+
+
+def _what_goes(measure_id: str, floor: Mapping[str, Any]) -> str:
+    target = floor.get("target")
+    with_target = f", and its target {target.get('value')}" if isinstance(target, Mapping) else ""
+    return f"{measure_id}: its floor {floor.get('floor')}{with_target} would be dropped, as it is no longer measured"
+
+
+def _write(drop: Sequence[str]) -> int:
+    """Rewrite thresholds.yaml from evals/results/, unless that drops a floor not named in `drop` (S6-10, #171)."""
+    try:
+        before = floors_in(THRESHOLDS)
+    except (OSError, yaml.YAMLError, ValueError) as exc:
+        reason = type(exc).__name__
+        print(f"thresholds.yaml can't be read, so the floors it holds can't be kept: {reason}. Nothing written.")
+        return 1
+    records = []
+    for path in RECORDS:
+        if path.exists():
+            record = json.loads(path.read_text(encoding="utf-8"))
+            records.append({**record, "file": path.relative_to(BACKEND.parent).as_posix()})
+    content = build(records)
+    gone = dropped_floors(before, content["measures"])
+    unknown = sorted(set(drop) - set(gone))
+    for measure_id in unknown:
+        print(f"--drop {measure_id}: not a floor this write would drop")
+    kept_back = [measure_id for measure_id in gone if measure_id not in drop]
+    for measure_id in kept_back:
+        print(_what_goes(measure_id, before[measure_id]))
+    if unknown or kept_back:
+        print("Nothing written. A floor goes only with --drop <id> for each, and the pull request says why.")
+        return 1
+    Thresholds.model_validate(content)  # never write a file the schema refuses
+    body = yaml.safe_dump(content, sort_keys=False, allow_unicode=True, width=120)
+    THRESHOLDS.write_bytes((HEADER + body).encode("utf-8"))
+    for measure_id in gone:
+        print(f"Dropped, as asked: {_what_goes(measure_id, before[measure_id]).split(': ', 1)[1]}")
+    print(f"Written: {len(content['measures'])} floors in {THRESHOLDS.relative_to(BACKEND.parent).as_posix()}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.thresholds", description="The floors in thresholds.yaml.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check", action="store_true", help="validate the file and check the results against it")
     group.add_argument("--write", action="store_true", help="rewrite the file from evals/results/")
+    parser.add_argument(
+        "--drop",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="with --write: let this floor go, though its measure is no longer measured (once for each)",
+    )
     args = parser.parse_args(argv)
+    if args.drop and not args.write:
+        parser.error("--drop goes with --write")
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if args.write:
-        records = []
-        for path in RECORDS:
-            if path.exists():
-                record = json.loads(path.read_text(encoding="utf-8"))
-                records.append({**record, "file": path.relative_to(BACKEND.parent).as_posix()})
-        content = build(records)
-        Thresholds.model_validate(content)  # never write a file the schema refuses
-        body = yaml.safe_dump(content, sort_keys=False, allow_unicode=True, width=120)
-        THRESHOLDS.write_bytes((HEADER + body).encode("utf-8"))
-        print(f"Written: {len(content['measures'])} floors in {THRESHOLDS.relative_to(BACKEND.parent).as_posix()}")
-        return 0
+        return _write(args.drop)
     try:
         loaded = load(THRESHOLDS)
     except (OSError, ValidationError) as exc:

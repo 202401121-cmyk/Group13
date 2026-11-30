@@ -32,13 +32,13 @@ def memory_bytes() -> tuple[int, int]:
 
         counters = Counters()
         counters.cb = ctypes.sizeof(Counters)
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # Windows only, as the platform check tells mypy
         kernel.GetCurrentProcess.restype = wintypes.HANDLE
         read = kernel.K32GetProcessMemoryInfo
         read.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
         read.restype = wintypes.BOOL
         if not read(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
-            raise OSError(ctypes.get_last_error(), "GetProcessMemoryInfo failed")  # type: ignore[attr-defined]
+            raise OSError(ctypes.get_last_error(), "GetProcessMemoryInfo failed")
         return int(counters.PeakWorkingSetSize), int(counters.WorkingSetSize)
     import resource
 
