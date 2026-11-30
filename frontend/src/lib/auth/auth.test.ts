@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockAuthService, MOCK_SESSION_KEY, MOCK_USER } from "./mockService";
 import { createLiveAuthService, ENDED_KEY, READY_WAIT_MS } from "./liveService";
 import { RESET_KEY } from "./shared";
-import { deferredAuthService, unavailableAuthService } from "./service";
+import { deferredAuthService, supabaseProjectUrl, unavailableAuthService } from "./service";
 import { endSearches, GUEST, noteWho, WHO_KEY } from "./sessionReset";
 import { SESSION_ENDED, SIGN_IN_FAILED, returnPath, type AuthState } from "./types";
 import { fakeSupabase, memoryStorage, session } from "@/test/helpers/fakeAuth";
@@ -471,6 +471,37 @@ describe("from the review: D-80 on the page's first look, and the edges of sign-
     const failed = expect(token).rejects.toMatchObject({ name: "SignInNotReady" });
     await vi.advanceTimersByTimeAsync(READY_WAIT_MS);
     await failed;
+  });
+});
+
+describe("the Supabase project address", () => {
+  it("is read from an address holding Supabase's callback or auth path, as staging's did", () => {
+    const project = "https://abcdefghij.supabase.co";
+    for (const raw of [
+      project,
+      `${project}/`,
+      `  ${project}  `,
+      `${project}/auth/v1/callback`,
+      `${project}/auth/v1/callback/`,
+      `${project}/Auth/V1/Callback`,
+      `${project}/auth/v1`,
+      `${project}/auth/v1/`,
+    ]) {
+      expect(supabaseProjectUrl(raw)).toBe(project);
+    }
+  });
+
+  it("leaves any other address as it is, and an empty one empty", () => {
+    expect(supabaseProjectUrl("https://abcdefghij.supabase.co/rest/v1")).toBe(
+      "https://abcdefghij.supabase.co/rest/v1",
+    );
+    expect(supabaseProjectUrl("https://abcdefghij.supabase.co?/auth/v1/callback")).toBe(
+      "https://abcdefghij.supabase.co?/auth/v1/callback",
+    );
+    expect(supabaseProjectUrl("http://abcdefghij.supabase.co/auth/v1/callback")).toBe(
+      "http://abcdefghij.supabase.co/auth/v1/callback",
+    );
+    expect(supabaseProjectUrl("   ")).toBe("");
   });
 });
 

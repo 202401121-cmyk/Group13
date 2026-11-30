@@ -81,7 +81,7 @@ export function unavailableAuthService(): AuthService {
 export function getAuthService(): AuthService {
   if (service) return service;
   const env = publicEnv();
-  const url = env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, "") ?? "";
+  const url = supabaseProjectUrl(env.VITE_SUPABASE_URL ?? "");
   const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? "";
   service =
     apiConfig(env).mode === "mock"
@@ -92,6 +92,16 @@ export function getAuthService(): AuthService {
           )
         : unavailableAuthService();
   return service;
+}
+
+/**
+ * The project address supabase-js needs, from VITE_SUPABASE_URL. An address ending in Supabase's callback or auth path
+ * is read as the project address before it: staging's held the callback address, and every sign-in then failed with
+ * "OAuth state parameter missing" (30 Nov 2026).
+ */
+export function supabaseProjectUrl(raw: string): string {
+  const url = raw.trim().replace(/\/+$/, "");
+  return url.replace(/^(https:\/\/[^/?#\s]+)\/auth\/v1(?:\/callback)?$/i, "$1");
 }
 
 /** For tests: use this service instead. */

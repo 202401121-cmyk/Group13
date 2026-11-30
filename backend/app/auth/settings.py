@@ -34,16 +34,29 @@ class AuthSettings:
         return f"{self.issuer}/.well-known/jwks.json"
 
 
+# Supabase's own paths that are sometimes pasted with the project address: the OAuth callback (which belongs only in
+# Google Cloud's redirect URIs) and the auth API's base. Either is read as the project address it starts with.
+SUPABASE_PATHS = ("/auth/v1/callback", "/auth/v1")
+
+
 def auth_settings_from(url: str | None) -> AuthSettings | None:
-    """The settings for a project address, or None (sign-in off) when it is missing or not a plain https address."""
+    """The settings for a project address, or None (sign-in off) when it is missing or not a plain https address.
+
+    An address ending in Supabase's callback or auth path is read as the project address before it, with one log line:
+    staging's SUPABASE_URL held the callback address (21 and 30 Nov 2026), which turned sign-in off."""
     text = (url or "").strip().rstrip("/")
     if not text:
         return None
     parts = urlsplit(text)
-    if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or parts.query or parts.path:
+    cut = parts.path.rstrip("/").casefold()
+    cut = cut if cut in SUPABASE_PATHS else ""
+    plain = not (parts.username or parts.password or parts.query or parts.fragment or "?" in text or "#" in text)
+    if parts.scheme != "https" or not parts.hostname or not plain or (parts.path.rstrip("/") and not cut):
         log.warning("sign-in is off: SUPABASE_URL is not a plain https address such as https://<ref>.supabase.co")
         return None
-    return AuthSettings(issuer=f"{text}/auth/v1")
+    if cut:
+        log.warning("SUPABASE_URL ends in %s; the project address before it is used", cut)
+    return AuthSettings(issuer=f"https://{parts.netloc}/auth/v1")
 
 
 def load_auth_settings(env: Mapping[str, str] | None = None) -> AuthSettings | None:

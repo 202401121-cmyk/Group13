@@ -254,6 +254,45 @@ def test_the_issuer_and_key_address_come_from_the_project_url() -> None:
 @pytest.mark.parametrize(
     "url",
     [
+        "https://abcdefghij.supabase.co/auth/v1/callback",  # staging's, 21 and 30 Nov 2026: sign-in was off
+        "https://abcdefghij.supabase.co/auth/v1/callback/",
+        "https://abcdefghij.supabase.co/Auth/V1/Callback",
+        "https://abcdefghij.supabase.co/auth/v1",
+        "  https://abcdefghij.supabase.co/auth/v1/  ",
+    ],
+)
+def test_a_project_url_with_supabases_callback_or_auth_path_still_works(
+    url: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.WARNING, logger="app.auth.settings"):
+        settings = auth_settings_from(url)
+    assert settings is not None and settings.issuer == "https://abcdefghij.supabase.co/auth/v1"
+    assert len(caplog.records) == 1 and "the project address before it is used" in caplog.records[0].getMessage()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://abcdefghij.supabase.co/rest/v1",  # any other path is still not a project address
+        "https://abcdefghij.supabase.co/auth/v1/callback?x=1",
+        "https://abcdefghij.supabase.co?/auth/v1/callback",  # an empty query is still a query
+        "https://abcdefghij.supabase.co?/auth/v1",
+        "https://abcdefghij.supabase.co#/auth/v1/callback",
+        "https://abcdefghij.supabase.co#frag",
+        "https://abcdefghij.supabase.co/x/auth/v1/callback",
+        "http://abcdefghij.supabase.co/auth/v1/callback",
+        "/auth/v1/callback",
+    ],
+)
+def test_any_other_path_still_turns_sign_in_off(url: str, caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.WARNING, logger="app.auth.settings"):
+        assert auth_settings_from(url) is None
+    assert [r.getMessage()[:15] for r in caplog.records] == ["sign-in is off:"]  # and says so, never "used"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
         None,
         "",
         "   ",
