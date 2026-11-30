@@ -796,5 +796,1608 @@
     "repeats_within_3s": 17,
     "repeats": 20,
     "not_finished": {}
+  },
+  "typed": {
+    "story": "US-34 criterion 1 (S6-8): typed turns",
+    "runs": [
+      {
+        "date": "2026-11-30",
+        "commit": "6f3bc97",
+        "stopped": "every typed brief has run",
+        "used": {
+          "serper": 0,
+          "llm": 92,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 0
+        }
+      }
+    ],
+    "briefs": [
+      {
+        "brief": "b01",
+        "category": "smartphone",
+        "turns": [
+          {
+            "seconds": 0.438,
+            "sample": "skip-01",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.671,
+            "sample": "off_topic-02",
+            "sample_type": "off_topic",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.875,
+            "sample": "correction-05",
+            "sample_type": "correction",
+            "reply_type": "off_topic",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.485,
+            "sample": "unclear-05",
+            "sample_type": "unclear",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.64,
+            "sample": "skip-03",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.719,
+            "sample": "unclear-03",
+            "sample_type": "unclear",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.438,
+            "sample": "question-10",
+            "sample_type": "question",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.437,
+            "sample": "question-02",
+            "sample_type": "question",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.734,
+            "sample": "unclear-01",
+            "sample_type": "unclear",
+            "reply_type": "unclear",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.094,
+            "sample": "unclear-08",
+            "sample_type": "unclear",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.781,
+            "sample": "unclear-10",
+            "sample_type": "unclear",
+            "reply_type": "unclear",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.703,
+            "sample": "off_topic-09",
+            "sample_type": "off_topic",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.266,
+            "sample": "answer_with_question-09",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.812,
+            "sample": "correction-06",
+            "sample_type": "correction",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.282,
+            "sample": "answer_with_question-08",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.031,
+            "sample": "answer_with_question-06",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 3.687,
+            "sample": "answer_with_question-03",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "attempts": [
+              "ok"
+            ]
+          }
+        ],
+        "finished": true
+      },
+      {
+        "brief": "b02",
+        "category": "smartphone",
+        "turns": [
+          {
+            "seconds": 1.25,
+            "sample": "answer_with_question-07",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.14,
+            "sample": "answer_with_question-09",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.797,
+            "sample": "skip-05",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.188,
+            "sample": "answer_with_question-01",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.593,
+            "sample": "unclear-04",
+            "sample_type": "unclear",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.063,
+            "sample": "question-03",
+            "sample_type": "question",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.625,
+            "sample": "skip-02",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.094,
+            "sample": "answer_with_question-05",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.844,
+            "sample": "correction-03",
+            "sample_type": "correction",
+            "reply_type": "answer",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.625,
+            "sample": "answer-01",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          }
+        ],
+        "finished": true
+      },
+      {
+        "brief": "b03",
+        "category": "smartphone",
+        "turns": [
+          {
+            "seconds": 1.39,
+            "sample": "question-05",
+            "sample_type": "question",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.985,
+            "sample": "off_topic-03",
+            "sample_type": "off_topic",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.547,
+            "sample": "correction-06",
+            "sample_type": "correction",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.718,
+            "sample": "unclear-09",
+            "sample_type": "unclear",
+            "reply_type": "unclear",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.782,
+            "sample": "answer-02",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.5,
+            "sample": "answer-09",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.172,
+            "sample": "answer-05",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.859,
+            "sample": "off_topic-04",
+            "sample_type": "off_topic",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.672,
+            "sample": "skip-05",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.297,
+            "sample": "question-06",
+            "sample_type": "question",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.734,
+            "sample": "answer-06",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.656,
+            "sample": "skip-07",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.922,
+            "sample": "unclear-07",
+            "sample_type": "unclear",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.828,
+            "sample": "answer_with_question-10",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          }
+        ],
+        "finished": true
+      },
+      {
+        "brief": "b04",
+        "category": "smartphone",
+        "turns": [
+          {
+            "seconds": 0.625,
+            "sample": "skip-07",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.593,
+            "sample": "off_topic-05",
+            "sample_type": "off_topic",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.266,
+            "sample": "answer_with_question-04",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 2.219,
+            "sample": "question-06",
+            "sample_type": "question",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.484,
+            "sample": "skip-01",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 4.0,
+            "sample": "answer_with_question-09",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok",
+              "ok"
+            ]
+          },
+          {
+            "seconds": 3.359,
+            "sample": "answer_with_question-06",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 4.032,
+            "sample": "answer_with_question-10",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer",
+            "read_by": "unknown",
+            "fallback": false,
+            "provider": null,
+            "model": null,
+            "attempts": []
+          },
+          {
+            "seconds": 0.797,
+            "sample": "unclear-10",
+            "sample_type": "unclear",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 2.015,
+            "sample": "correction-10",
+            "sample_type": "correction",
+            "reply_type": "answer",
+            "read_by": "fallback",
+            "fallback": true,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.531,
+            "sample": "answer_with_question-01",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          }
+        ],
+        "finished": true
+      },
+      {
+        "brief": "b05",
+        "category": "smartphone",
+        "turns": [
+          {
+            "seconds": 0.922,
+            "sample": "answer-02",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.953,
+            "sample": "answer_with_question-06",
+            "sample_type": "answer_with_question",
+            "reply_type": "answer_with_question",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.515,
+            "sample": "skip-07",
+            "sample_type": "skip",
+            "reply_type": "skip",
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 1.157,
+            "sample": "off_topic-03",
+            "sample_type": "off_topic",
+            "reply_type": null,
+            "read_by": "llm",
+            "fallback": false,
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "attempts": [
+              "ok"
+            ]
+          },
+          {
+            "seconds": 0.0,
+            "sample": "off_topic-06",
+            "sample_type": "off_topic",
+            "reply_type": "answer",
+            "read_by": "fallback",
+            "fallback": true,
+            "provider": null,
+            "model": null,
+            "attempts": [
+              "error",
+              "error",
+              "error"
+            ],
+            "budget_refused": true
+          },
+          {
+            "seconds": 0.0,
+            "sample": "answer-05",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "fallback",
+            "fallback": true,
+            "provider": null,
+            "model": null,
+            "attempts": [
+              "error",
+              "error",
+              "error"
+            ],
+            "budget_refused": true
+          },
+          {
+            "seconds": 0.016,
+            "sample": "correction-01",
+            "sample_type": "correction",
+            "reply_type": "answer",
+            "read_by": "fallback",
+            "fallback": true,
+            "provider": null,
+            "model": null,
+            "attempts": [
+              "error",
+              "error",
+              "error"
+            ],
+            "budget_refused": true
+          },
+          {
+            "seconds": 0.0,
+            "sample": "skip-05",
+            "sample_type": "skip",
+            "reply_type": "answer",
+            "read_by": "fallback",
+            "fallback": true,
+            "provider": null,
+            "model": null,
+            "attempts": [
+              "error",
+              "error",
+              "error"
+            ],
+            "budget_refused": true
+          },
+          {
+            "seconds": 0.016,
+            "sample": "answer-03",
+            "sample_type": "answer",
+            "reply_type": "answer",
+            "read_by": "fallback",
+            "fallback": true,
+            "provider": null,
+            "model": null,
+            "attempts": [
+              "error",
+              "error",
+              "error"
+            ],
+            "budget_refused": true
+          }
+        ],
+        "finished": true
+      }
+    ],
+    "back_to_back": {
+      "note": "S6-8's first run, with no gap between typed replies: Groq's minute ran out after 19 and the keyword fallback read the rest",
+      "runs": [
+        {
+          "date": "2026-11-30",
+          "commit": "6f3bc97",
+          "stopped": "every typed brief has run",
+          "used": {
+            "serper": 0,
+            "llm": 28,
+            "reddit": 0,
+            "jina": 0,
+            "firecrawl": 0
+          }
+        }
+      ],
+      "briefs": [
+        {
+          "brief": "b01",
+          "category": "smartphone",
+          "turns": [
+            {
+              "seconds": 0.391,
+              "sample": "skip-01",
+              "sample_type": "skip",
+              "reply_type": "skip",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-120b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.39,
+              "sample": "off_topic-02",
+              "sample_type": "off_topic",
+              "reply_type": null,
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-120b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.781,
+              "sample": "correction-05",
+              "sample_type": "correction",
+              "reply_type": "off_topic",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-120b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.516,
+              "sample": "unclear-05",
+              "sample_type": "unclear",
+              "reply_type": null,
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-120b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.641,
+              "sample": "skip-03",
+              "sample_type": "skip",
+              "reply_type": "skip",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-120b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.734,
+              "sample": "unclear-03",
+              "sample_type": "unclear",
+              "reply_type": null,
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-120b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 1.234,
+              "sample": "question-10",
+              "sample_type": "question",
+              "reply_type": null,
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-120b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.907,
+              "sample": "question-02",
+              "sample_type": "question",
+              "reply_type": null,
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.5,
+              "sample": "unclear-01",
+              "sample_type": "unclear",
+              "reply_type": "unclear",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.531,
+              "sample": "unclear-08",
+              "sample_type": "unclear",
+              "reply_type": null,
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.391,
+              "sample": "unclear-10",
+              "sample_type": "unclear",
+              "reply_type": "unclear",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.484,
+              "sample": "off_topic-09",
+              "sample_type": "off_topic",
+              "reply_type": null,
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.953,
+              "sample": "answer_with_question-09",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer_with_question",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.234,
+              "sample": "correction-06",
+              "sample_type": "correction",
+              "reply_type": "answer",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.61,
+              "sample": "answer_with_question-08",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer_with_question",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.469,
+              "sample": "answer_with_question-06",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer_with_question",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "attempts": [
+                "ok"
+              ]
+            }
+          ],
+          "finished": true
+        },
+        {
+          "brief": "b02",
+          "category": "smartphone",
+          "turns": [
+            {
+              "seconds": 0.86,
+              "sample": "answer_with_question-07",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer_with_question",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.578,
+              "sample": "answer_with_question-09",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer_with_question",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.234,
+              "sample": "skip-05",
+              "sample_type": "skip",
+              "reply_type": "skip",
+              "read_by": "llm",
+              "fallback": false,
+              "provider": "groq",
+              "model": "qwen/qwen3.8-27b",
+              "attempts": [
+                "ok"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "answer_with_question-01",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.016,
+              "sample": "unclear-04",
+              "sample_type": "unclear",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "question-03",
+              "sample_type": "question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.015,
+              "sample": "skip-02",
+              "sample_type": "skip",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "answer_with_question-05",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            }
+          ],
+          "finished": true
+        },
+        {
+          "brief": "b03",
+          "category": "smartphone",
+          "turns": [
+            {
+              "seconds": 0.015,
+              "sample": "question-05",
+              "sample_type": "question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "off_topic-03",
+              "sample_type": "off_topic",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "correction-06",
+              "sample_type": "correction",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.016,
+              "sample": "unclear-09",
+              "sample_type": "unclear",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "answer-02",
+              "sample_type": "answer",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.015,
+              "sample": "answer-09",
+              "sample_type": "answer",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "answer-05",
+              "sample_type": "answer",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "off_topic-04",
+              "sample_type": "off_topic",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            }
+          ],
+          "finished": true
+        },
+        {
+          "brief": "b04",
+          "category": "smartphone",
+          "turns": [
+            {
+              "seconds": 0.0,
+              "sample": "skip-07",
+              "sample_type": "skip",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "off_topic-05",
+              "sample_type": "off_topic",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.015,
+              "sample": "answer_with_question-04",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "question-06",
+              "sample_type": "question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.016,
+              "sample": "skip-01",
+              "sample_type": "skip",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "answer_with_question-09",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "answer_with_question-06",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.016,
+              "sample": "answer_with_question-10",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            }
+          ],
+          "finished": true
+        },
+        {
+          "brief": "b05",
+          "category": "smartphone",
+          "turns": [
+            {
+              "seconds": 0.0,
+              "sample": "answer-02",
+              "sample_type": "answer",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.016,
+              "sample": "answer_with_question-06",
+              "sample_type": "answer_with_question",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "skip-07",
+              "sample_type": "skip",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "off_topic-03",
+              "sample_type": "off_topic",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.015,
+              "sample": "off_topic-06",
+              "sample_type": "off_topic",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "answer-05",
+              "sample_type": "answer",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.016,
+              "sample": "correction-01",
+              "sample_type": "correction",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            },
+            {
+              "seconds": 0.0,
+              "sample": "skip-05",
+              "sample_type": "skip",
+              "reply_type": "answer",
+              "read_by": "fallback",
+              "fallback": true,
+              "provider": null,
+              "model": null,
+              "attempts": [
+                "rate_limited"
+              ]
+            }
+          ],
+          "finished": true
+        }
+      ],
+      "summary": {
+        "briefs": 5,
+        "turns": 48,
+        "within_5s": 1.0,
+        "median_seconds": 0.016,
+        "p90_seconds": 0.781,
+        "slowest": {
+          "seconds": 1.234,
+          "sample": "question-10",
+          "reply_type": null,
+          "read_by": "llm"
+        },
+        "read_by": {
+          "fallback": 29,
+          "llm": 19
+        },
+        "providers": {
+          "None": 29,
+          "groq": 19
+        },
+        "reply_types": {
+          "None": 7,
+          "answer": 30,
+          "answer_with_question": 5,
+          "off_topic": 1,
+          "skip": 3,
+          "unclear": 2
+        },
+        "fallbacks": 29,
+        "not_measured": 0
+      }
+    },
+    "summary": {
+      "briefs": 5,
+      "turns": 56,
+      "within_5s": 1.0,
+      "median_seconds": 0.899,
+      "p90_seconds": 2.015,
+      "slowest": {
+        "seconds": 4.032,
+        "sample": "answer_with_question-10",
+        "reply_type": "answer",
+        "read_by": "unknown"
+      },
+      "read_by": {
+        "fallback": 1,
+        "llm": 54,
+        "unknown": 1
+      },
+      "providers": {
+        "None": 1,
+        "groq": 55
+      },
+      "reply_types": {
+        "None": 20,
+        "answer": 9,
+        "answer_with_question": 14,
+        "off_topic": 1,
+        "skip": 9,
+        "unclear": 3
+      },
+      "fallbacks": 1,
+      "not_measured": 5
+    },
+    "repaired": "30 Nov 2026, offline after review: read_by decided from each sample's own text (code reads levels, numbers and 'skip'); b05's last 5 turns, refused by the run's own model budget before they were sent, marked budget_refused and left out of the timing"
   }
 }
