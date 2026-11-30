@@ -185,6 +185,8 @@ def replace_file(path: Path, data: bytes, tries: int = 5, pause_s: float = 0.2) 
                 if attempt == tries - 1:
                     raise FileBusy(f"cannot save {path.name}: close it in any other program, then try again") from None
                 time.sleep(pause_s)
+        # No tries at all (tries < 1): nothing was swapped in, which is a refusal too, never a silent loss.
+        raise FileBusy(f"cannot save {path.name}: no attempt was allowed")
     finally:
         Path(temporary).unlink(missing_ok=True)  # gone already after a successful replace
 
