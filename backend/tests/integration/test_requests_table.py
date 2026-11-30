@@ -24,7 +24,9 @@ import psycopg
 import pytest
 from psycopg import errors, sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from psycopg.types.json import Jsonb
 
+from app.contracts import HardRule, Intent
 from app.contracts import examples as ex
 from app.db import DatabaseSettings, PostgresRequestStore
 
@@ -122,6 +124,23 @@ def test_an_unclear_request_is_saved_without_an_intent(store: PostgresRequestSto
             "select intent, intent_source from public.requests where session_id = 'sess_integration02'"
         ).fetchone()
     assert row == (None, unclear.detected_by)
+
+
+def test_a_request_whose_rule_holds_a_number_json_cant_hold_is_saved_without_its_intent(
+    store: PostgresRequestStore, database_url: str
+) -> None:
+    """Bug found in S6-4 R5: jsonb refuses Infinity, so the whole request row failed and counted against the breaker
+    every save shares. The row is now saved with its text and no intent, as an unclear one is."""
+    endless = HardRule(attribute="battery_hours", operator=">=", value=float("inf"), source_text="battery for ever")
+    intent = Intent.model_validate({**ex.intent().model_dump(), "hard_rules": [endless.model_dump()]})
+    with psycopg.connect(database_url) as conn, pytest.raises(errors.InvalidTextRepresentation):
+        conn.execute("select %s::jsonb", (Jsonb(intent.model_dump(mode="json")),))  # main's way: refused
+    assert store.save_request("sess_integration03", ex.QUERY, intent) == "saved"
+    with psycopg.connect(database_url) as conn:
+        row = conn.execute(
+            "select intent, intent_source from public.requests where session_id = 'sess_integration03'"
+        ).fetchone()
+    assert row == (None, intent.detected_by)
 
 
 def test_row_level_security_is_on_and_the_data_api_roles_can_at_most_read(database_url: str) -> None:
