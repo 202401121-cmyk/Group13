@@ -328,6 +328,17 @@ def test_an_unknown_category_is_refused() -> None:
         live_briefs.options(["--categories", "toaster"])
 
 
+def test_the_twenty_briefs_other_categories_can_be_run(tmp_path: Path) -> None:
+    """S6-3: the kettle and vacuum briefs of evals/briefs/twenty.yaml, given with --briefs. Made-up requests here."""
+    path = tmp_path / "briefs.json"
+    rows = [
+        {"category": "electric_kettle", "request": "a made-up kettle request"},
+        {"category": "vacuum_cleaner", "request": "a made-up vacuum request"},
+    ]
+    path.write_text(json.dumps(rows), encoding="utf-8")
+    assert [c for c, _ in live_briefs.options(["--briefs", str(path)]).briefs] == ["electric_kettle", "vacuum_cleaner"]
+
+
 class _QuotingClient:
     """Answers each source with the example claims whose quotes are in it, as a model reading it would."""
 
@@ -375,6 +386,31 @@ def test_a_brief_runs_offline_and_records_its_funnel(monkeypatch: pytest.MonkeyP
     assert match["claims_matching_a_product"] + match["claims_matching_nothing"] == claims["kept"]
     assert funnel["public_prompt"]["price_asked"] is True  # the brief has a budget
     assert live_briefs.text_in(brief) == []
+    # S6-3 (D-104): the unchecked tier, the products decide can read a price for, and the priced offers, as counts
+    products = brief["products"]
+    assert 0 <= products["unchecked_tier"] <= products["ranked"] and products["priced"] >= 0
+    assert set(brief["offers"]) == {"products", "offers", "store_own_page", "via_google_shopping"}
+
+
+def test_priced_offers_count_the_stores_own_pages_apart_from_google_shopping() -> None:
+    from types import SimpleNamespace
+
+    def offer(product: str, store: str, price: float | None) -> Any:
+        return SimpleNamespace(product_id=product, store=store, price=price)
+
+    offers = [
+        offer("prd_a", "Made-up Store", 100.0),
+        offer("prd_a", "Shop Two via Google Shopping", 120.0),
+        offer("prd_b", "Shop Three via Google Shopping", 90.0),
+        offer("prd_c", "Shop Four", None),  # no price: not counted
+    ]
+    assert live_briefs.priced_offers(offers) == {
+        "products": 2,
+        "offers": 3,
+        "store_own_page": 1,
+        "via_google_shopping": 2,
+    }
+    assert live_briefs.priced_offers([]) == {"products": 0, "offers": 0, "store_own_page": 0, "via_google_shopping": 0}
 
 
 def test_a_kept_price_decide_cannot_use_is_named_by_why() -> None:

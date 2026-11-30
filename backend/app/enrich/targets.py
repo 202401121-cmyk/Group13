@@ -62,8 +62,10 @@ def price_targets(
     values: Sequence[ResolvedValue],
     alias_map: Mapping[str, str],
     source_of: Mapping[str, str],
+    limit: int | None = MAX_TARGETS,
 ) -> list[EnrichTarget]:
-    """The kept products with no readable price, most-talked-about first, at most MAX_TARGETS.
+    """The kept products with no readable price, most-talked-about first, at most `limit` (MAX_TARGETS; None for
+    every one, the category-wide searches' candidates, D-104).
 
     `alias_map` is match's (raw name -> product id): each target's name is one of the names verify knows the product by,
     so a claim about it finds its product. `source_of` maps a claim's ID to its source's, to count distinct sources.
@@ -83,7 +85,7 @@ def price_targets(
         target = EnrichTarget(product_id=product.id, product_name=name, criterion_key=PRICE_KEY)
         found.append((unknowns_among(product.id, top, values), -sources, order, target))
     found.sort(key=lambda each: (each[0], each[1], each[2]))
-    return [target for *_, target in found[:MAX_TARGETS]]
+    return [target for *_, target in found[:limit]]
 
 
 def top_weights(rubric: Rubric) -> list[str]:

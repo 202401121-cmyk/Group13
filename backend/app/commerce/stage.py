@@ -13,6 +13,11 @@ its Google link only once code has checked it (links.py, store_pages.py); the pr
 result's. Otherwise the Google link is kept and its store named "... via Google Shopping", so the page never passes
 Google's page off as the store's. The app never checks out.
 
+Enrich's category-wide searches (D-104 item 4) may already hold listings matched to a top product, each to that one
+product alone (app/enrich/batch.py). Then that product's offers come from them and it is not looked up again; the
+store-page checks run on its offers as on any other, and its prices stay the listings' own. Every other top product is
+looked up as before.
+
 Every request follows S4-12's one-retry rule, inside this stage's 15 seconds, except a Safe Browsing check, which an
 error simply fails. A shopping look-up or a Serper search takes a Serper unit; a Firecrawl search or read takes
 credits, a Jina read a Jina page, and a robots.txt request a page. When some look-ups failed and others answered, the
@@ -141,6 +146,16 @@ class ShoppingCommerceStage:
         self._settings = settings
         self._lock = threading.Lock()
         self._notes: OrderedDict[str, str] = OrderedDict()
+        self._given: OrderedDict[str, dict[str, tuple[Any, ...]]] = OrderedDict()
+
+    def use_listings(self, search_id: str, listings: dict[str, tuple[Any, ...]]) -> None:
+        """Enrich's category-wide listings matched to each product (D-104 item 4): each a Matched (listing, fetched_at).
+        Read once, by run()."""
+        with self._lock:
+            self._given[search_id] = dict(listings)
+            self._given.move_to_end(search_id)
+            while len(self._given) > MAX_NOTES_KEPT:
+                self._given.popitem(last=False)
 
     def run(self, inp: CommerceInput, ctx: StageContext) -> CommerceResult:
         started = monotonic()
@@ -151,25 +166,33 @@ class ShoppingCommerceStage:
         shopping_retry = RetryClock(time_left=lambda: lookups_end - monotonic())
         web_retry = RetryClock(time_left=lambda: ends - monotonic())
         top = inp.products[:MAX_LOOKUPS]
+        with self._lock:
+            given = self._given.pop(ctx.search_id, {})
+        ready = {product.id: _given_offers(product, given, inp) for product in top if given.get(product.id)}
+        asked = [product for product in top if not ready.get(product.id)]  # the batch's offers stand for the rest
         shopping, web, pages, client = self._wire(shopping_retry, web_retry)
         pool = ThreadPoolExecutor(max_workers=len(top), thread_name_prefix="commerce")
         pending: list[Future[Any]] = []
         try:
             usage = (self._usage or _shared_book()).search()
-            futures = [pool.submit(shopping.search, query_for(product), usage) for product in top]
-            done, _ = wait(futures, timeout=max(0.0, lookups_end - monotonic()))
-            pending += [future for future in futures if future not in done]
+            futures = {product.id: pool.submit(shopping.search, query_for(product), usage) for product in asked}
+            done, _ = wait(futures.values(), timeout=max(0.0, lookups_end - monotonic()))
+            pending += [future for future in futures.values() if future not in done]
             late = ShoppingResult(failure="timeout", detail="shopping: no answer in time")
-            answers = [future.result() if future in done else late for future in futures]
+            answers = [future.result() if future in done else late for future in futures.values()]
             failed = sum(1 for answer in answers if answer.failure is not None)
-            if failed == len(answers):
+            if answers and failed == len(answers) and not any(ready.values()):
                 reasons = {answer.failure for answer in answers}
                 cause = next((r for r in _REASON_ORDER if r in reasons), "error")
                 log.info("commerce: no price look-up answered (%s)", cause)
                 raise PricesUnavailable("no price look-up answered") from _CAUSES[cause]()
             if failed:
-                self._keep(ctx.search_id, _not_priced(failed, len(answers)))
-            offers = [_offers(product, answer, inp) for product, answer in zip(top, answers, strict=True)]
+                self._keep(ctx.search_id, _not_priced(failed, len(top)))
+            by_id = dict(zip(futures, answers, strict=True))
+            offers = [
+                _offers(product, by_id[product.id], inp) if product.id in by_id else ready[product.id]
+                for product in top
+            ]
             if web is not None and pages is not None and ends - monotonic() >= WEB_MIN_S:
                 try:
                     offers = _with_store_pages(top, offers, web, pages, usage, pool, ends, pending)
@@ -323,9 +346,24 @@ def _offers(product: Product, answer: ShoppingResult, inp: CommerceInput) -> lis
     """The listings that are this exact model, as offers: one a store, cheapest first, at most MAX_OFFERS."""
     if answer.failure is not None or answer.fetched_at is None:
         return []
+    return _best_offers(product, [(listing, answer.fetched_at) for listing in answer.listings], inp)
+
+
+def _given_offers(product: Product, given: dict[str, tuple[Any, ...]], inp: CommerceInput) -> list[Offer]:
+    """Offers from enrich's category-wide listings for this product (D-104 item 4), each with its own fetch time. None
+    when none makes an offer or an entry can't be read: then the product is looked up as before."""
+    try:
+        return _best_offers(product, [(m.listing, m.fetched_at) for m in given.get(product.id, ())], inp)
+    except Exception as exc:  # build rule 9: a listing handed over in another shape costs only this product's search
+        log.warning("commerce: enrich's listings could not be read (%s); looked up as before", type(exc).__name__)
+        return []
+
+
+def _best_offers(product: Product, listings: list[tuple[Listing, datetime]], inp: CommerceInput) -> list[Offer]:
+    """The listings that are this exact model, as offers: one a store, cheapest first, at most MAX_OFFERS."""
     found: list[tuple[Offer, int]] = []
-    for listing in answer.listings:
-        offer = _offer(product, listing, answer.fetched_at, inp.budget)
+    for listing, fetched_at in listings:
+        offer = _offer(product, listing, fetched_at, inp.budget)
         if offer is not None:
             found.append((offer, listing.position))
     found.sort(key=lambda pair: (pair[0].price is None, pair[0].price.amount if pair[0].price else 0.0, pair[1]))
