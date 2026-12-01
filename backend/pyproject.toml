@@ -52,6 +52,7 @@ dev = [
     # Pinned so a new release can't turn CI red; upgrade them on purpose, in their own pull request.
     "ruff==0.17.2",
     "mypy==2.4.0",
+    "mutmut==3.9.0",  # S6-6 (D-98): mutation testing, run nightly and by hand (docs/testing/mutation.md)
 ]
 
 # Only `app` is installed. Listing it explicitly means other folders in backend/ (config/, scripts/, tests/,
@@ -67,6 +68,42 @@ markers = [
     "slow: really waits, for a timeout or a breaker; left out of a plain pytest run (pytest -m slow runs them)",
     "live: calls a real external API; never runs in CI (use only in evals/online)",
     "db: needs a Postgres from TEST_DATABASE_URL; skipped without it, failed without it when REQUIRE_DB_TESTS=1",
+]
+
+# Mutation testing (S6-6, D-98, P-60): the code that decides and checks, and only the tests for it, so a run ends in
+# reasonable time. `mutmut run` from backend/; scripts/mutation_report.py turns its results into the report.
+[tool.mutmut]
+source_paths = ["app"]
+only_mutate = [
+    "app/decide/rules.py",
+    "app/decide/scoring.py",
+    "app/decide/decision.py",
+    "app/decide/variants.py",
+    "app/verify/*",
+    "app/commerce/matching.py",
+]
+also_copy = ["config"]
+pytest_add_cli_args_test_selection = [
+    "tests/unit/decide",
+    "tests/unit/verify",
+    "tests/unit/commerce/test_matching.py",
+    "tests/unit/commerce/test_matching_mutants.py",
+]
+# Left out of the mutation run only (each still runs in CI): the trust evaluation's own tests (scripts/eval_trust.py)
+# read the repository's ml/ files by path, which mutmut's copy doesn't hold; and the five speed tests, which measure
+# time rather than results, so mutmut's tracing and a busy machine fail them while no mutant is in play.
+pytest_add_cli_args = [
+    "-p",
+    "no:cacheprovider",
+    "-m",
+    "not live and not db",
+    "--ignore=tests/unit/verify/test_eval_trust.py",
+    "--ignore=tests/unit/verify/test_eval_trust_paths.py",
+    "--deselect=tests/unit/decide/test_rank.py::test_two_hundred_products_take_under_two_seconds",
+    "--deselect=tests/unit/decide/test_simulation.py::test_200_products_with_10_criteria_take_under_2_seconds",
+    "--deselect=tests/unit/decide/test_simulation.py::test_200_products_with_disputed_stated_values_take_under_2_seconds",
+    "--deselect=tests/unit/decide/test_value_scores.py::test_200_products_are_ranked_in_under_2_seconds",
+    "--deselect=tests/unit/verify/test_verify_stage.py::test_60_sources_and_5000_claims_take_under_two_seconds",
 ]
 
 [tool.ruff]

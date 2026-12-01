@@ -134,6 +134,7 @@ def test_years_are_never_hours() -> None:
 
 def test_a_broken_or_missing_file_means_no_check_and_one_log_line(caplog: pytest.LogCaptureFixture) -> None:
     missing = Path("no-such-file.yaml")
+    units._table.cache_clear()  # read once for the process: a run that repeats the tests (mutmut's) reads it afresh
     with caplog.at_level(logging.WARNING, logger="app.decide.units"):
         assert criterion_units("battery_life", "laptop", missing) is None
         assert criterion_units("weight", "laptop", missing) is None
