@@ -238,15 +238,24 @@ data: {"search_id":"srch_5f2c9a1e7b3d4860a1c2e3f4","status":"done","started_at":
 - **`sources_found`** lists every source type. Live research counts the sources it found; if research falls back to
   samples, they are not counted and the counts stay 0.
 
-**Reconnecting:** the browser reconnects by itself and sends the last `id` it saw as `Last-Event-ID`. The stream then
-sends only what came after it. A client that connects late gets every event so far, then the live ones. A
-`Last-Event-ID` that is not one of the run's IDs is ignored, and the stream starts again from the first event, so drop
-any event whose `id` you already have. After the final `run` event a reconnect answers **204**, which stops
-`EventSource`.
+**Reconnecting (US-53):** a stream resumes after the last `id` the client saw, sent as the `Last-Event-ID` header (what
+the browser sends when it reconnects by itself) or as the `last_event_id` query parameter (for a stream the client opens
+again itself: neither `EventSource` nor this app's fetch stream can set the header on a new stream). The header wins
+when both are sent. The stream then sends only what came after it. A client that connects late gets every event so far,
+then the live ones. An ID that is not one of the run's IDs is ignored, and the stream starts again from the first event,
+so drop any event whose `id` you already have. After the final `run` event a reconnect answers **204**, which stops
+`EventSource`. A signed-in shopper's run resumes for its owner only: anyone else gets the same 404 as an unknown ID.
+Resuming works while the run is kept (`SEARCH_RUN_KEEP_MINUTES`).
+
+The live frontend closes a dropped stream and opens it again itself, from its last event, after waits of 1, 2, 4, 8,
+then 15 seconds. A stream that said nothing first has the run read: an ended run shows its result. After 6 tries in a
+row with nothing heard, the page says the connection was lost and offers to try again. With no event for 60 seconds, the
+page says so and offers "Reload the result".
 
 ```bash
 curl -N http://localhost:8000/api/search/runs/$RUN/events                         # everything, then live
 curl -N -H "Last-Event-ID: 4" http://localhost:8000/api/search/runs/$RUN/events   # only what came after event 4
+curl -N "http://localhost:8000/api/search/runs/$RUN/events?last_event_id=4"         # the same, by the address
 ```
 
 ### Cancelling

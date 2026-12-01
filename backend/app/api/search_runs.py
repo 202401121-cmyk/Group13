@@ -3,7 +3,9 @@
     POST   /api/search/runs                     202 {"search_id"}; 503 with Retry-After when every worker is busy;
                                                 429 with Retry-After over the shopper's search limit (US-47)
     GET    /api/search/runs/{search_id}         the run's state (SearchRun), with its result once it has finished
-    GET    /api/search/runs/{search_id}/events  Server-Sent Events: each ProgressEvent, then one final "run" event
+    GET    /api/search/runs/{search_id}/events  Server-Sent Events: each ProgressEvent, then one final "run" event;
+                                                numbered by their `id:` lines, and resumed after the Last-Event-ID
+                                                header or `?last_event_id=` (US-53)
     DELETE /api/search/runs/{search_id}         cancel; 202 while it stops, 200 (and no change) when it is too late
     GET    /api/search/runs/{search_id}/evidence?product_id=&criterion_key=
                                                 the claims behind one value, with their sources (US-21)
@@ -610,13 +612,31 @@ def run_state(search_id: str, runs: Runs, viewer: Viewer) -> SearchRun:
         raise HTTPException(404, NOT_FOUND) from None
 
 
+LastEventQuery = Annotated[
+    str | None,
+    Query(
+        alias="last_event_id",
+        description="The ID of the last event the client has, for a stream it opens again itself (US-53)",
+    ),
+]
+
+
 def _stream_start(
-    search_id: str, runs: Runs, viewer: Viewer, last_event_id: Annotated[str | None, Header()] = None
+    search_id: str,
+    runs: Runs,
+    viewer: Viewer,
+    last_event_id: Annotated[str | None, Header()] = None,
+    last_event_query: LastEventQuery = None,
 ) -> int:
     """Checked before the stream opens: an unknown ID, or another user's run, is 404; a client that has seen the end
-    gets 204."""
+    gets 204.
+
+    The stream resumes after the last event the client has (US-53): the Last-Event-ID header a browser sends when it
+    reconnects by itself, else the `last_event_id` query parameter of a stream the client opens again. A header wins:
+    it is newer than the address the stream was first opened with."""
+    resume = last_event_id if last_event_id and last_event_id.strip() else last_event_query
     try:
-        after = runs.resume_from(search_id, last_event_id, viewer)
+        after = runs.resume_from(search_id, resume, viewer)
     except UnknownRun:
         raise HTTPException(404, NOT_FOUND) from None
     if after is None:

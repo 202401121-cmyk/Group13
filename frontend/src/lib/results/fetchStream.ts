@@ -10,7 +10,7 @@
  * - A 404 gets one retry with a token refreshed through supabase-js; a second 404 closes the stream, and the adapter
  *   then reads the run, which says it can't be found.
  * - It never reconnects by itself. When the connection ends, it says "error" with readyState CLOSED, and the adapter
- *   reads the run and opens a new stream if the run is still going, as it does when an EventSource gives up.
+ *   opens a new stream from its last event after a wait (US-53), as it does for an EventSource.
  */
 import { callHeaders, tokenOf, type BearerSource } from "@/lib/api/client";
 import type { EventSourceLike } from "./liveAdapter";

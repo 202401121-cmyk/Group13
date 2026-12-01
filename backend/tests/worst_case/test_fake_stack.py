@@ -3,7 +3,9 @@ search ends with a result, nothing is saved, and its launcher turns everything t
 
 from __future__ import annotations
 
+import dataclasses
 import os
+import time
 from typing import Any
 
 import pytest
@@ -49,3 +51,32 @@ def test_the_launcher_turns_off_what_could_leave_the_machine_and_serves_the_app(
     assert (call["host"], call["port"]) == ("127.0.0.1", 8123)
     assert isinstance(presearch_flow.default_llm(), FakeLLMClient)  # a typed interview reply never reaches a provider
     assert app_main.default_search_stages is fake_stack.stub_stages  # nor does the plain search route
+
+
+def test_stage_seconds_slow_every_stage_so_a_browser_test_can_cut_a_running_stream() -> None:
+    """US-53: with --stage-seconds each stage waits first, and the search still ends with its result."""
+    assert fake_stack.slowed(fake_stack.stub_stages, 0) is fake_stack.stub_stages
+    stages = fake_stack.slowed(fake_stack.stub_stages, 0.05)()
+    assert all(isinstance(getattr(stages, f.name), fake_stack.Slowed) for f in dataclasses.fields(stages))
+    app = fake_stack.build_app("http://localhost:3200", fake_stack.slowed(fake_stack.stub_stages, 0.05))
+    with TestClient(app) as c:
+        began = time.monotonic()
+        run = finished(c, start(c))
+        assert time.monotonic() - began >= 8 * 0.05
+        assert run.status is C.SearchRunStatus.DONE and run.result is not None
+
+
+def test_a_slowed_stage_runs_and_falls_back_as_its_own_stage_does() -> None:
+    class Real:
+        name = C.StageName.RESEARCH
+
+        def run(self, inp: Any, ctx: Any) -> str:
+            return f"ran {inp}"
+
+        def fallback(self, inp: Any, ctx: Any, error: Exception) -> str:
+            return f"fell back {inp} {error}"
+
+    slow = fake_stack.Slowed(Real(), 0)
+    assert (slow.name, slow.is_placeholder) == (C.StageName.RESEARCH, False)
+    assert slow.run("a", None) == "ran a"  # type: ignore[arg-type]
+    assert slow.fallback("b", None, RuntimeError("x")) == "fell back b x"  # type: ignore[arg-type]

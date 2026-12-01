@@ -111,6 +111,18 @@ describe("a run's progress read with fetch", () => {
     expect(seen).toEqual([{ type: "error" }]);
   });
 
+  it("a resumed stream keeps its last event ID through the token refresh (US-53)", async () => {
+    const urls: string[] = [];
+    const resumed = `${URL_}?last_event_id=4`;
+    const stream = new FetchEventStream(resumed, fakeBearer("old", "fresh").bearer, async (url) => {
+      urls.push(url);
+      return new Response("", { status: 404 });
+    });
+    const { ended } = listen(stream);
+    await ended;
+    expect(urls).toEqual([resumed, resumed]);
+  });
+
   it("the refreshed token works", async () => {
     const stream = new FetchEventStream(
       URL_,

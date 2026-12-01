@@ -457,6 +457,89 @@ def test_a_reconnect_after_the_final_event_gets_204(plain_client: TestClient) ->
     assert response.content == b""
 
 
+def read_query(client: TestClient, search_id: str, query: str, **headers: str) -> tuple[int, list[dict[str, str]]]:
+    """A stream opened with `?last_event_id=` (US-53): what a client sends when it opens a new stream itself."""
+    path = f"/api/search/runs/{search_id}/events?last_event_id={query}"
+    with client.stream("GET", path, headers=headers) as response:
+        text = "".join(response.iter_text())
+    return response.status_code, parse(text)
+
+
+def test_the_last_event_id_query_parameter_resumes_after_that_event(plain_client: TestClient) -> None:
+    search_id = start(plain_client)
+    finished(plain_client, search_id)
+    status, messages = read_query(plain_client, search_id, "4")
+    assert status == 200
+    assert ids(messages) == [str(n) for n in range(5, ALL_EVENTS + 2)]
+
+
+def test_the_header_wins_over_the_query_parameter(plain_client: TestClient) -> None:
+    """A browser's own reconnect sends the header, which is newer than the address it first opened."""
+    search_id = start(plain_client)
+    finished(plain_client, search_id)
+    status, messages = read_query(plain_client, search_id, "2", **{"Last-Event-ID": "6"})
+    assert status == 200
+    assert ids(messages) == [str(n) for n in range(7, ALL_EVENTS + 2)]
+    status, messages = read_query(plain_client, search_id, "2", **{"Last-Event-ID": " "})  # a blank header: the query
+    assert ids(messages) == [str(n) for n in range(3, ALL_EVENTS + 2)]
+
+
+@pytest.mark.parametrize("query", ["abc", "-1", "99", ""])
+def test_a_query_that_is_not_a_known_number_replays_from_the_start(plain_client: TestClient, query: str) -> None:
+    search_id = start(plain_client)
+    finished(plain_client, search_id)
+    status, messages = read_query(plain_client, search_id, query)
+    assert status == 200
+    assert ids(messages) == [str(n) for n in range(1, ALL_EVENTS + 2)]
+
+
+def test_a_query_after_the_final_event_gets_204(plain_client: TestClient) -> None:
+    search_id = start(plain_client)
+    finished(plain_client, search_id)
+    status, messages = read_query(plain_client, search_id, FINAL_ID)
+    assert (status, messages) == (204, [])
+
+
+def test_a_drop_mid_search_resumes_with_no_stage_lost_or_repeated(harness: Harness) -> None:
+    """US-53: a stream cut after a few events, then reopened with the last ID it saw, gets every event exactly once."""
+    gate = harness.gate()
+    runs = harness.runs(stages_with(match=lambda real: Held(real, gate)))
+    with TestClient(harness.app(runs)) as client:
+        search_id = start(client)
+        assert gate.entered.wait(WAIT_S)
+        first: list[Any] = []
+
+        async def read_until_cut() -> None:
+            stream = runs.stream(search_id, 0)
+            try:
+                async for message in stream:
+                    if message.comment is None:
+                        first.append(message)
+                    if len(first) == 3:
+                        break  # the connection drops here, mid-search
+            finally:
+                await stream.aclose()
+
+        anyio.run(read_until_cut)
+        assert runs.open_streams == 0
+        last_seen = first[-1].id
+        over_http: list[list[dict[str, str]]] = []
+        reader = threading.Thread(
+            target=lambda: over_http.append(read_query(client, search_id, last_seen)[1]), daemon=True
+        )
+        reader.start()
+        wait_until(lambda: runs.open_streams == 1, "the client to reopen its stream")
+        gate.opened.set()
+        reader.join(WAIT_S)
+        assert not reader.is_alive()
+    assert [m.id for m in first] == ["1", "2", "3"]
+    assert ids(over_http[0]) == [str(n) for n in range(4, ALL_EVENTS + 2)]  # every event once, in order, then the end
+    progress = [json.loads(m["data"]) for m in events(over_http[0]) if m["event"] == "progress"]
+    resumed = [(e["stage"], e["status"]) for e in progress]
+    assert len(resumed) == len(set(resumed))  # no stage started or finished twice
+    assert ("research", "done") not in resumed  # research finished before the cut: it is not sent again
+
+
 def test_the_stream_sends_a_keep_alive_while_a_long_stage_runs(harness: Harness) -> None:
     gate = harness.gate()
     runs = harness.runs(stages_with(research=lambda real: Held(real, gate)), ping_s=0.02)

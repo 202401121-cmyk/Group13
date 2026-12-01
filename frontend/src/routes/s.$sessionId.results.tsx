@@ -411,7 +411,7 @@ function Starting({ category, message }: { category: string; message: string }) 
 
 const QUIET_WORDS: Record<Exclude<Connection, "live">, string> = {
   quiet: "We haven't heard from ShopSense for a minute. Your search may still be running.",
-  checking: "Checking for results.",
+  checking: "Reloading the result.",
   unreachable: "We still can't reach ShopSense. Check your connection and try again.",
 };
 
@@ -471,7 +471,7 @@ function Waiting({
                 disabled={connection === "checking"}
                 aria-busy={connection === "checking"}
               >
-                Check for results
+                Reload the result
               </PillButton>
             }
           >
