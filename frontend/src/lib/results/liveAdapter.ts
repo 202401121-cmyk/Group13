@@ -34,6 +34,7 @@ import {
   type CancelOutcome,
   type CheckedRead,
   type ClaimView,
+  type CommunityRead,
   type CriterionValue,
   type EvidenceView,
   type ExcludedProduct,
@@ -309,6 +310,7 @@ export function resultFromSearch(
       unchecked: uncheckedOf(r),
       uncheckedReasons: uncheckedReasonsOf(r),
       gapToLeader: r.score === null ? null : r.gap_to_leader,
+      community: communityOf(summary, label),
       criteria: rows,
       offers: offersFor(r.product_id),
       storeSearchUrl: result.commerce?.no_offer[r.product_id] ?? null,
@@ -443,6 +445,30 @@ function rerankOf(
     // A result from before 1.10.0 says nothing of what its filter read: it can be re-ranked, never re-filtered.
     canRefilter:
       decision.checked_values.length > 0 || decision.ranked.length + decision.filtered.length === 0,
+  };
+}
+
+/**
+ * Whether communities agree about it (US-42, 1.13.0): its label, the backend's sentence, and each criterion they split
+ * on with every community's side. A result from before 1.13.0 has no criteria, though the generated type says so: it
+ * keeps its label and note. Null when no community was compared.
+ */
+function communityOf(
+  summary: ProductSummary | undefined,
+  label: (key: string) => string,
+): CommunityRead | null {
+  const c = summary?.community;
+  if (!c) return null;
+  const criteria = (c as Partial<typeof c>).criteria ?? [];
+  return {
+    label: c.label,
+    note: c.note ?? null,
+    splits: criteria
+      .filter((k) => k.label === "split")
+      .map((k) => ({
+        criterion: k.criterion_key ? label(k.criterion_key) : "General opinion",
+        sides: k.views.map((v) => ({ community: v.community, stance: v.stance })),
+      })),
   };
 }
 

@@ -176,6 +176,8 @@ export interface ProductResult {
   uncheckedReasons?: string[];
   /** Score points behind the top product; 0 for the top product. */
   gapToLeader?: number | null;
+  /** What communities say about it (US-42, contract 1.13.0). Missing when no community was compared. */
+  community?: CommunityRead | null;
   criteria: CriterionValue[];
   offers: Offer[];
   /** With no offer: a store search for this product (the contract's commerce.no_offer). */
@@ -183,6 +185,21 @@ export interface ProductResult {
   /** With no offer: a price a source gave for it (its price_inr value with a claim), never a buy link. */
   sourcedPrice?: SourcedPrice | null;
   value?: { calculated: true; text: string } | { calculated: false; reason?: string | null } | null;
+}
+
+/**
+ * Whether communities agree about a product (US-42): "split" shows both sides, each with its community;
+ * "single_source" means one community alone talked about it, so the confidence shown is a step lower.
+ */
+export interface CommunityRead {
+  label: "consistent" | "split" | "single_source";
+  /** The backend's own plain sentence, such as "Communities disagree on comfort: ...". */
+  note: string | null;
+  /** Each criterion the communities split on, with every community's side. */
+  splits: {
+    criterion: string;
+    sides: { community: string; stance: "positive" | "negative" | "mixed" }[];
+  }[];
 }
 
 /** A price a source gave (US-24, S4-30): shown apart from store offers, with the claims it rests on. */

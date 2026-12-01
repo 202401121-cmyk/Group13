@@ -855,6 +855,29 @@ The frontend doesn't receive these two yet. They are listed so the shapes aren't
 - **`RecommenderCount`** has `product_mention`, `distinct_recommenders` and `threads`, and is listed in
   `ResearchResult.recommender_counts`. Code counts these, never an LLM. Example: `recommender_counts.json`.
 
+## Community splits (1.13.0, US-42, S6-20)
+
+Verify now reads community claims (Reddit and forums) the way a person would before decide, and compares communities
+per product and criterion. `ProductSummary.community` (a `CommunitySignal`) gains one additive field:
+
+- **`CommunitySignal.criteria`**: one `CommunityComparison` per criterion (`criterion_key` null for general opinion),
+  each with its `label` and its `views`. A `CommunityView` is one community's `community` name ("r/..." or a forum's
+  site), its `stance` (`positive`, `negative` or `mixed`), its `mentions` and the `claim_ids` behind it; never a quote.
+- **Labels:** `single_source` is exactly one community's view with 3 mentions or more; `consistent` and `split` need
+  at least 2 communities and 3 mentions; `split` exactly when one view leans positive and another negative. Only the
+  search's own criteria (and general opinion) are compared. The product is `split` exactly when a criterion is, and
+  `single_source` when one community alone talked about it, 3 times or more. `note` is a plain sentence from the
+  backend, such as "Communities disagree on comfort: people in r/gym like it, but people in r/running do not."
+- **Confidence:** a `single_source` product's `RankedProduct.confidence` is one step lower (high to medium, medium to
+  low); its rank, score and label stay.
+- **On the page:** a split card shows "What communities say", each split criterion and every community's side ("r/gym:
+  likes it"); a single-source card says one community alone talked about it; a split with no criteria shows `note`.
+  Agreeing communities need no line.
+- **Older results:** a result saved before 1.13.0 has no `criteria`, though the generated type says it is there; it
+  keeps its label and note.
+
+The change is US-42 (S6-20); Yashkumar and Manu sign it off, as D-23 asks (pending).
+
 ## The unchecked tier (1.12.0, US-31, D-103)
 
 A product that fails none of the shopper's rules but has one decide couldn't check (no price found, no RAM value) used

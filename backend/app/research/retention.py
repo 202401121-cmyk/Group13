@@ -29,9 +29,10 @@ built from its rule instead ('It fails "Wi-Fi 7"', or 'We couldn't check "Wi-Fi 
 rule it quotes or the attribute it names, so a saved row keeps no words from Reddit or a video's comments in any field
 (D-53, D-70; S5-2).
 
-Product names are names, not a poster's words, so they stay from any source (US-15; Om, 11 Nov 2026). Community notes
-hold no Reddit text yet: nothing fills them until US-42. tests/unit/research/test_retention.py lists every text field in
-a SearchResult, and fails on a new one, or when US-20 or US-42 makes real the stages whose fields could hold them.
+Product names are names, not a poster's words, so they stay from any source (US-15; Om, 11 Nov 2026). Community signals
+hold no Reddit text: US-42 writes their notes from fixed words, community names and criterion keys, and their views
+hold names and claim ids only (app/verify/community.py). tests/unit/research/test_retention.py lists every text field in
+a SearchResult, and fails on a new one.
 """
 
 from __future__ import annotations

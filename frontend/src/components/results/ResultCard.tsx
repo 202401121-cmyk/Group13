@@ -4,6 +4,7 @@ import { formatINR } from "@/lib/request/format";
 import { researchLink } from "@/lib/links";
 import type {
   ClaimView,
+  CommunityRead,
   CriterionValue,
   ExcludedProduct,
   ExplanationPart,
@@ -553,6 +554,45 @@ export function ResultCard({
   );
 }
 
+const LEANS = { positive: "likes it", negative: "doesn't like it", mixed: "mixed views" } as const;
+
+const SINGLE = "Only one community talked about it, so we are a step less sure.";
+const SPLIT = "Communities disagree about it.";
+
+/**
+ * What communities say (US-42): a split names each side with its community; one community alone says the confidence
+ * is a step lower. Agreeing communities need no line. A split with no criteria (a result from before 1.13.0) shows the
+ * backend's own sentence.
+ */
+export function CommunityLine({ community: c, name }: { community: CommunityRead; name: string }) {
+  if (c.label === "consistent") return null;
+  return (
+    <section data-community className="mt-6" aria-label={`What communities say about ${name}`}>
+      <h4 className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+        What communities say
+      </h4>
+      {c.label === "single_source" || c.splits.length === 0 ? (
+        <p className="mt-2 text-sm text-foreground">
+          {c.note ?? (c.label === "single_source" ? SINGLE : SPLIT)}
+        </p>
+      ) : (
+        c.splits.map((split) => (
+          <div key={split.criterion} className="mt-2 text-sm text-foreground">
+            <p className="font-semibold">Communities disagree on {split.criterion}</p>
+            <ul className="mt-1 space-y-1">
+              {split.sides.map((side) => (
+                <li key={side.community}>
+                  <span className="font-medium">{side.community}</span>: {LEANS[side.stance]}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
+
 /** The fields of a product its card's body shows: the same objects after a re-rank, which changes none of them. */
 const BODY_FIELDS = [
   "id",
@@ -569,6 +609,7 @@ const BODY_FIELDS = [
   "criteria",
   "dataCoverage",
   "uncheckedReasons",
+  "community",
 ] as const satisfies readonly (keyof ProductResult)[];
 
 /** The id of a card's "Not checked" line, which the card names as its description so it is read with the card. */
@@ -701,6 +742,8 @@ const CardBody = memo(
             )}
           </section>
         )}
+
+        {p.community && <CommunityLine community={p.community} name={p.name} />}
 
         <section className="mt-6" aria-label={`Store offers for ${p.name}`}>
           <h4 className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">

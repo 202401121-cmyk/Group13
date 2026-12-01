@@ -1,0 +1,437 @@
+# How verify reads community claims the way a person would (US-42, S6-20). Loaded by app/verify/reading.py; a bad file
+# logs a warning and every list is left empty, so nothing changes and a typo never stops a search. Rules live in code,
+# words live here. Lowercase. A phrase of up to three words is matched as a whole, longest first.
+#
+# The word lists were written before the 40 test sentences were sampled (evals/community_data.py), so the test measures
+# the lists, not lists fitted to the test. Changing them changes the floor: run evals/community_reading.py again.
+# Changed after the first measurement, in response to the code review (S6-20), with no entry drawn from the test
+# sample: the idiom lists below; "and" as a phrase end; "complaints", "regrets" and "disappoints" added; sarcasm
+# markers with many sincere uses removed; warranty, replacement, refund and rma removed from the concrete failures.
+
+# Words that turn the sentiment of the rest of their phrase around ("not good for gym use" is a complaint).
+negators:
+  - not
+  - "no"
+  - never
+  - nothing
+  - none
+  - nobody
+  - neither
+  - nor
+  - without
+  - cannot
+  - far from
+  - dont
+  - doesnt
+  - didnt
+  - isnt
+  - wasnt
+  - arent
+  - werent
+  - cant
+  - couldnt
+  - wouldnt
+  - shouldnt
+  - wont
+  - havent
+  - hasnt
+  - hadnt
+  - aint
+# Any word ending in this is a negator too: don't, isn't, won't, couldn't.
+negator_suffix: "n't"
+# Words that turn it around and weaken it ("barely enough" is a mild complaint, "hardly any lag" mild praise).
+weakeners:
+  - barely
+  - hardly
+  - scarcely
+  - rarely
+  - not very
+  - not that
+  - not so
+  - not too
+# A phrase ends at punctuation or at one of these: "not great, but fine" flips "great" only. A negation also ends
+# after the first sentiment word it turns, or 3 words after it (app/verify/reading.py).
+contrast_words:
+  - but
+  - however
+  - although
+  - though
+  - yet
+  - except
+  - whereas
+  - nevertheless
+  - and
+
+# Whole phrases read before any negation, as one phrase that is never turned. "*" stands for one to three words.
+# Praise said with a negator ("couldn't be better"):
+positive_idioms:
+  - couldn't be better
+  - can't recommend * enough
+  - can't go wrong
+  - can't beat
+  - no complaints
+  - no regrets
+  - never had an issue
+  - never had a problem
+  - can't complain
+  - never seen better
+# A warning said with a negator ("don't buy"): a complaint, never praise.
+negative_idioms:
+  - don't buy
+  - do not buy
+  - wouldn't buy
+  - won't buy
+  - never buying
+  - never buy
+  - don't waste
+  - do not waste
+  - never again
+# Phrases whose negator turns nothing ("not only fast but cheap", "no doubt the best"): no sentiment of their own.
+neutral_idioms:
+  - no doubt
+  - not only
+
+positive_words:
+  - good
+  - great
+  - excellent
+  - amazing
+  - awesome
+  - fantastic
+  - wonderful
+  - superb
+  - perfect
+  - perfectly
+  - best
+  - better
+  - nice
+  - love
+  - loved
+  - loves
+  - like it
+  - like this
+  - like them
+  - like the
+  - liked
+  - likes
+  - enjoy
+  - enjoyed
+  - happy
+  - pleased
+  - satisfied
+  - impressed
+  - impressive
+  - recommend
+  - recommended
+  - worth
+  - worth it
+  - fine
+  - solid
+  - sturdy
+  - reliable
+  - comfortable
+  - comfy
+  - easy
+  - smooth
+  - fast
+  - quick
+  - quiet
+  - clear
+  - crisp
+  - bright
+  - sharp
+  - lightweight
+  - durable
+  - long lasting
+  - well made
+  - works
+  - worked
+  - works great
+  - working
+  - useful
+  - handy
+  - helpful
+  - convenient
+  - beautiful
+  - cool
+  - fun
+  - favorite
+  - favourite
+  - glad
+  - incredible
+  - outstanding
+  - brilliant
+  - decent
+  - reasonable
+  - affordable
+  - bargain
+  - value for money
+  - flawless
+  - stable
+  - strong
+  - powerful
+  - responsive
+  - accurate
+  - efficient
+  - elegant
+  - sleek
+  - premium
+  - fits
+  - ok
+  - okay
+  - success
+  - successful
+  - winner
+  - pleasure
+  - pleasant
+  - exceeded
+  - exceeds
+  - must have
+  - five stars
+  - 5 stars
+  - thumbs up
+  - ideal
+  - loud and clear
+  - top notch
+
+negative_words:
+  - bad
+  - poor
+  - poorly
+  - terrible
+  - horrible
+  - awful
+  - worst
+  - worse
+  - hate
+  - hated
+  - hates
+  - dislike
+  - disappointed
+  - disappointing
+  - disappointment
+  - unhappy
+  - sad
+  - annoying
+  - annoyed
+  - frustrating
+  - frustrated
+  - useless
+  - junk
+  - garbage
+  - trash
+  - crap
+  - crappy
+  - cheaply made
+  - flimsy
+  - fragile
+  - weak
+  - slow
+  - laggy
+  - lag
+  - lags
+  - noisy
+  - loud
+  - heavy
+  - bulky
+  - uncomfortable
+  - painful
+  - hurts
+  - difficult
+  - hard to use
+  - complicated
+  - confusing
+  - unreliable
+  - unstable
+  - buggy
+  - bug
+  - bugs
+  - glitch
+  - glitchy
+  - problem
+  - problems
+  - issue
+  - issues
+  - defect
+  - defective
+  - faulty
+  - broke
+  - broken
+  - breaks
+  - died
+  - dies
+  - dead
+  - fail
+  - failed
+  - fails
+  - failure
+  - stopped working
+  - quit working
+  - doesn't work
+  - waste
+  - wasted
+  - waste of money
+  - overpriced
+  - expensive
+  - pricey
+  - ripoff
+  - rip off
+  - scam
+  - return
+  - returned
+  - returning
+  - refund
+  - avoid
+  - mistake
+  - regret
+  - cheap feeling
+  - mediocre
+  - meh
+  - fuzzy
+  - blurry
+  - dim
+  - static
+  - crackling
+  - drains
+  - drain
+  - overheats
+  - overheating
+  - hot
+  - cracked
+  - scratched
+  - scratches
+  - leaks
+  - leaking
+  - fell apart
+  - falls apart
+  - wrong
+  - error
+  - errors
+  - crash
+  - crashes
+  - crashed
+  - freezes
+  - froze
+  - unusable
+  - inferior
+  - lousy
+  - pathetic
+  - ridiculous
+  - sucks
+  - sucked
+  - stinks
+  - boring
+  - dull
+  - ugly
+  - uncomfortably
+  - unfortunately
+  - sadly
+  - complaint
+  - complaints
+  - regrets
+  - disappoints
+  - complain
+  - disconnects
+  - drops
+  - dropped
+  - lacking
+  - lacks
+  - lack
+  - missing
+  - mess
+  - nightmare
+  - horrendous
+  - horrid
+  - abysmal
+  - unacceptable
+  - negative
+  - beware
+  - warning
+
+# Clearly sarcastic markers only: praise with one counts for less (the weight moves; the claim stays).
+sarcasm_markers:
+  - yeah right
+  - yea right
+  - sure if you say so
+  - if you say so
+  - said no one ever
+  - said nobody ever
+  - what could possibly go wrong
+  - thanks for nothing
+  - slow clap
+  - "/s"
+  - "🙄"
+  - "😒"
+
+# A complaint that names a concrete failure counts as backed, even from one source.
+concrete_failures:
+  - broke
+  - broken
+  - breaks
+  - died
+  - dies
+  - dead
+  - stopped working
+  - quit working
+  - stops working
+  - doesn't work
+  - does not work
+  - cracked
+  - overheats
+  - overheating
+  - overheated
+  - shuts down
+  - shut down
+  - shutting down
+  - crashes
+  - crashed
+  - crashing
+  - freezes
+  - froze
+  - frozen
+  - leaks
+  - leaked
+  - leaking
+  - won't charge
+  - wont charge
+  - doesn't charge
+  - not charging
+  - won't turn on
+  - doesn't turn on
+  - dead pixel
+  - dead pixels
+  - swollen
+  - bricked
+  - returned it
+  - fell apart
+  - falls apart
+  - came apart
+  - peeling
+  - rusted
+  - burnt
+  - burned out
+  - short circuit
+  - disconnects
+  - keeps disconnecting
+  - defective
+  - faulty
+# A time span after which something went wrong ("after 3 months", "within two weeks") also names a concrete failure.
+failure_after_time: true
+
+# How far each finding moves a claim's weight. The weight is multiplied, never set, so another rule's lowering stays;
+# it never falls below min_weight, and no claim is ever deleted.
+sarcasm_factor: 0.4
+vague_complaint_factor: 0.5
+# Negation acts one way round: praise it turns negative becomes a complaint ("not good for gym use"); a complaint it
+# reads as praise keeps its polarity and only counts for less, as the rules miss commands ("don't waste your money").
+# Added after the first measurement (S6-20 report), equal to the vague-complaint factor, not fitted.
+negation_doubt_factor: 0.5
+min_weight: 0.1
+# A complaint is backed when this many different sources make it about the same product and criterion.
+backed_min_sources: 2
+
+# Comparing communities (per product and criterion). A community's view is the weighted mean of its claims' signs
+# (+1 positive, -1 negative, 0 neutral): positive at lean or above, negative at -lean or below, else mixed.
+min_communities: 2
+min_mentions: 3
+lean: 0.25

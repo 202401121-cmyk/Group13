@@ -12,11 +12,13 @@ from __future__ import annotations
 import logging
 from collections.abc import Collection, Sequence
 
-from app.contracts import AlternativeValue, ResolvedValue, SourceTier, ValueState, VerifyInput, VerifyResult
+from app.contracts import AlternativeValue, Claim, ResolvedValue, SourceTier, ValueState, VerifyInput, VerifyResult
 from app.decide.rules import PRICE_KEY
 
 from . import combine, sourced
 from .combine import Evidence, Method, Resolution
+from .community import read_communities
+from .reading import ReadingWords
 from .trust import TrustTable, describe_sources
 
 log = logging.getLogger(__name__)
@@ -39,19 +41,24 @@ def _keys(inp: VerifyInput) -> list[str]:
 
 
 def evidence_from(
-    inp: VerifyInput, table: TrustTable, category: str | None = None, skip: Collection[str] = frozenset()
+    inp: VerifyInput,
+    table: TrustTable,
+    category: str | None = None,
+    skip: Collection[str] = frozenset(),
+    claims: Sequence[Claim] | None = None,
 ) -> list[Evidence]:
     """Every claim about a matched product and a requested key, with its source's site, tier and starting trust.
     A claim whose product was not matched, whose criterion was not asked for, or whose source is missing is left out,
     and so is one about a product in `skip`: verify() passes the products it dropped as unsourced, so their claims
     never feed trust learning or either side of a dispute (US-40). `category` adjusts a site's trust (trust.yaml);
-    verify() passes VerifyInput.category."""
+    verify() passes VerifyInput.category. `claims` stands in for the input's own: verify() passes them as US-42 reread
+    them."""
     sources = describe_sources(inp.sources, table, category)
     names = dict(inp.match.alias_map)
     folded = {raw.casefold(): pid for raw, pid in sorted(names.items())}
     keys = set(_keys(inp))
     out: list[Evidence] = []
-    for claim in inp.claims:
+    for claim in inp.claims if claims is None else claims:
         source = sources.get(claim.source_id)
         product = names.get(claim.product_mention) or folded.get(claim.product_mention.casefold())
         if source is None or product is None or product in skip or claim.criterion_key not in keys:
@@ -104,15 +111,22 @@ def _resolved(product_id: str, key: str, found: Resolution | None) -> ResolvedVa
 
 
 def verify(
-    inp: VerifyInput, table: TrustTable, method: Method, filter_keys: Collection[str] = FILTER_KEYS
+    inp: VerifyInput,
+    table: TrustTable,
+    method: Method,
+    filter_keys: Collection[str] = FILTER_KEYS,
+    words: ReadingWords | None = None,
 ) -> VerifyResult:
     """One value for every product that has a source and every key: Known, Disputed or Unknown.
 
     `filter_keys` are the keys decide filters on (the price, every hard rule's attribute): community claims give them no
-    value, only scores (DR-01). The price always is one.
+    value, only scores (DR-01). The price always is one. `words` are US-42's reading words (the stage loads them once).
     """
+    claims, community = read_communities(inp, table, words)  # US-42 (S6-20): the one place claims are re-read
     dropped = set(unsourced(inp))
-    evidence = without_community_values(evidence_from(inp, table, inp.category, dropped), {*filter_keys, PRICE_KEY})
+    evidence = without_community_values(
+        evidence_from(inp, table, inp.category, dropped, claims), {*filter_keys, PRICE_KEY}
+    )
     outcome = combine.resolve_all(evidence, table, method)
     values = [
         _resolved(product.id, key, outcome.resolutions.get((product.id, key)))
@@ -120,7 +134,8 @@ def verify(
         if product.id not in dropped
         for key in _keys(inp)
     ]
-    return VerifyResult(values=values, dropped_unsourced=sorted(dropped), trust_method=method)
+    signals = [c for c in community if c.product_id not in dropped]
+    return VerifyResult(values=values, community=signals, dropped_unsourced=sorted(dropped), trust_method=method)
 
 
 def all_unknown(inp: VerifyInput) -> VerifyResult:

@@ -22,7 +22,7 @@ by its cap.
 | research | app/research/ | ResearchInput | ResearchResult | A source that fails is skipped and named in the note; the stage failing gives one query, no sources | 40 s | reddit_categories.yaml, reddit_quality.yaml, research.yaml |
 | extract | app/extract/ | ExtractInput | ExtractionResult | That source gives no claims; the others are still read | 15 s a source | extract.yaml, models.yaml, categories.yaml, criteria_fallback.yaml, reddit_quality.yaml |
 | match | app/entities/ | MatchInput | MatchResult | Fuzzy matching (the trained matcher's baseline); failing that, every name kept apart | 5 s | matcher.yaml, reddit_quality.yaml |
-| verify | app/verify/ | VerifyInput | VerifyResult | Tier order in place of trust weighting (trust_method tier_order) | 2 s | trust.yaml |
+| verify | app/verify/ | VerifyInput | VerifyResult | Tier order in place of trust weighting (trust_method tier_order) | 2 s | community_reading.yaml, trust.yaml |
 | enrich | app/enrich/ | EnrichInput | EnrichResult | Nothing added: decide ranks what is known | 20 s | research.yaml, extract.yaml, models.yaml, stores.yaml, criteria_fallback.yaml, reddit_quality.yaml |
 | decide | app/decide/ | DecideInput | DecideResult | The example ranking, labelled a sample (fallback_is_example, S4-35) | 2 s | brand_families.yaml, categories.yaml, criteria_fallback.yaml, criterion_units.yaml, exclusions.yaml, extract.yaml |
 | explain | app/explain/ | ExplainInput | ExplainResult | Code's paragraph alone (the template), with no evidence sentences | 15 s | nli.yaml, models.yaml |

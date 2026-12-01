@@ -29,7 +29,7 @@ from app.contracts import DecideInput, DecideResult, FilteredProduct, Product, R
 
 from .directions import Better, directions_for
 from .rules import FilterOutcome, Values, filter_products, index_values
-from .scoring import MAX_RANKED, rank_with_notes
+from .scoring import MAX_RANKED, Confidence, rank_with_notes
 from .simulation import TIME_LIMIT_S, simulate
 
 log = logging.getLogger(__name__)
@@ -44,7 +44,27 @@ def decide_with_notes(
     DecideResult has no notes field, so the stage passes them on through its coverage note. `weighted_only` gives the
     plain weighted ranking, with no simulations: for a measure of the weights themselves (evals/interview_sim.py).
     `tier=False` leaves every "can't tell" product out, as decide did before the unchecked tier: for the measure of the
-    tier itself (evals/unchecked_tier.py)."""
+    tier itself (evals/unchecked_tier.py). A product only one community talked about is a step less sure (US-42)."""
+    result, notes = _decided(inp, weighted_only=weighted_only, tier=tier)
+    return one_step_lower(result, {c.product_id for c in inp.community if c.label == "single_source"}), notes
+
+
+LOWER: dict[Confidence, Confidence] = {"high": "medium", "medium": "low", "low": "low"}
+
+
+def one_step_lower(result: DecideResult, single_source: set[str]) -> DecideResult:
+    """Each ranked product only one community talked about, one confidence step lower (US-42): high to medium, medium
+    to low; low stays low. Its rank, score and label stay: this is how sure we are, not how good it is."""
+    if not any(r.product_id in single_source and r.confidence != "low" for r in result.ranked):
+        return result
+    ranked = [
+        {**r.model_dump(), "confidence": LOWER[r.confidence]} if r.product_id in single_source else r.model_dump()
+        for r in result.ranked
+    ]
+    return DecideResult.model_validate({**result.model_dump(), "ranked": ranked})
+
+
+def _decided(inp: DecideInput, *, weighted_only: bool, tier: bool) -> tuple[DecideResult, list[str]]:
     deadline = time.monotonic() + TIME_LIMIT_S
     values = index_values(inp.values, {p.id for p in inp.products})
     rubric = inp.rubric

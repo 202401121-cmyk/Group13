@@ -19,6 +19,7 @@ from collections.abc import Iterable
 
 from app.contracts import StageContext, StageName, VerifyInput, VerifyResult, examples
 
+from .reading import load_words
 from .resolve import FILTER_KEYS, all_unknown, verify
 from .sourced import UNSOURCED_REASON, names_of
 from .trust import TrustTable, default_trust_table
@@ -51,6 +52,7 @@ class TrustVerifyStage:
 
     def __init__(self, table: TrustTable | None = None) -> None:
         self.table = table if table is not None else default_trust_table()
+        self.words = load_words()  # US-42's reading words, read here so a search never waits on the file
         self._lock = threading.Lock()
         self._filter_keys: OrderedDict[str, frozenset[str]] = OrderedDict()
         self._dropped: OrderedDict[str, set[str]] = OrderedDict()  # product ids logged as dropped: no source text
@@ -103,13 +105,14 @@ class TrustVerifyStage:
         return result
 
     def run(self, inp: VerifyInput, ctx: StageContext) -> VerifyResult:
-        return self._counted(ctx.search_id, inp, verify(inp, self.table, "learned", self.filter_keys(ctx.search_id)))
+        keys = self.filter_keys(ctx.search_id)
+        return self._counted(ctx.search_id, inp, verify(inp, self.table, "learned", keys, self.words))
 
     def fallback(self, inp: VerifyInput, ctx: StageContext, error: Exception) -> VerifyResult:
         """Tier order, and the result says so (trust_method "tier_order"). The error's type only, never its text."""
         log.warning("verify fell back to tier order (%s)", type(error).__name__)
         try:
-            result = verify(inp, self.table, "tier_order", self.filter_keys(ctx.search_id))
+            result = verify(inp, self.table, "tier_order", self.filter_keys(ctx.search_id), self.words)
         except Exception as exc:
             log.error("verify's tier order failed too (%s); every value is Unknown", type(exc).__name__)
             result = all_unknown(inp)

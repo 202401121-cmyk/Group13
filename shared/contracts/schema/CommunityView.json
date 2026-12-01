@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "description": "What one community says about a product on one criterion (US-42). 1.13.0\n\nIts name and the claims behind it, never anyone's words: the quotes stay with the claims (build rule 4).",
+  "properties": {
+    "community": {
+      "description": "'r/...' for Reddit, else the forum's site",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Community",
+      "type": "string"
+    },
+    "stance": {
+      "description": "The weighted lean of its claims: sarcasm and vague complaints count for less",
+      "enum": [
+        "positive",
+        "negative",
+        "mixed"
+      ],
+      "title": "Stance",
+      "type": "string"
+    },
+    "mentions": {
+      "description": "Its claims on this product and criterion, however much each weighs",
+      "minimum": 1,
+      "title": "Mentions",
+      "type": "integer"
+    },
+    "claim_ids": {
+      "items": {
+        "pattern": "^clm_[a-f0-9]{8,64}$",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Claim Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "community",
+    "stance",
+    "mentions",
+    "claim_ids"
+  ],
+  "title": "CommunityView",
+  "type": "object"
+}
