@@ -15,6 +15,7 @@ own words. Every item is checked against the PreferenceItem contract before it i
 from __future__ import annotations
 
 import logging
+import math
 import uuid
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -170,10 +171,17 @@ def _is_budget(rule: HardRule) -> bool:
     return any(word in attribute for word in BUDGET_WORDS) or (rule.unit or "").upper() in ("INR", "USD", "EUR")
 
 
+def _storable(rule: HardRule) -> bool:
+    """A rule the database can hold. HardRule.value is float | bool | str | list[str], so only a float can be infinite
+    or NaN, which a hand-made request or a model's answer can carry; Postgres's jsonb refuses it, and it would fail the
+    whole interview's save (S6-4 R5). Such a rule is not remembered; the search itself still uses it."""
+    return not (isinstance(rule.value, float) and not math.isfinite(rule.value))
+
+
 def _rules(rubric: Rubric, criteria: dict[str, Criterion]) -> list[Lasting]:
     items: list[Lasting] = []
     for rule in rubric.hard_rules:
-        if not rule.active or _is_budget(rule):
+        if not rule.active or _is_budget(rule) or not _storable(rule):
             continue
         words = clean_text(rule.source_text)
         if not words:

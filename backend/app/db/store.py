@@ -54,7 +54,7 @@ def request_row(session_id: str, request_text: str, intent: Intent | None, user_
         raise ValueError("session_id does not match the contract's SessionId pattern")
     if not 1 <= len(request_text) <= MAX_REQUEST_CHARS:
         raise ValueError(f"request_text must be 1 to {MAX_REQUEST_CHARS} characters")
-    ready = intent is not None and intent.ready_for_research
+    ready = intent is not None and intent.ready_for_research and _json_can_hold(intent)
     return RequestRow(
         session_id=session_id,
         request_text=request_text,
@@ -84,6 +84,18 @@ def search_row(session_id: str, rubric: JsonObject, result: JsonObject, user_id:
     return SearchRow(
         session_id=session_id, rubric=_json_text(rubric), result=_json_text(result), user_id=_owner(user_id)
     )
+
+
+def _json_can_hold(intent: Intent) -> bool:
+    """Can jsonb hold the intent? A rule's number may be infinite or NaN (a hand-made request or a model's answer can
+    carry one), which JSON has no words for, so Postgres would refuse the whole row and count it against the breaker
+    that every save shares (S6-4 R5). Such a row is saved with its text and no intent, as an unclear one is."""
+    try:
+        json.dumps(intent.model_dump(mode="json"), allow_nan=False)
+    except ValueError:
+        log.warning("request saved without its intent: it holds a number JSON cannot hold (NaN or Infinity)")
+        return False
+    return True
 
 
 def _owner(user_id: object) -> UUID | None:
