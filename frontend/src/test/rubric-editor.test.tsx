@@ -7,7 +7,12 @@ import { RubricEditor, type RubricApi } from "@/components/rubric/RubricEditor";
 import { ApiError, MESSAGES } from "@/lib/api/client";
 import { createMockInterviewService } from "@/lib/interview/mockService";
 import { ALL_ZERO_NOTE } from "@/lib/interview/rubricEdits";
-import type { RubricEditView, RubricSeed } from "@/lib/interview/types";
+import type {
+  EditableRubric,
+  ParsedExclusions,
+  RubricEditView,
+  RubricSeed,
+} from "@/lib/interview/types";
 
 const SID = "sess_0123456789abcdef01234567";
 const RULE_WORDS = "at least 16 GB RAM";
@@ -474,5 +479,307 @@ describe("RubricEditor", () => {
     expect(service.sent).toEqual([]);
     expect(box.getAttribute("aria-invalid")).toBe("true");
     expect(document.body.textContent).toContain("Please enter a number from 0 to 10.");
+  });
+});
+
+describe("RubricEditor, more of what the shopper can do", () => {
+  function status(): string {
+    return document.querySelector('form [role="status"]')?.textContent ?? "";
+  }
+
+  function submitWords() {
+    act(() => {
+      byLabel("Rule something out").form!.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      );
+    });
+  }
+
+  function key(target: HTMLElement, kind: "keydown" | "keyup", name: string) {
+    act(() => {
+      target.dispatchEvent(new KeyboardEvent(kind, { key: name, bubbles: true }));
+    });
+  }
+
+  it("Add with nothing typed asks for a brand, a model or a feature, and reads nothing", async () => {
+    const service = spy();
+    const parse = vi.spyOn(service, "parseExclusions");
+    await open(service, seed);
+    act(() => button("Add").click());
+    expect(status()).toBe("Type a brand, a model or a feature to leave out, such as “no Xiaomi”.");
+    expect(parse).not.toHaveBeenCalled();
+  });
+
+  it("words that fail to be read say why; nothing waits to be saved", async () => {
+    const service = spy();
+    service.parseExclusions = async () => {
+      throw new ApiError("timeout", MESSAGES.timeout);
+    };
+    await open(service, seed);
+    type(byLabel("Rule something out"), "no Xiaomi");
+    act(() => button("Add").click());
+    await until(() => expect(status()).toBe(MESSAGES.timeout));
+    let saved: boolean | null = null;
+    await act(async () => {
+      saved = await rubricSaved(SID);
+    });
+    expect(saved).toBe(true);
+    expect(byLabel("Rule something out").value).toBe("no Xiaomi");
+  });
+
+  it("a failure that isn't the service's own says something went wrong", async () => {
+    const service = spy();
+    service.parseExclusions = async () => {
+      throw new Error("boom");
+    };
+    await open(service, seed);
+    type(byLabel("Rule something out"), "no Xiaomi");
+    act(() => button("Add").click());
+    await until(() => expect(status()).toBe(MESSAGES.other));
+  });
+
+  it("a slow read says it is reading, and a second Add meanwhile reads nothing more", async () => {
+    const service = spy();
+    const initial = (await service.loadRubric(SID, seed))!;
+    let answer: (read: ParsedExclusions) => void = () => {};
+    const parse = vi.fn(
+      () =>
+        new Promise<ParsedExclusions>((r) => {
+          answer = r;
+        }),
+    );
+    service.parseExclusions = parse;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      render(<RubricEditor sessionId={SID} seed={seed} initial={initial} service={service} />);
+      type(byLabel("Rule something out"), "no Zorblax");
+      act(() => button("Add").click());
+      expect(button("Add").disabled).toBe(true);
+      act(() => vi.advanceTimersByTime(399));
+      expect(status()).toBe("");
+      act(() => vi.advanceTimersByTime(1));
+      expect(status()).toBe("Reading what you typed…");
+      submitWords(); // Enter in the box while the first is read
+      expect(parse).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+    answer({ exclusions: [], notUnderstood: ["Zorblax"] });
+    await until(() => expect(status()).toContain("We couldn't read “Zorblax”"));
+    expect(button("Add").disabled).toBe(false);
+  });
+
+  it("a leave-out already on the list says so, and saves nothing", async () => {
+    const service = spy();
+    service.parseExclusions = async () => ({
+      exclusions: [{ kind: "brand", value: "zenith", always: false }],
+      notUnderstood: [],
+    });
+    await open(service, seed);
+    await addWords("no Zenith");
+    expect(status()).toBe("That's already on your list.");
+    expect(service.sent).toEqual([]);
+    expect(chips()).toEqual(["Zenith"]);
+    expect(byLabel("Rule something out").value).toBe("");
+  });
+
+  it("a budget shows as a must-have above the rules", async () => {
+    const withBudget = { ...seed, brief: { ...seed.brief, budget: { min: null, max: 70000 } } };
+    await open(spy(), withBudget);
+    const must = [...document.querySelectorAll("section")].find(
+      (s) => s.querySelector("h2")?.textContent === "Must have",
+    )!;
+    expect(must.querySelector("p")?.textContent).toBe("Budget: Up to ₹70,000");
+    expect(fieldset(RULE_WORDS)).toBeDefined();
+  });
+
+  it("with no must-haves at all, says every option will be compared", async () => {
+    const none = { ...seed, brief: { ...seed.brief, mustHaves: [] } };
+    await open(spy(), none);
+    expect(document.body.textContent).toContain("No must-haves. Every option will be compared.");
+    expect(document.querySelectorAll("fieldset")).toHaveLength(0);
+  });
+
+  it("with a budget and no other must-have, shows only the budget", async () => {
+    const budgetOnly = {
+      ...seed,
+      brief: { ...seed.brief, mustHaves: [], budget: { min: 20000, max: null } },
+    };
+    await open(spy(), budgetOnly);
+    expect(document.body.textContent).toContain("Budget: From ₹20,000");
+    expect(document.body.textContent).not.toContain("No must-haves.");
+  });
+
+  it("Change goes back to that criterion's question", async () => {
+    const service = spy();
+    const onChangeAnswer = vi.fn<(criterionId: string) => void>();
+    const initial = (await service.loadRubric(SID, seed))!;
+    render(
+      <RubricEditor
+        sessionId={SID}
+        seed={seed}
+        initial={initial}
+        service={service}
+        onChangeAnswer={onChangeAnswer}
+      />,
+    );
+    act(() => button("Change Battery life").click());
+    expect(onChangeAnswer).toHaveBeenCalledWith("battery_life");
+  });
+
+  it("Enter in a weight's box saves it; other keys and leaving it untouched do not", async () => {
+    const service = spy();
+    await open(service, seed);
+    const box = byLabel("CPU performance, from 0 to 10");
+    leave(box); // nothing typed
+    type(box, "4");
+    key(box, "keydown", "Tab");
+    await landed();
+    expect(service.sent).toEqual([]);
+    key(box, "keydown", "Enter");
+    await until(() =>
+      expect(service.sent).toEqual([[{ kind: "set_weight", key: "cpu_performance", weight: 4 }]]),
+    );
+  });
+
+  it("the same number typed again saves nothing", async () => {
+    const service = spy();
+    await open(service, seed);
+    const box = byLabel("CPU performance, from 0 to 10");
+    type(box, "8.0");
+    leave(box);
+    await landed();
+    expect(service.sent).toEqual([]);
+    expect(box.value).toBe("8"); // the draft is done with
+  });
+
+  it("the slider moves the share as it slides, and saves when let go", async () => {
+    const service = spy();
+    await open(service, seed);
+    const slider = byLabel("Battery life, slide from 0 to 10");
+    type(slider, "8");
+    expect(byLabel("Battery life, from 0 to 10").value).toBe("8");
+    expect(share("battery_life")).toBe("50%");
+    expect(service.sent).toEqual([]);
+    act(() => {
+      slider.dispatchEvent(new Event("pointerup", { bubbles: true }));
+    });
+    await until(() =>
+      expect(service.sent).toEqual([[{ kind: "set_weight", key: "battery_life", weight: 8 }]]),
+    );
+    await landed();
+    type(slider, "2");
+    key(slider, "keyup", "ArrowLeft"); // moved with the keyboard
+    await until(() => expect(service.sent).toHaveLength(2));
+    await landed();
+    type(slider, "3");
+    leave(slider);
+    await until(() =>
+      expect(service.sent.at(-1)).toEqual([{ kind: "set_weight", key: "battery_life", weight: 3 }]),
+    );
+  });
+
+  it("choosing the option already in force saves nothing", async () => {
+    const service = spy();
+    await open(service, seed);
+    const mustHave = radio(fieldset(RULE_WORDS), "Must-have");
+    // The page out of step with the rubric for a moment: the choice in force is chosen again.
+    act(() => {
+      mustHave.checked = false;
+    });
+    act(() => mustHave.click());
+    await landed();
+    expect(service.sent).toEqual([]);
+    expect(radio(fieldset(RULE_WORDS), "Must-have").checked).toBe(true);
+  });
+
+  it("after a failed save, a reload that finds nothing leaves the rollback as it is", async () => {
+    const service = spy();
+    await open(service, seed);
+    const reload = vi.fn(async () => null);
+    service.loadRubric = reload;
+    service.failNext(new ApiError("server", MESSAGES.server, 500));
+    act(() => radio(fieldset(RULE_WORDS), "Preference").click());
+    await until(() => expect(reload).toHaveBeenCalledTimes(1));
+    await landed();
+    expect(radio(fieldset(RULE_WORDS), "Must-have").checked).toBe(true);
+    expect(alertText()).toBe(`${MESSAGES.server} Your last change wasn't saved.`);
+  });
+
+  it("after a failed save, a reload that fails too keeps the rollback and its message", async () => {
+    const service = spy();
+    await open(service, seed);
+    const reload = vi.fn(async () => {
+      throw new ApiError("network", MESSAGES.network);
+    });
+    service.loadRubric = reload;
+    service.failNext(new ApiError("server", MESSAGES.server, 500));
+    act(() => radio(fieldset(RULE_WORDS), "Preference").click());
+    await until(() => expect(reload).toHaveBeenCalledTimes(1));
+    await landed();
+    expect(radio(fieldset(RULE_WORDS), "Must-have").checked).toBe(true);
+    expect(alertText()).toBe(`${MESSAGES.server} Your last change wasn't saved.`);
+  });
+
+  it("a reload that lands while a newer change is saving never undoes that change", async () => {
+    const service = spy();
+    const initial = (await service.loadRubric(SID, seed))!;
+    render(<RubricEditor sessionId={SID} seed={seed} initial={initial} service={service} />);
+    let reloaded: (r: EditableRubric) => void = () => {};
+    service.loadRubric = vi.fn(
+      () =>
+        new Promise<EditableRubric>((r) => {
+          reloaded = r;
+        }),
+    );
+    service.failNext(new ApiError("timeout", MESSAGES.timeout));
+    act(() => radio(fieldset(RULE_WORDS), "Preference").click());
+    await until(() => expect(alertText()).toContain("Your last change wasn't saved."));
+    const release = service.holdNext();
+    act(() => button("Remove Zenith").click()); // a newer change, still saving
+    expect(chips()).toEqual([]);
+    reloaded({ ...initial, rules: initial.rules.map((r) => ({ ...r, active: false })) });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0)); // the reload's answer is handled in this turn
+    });
+    expect(chips()).toEqual([]); // the reload's Zenith is not put back
+    expect(radio(fieldset(RULE_WORDS), "Must-have").checked).toBe(true);
+    release();
+    await landed();
+    expect(chips()).toEqual([]);
+  });
+
+  it("a click that lands just as the backend's answer drops its rule says so, and sends nothing", async () => {
+    const service = spy();
+    const initial = (await service.loadRubric(SID, seed))!;
+    const heard: string[][] = [];
+    render(
+      <RubricEditor
+        sessionId={SID}
+        seed={seed}
+        initial={initial}
+        service={service}
+        onRubric={(r) => heard.push(r.rules.map((rule) => rule.id))}
+      />,
+    );
+    const ruleId = initial.rules[0]!.id;
+    const edit = service.editRubric;
+    service.editRubric = async (id, edits) => {
+      const answer = await edit(id, edits);
+      const rules = answer.rubric.rules.map((r) => ({ ...r, id: "renamed" }));
+      return { ...answer, rubric: { ...answer.rubric, rules } };
+    };
+    const release = service.holdNext();
+    act(() => radio(fieldset(RULE_WORDS), "Preference").click());
+    const mustHave = radio(fieldset(RULE_WORDS), "Must-have"); // as drawn before the answer
+    await act(async () => {
+      release();
+      // The answer is shown (heard) before React draws it: the shopper's click lands in between.
+      await vi.waitFor(() => expect(heard.at(-1)).toEqual(["renamed"]), { interval: 1 });
+      mustHave.click();
+    });
+    await landed();
+    expect(alertText()).toBe(`No hard rule has the id ${ruleId}. Your last change wasn't saved.`);
+    expect(service.sent).toHaveLength(1); // only the first change went
   });
 });
