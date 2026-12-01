@@ -81,6 +81,8 @@ class ArchiveHttp:
         if not self.breaker.allow():
             return Fetched(failure=failure("error", f"{self.label} is paused after repeated failures"))
         result = self._send(path, params, budget)
+        if result.failure is not None and result.failure.reason == "quota_exhausted":
+            return result  # nothing was sent: the archive neither answered nor failed, so the breaker is left alone
         if result.failure is None or result.failure.reason == "not_found" or result.still_answering:
             self.breaker.record_success()  # the archive answered
         else:
@@ -96,8 +98,9 @@ class ArchiveHttp:
             if budget is not None and not budget.take():
                 if earlier is not None:  # the retry can't be paid for: the first reply stands
                     return earlier
+                # Another request of this search took its last unit meanwhile: nothing was sent (S6-4 R3).
                 return Fetched(
-                    failure=failure("rate_limited", f"{self.label}: rate limited, and no request left to retry")
+                    failure=failure("quota_exhausted", f"{self.label}: this search's Reddit requests are used up")
                 )
             self.limiter.wait()
             kind: Kind
