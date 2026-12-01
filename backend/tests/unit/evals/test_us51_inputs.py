@@ -121,3 +121,36 @@ def test_briefs_are_read_and_unseen_must_be_true_or_false(tmp_path: Path) -> Non
     bad = [{**_briefs(1)[0], "unseen": "yes"}, *_briefs()[1:]]
     with pytest.raises(inputs.InputError, match="brief b01: unseen must be true or false"):
         inputs.read_briefs(_write(tmp_path / "u.yaml", {"written_by": ["A"], "briefs": bad}))
+
+
+def test_every_persona_is_read_in_file_order_and_the_measure_takes_the_first_five(tmp_path: Path) -> None:
+    data = {
+        "written_by": ["A", "B"],
+        "shared_brief": "  a made-up phone brief  ",
+        "personas": [_persona(f"x{i}") for i in range(5)] + [_persona("extra", "high"), _persona("more", "low")],
+    }
+    path = _write(tmp_path / "s.yaml", data)
+    shared, every, by = inputs.read_every_persona(path)
+    assert shared == "a made-up phone brief" and by == ["A", "B"]
+    assert [p.id for p in every] == ["x0", "x1", "x2", "x3", "x4", "extra", "more"]
+    assert every[5].weights == dict.fromkeys(KEYS, 8.0) and every[6].weights == dict.fromkeys(KEYS, 2.0)
+    _, judged, unused, _ = inputs.read_personas(path)
+    assert judged == every[:5] and unused == ["extra", "more"]
+
+
+def test_every_persona_is_checked_as_the_judged_ones_are(tmp_path: Path) -> None:
+    late = _persona("seventh")
+    del late["levels"]["battery_life"]
+    data = {"written_by": ["A"], "shared_brief": "brief", "personas": [_persona(f"x{i}") for i in range(6)] + [late]}
+    path = _write(tmp_path / "s.yaml", data)
+    with pytest.raises(inputs.InputError, match="persona seventh has no level for battery_life"):
+        inputs.read_every_persona(path)
+    with pytest.raises(inputs.InputError, match="persona seventh"):  # past the first five, and still an error
+        inputs.read_personas(path)
+
+
+def test_the_teams_file_gives_every_persona_with_the_judged_five_first() -> None:
+    shared, every, by = inputs.read_every_persona()
+    found = inputs.read_all()
+    assert shared == found.shared_brief and by == found.personas_written_by
+    assert every[:5] == found.personas and [p.id for p in every[5:]] == found.personas_unused

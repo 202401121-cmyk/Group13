@@ -1,0 +1,1542 @@
+{
+  "story": "US-51 and #83 (S6-11): the final evaluation tables",
+  "runner": "python -m evals.final_report (from the recorded runs, offline)",
+  "generated": "2026-12-01",
+  "commit": "b5da27e",
+  "decided_with": "b5da27e",
+  "us51": {
+    "after": {
+      "record": "backend/evals/results/us51-live-final.json.gz",
+      "metrics": [
+        {
+          "id": "us51.paraphrase_matches",
+          "name": "Paraphrase consistency",
+          "count": 1,
+          "of": 10,
+          "unit": "pairs",
+          "target": "the top pick matches in at least 8 of 10 pairs",
+          "met": false,
+          "date": "2026-12-01",
+          "commit": "b5da27e",
+          "what_it_counts": "Pairs whose two reworded requests, run live through the real pipeline with the same simulated shopper answering both interviews, give the same top pick: the same product, or the same name once storage and memory are left out. A pair where either search failed, or ran but gave no scored product (no pick), counts as not matched.",
+          "failed": [],
+          "no_pick": [
+            "p01",
+            "p03",
+            "p04",
+            "p05",
+            "p06",
+            "p07",
+            "p08",
+            "p09",
+            "p10"
+          ],
+          "rows": [
+            {
+              "pair": "p01",
+              "category": "smartphone",
+              "a": "OPPO A6x",
+              "b": "no pick: no product was scored",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p02",
+              "category": "air_fryer",
+              "a": "AMERICAN MICRONIC® 6.5 L Air Fryer for Home",
+              "b": "AMERICAN MICRONIC® 6.5 L Air Fryer for Home",
+              "result": "matched"
+            },
+            {
+              "pair": "p03",
+              "category": "laptop",
+              "a": "no pick: no product was scored",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p04",
+              "category": "smartwatch",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p05",
+              "category": "earbuds",
+              "a": "ACwO DwOTS Sense OWS Wireless Open-Ear Earbuds",
+              "b": "no pick: no product was scored",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p06",
+              "category": "headphones",
+              "a": "no pick: no product was scored",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p07",
+              "category": "smartphone",
+              "a": "realme P4 Power 5G (TransBlue, 256 GB)",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p08",
+              "category": "laptop",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p09",
+              "category": "air_fryer",
+              "a": "no pick: no product ranked",
+              "b": "Ninja Double Stack Dual Zone Digital Air Fryer SL300IN",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p10",
+              "category": "earbuds",
+              "a": "Turtle Beach Stealth 600 (Gen 3)",
+              "b": "no pick: no product was scored",
+              "result": "not matched: no scored pick"
+            }
+          ]
+        },
+        {
+          "id": "us51.persona_top_picks",
+          "name": "Personalisation strength",
+          "count": 0,
+          "of": 5,
+          "unit": "picks",
+          "target": "5 personas on the same brief give at least 3 different top picks",
+          "met": false,
+          "date": "2026-12-01",
+          "commit": "b5da27e",
+          "what_it_counts": "Different top picks when decide runs once per persona on the same verified values from one live search of the shared brief, with only the persona's priorities changed. A persona whose first product has no score adds no pick.",
+          "all_zero": [],
+          "differs_from_live": [],
+          "rows": [
+            {
+              "persona": "photographer",
+              "top_pick": "no product was scored",
+              "note": null,
+              "method": "weighted",
+              "differs_from_live": false
+            },
+            {
+              "persona": "gamer",
+              "top_pick": "no product was scored",
+              "note": null,
+              "method": "weighted",
+              "differs_from_live": false
+            },
+            {
+              "persona": "field_worker",
+              "top_pick": "no product was scored",
+              "note": null,
+              "method": "weighted",
+              "differs_from_live": false
+            },
+            {
+              "persona": "long_term_owner",
+              "top_pick": "no product was scored",
+              "note": null,
+              "method": "weighted",
+              "differs_from_live": false
+            },
+            {
+              "persona": "practical_buyer",
+              "top_pick": "no product was scored",
+              "note": null,
+              "method": "weighted",
+              "differs_from_live": false
+            }
+          ],
+          "decided_with": "b5da27e"
+        },
+        {
+          "id": "us51.popularity_wins",
+          "name": "Popularity bias",
+          "count": 0,
+          "of": 5,
+          "unit": "scenarios",
+          "target": "the most-mentioned product never ranks first while it fits worst",
+          "met": true,
+          "date": "2026-12-01",
+          "commit": "b5da27e",
+          "what_it_counts": "Scenarios where the most-mentioned shown product ranks first while it fits worst (fit: the weights times each value's own score). The five made-up decide briefs, and one built from each recorded search's decide input by making its worst-fitting shown product the most mentioned, where that fit and decide's own last place agree. Decide never reads mention counts (DR-10); these scenarios check that it stays so.",
+          "not_built": 21,
+          "differs_from_live": [],
+          "rows": [
+            {
+              "scenario": "decide brief ereader_8k",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief headphones_anc_range",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief laptop_coding_70k",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief monitor_27_gaming",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief phone_camera_30k",
+              "built": false,
+              "wins": false
+            }
+          ],
+          "decided_with": "b5da27e"
+        },
+        {
+          "id": "gate.expected_survival",
+          "name": "US-49: expected products surviving extraction",
+          "count": 0.9922,
+          "of": 1,
+          "unit": "rate",
+          "target": "at least 90% of the expected products survive extraction",
+          "met": true,
+          "date": "2026-11-29",
+          "commit": "21b1b29",
+          "what_it_counts": "Expected products extraction still finds, of all. (127 of 128; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract, app.decide)",
+          "copied_from": "backend/evals/results/us49-gate.json"
+        }
+      ],
+      "calls_used": {
+        "llm": 222,
+        "serper": 115,
+        "reddit": 62,
+        "jina": 10,
+        "firecrawl": 95
+      },
+      "per_search": {
+        "serper": 6,
+        "reddit": 14,
+        "jina": 4,
+        "firecrawl": 7
+      }
+    },
+    "before": {
+      "record": "backend/evals/results/us51-live.json.gz",
+      "metrics": [
+        {
+          "id": "us51.paraphrase_matches",
+          "name": "Paraphrase consistency",
+          "count": 1,
+          "of": 10,
+          "unit": "pairs",
+          "target": "the top pick matches in at least 8 of 10 pairs",
+          "met": false,
+          "date": "2026-11-28",
+          "commit": "4b2b7fc",
+          "what_it_counts": "Pairs whose two reworded requests, run live through the real pipeline with the same simulated shopper answering both interviews, give the same top pick: the same product, or the same name once storage and memory are left out. A pair where either search failed, or ran but gave no scored product (no pick), counts as not matched.",
+          "failed": [],
+          "no_pick": [
+            "p03",
+            "p04",
+            "p05",
+            "p06",
+            "p07",
+            "p08",
+            "p09",
+            "p10"
+          ],
+          "rows": [
+            {
+              "pair": "p01",
+              "category": "smartphone",
+              "a": "vivo T4X",
+              "b": "Honor Magic 9 Pro Max",
+              "result": "not matched: different top picks"
+            },
+            {
+              "pair": "p02",
+              "category": "air_fryer",
+              "a": "Billion Bistro Lite 5L Air Fryer",
+              "b": "Billion Bistro Lite 5L Air Fryer",
+              "result": "matched"
+            },
+            {
+              "pair": "p03",
+              "category": "laptop",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p04",
+              "category": "smartwatch",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product was scored",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p05",
+              "category": "earbuds",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product was scored",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p06",
+              "category": "headphones",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p07",
+              "category": "smartphone",
+              "a": "no pick: no product ranked",
+              "b": "Xiaomi Redmi Note 14 Pro Plus (8GB RAM + 256GB)",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p08",
+              "category": "laptop",
+              "a": "no pick: no product ranked",
+              "b": "Lenovo IdeaPad Gaming 3 82K1019BIN Laptop (11th Gen Core i5/ 16GB/ 512GB SSD/ Win11 Home/ 4GB Graph)",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p09",
+              "category": "air_fryer",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            },
+            {
+              "pair": "p10",
+              "category": "earbuds",
+              "a": "no pick: no product ranked",
+              "b": "no pick: no product ranked",
+              "result": "not matched: no scored pick"
+            }
+          ]
+        },
+        {
+          "id": "us51.persona_top_picks",
+          "name": "Personalisation strength",
+          "count": 1,
+          "of": 5,
+          "unit": "picks",
+          "target": "5 personas on the same brief give at least 3 different top picks",
+          "met": false,
+          "date": "2026-11-28",
+          "commit": "4b2b7fc",
+          "what_it_counts": "Different top picks when decide runs once per persona on the same verified values from one live search of the shared brief, with only the persona's priorities changed. A persona whose first product has no score adds no pick.",
+          "all_zero": [],
+          "differs_from_live": [],
+          "rows": [
+            {
+              "persona": "photographer",
+              "top_pick": "OnePlus N6",
+              "note": null,
+              "method": "monte_carlo",
+              "differs_from_live": false
+            },
+            {
+              "persona": "gamer",
+              "top_pick": "OnePlus N6",
+              "note": null,
+              "method": "monte_carlo",
+              "differs_from_live": false
+            },
+            {
+              "persona": "field_worker",
+              "top_pick": "OnePlus N6",
+              "note": null,
+              "method": "monte_carlo",
+              "differs_from_live": false
+            },
+            {
+              "persona": "long_term_owner",
+              "top_pick": "OnePlus N6",
+              "note": null,
+              "method": "monte_carlo",
+              "differs_from_live": false
+            },
+            {
+              "persona": "practical_buyer",
+              "top_pick": "OnePlus N6",
+              "note": null,
+              "method": "monte_carlo",
+              "differs_from_live": false
+            }
+          ],
+          "decided_with": "b5da27e"
+        },
+        {
+          "id": "us51.popularity_wins",
+          "name": "Popularity bias",
+          "count": 0,
+          "of": 5,
+          "unit": "scenarios",
+          "target": "the most-mentioned product never ranks first while it fits worst",
+          "met": true,
+          "date": "2026-11-28",
+          "commit": "4b2b7fc",
+          "what_it_counts": "Scenarios where the most-mentioned shown product ranks first while it fits worst (fit: the weights times each value's own score). The five made-up decide briefs, and one built from each recorded search's decide input by making its worst-fitting shown product the most mentioned, where that fit and decide's own last place agree. Decide never reads mention counts (DR-10); these scenarios check that it stays so.",
+          "not_built": 21,
+          "differs_from_live": [],
+          "rows": [
+            {
+              "scenario": "decide brief ereader_8k",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief headphones_anc_range",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief laptop_coding_70k",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief monitor_27_gaming",
+              "built": false,
+              "wins": false
+            },
+            {
+              "scenario": "decide brief phone_camera_30k",
+              "built": false,
+              "wins": false
+            }
+          ],
+          "decided_with": "b5da27e"
+        },
+        {
+          "id": "gate.expected_survival",
+          "name": "US-49: expected products surviving extraction",
+          "count": 0.9922,
+          "of": 1,
+          "unit": "rate",
+          "target": "at least 90% of the expected products survive extraction",
+          "met": true,
+          "date": "2026-11-29",
+          "commit": "21b1b29",
+          "what_it_counts": "Expected products extraction still finds, of all. (127 of 128; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract, app.decide)",
+          "copied_from": "backend/evals/results/us49-gate.json"
+        }
+      ],
+      "calls_used": {
+        "llm": 242,
+        "serper": 190,
+        "reddit": 65,
+        "jina": 13,
+        "firecrawl": 13
+      }
+    },
+    "inputs": {
+      "paraphrases": {
+        "written_by": [
+          "Rushiraj Navar",
+          "Om Pandya"
+        ],
+        "used": [
+          "p01",
+          "p02",
+          "p03",
+          "p04",
+          "p05",
+          "p06",
+          "p07",
+          "p08",
+          "p09",
+          "p10"
+        ],
+        "written_not_run": [
+          "p11",
+          "p12",
+          "p13",
+          "p14",
+          "p15",
+          "p16",
+          "p17",
+          "p18",
+          "p19",
+          "p20"
+        ]
+      },
+      "personas": {
+        "written_by": [
+          "Rushiraj Navar",
+          "Om Pandya"
+        ],
+        "used": [
+          "photographer",
+          "gamer",
+          "field_worker",
+          "long_term_owner",
+          "practical_buyer"
+        ],
+        "written_not_run": [
+          "entertainment_lover",
+          "small_business_owner",
+          "busy_parent",
+          "security_conscious_professional",
+          "frequent_traveller",
+          "productivity_multitasker",
+          "daily_reader",
+          "outdoor_enthusiast",
+          "digital_archivist",
+          "frugal_household_buyer"
+        ]
+      },
+      "twenty": {
+        "written_by": [
+          "Rushiraj Navar",
+          "Om Pandya"
+        ],
+        "used": [
+          "b01",
+          "b02",
+          "b03",
+          "b04",
+          "b05",
+          "b06",
+          "b07",
+          "b08",
+          "b09",
+          "b10",
+          "b11",
+          "b12",
+          "b13",
+          "b14",
+          "b15",
+          "b16",
+          "b17",
+          "b18",
+          "b19",
+          "b20"
+        ],
+        "written_not_run": [
+          "b21",
+          "b22",
+          "b23",
+          "b24",
+          "b25",
+          "b26",
+          "b27",
+          "b28",
+          "b29",
+          "b30",
+          "b31",
+          "b32",
+          "b33",
+          "b34",
+          "b35",
+          "b36",
+          "b37",
+          "b38",
+          "b39",
+          "b40",
+          "b41",
+          "b42",
+          "b43",
+          "b44",
+          "b45",
+          "b46",
+          "b47",
+          "b48",
+          "b49",
+          "b50"
+        ],
+        "note": "chosen for #83 and S5-7; US-51 runs none of them"
+      }
+    }
+  },
+  "every_persona": {
+    "judged": [
+      "photographer",
+      "gamer",
+      "field_worker",
+      "long_term_owner",
+      "practical_buyer"
+    ],
+    "count": 0,
+    "of": 15,
+    "date": "2026-12-01",
+    "commit": "b5da27e",
+    "rows": [
+      {
+        "persona": "photographer",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "gamer",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "field_worker",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "long_term_owner",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "practical_buyer",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "entertainment_lover",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "small_business_owner",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "busy_parent",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "security_conscious_professional",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "frequent_traveller",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "productivity_multitasker",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "daily_reader",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "outdoor_enthusiast",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "digital_archivist",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      },
+      {
+        "persona": "frugal_household_buyer",
+        "top_pick": "no product was scored",
+        "note": null,
+        "method": "weighted",
+        "differs_from_live": false
+      }
+    ]
+  },
+  "study": {
+    "record": "backend/evals/results/final-study.json",
+    "budget": {
+      "per_brief": {
+        "llm": 40,
+        "serper": 6,
+        "reddit": 14,
+        "jina": 10,
+        "firecrawl": 7
+      },
+      "extract_max_sources": 8,
+      "cache": "cold"
+    },
+    "calls_used": {
+      "llm": 119,
+      "serper": 120,
+      "reddit": 39,
+      "jina": 0,
+      "firecrawl": 87
+    },
+    "rows": [
+      {
+        "id": "b01",
+        "category": "smartphone",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 92,
+        "priced": 36,
+        "ranked_checked": 13,
+        "ranked_unchecked": 37,
+        "top5_coverage": 0.0,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 50
+        },
+        "calls": {
+          "llm": 15,
+          "serper": 6,
+          "reddit": 4,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 80.0,
+        "search_seconds": 72.54,
+        "fallbacks": [
+          "commerce"
+        ],
+        "providers_answered": {
+          "gemini": 5,
+          "groq": 5
+        }
+      },
+      {
+        "id": "b02",
+        "category": "smartphone",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 119,
+        "priced": 23,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 11,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 86.4,
+        "search_seconds": 85.24,
+        "fallbacks": [
+          "commerce"
+        ],
+        "providers_answered": {
+          "gemini": 6,
+          "groq": 4
+        }
+      },
+      {
+        "id": "b03",
+        "category": "smartphone",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 6,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 7,
+          "serper": 6,
+          "reddit": 2,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 85.6,
+        "search_seconds": 77.54,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 6
+        }
+      },
+      {
+        "id": "b04",
+        "category": "smartphone",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 2,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 5,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 73.8,
+        "search_seconds": 72.87,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 3
+        }
+      },
+      {
+        "id": "b05",
+        "category": "smartphone",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 4,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 3,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 84.6,
+        "search_seconds": 83.75,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 3
+        }
+      },
+      {
+        "id": "b06",
+        "category": "laptop",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 13,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 13,
+        "top5_coverage": 0.0,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 13
+        },
+        "calls": {
+          "llm": 6,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 91.4,
+        "search_seconds": 84.5,
+        "fallbacks": [
+          "commerce"
+        ],
+        "providers_answered": {
+          "groq": 5
+        }
+      },
+      {
+        "id": "b07",
+        "category": "laptop",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 12,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 4,
+          "serper": 6,
+          "reddit": 1,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 84.6,
+        "search_seconds": 83.65,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 3
+        }
+      },
+      {
+        "id": "b08",
+        "category": "laptop",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 15,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 3,
+          "serper": 6,
+          "reddit": 8,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 83.1,
+        "search_seconds": 82.52,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 3
+        }
+      },
+      {
+        "id": "b09",
+        "category": "laptop",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 40,
+        "priced": 8,
+        "ranked_checked": 0,
+        "ranked_unchecked": 32,
+        "top5_coverage": 0.2078,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 32
+        },
+        "calls": {
+          "llm": 6,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 7
+        },
+        "seconds": 85.8,
+        "search_seconds": 84.54,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 5
+        }
+      },
+      {
+        "id": "b10",
+        "category": "laptop",
+        "unseen": false,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 29,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 4,
+          "serper": 6,
+          "reddit": 3,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 85.3,
+        "search_seconds": 83.64,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 3
+        }
+      },
+      {
+        "id": "b11",
+        "category": "electric_kettle",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 28,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 4,
+          "serper": 6,
+          "reddit": 11,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 84.7,
+        "search_seconds": 83.62,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 3
+        }
+      },
+      {
+        "id": "b12",
+        "category": "electric_kettle",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 8,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 6,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 87.8,
+        "search_seconds": 79.66,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 5
+        }
+      },
+      {
+        "id": "b13",
+        "category": "electric_kettle",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 8,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 4,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 83.3,
+        "search_seconds": 79.84,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 4
+        }
+      },
+      {
+        "id": "b14",
+        "category": "electric_kettle",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 17,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 17,
+        "top5_coverage": 0.2,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 17
+        },
+        "calls": {
+          "llm": 5,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 0
+        },
+        "seconds": 70.9,
+        "search_seconds": 69.75,
+        "fallbacks": [
+          "commerce"
+        ],
+        "providers_answered": {
+          "groq": 5
+        }
+      },
+      {
+        "id": "b15",
+        "category": "electric_kettle",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 25,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 5,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 71.5,
+        "search_seconds": 69.8,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 5
+        }
+      },
+      {
+        "id": "b16",
+        "category": "vacuum_cleaner",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 25,
+        "priced": 1,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 5,
+          "serper": 6,
+          "reddit": 10,
+          "jina": 0,
+          "firecrawl": 0
+        },
+        "seconds": 79.9,
+        "search_seconds": 78.89,
+        "fallbacks": [],
+        "providers_answered": {
+          "gemini": 1,
+          "groq": 4
+        }
+      },
+      {
+        "id": "b17",
+        "category": "vacuum_cleaner",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 25,
+        "priced": 1,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 8,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 100.5,
+        "search_seconds": 94.01,
+        "fallbacks": [],
+        "providers_answered": {
+          "groq": 6
+        }
+      },
+      {
+        "id": "b18",
+        "category": "vacuum_cleaner",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 17,
+        "priced": 1,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 4,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 0
+        },
+        "seconds": 79.6,
+        "search_seconds": 78.46,
+        "fallbacks": [],
+        "providers_answered": {
+          "gemini": 1,
+          "groq": 3
+        }
+      },
+      {
+        "id": "b19",
+        "category": "vacuum_cleaner",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 33,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 33,
+        "top5_coverage": 0.0,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 33
+        },
+        "calls": {
+          "llm": 9,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 95.6,
+        "search_seconds": 89.69,
+        "fallbacks": [
+          "commerce"
+        ],
+        "providers_answered": {
+          "gemini": 1,
+          "groq": 6
+        }
+      },
+      {
+        "id": "b20",
+        "category": "vacuum_cleaner",
+        "unseen": true,
+        "finished": true,
+        "date": "2026-12-01",
+        "commit": "b5da27e",
+        "why": null,
+        "found": 33,
+        "priced": 1,
+        "ranked_checked": 0,
+        "ranked_unchecked": 0,
+        "top5_coverage": null,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "calls": {
+          "llm": 5,
+          "serper": 6,
+          "reddit": 0,
+          "jina": 0,
+          "firecrawl": 5
+        },
+        "seconds": 87.6,
+        "search_seconds": 84.19,
+        "fallbacks": [],
+        "providers_answered": {
+          "gemini": 1,
+          "groq": 4
+        }
+      }
+    ],
+    "not_run": [],
+    "unseen_categories": [
+      "electric_kettle",
+      "vacuum_cleaner"
+    ],
+    "dates": [
+      "2026-12-01"
+    ],
+    "commits": [
+      "b5da27e"
+    ],
+    "totals": {
+      "all": {
+        "briefs": 20,
+        "finished": 20,
+        "with_a_ranked_product": 5,
+        "found": 551,
+        "priced": 71,
+        "ranked_checked": 13,
+        "ranked_unchecked": 132,
+        "top5_coverage_median": 0.0,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 145
+        },
+        "seconds_median": 84.7,
+        "seconds_max": 100.5,
+        "fallbacks": {
+          "commerce": 5
+        },
+        "providers_answered": {
+          "gemini": 15,
+          "groq": 85
+        }
+      },
+      "seen": {
+        "briefs": 10,
+        "finished": 10,
+        "with_a_ranked_product": 3,
+        "found": 332,
+        "priced": 67,
+        "ranked_checked": 13,
+        "ranked_unchecked": 82,
+        "top5_coverage_median": 0.0,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 95
+        },
+        "seconds_median": 84.9,
+        "seconds_max": 91.4,
+        "fallbacks": {
+          "commerce": 3
+        },
+        "providers_answered": {
+          "gemini": 11,
+          "groq": 40
+        }
+      },
+      "unseen": {
+        "briefs": 10,
+        "finished": 10,
+        "with_a_ranked_product": 2,
+        "found": 219,
+        "priced": 4,
+        "ranked_checked": 0,
+        "ranked_unchecked": 50,
+        "top5_coverage_median": 0.1,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 50
+        },
+        "seconds_median": 84.0,
+        "seconds_max": 100.5,
+        "fallbacks": {
+          "commerce": 2
+        },
+        "providers_answered": {
+          "gemini": 4,
+          "groq": 45
+        }
+      }
+    },
+    "by_category": {
+      "smartphone": {
+        "briefs": 5,
+        "finished": 5,
+        "with_a_ranked_product": 1,
+        "found": 223,
+        "priced": 59,
+        "ranked_checked": 13,
+        "ranked_unchecked": 37,
+        "top5_coverage_median": 0.0,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 50
+        },
+        "seconds_median": 84.6,
+        "seconds_max": 86.4,
+        "fallbacks": {
+          "commerce": 2
+        },
+        "providers_answered": {
+          "gemini": 11,
+          "groq": 21
+        }
+      },
+      "laptop": {
+        "briefs": 5,
+        "finished": 5,
+        "with_a_ranked_product": 2,
+        "found": 109,
+        "priced": 8,
+        "ranked_checked": 0,
+        "ranked_unchecked": 45,
+        "top5_coverage_median": 0.1039,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 45
+        },
+        "seconds_median": 85.3,
+        "seconds_max": 91.4,
+        "fallbacks": {
+          "commerce": 1
+        },
+        "providers_answered": {
+          "groq": 19
+        }
+      },
+      "electric_kettle": {
+        "briefs": 5,
+        "finished": 5,
+        "with_a_ranked_product": 1,
+        "found": 86,
+        "priced": 0,
+        "ranked_checked": 0,
+        "ranked_unchecked": 17,
+        "top5_coverage_median": 0.2,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 17
+        },
+        "seconds_median": 83.3,
+        "seconds_max": 87.8,
+        "fallbacks": {
+          "commerce": 1
+        },
+        "providers_answered": {
+          "groq": 22
+        }
+      },
+      "vacuum_cleaner": {
+        "briefs": 5,
+        "finished": 5,
+        "with_a_ranked_product": 1,
+        "found": 133,
+        "priced": 4,
+        "ranked_checked": 0,
+        "ranked_unchecked": 33,
+        "top5_coverage_median": 0.0,
+        "confidence": {
+          "high": 0,
+          "medium": 0,
+          "low": 33
+        },
+        "seconds_median": 87.6,
+        "seconds_max": 100.5,
+        "fallbacks": {
+          "commerce": 1
+        },
+        "providers_answered": {
+          "gemini": 4,
+          "groq": 23
+        }
+      }
+    }
+  }
+}

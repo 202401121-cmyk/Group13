@@ -149,7 +149,7 @@
           "differs_from_live": false
         }
       ],
-      "decided_with": "3b08c1d"
+      "decided_with": "b5da27e"
     },
     {
       "id": "us51.popularity_wins",
@@ -191,7 +191,7 @@
           "wins": false
         }
       ],
-      "decided_with": "3b08c1d"
+      "decided_with": "b5da27e"
     },
     {
       "id": "gate.expected_survival",
@@ -201,8 +201,8 @@
       "unit": "rate",
       "target": "at least 90% of the expected products survive extraction",
       "met": true,
-      "date": "2026-11-20",
-      "commit": "cc6c514",
+      "date": "2026-11-29",
+      "commit": "21b1b29",
       "what_it_counts": "Expected products extraction still finds, of all. (127 of 128; backend/tests/fixtures/recorded (the recordings with a pipeline.json), app.extract, app.decide)",
       "copied_from": "backend/evals/results/us49-gate.json"
     }

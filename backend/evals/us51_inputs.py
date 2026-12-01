@@ -147,6 +147,15 @@ def read_personas(
 ) -> tuple[str, list[Persona], list[str], list[str]]:
     """The shared brief, the measured personas, the ids of the rest, and who wrote them. Every persona gives a level
     for every key; a missing one is an error naming the persona and the key."""
+    shared, personas, written_by = read_every_persona(path, keys)
+    return shared, personas[:PERSONAS_USED], [p.id for p in personas[PERSONAS_USED:]], written_by
+
+
+def read_every_persona(
+    path: Path = PERSONAS, keys: Sequence[str] | None = None
+) -> tuple[str, list[Persona], list[str]]:
+    """The shared brief, every persona in file order, checked as read_personas checks them, and who wrote them. S6-11
+    reports the picks of all of them; the measure is judged on the first PERSONAS_USED only."""
     data = _read(path)
     shared = data.get("shared_brief")
     if not isinstance(shared, str) or not shared.strip():
@@ -169,7 +178,7 @@ def read_personas(
             raise InputError(f"{path.name}: {where}: unknown level ({'; '.join(bad)}), use {', '.join(LEVEL_WEIGHTS)}")
         weights = {key: LEVEL_WEIGHTS[levels[key]] for key in wanted}
         personas.append(Persona(_text(path, where, entry, "id"), _text(path, where, entry, "priorities"), weights))
-    return shared.strip(), personas[:PERSONAS_USED], [p.id for p in personas[PERSONAS_USED:]], list(data["written_by"])
+    return shared.strip(), personas, list(data["written_by"])
 
 
 def read_briefs(path: Path = TWENTY) -> tuple[list[Brief], list[str], list[str]]:

@@ -1,6 +1,7 @@
 """US-51's live runs (S5-13, D-55): the paraphrase pairs and the personas' shared brief, through the real pipeline.
 
-Run from backend/:  python -m evals.us51_live   (adds to evals/results/us51-live.json.gz; resumes where it stopped)
+Run from backend/:  python -m evals.us51_live           (adds to evals/results/us51-live.json.gz; resumes)
+                    python -m evals.us51_live --final   (S6-11: a fresh record, evals/results/us51-live-final.json.gz)
 
 It calls real APIs: run it by hand, never in CI or pytest, and only after 05:30 IST (00:00 UTC, when the day's caps
 start again). What it runs:
@@ -27,6 +28,12 @@ popularity scenario) are decided before the write and kept beside it, so the rep
 the marked input decides otherwise. No unmarked copy is written anywhere. The record never holds a quote, a source's
 text or a link. A failed search is recorded as failed, with a fixed reason, and is not run again: a pair with one is
 not matched (US-51). The personas' one search, if it fails, is tried once more on a later run.
+
+S6-11 (US-51, #83; D-101, D-107): `--final` makes a fresh record beside the first, which is kept for before and after.
+The inputs, the simulated shopper and every rule above are the same; only each search's share differs, fixed before
+any result: Serper at most 6 a search (FINAL_PER_SEARCH), as the app's own research cap, with Firecrawl's share raised
+to 7 credits, as D-101 sends what Serper can't serve to Firecrawl. The record keeps its share, and each run reads the
+share from its record.
 """
 
 from __future__ import annotations
@@ -55,9 +62,13 @@ from .us51_decide import persona_pick, scenario
 from .us51_inputs import Pair, Persona, read_all, shared_criteria
 
 LIVE_RECORD = RESULTS_DIR / "us51-live.json.gz"  # gzip: 21 decide inputs are 6 MB of JSON, 0.15 MB packed
+FINAL_RECORD = RESULTS_DIR / "us51-live-final.json.gz"  # S6-11: the fresh record; LIVE_RECORD stays as it was
+FINAL_STORY = "US-51 (S6-11): paraphrase consistency and the personas' shared brief, live, on the final code"
 RUNNER = "python -m evals.us51_live (live)"
+FINAL_RUNNER = "python -m evals.us51_live --final (live)"
 LLM_TOTAL = 300
 PER_SEARCH = {"serper": 12, "reddit": 14, "jina": 4, "firecrawl": 2}  # the run budget's names (evals/live_briefs.py)
+FINAL_PER_SEARCH = {"serper": 6, "reddit": 14, "jina": 4, "firecrawl": 7}  # S6-11 (D-107): Serper 6, the rest Firecrawl
 DAY_NAMES = {"serper": "serper", "reddit": "reddit_archive", "jina": "jina", "firecrawl": "firecrawl"}  # usage.json's
 UNLIMITED = 10**6  # the run budget's own ceiling for a per-search service: each search's share is what holds it
 MAX_SOURCES = 8  # EXTRACT_MAX_SOURCES, as the live briefs: a search stays near 12 model calls
@@ -255,10 +266,15 @@ def after_day_start(now: datetime) -> bool:
     return ist.hour * 60 + ist.minute >= DAY_STARTS_IST
 
 
-def day_room(today: Mapping[str, int], per_day: Mapping[str, int | None], searches: int) -> list[str]:
-    """What today's caps can't fit for this many searches, each at its PER_SEARCH share. Empty when all fit."""
+def day_room(
+    today: Mapping[str, int],
+    per_day: Mapping[str, int | None],
+    searches: int,
+    per_search: Mapping[str, int] = PER_SEARCH,
+) -> list[str]:
+    """What today's caps can't fit for this many searches, each at its per-search share. Empty when all fit."""
     short: list[str] = []
-    for service, need in PER_SEARCH.items():
+    for service, need in per_search.items():
         name = DAY_NAMES[service]
         cap = per_day.get(name)
         left = None if cap is None else cap - today.get(name, 0)
@@ -267,12 +283,13 @@ def day_room(today: Mapping[str, int], per_day: Mapping[str, int | None], search
     return short
 
 
-def new_record() -> dict[str, Any]:
+def new_record(final: bool = False) -> dict[str, Any]:
+    per_search = FINAL_PER_SEARCH if final else PER_SEARCH
     return {
-        "story": "US-51 (S5-13): paraphrase consistency and the personas' shared brief, live",
-        "runner": RUNNER,
-        "budget": {"llm_in_all": LLM_TOTAL, "per_search": PER_SEARCH, "extract_max_sources": MAX_SOURCES},
-        "calls_used": {"llm": 0, **dict.fromkeys(PER_SEARCH, 0)},
+        "story": FINAL_STORY if final else "US-51 (S5-13): paraphrase consistency and the personas' shared brief, live",
+        "runner": FINAL_RUNNER if final else RUNNER,
+        "budget": {"llm_in_all": LLM_TOTAL, "per_search": dict(per_search), "extract_max_sources": MAX_SOURCES},
+        "calls_used": {"llm": 0, **dict.fromkeys(per_search, 0)},
         "runs": [],
         "pairs": {},
         PERSONAS: None,
@@ -334,9 +351,15 @@ def counted(room: Room, record: dict[str, Any]) -> None:
     record["calls_used"] = {s: room.base.get(s, 0) + room.budget.used.get(s, 0) for s in record["calls_used"]}
 
 
+def shares(record: Mapping[str, Any]) -> dict[str, int]:
+    """Each search's share of the per-search services, as the record was begun with."""
+    return {service: int(need) for service, need in record["budget"]["per_search"].items()}
+
+
 def one(room: Room, record: dict[str, Any], left: int, run_one: Callable[[], Outcome]) -> dict[str, Any]:
-    """One search inside its share: an even part of the LLM budget left, and PER_SEARCH. Its calls join the record's."""
-    share = {"llm": max(0, (LLM_TOTAL - record["calls_used"]["llm"]) // max(1, left)), **PER_SEARCH}
+    """One search inside its share: an even part of the LLM budget left, and the record's per-search share. Its calls
+    join the record's."""
+    share = {"llm": max(0, (LLM_TOTAL - record["calls_used"]["llm"]) // max(1, left)), **shares(record)}
     before = dict(room.budget.used)
     started = time.monotonic()
     with room.budget.share(**share):
@@ -367,7 +390,7 @@ def run(
     if not after_day_start(room.now()):
         return "before 05:30 IST: run after the day's caps start again"
     if shared_due(record):
-        short = day_room(room.today(), room.per_day, 1)
+        short = day_room(room.today(), room.per_day, 1, shares(record))
         if short:
             return f"no room today for the personas' search: {'; '.join(short)}"
         criteria = shared_criteria()
@@ -381,7 +404,7 @@ def run(
             record[PERSONAS]["earlier"] = {k: v for k, v in earlier.items() if k not in ("criteria", "earlier")}
         room.save(record)
     for pair in todo(record, pairs):
-        short = day_room(room.today(), room.per_day, 2)
+        short = day_room(room.today(), room.per_day, 2, shares(record))
         if short:
             return f"no room today for pair {pair.id}: {'; '.join(short)}"
         if record["calls_used"]["llm"] >= LLM_TOTAL:
@@ -398,17 +421,26 @@ def run(
 
 
 def main(
-    argv: Sequence[str] | None = None, app: App | None = None, room: Room | None = None, path: Path = LIVE_RECORD
+    argv: Sequence[str] | None = None,
+    app: App | None = None,
+    room: Room | None = None,
+    path: Path | None = None,
 ) -> int:
-    """Run what's left; `app` and `room` are the live ones unless a test passes its own."""
-    if list(sys.argv[1:] if argv is None else argv):
-        print("usage: python -m evals.us51_live", file=sys.stderr)
+    """Run what's left; `app` and `room` are the live ones unless a test passes its own. With `--final`, the record is
+    S6-11's (FINAL_RECORD, unless `path` is given)."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args not in ([], ["--final"]):
+        print("usage: python -m evals.us51_live [--final]", file=sys.stderr)
         return 2
+    final = args == ["--final"]
+    path = path or (FINAL_RECORD if final else LIVE_RECORD)
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     inputs = read_all()
-    record = load_record(path)
-    room = room or live_room(record)
+    record = load_record(path) if path.exists() or not final else new_record(final=True)
+    if room is None:
+        room = live_room(record)
+        room.save = partial(write_record, path=path)
     why = "stopped before it finished"  # an interrupt or this script's own fault: the counts are still saved
     try:
         why = run(app or real_app(), room, record, inputs.pairs, inputs.shared_brief, inputs.personas)
@@ -434,7 +466,7 @@ def live_room(record: Mapping[str, Any]) -> Room:
     os.environ["EXTRACT_MAX_SOURCES"] = str(MAX_SOURCES)
     os.environ["MATCHER"] = "fuzzy"  # the default (S3-15), stated so a developer's .env can't change it
     caps = load_research_settings().caps
-    budget = LiveBudget({"llm": LLM_TOTAL - record["calls_used"]["llm"], **dict.fromkeys(PER_SEARCH, UNLIMITED)})
+    budget = LiveBudget({"llm": LLM_TOTAL - record["calls_used"]["llm"], **dict.fromkeys(shares(record), UNLIMITED)})
     budget.install()  # kept until the process ends: a stage thread still running after a search counts too
     per_day = {name: caps[name].per_day for name in DAY_NAMES.values() if name in caps}
     return Room(UsageBook(caps).today, per_day, budget, current_commit(), write_record)
