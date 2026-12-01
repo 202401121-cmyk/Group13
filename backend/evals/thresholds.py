@@ -44,6 +44,7 @@ from .gate import GATE_OUT
 from .interview_sim import FIXED_OUT as SIM_OUT
 from .memory_sim import MEMORY_OUT
 from .metrics_report import REPORT_JSON as METRICS_OUT
+from .promo_risk import PROMO_OUT
 from .run_baselines import BACKEND, OFFLINE_OUT, RESULTS_DIR
 from .stability import STABILITY_OUT
 
@@ -60,6 +61,7 @@ RECORDS = (  # every floor's record
     EVIDENCE_2_OUT,
     ENRICH_OUT,
     METRICS_OUT,
+    PROMO_OUT,
 )
 RHO_MARGIN = 0.05  # a Spearman median's floor: the measured value less this (D-74)
 RATE_MARGIN = 0.05
@@ -84,7 +86,17 @@ SAFETY: dict[str, str] = {
     "us51.popularity_wins": "Mentions never buy a rank (US-51, US-17): in the decide briefs and the scenarios built "
     "from the recorded searches, the most-mentioned product never ranks first while it fits worst.",
 }
-AT_MOST = {"matching.stage.different_merged", "citation.test.wrongly_rejected"}  # a rate where lower is better
+AT_MOST = {
+    "matching.stage.different_merged",
+    "citation.test.wrongly_rejected",
+    "promo.held_out.fpr_genuine",
+}  # a rate where lower is better
+# A rate whose floor never drops below its met plan target (S6-17 review H1: honest text keeps 0.9 of its weight).
+HELD_AT_TARGET = {
+    "promo.honest_long.mean_weight",
+    "promo.honest_short.mean_weight",
+    "promo.honest_with_link.mean_weight",
+}
 EXACT = {"decide.briefs_as_expected"}  # hand-written expectations: right or wrong, so no margin
 PLAN_TARGETS: dict[str, tuple[float, str]] = {
     "matching.model.own_pairs.precision": (
@@ -141,6 +153,27 @@ PLAN_TARGETS: dict[str, tuple[float, str]] = {
     "citation.test.wrongly_rejected": (
         0.15,
         "US-22: it wrongly rejects at most 15% of the correct ones (measured on the 60 held out)",
+    ),
+    "promo.held_out.f1_over_rules": (
+        0.0,
+        "US-36: it beats the simple rules from US-13 on F1 (S6-17 DECIDED 6, on the held-out YouTube videos)",
+    ),
+    "promo.honest_long.mean_weight": (
+        0.9,
+        "S6-17 review H1: honest long text (Ott's truthful reviews) keeps a mean weight of 0.9 or more in the app",
+    ),
+    "promo.honest_short.mean_weight": (
+        0.9,
+        "S6-17 review H1: honest short text (WikiSQE's untagged sentences) keeps a mean weight of 0.9 or more in the "
+        "app",
+    ),
+    "promo.honest_with_link.mean_weight": (
+        0.9,
+        "S6-17 review H1: honest comments with a link keep a mean weight of 0.9 or more in the app",
+    ),
+    "promo.held_out.fpr_genuine": (
+        0.1,
+        "S6-17 DECIDED 6: the model ships only with a false-positive rate on genuine comments of 10% or less",
     ),
 }
 
@@ -274,6 +307,10 @@ WHY: dict[str, str] = {
     "rejecting right ones, on the 60 hand-written pairs held out from tuning (S5-4).",
     "citation.evidence.": "The citation check (US-22, D-91) keeps the supported evidence sentences of today's "
     "explanations and catches the unsupported ones, on the second sheet labelled by two people (S5-4c).",
+    "promo.": "The promotional comment classifier that ships (US-36, ml/MODELS.md card 7) keeps beating the US-13 "
+    "rules on the held-out YouTube videos without flagging more genuine comments (S6-17).",
+    "promo.honest_": "Honest text keeps its weight when the promotional classifier (US-36, card 7) scores it in the "
+    "app: long reviews, short sentences and genuine comments with a link (S6-17 review H1).",
     "us51.paraphrase_matches": "Reworded requests keep giving the same top pick (US-51): the pairs that match now.",
     "us51.persona_top_picks": "Different priorities keep giving different top picks on the same values (US-51).",
     "interview.fixed.": "The fixed question order (US-05) keeps the accuracy it has now on simulated shoppers: "
@@ -300,6 +337,11 @@ def rule_for(measure: Mapping[str, Any]) -> Rule:
     direction: Direction = "at_most" if measure_id in AT_MOST else "at_least"
     if unit == "rate":
         side = "above" if direction == "at_most" else "below"
+        plan = PLAN_TARGETS.get(measure_id)
+        value = measure.get("value")
+        if measure_id in HELD_AT_TARGET and plan is not None and value is not None and value >= plan[0]:
+            margin = f"{RATE_MARGIN} {side} the measured rate, never below the met target of {plan[0]:g}"
+            return Rule("quality", direction, margin, why, least=plan[0])
         return Rule("quality", direction, f"{RATE_MARGIN} {side} the measured rate", why)
     if unit == "rho":
         plan = PLAN_TARGETS.get(measure_id)
@@ -331,7 +373,8 @@ def floor_for(rule: Rule, measured: float) -> float:
         return round(min(1.0, max(-1.0, measured - RATE_MARGIN)), 4)
     if rule.margin.startswith(str(RATE_MARGIN)):
         bound = measured + RATE_MARGIN if rule.direction == "at_most" else measured - RATE_MARGIN
-        return round(min(1.0, max(0.0, bound)), 4)
+        floor = round(min(1.0, max(0.0, bound)), 4)
+        return floor if rule.least is None else max(floor, rule.least)
     if rule.margin.startswith("one conflict below the measured difference"):
         return measured - 1  # a difference can be below zero: never clamped
     if rule.margin.startswith("one conflict"):

@@ -197,6 +197,8 @@ On 10 Nov 2026 Om changed D-55, so that two machine labellers may label a batch 
 | Seeded returning-user sessions | Made by the team | 20 | Preference memory (US-06) | Not built yet |
 | Claim and evidence pairs, half deliberately wrong | Quotes drawn by a seeded script from the recorded runs' public web sources; each sentence and label written by hand by Rushiraj Navar (c001 to c050) or Jhanvi Barot (c051 to c100) | 100 (40 to tune, 60 to test) | Citation check (US-22) | Done 21 Nov 2026: `backend/evals/citation/pairs.csv` (MODELS.md, card 6) |
 | Sample interview replies, 10 per reply type | Made by the team | 70 | Interview reply understanding (US-39) | Not built yet |
+| Public people-labelled promotional comments (D-110): UCI YouTube Spam Collection, UCI SMS Spam Collection, WikiSQE's promotional tags | UCI Machine Learning Repository; Ando, Sekine and Komachi (Hugging Face) | 1,956 comments, 5,574 messages, 89 tagged and 89 untagged sentences | Training and testing the promotional comment classifier (US-36, card 7) | Downloaded by script with checksums on 1 Dec 2026 (section 10) |
+| Stress tests for US-36: Ott's deceptive opinion spam v1.4 and POPS v1.0 | Ott et al. (Cornell); Kim et al. (Korea University) | 800 and 400 hotel reviews | Testing only, never in the shipped weights | Downloaded by script with checksums on 1 Dec 2026 (section 10) |
 
 When a dataset arrives, fill in its source, size and licence here in the same pull request.
 
@@ -734,3 +736,62 @@ starts `PROPOSED:` and says one of these:
 
 Never copy a candidate unchecked. When the file holds 30 conflicts, rerun `python -m scripts.eval_trust` from
 `backend/`.
+
+## 10. Promotional comment data (US-36)
+
+The promotional comment classifier (US-36, [MODELS.md](MODELS.md) card 7) learns from public comments that people
+labelled. D-110 replaced the story's 300 hand-labelled comments with these: nobody on the team labels comments, and no
+label comes from an AI tool (D-55). Raw files are never committed: `python ml/scripts/fetch_promo_data.py` downloads
+each one from its official source into `ml/data/raw/<slug>/` (git-ignored), unpacks it as data (nothing in it is ever
+run, and an archive member that would land outside its folder is refused) and writes every file's SHA-256 into
+`ml/data/checksums.sha256`. Check a copy with `sha256sum -c ml/data/checksums.sha256` from the repository root.
+
+Downloaded on 1 Dec 2026. Each licence was read that day on its official page or in the download itself.
+
+| Dataset | Source (official) | Version | What it holds | Labels made by | Licence | Use | Slug |
+|---|---|---|---|---|---|---|---|
+| YouTube Spam Collection | UCI Machine Learning Repository, dataset 380 (`archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip`) | Donated 25 Mar 2017 (no version number) | 1,956 comments from 5 music videos (Psy, Katy Perry, LMFAO, Eminem, Shakira): COMMENT_ID, AUTHOR, DATE, CONTENT, CLASS (1 spam, 0 not) | The dataset's authors (Alberto, Lochter and Almeida), by hand | CC BY 4.0 (the UCI page: "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license") | Training (videos 1 to 3) and the main test (videos 4 and 5, held out; scored in one final run, and also in an earlier debug run the same day, as MODELS.md card 7 says exactly). Used under Om's exception (D-110): the app never stores YouTube comment text (D-53, D-70), but this public, labelled corpus may train | `youtube_spam` |
+| SMS Spam Collection | UCI Machine Learning Repository, dataset 228 (`archive.ics.uci.edu/static/public/228/sms+spam+collection.zip`) | v.1, donated 21 Jun 2012 | 5,574 SMS messages, 747 spam, one per line: `ham` or `spam`, a tab, the text | The dataset's authors: spam from Grumbletext, where people report spam texts; ham from the NUS SMS Corpus and Caroline Tag's thesis | CC BY 4.0 on the UCI page; the bundled readme says it is "provided for free and with no limitations excepting" acknowledgement and no warranty | Training, validation and test, 70/15/15 by near-duplicate group | `sms_spam` |
+| WikiSQE | Hugging Face `ando55/WikiSQE` at revision `9fd47ad1c8e76ae2f1bc1ac0a302f5240bbb51a1` and `ando55/WikiSQE_experiment` at `e6a3da39b44df3efa2c75706ccba1dc26dd17076` (AAAI 2024) | Those revisions (last changed 25 Jun 2025) | Sentences Wikipedia editors tagged. The card's promotion-like tags are exactly `promotion` (69 sentences), `peacock term` (19) and `marketing material` (1); no tag is named "advertisement" or "puffery". Untagged sentences: WikiSQE_experiment's `all` group, files `val` and `test`, label 0 ("a sentence from the same revision without that tag") | Wikipedia editors (the inline tags) | CC BY-SA 4.0 (both cards) | The 89 tagged sentences and 89 untagged ones drawn with seed 36: training, validation and test, 70/15/15 by near-duplicate group | `wikisqe` |
+| Deceptive Opinion Spam Corpus | `myleott.com/op_spam_v1.4.zip` (the author's page, `op-spam.html`, now answers 404; the file is still served there) | v1.4 | 1,600 hotel reviews of 20 Chicago hotels; we use the 400 deceptive positive (written by Mechanical Turk workers) and the 400 truthful positive (TripAdvisor) | The dataset's authors (Ott, Choi, Cardie, Hancock): each review's origin is its label | CC BY-NC-SA 3.0 (the LICENSE file in the zip) | Stress test only, never in the shipped weights. Non-commercial: a university project's evaluation | `ott_op_spam` |
+| POPS (Paraphrased OPinion Spam) | `github.com/jacobis/paraphrased-opinion-spam`, the authors' repository, at commit `909a94e5a09d2f5bc48f236c1a12df0a0ca7f875` | v1.0 (last pushed 10 Apr 2017) | 400 deceptive positive hotel reviews, paraphrased from real ones by Mechanical Turk workers | The dataset's authors (Kim, Lee, Park, Kang): each review's origin is its label | CC BY-NC-SA 3.0 (the repository's LICENSE) | Stress test only, against Ott's 400 truthful positive reviews; never in the shipped weights | `pops` |
+
+**The downloaded files.** The SHA-256 of these and of every unpacked file is in `ml/data/checksums.sha256`.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `youtube_spam/youtube.zip` | 163,567 | `bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a` |
+| `sms_spam/sms.zip` | 203,415 | `1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3` |
+| `wikisqe/promotion.parquet` | 12,947 | `6be025493573ab2398e07a601197047205d2860092719a63c333c6d51d28750d` |
+| `wikisqe/peacock_term.parquet` | 4,723 | `751c38e9ff89b93e3e08d951040a0904aec275714b0444854e23ddbba3e1ea08` |
+| `wikisqe/marketing_material.parquet` | 1,738 | `a9ff8f4b8802354821e34aead8120acd5422de1bbc19cc7c412bc3e10011885f` |
+| `wikisqe/all_val.parquet` | 119,148 | `e21fffb98625d922eeae3c9d91f7107aa176e236e7e8651ebc0f7d5848d46185` (the same as Hugging Face's own LFS hash) |
+| `wikisqe/all_test.parquet` | 122,726 | `faab389b00d692af69466ea13bd786aae3a9e0b6d96e1ee5a0e2b9232871837d` (the same as Hugging Face's own LFS hash) |
+| `ott_op_spam/op_spam_v1.4.zip` | 1,172,634 | `e3a61b3709ccaca842aeec7f525e273988cf3b1bab35151712cf89759a6724fa` |
+| `pops/pops_v1.0.zip` | 277,921 | `0e80b3fd4048e496d3600fb691e5be08b3d83cf7964e5790686ae63cca26f5a3` |
+
+**Rules for this data.**
+- The YouTube files' AUTHOR column is never read: no commenter's name enters anything we make. No source gives an
+  author's account age, so the classifier does not use it (D-110: only where a source gives it).
+- The splits, the features and the test are in [MODELS.md](MODELS.md) card 7 and `ml/scripts/promo_data.py`. The
+  results files (`ml/results/promo_risk.json` and `.md`) hold numbers only, never a comment's text. Tests use made-up
+  comments only.
+- The shipped model file (`backend/config/promo_risk_model.json`) holds the TF-IDF vocabulary (the 3,000 most frequent
+  word 1-2-grams and 6,000 character 3-5-grams of the training rows, each in at least 2 of them), never a whole
+  comment. It includes a few numbers that recur across the SMS spam, such as premium-rate numbers from spam texts, and
+  a few common first names that recur in the SMS and YouTube messages (for example "john", "kate", "alex", "mark",
+  "pete", "jay"), plus the singers' names from the video titles: each is only a word that recurs, never a message.
+- **Attribution.** The model file carries a `licences` list naming each dataset it is made from, its licence and its
+  page: the YouTube and SMS collections are CC BY 4.0 (credit the authors, link the licence, say what changed: we
+  trained a classifier on them), and WikiSQE is CC BY-SA 4.0 (the same, and share-alike: the vocabulary and weights
+  learnt from it go out under the same terms). Ott's and POPS' data (CC BY-NC-SA 3.0) never reach the file.
+- One word term learnt from the training rows is dropped from the exported file: it is an AI tool's name, which the
+  repository never writes in a file (MODELS.md card 7, export rule). Only texts holding it score differently.
+
+**Not used, and why.**
+- Reddit data: no promotional labels exist for it, and Reddit's Data API terms forbid training on its content without
+  permission. We never train on Reddit text (D-53).
+- Salminen's fake review set and DIFrauD: machine-written or noisy fakes, not people's labels of real comments.
+- Hollenbeck's affiliate data: classifier-made labels, and no text.
+- Amazon reviews 2018 and Jindal and Liu's review spam: no promotional labels.
+- The smartphone review veracity set: its licence could not be confirmed.

@@ -1,0 +1,772 @@
+{
+ "story": "US-36",
+ "task": "S6-17",
+ "generated": "2026-12-01",
+ "commit": "e3fb431",
+ "seconds": 230.7,
+ "versions": {
+  "python": "3.11.15",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.4.6"
+ },
+ "embedding": {
+  "used": true,
+  "model": "sentence-transformers/all-MiniLM-L6-v2 at the revision in backend/config/memory.yaml (card 5)",
+  "reference_lowest_cosine": 0.9999981432298415
+ },
+ "author_age": "not used: none of the sources gives an account's age (D-110)",
+ "splits": {
+  "youtube_train_videos": [
+   "Youtube01-Psy",
+   "Youtube02-KatyPerry",
+   "Youtube03-LMFAO"
+  ],
+  "youtube_held_out_videos": [
+   "Youtube04-Eminem",
+   "Youtube05-Shakira"
+  ],
+  "others": "SMS and WikiSQE 70/15/15 by near-duplicate group (ratio 0.9 or more)",
+  "counts": {
+   "youtube_train": {
+    "comments": 1138,
+    "promotional": 586
+   },
+   "youtube_held_out": {
+    "comments": 818,
+    "promotional": 419
+   },
+   "sms_train": {
+    "comments": 3935,
+    "promotional": 540
+   },
+   "sms_val": {
+    "comments": 832,
+    "promotional": 110
+   },
+   "sms_test": {
+    "comments": 807,
+    "promotional": 97
+   },
+   "wikisqe_train": {
+    "comments": 117,
+    "promotional": 55
+   },
+   "wikisqe_val": {
+    "comments": 27,
+    "promotional": 15
+   },
+   "wikisqe_test": {
+    "comments": 34,
+    "promotional": 19
+   },
+   "ott_positive": {
+    "comments": 800,
+    "promotional": 400
+   },
+   "pops_vs_ott_truthful": {
+    "comments": 800,
+    "promotional": 400
+   }
+  }
+ },
+ "rules": {
+  "definition": "a link, a near-copy (0.9 or more) in the same set, or a phrase from backend/config/promo.yaml",
+  "phrases": 31
+ },
+ "search": {
+  "lr_tfidf": [
+   {
+    "C": 0.3,
+    "validation_f1": 0.9085,
+    "fpr_genuine": 0.0833
+   },
+   {
+    "C": 1.0,
+    "validation_f1": 0.9161,
+    "fpr_genuine": 0.0616
+   },
+   {
+    "C": 3.0,
+    "validation_f1": 0.9191,
+    "fpr_genuine": 0.0399
+   },
+   {
+    "C": 10.0,
+    "validation_f1": 0.9252,
+    "fpr_genuine": 0.0707
+   }
+  ],
+  "svm_tfidf": [
+   {
+    "C": 0.03,
+    "validation_f1": 0.915,
+    "fpr_genuine": 0.0489
+   },
+   {
+    "C": 0.1,
+    "validation_f1": 0.9187,
+    "fpr_genuine": 0.0833
+   },
+   {
+    "C": 0.3,
+    "validation_f1": 0.9223,
+    "fpr_genuine": 0.0688
+   },
+   {
+    "C": 1.0,
+    "validation_f1": 0.9233,
+    "fpr_genuine": 0.0833
+   }
+  ],
+  "lr_embedding": [
+   {
+    "C": 0.3,
+    "validation_f1": 0.764,
+    "fpr_genuine": 0.096
+   },
+   {
+    "C": 1.0,
+    "validation_f1": 0.7959,
+    "fpr_genuine": 0.0978
+   },
+   {
+    "C": 3.0,
+    "validation_f1": 0.7996,
+    "fpr_genuine": 0.0996
+   },
+   {
+    "C": 10.0,
+    "validation_f1": 0.7985,
+    "fpr_genuine": 0.0833
+   }
+  ]
+ },
+ "validation": {
+  "lr_tfidf": {
+   "f1": 0.9252,
+   "fpr_genuine": 0.0707,
+   "members": [
+    {
+     "model": "lr_tfidf",
+     "C": 10.0
+    }
+   ]
+  },
+  "svm_tfidf": {
+   "f1": 0.9233,
+   "fpr_genuine": 0.0833,
+   "members": [
+    {
+     "model": "svm_tfidf",
+     "C": 1.0
+    }
+   ]
+  },
+  "lr_embedding": {
+   "f1": 0.7996,
+   "fpr_genuine": 0.0996,
+   "members": [
+    {
+     "model": "lr_embedding",
+     "C": 3.0
+    }
+   ]
+  },
+  "average": {
+   "f1": 0.9241,
+   "fpr_genuine": 0.0815,
+   "members": [
+    {
+     "model": "lr_tfidf",
+     "C": 10.0
+    },
+    {
+     "model": "svm_tfidf",
+     "C": 1.0
+    }
+   ]
+  }
+ },
+ "chosen": {
+  "model": "lr_tfidf",
+  "members": [
+   {
+    "model": "lr_tfidf",
+    "C": 10.0
+   }
+  ],
+  "calibration": {
+   "method": "platt",
+   "a": 0.692445,
+   "b": 0.884201
+  },
+  "threshold": 0.54491,
+  "validation_f1": 0.9252
+ },
+ "held_out": {
+  "rules": {
+   "n": 818,
+   "promotional": 419,
+   "precision": 0.8296,
+   "recall": 0.7088,
+   "f1": 0.7645,
+   "fpr_genuine": 0.1529,
+   "fpr_genuine_with_links": null,
+   "genuine_with_links": 0,
+   "pr_auc": 0.7372,
+   "confusion": {
+    "tp": 297,
+    "fp": 61,
+    "fn": 122,
+    "tn": 338
+   },
+   "precision_at_prevalence": {
+    "0.05": 0.1962,
+    "0.10": 0.34
+   }
+  },
+  "model": {
+   "n": 818,
+   "promotional": 419,
+   "precision": 0.9974,
+   "recall": 0.926,
+   "f1": 0.9604,
+   "fpr_genuine": 0.0025,
+   "fpr_genuine_with_links": null,
+   "genuine_with_links": 0,
+   "pr_auc": 0.9921,
+   "confusion": {
+    "tp": 388,
+    "fp": 1,
+    "fn": 31,
+    "tn": 398
+   },
+   "precision_at_prevalence": {
+    "0.05": 0.9511,
+    "0.10": 0.9762
+   }
+  },
+  "bootstrap": {
+   "resamples": 2000,
+   "seed": 36,
+   "model_f1": [
+    0.9455,
+    0.9732
+   ],
+   "rules_f1": [
+    0.7287,
+    0.7966
+   ],
+   "f1_difference": [
+    0.1659,
+    0.2298
+   ],
+   "model_fpr_genuine": [
+    0.0,
+    0.0079
+   ],
+   "difference_above_zero_share": 1.0
+  }
+ },
+ "held_out_per_video": {
+  "Youtube04-Eminem": {
+   "rules": {
+    "n": 448,
+    "promotional": 245,
+    "precision": 0.89,
+    "recall": 0.7265,
+    "f1": 0.8,
+    "fpr_genuine": 0.1084,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.7962,
+    "confusion": {
+     "tp": 178,
+     "fp": 22,
+     "fn": 67,
+     "tn": 181
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.2608,
+     "0.10": 0.4269
+    }
+   },
+   "model": {
+    "n": 448,
+    "promotional": 245,
+    "precision": 0.9957,
+    "recall": 0.951,
+    "f1": 0.9729,
+    "fpr_genuine": 0.0049,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.9941,
+    "confusion": {
+     "tp": 233,
+     "fp": 1,
+     "fn": 12,
+     "tn": 202
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.9104,
+     "0.10": 0.9555
+    }
+   },
+   "bootstrap": {
+    "resamples": 2000,
+    "seed": 36,
+    "model_f1": [
+     0.9565,
+     0.9865
+    ],
+    "rules_f1": [
+     0.756,
+     0.8387
+    ],
+    "f1_difference": [
+     0.1359,
+     0.2146
+    ],
+    "model_fpr_genuine": [
+     0.0,
+     0.0158
+    ],
+    "difference_above_zero_share": 1.0
+   }
+  },
+  "Youtube05-Shakira": {
+   "rules": {
+    "n": 370,
+    "promotional": 174,
+    "precision": 0.7532,
+    "recall": 0.6839,
+    "f1": 0.7169,
+    "fpr_genuine": 0.199,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.6637,
+    "confusion": {
+     "tp": 119,
+     "fp": 39,
+     "fn": 55,
+     "tn": 157
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.1532,
+     "0.10": 0.2764
+    }
+   },
+   "model": {
+    "n": 370,
+    "promotional": 174,
+    "precision": 1.0,
+    "recall": 0.8908,
+    "f1": 0.9422,
+    "fpr_genuine": 0.0,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.9892,
+    "confusion": {
+     "tp": 155,
+     "fp": 0,
+     "fn": 19,
+     "tn": 196
+    },
+    "precision_at_prevalence": {
+     "0.05": 1.0,
+     "0.10": 1.0
+    }
+   },
+   "bootstrap": {
+    "resamples": 2000,
+    "seed": 36,
+    "model_f1": [
+     0.9157,
+     0.9657
+    ],
+    "rules_f1": [
+     0.6603,
+     0.7688
+    ],
+    "f1_difference": [
+     0.1715,
+     0.2792
+    ],
+    "model_fpr_genuine": [
+     0.0,
+     0.0
+    ],
+    "difference_above_zero_share": 1.0
+   }
+  }
+ },
+ "links_stripped": {
+  "rules": {
+   "n": 818,
+   "promotional": 419,
+   "precision": 0.8227,
+   "recall": 0.6754,
+   "f1": 0.7418,
+   "fpr_genuine": 0.1529,
+   "fpr_genuine_with_links": null,
+   "genuine_with_links": 0,
+   "pr_auc": 0.7219,
+   "confusion": {
+    "tp": 283,
+    "fp": 61,
+    "fn": 136,
+    "tn": 338
+   },
+   "precision_at_prevalence": {
+    "0.05": 0.1887,
+    "0.10": 0.3293
+   }
+  },
+  "model": {
+   "n": 818,
+   "promotional": 419,
+   "precision": 0.9974,
+   "recall": 0.9021,
+   "f1": 0.9474,
+   "fpr_genuine": 0.0025,
+   "fpr_genuine_with_links": null,
+   "genuine_with_links": 0,
+   "pr_auc": 0.9883,
+   "confusion": {
+    "tp": 378,
+    "fp": 1,
+    "fn": 41,
+    "tn": 398
+   },
+   "precision_at_prevalence": {
+    "0.05": 0.9499,
+    "0.10": 0.9756
+   }
+  },
+  "bootstrap": {
+   "resamples": 2000,
+   "seed": 36,
+   "model_f1": [
+    0.9307,
+    0.9624
+   ],
+   "rules_f1": [
+    0.7052,
+    0.7752
+   ],
+   "f1_difference": [
+    0.1748,
+    0.2404
+   ],
+   "model_fpr_genuine": [
+    0.0,
+    0.0079
+   ],
+   "difference_above_zero_share": 1.0
+  }
+ },
+ "stress": {
+  "sms_test": {
+   "rules": {
+    "n": 807,
+    "promotional": 97,
+    "precision": 0.42,
+    "recall": 0.6495,
+    "f1": 0.5101,
+    "fpr_genuine": 0.1225,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.3149,
+    "confusion": {
+     "tp": 63,
+     "fp": 87,
+     "fn": 34,
+     "tn": 623
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.2181,
+     "0.10": 0.3706
+    }
+   },
+   "model": {
+    "n": 807,
+    "promotional": 97,
+    "precision": 0.9479,
+    "recall": 0.9381,
+    "f1": 0.943,
+    "fpr_genuine": 0.007,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.9839,
+    "confusion": {
+     "tp": 91,
+     "fp": 5,
+     "fn": 6,
+     "tn": 705
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.8752,
+     "0.10": 0.9367
+    }
+   },
+   "bootstrap": {
+    "resamples": 2000,
+    "seed": 36,
+    "model_f1": [
+     0.9071,
+     0.9727
+    ],
+    "rules_f1": [
+     0.4364,
+     0.5827
+    ],
+    "f1_difference": [
+     0.3646,
+     0.5015
+    ],
+    "model_fpr_genuine": [
+     0.0014,
+     0.0139
+    ],
+    "difference_above_zero_share": 1.0
+   }
+  },
+  "wikisqe_test": {
+   "rules": {
+    "n": 34,
+    "promotional": 19,
+    "precision": 0.8,
+    "recall": 0.2105,
+    "f1": 0.3333,
+    "fpr_genuine": 0.0667,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.6096,
+    "confusion": {
+     "tp": 4,
+     "fp": 1,
+     "fn": 15,
+     "tn": 14
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.1425,
+     "0.10": 0.2597
+    }
+   },
+   "model": {
+    "n": 34,
+    "promotional": 19,
+    "precision": 0.6842,
+    "recall": 0.6842,
+    "f1": 0.6842,
+    "fpr_genuine": 0.4,
+    "fpr_genuine_with_links": null,
+    "genuine_with_links": 0,
+    "pr_auc": 0.7317,
+    "confusion": {
+     "tp": 13,
+     "fp": 6,
+     "fn": 6,
+     "tn": 9
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.0826,
+     "0.10": 0.1597
+    }
+   },
+   "bootstrap": {
+    "resamples": 2000,
+    "seed": 36,
+    "model_f1": [
+     0.4828,
+     0.8293
+    ],
+    "rules_f1": [
+     0.087,
+     0.56
+    ],
+    "f1_difference": [
+     0.1076,
+     0.617
+    ],
+    "model_fpr_genuine": [
+     0.1538,
+     0.6667
+    ],
+    "difference_above_zero_share": 0.9965
+   }
+  },
+  "ott_positive": {
+   "rules": {
+    "n": 800,
+    "promotional": 400,
+    "precision": 0.875,
+    "recall": 0.0175,
+    "f1": 0.0343,
+    "fpr_genuine": 0.0025,
+    "fpr_genuine_with_links": 1.0,
+    "genuine_with_links": 1,
+    "pr_auc": 0.5066,
+    "confusion": {
+     "tp": 7,
+     "fp": 1,
+     "fn": 393,
+     "tn": 399
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.2692,
+     "0.10": 0.4375
+    }
+   },
+   "model": {
+    "n": 800,
+    "promotional": 400,
+    "precision": 0.4989,
+    "recall": 0.5775,
+    "f1": 0.5353,
+    "fpr_genuine": 0.58,
+    "fpr_genuine_with_links": 1.0,
+    "genuine_with_links": 1,
+    "pr_auc": 0.5337,
+    "confusion": {
+     "tp": 231,
+     "fp": 232,
+     "fn": 169,
+     "tn": 168
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.0498,
+     "0.10": 0.0996
+    }
+   },
+   "bootstrap": {
+    "resamples": 2000,
+    "seed": 36,
+    "model_f1": [
+     0.494,
+     0.5762
+    ],
+    "rules_f1": [
+     0.0102,
+     0.0609
+    ],
+    "f1_difference": [
+     0.4579,
+     0.5457
+    ],
+    "model_fpr_genuine": [
+     0.5328,
+     0.629
+    ],
+    "difference_above_zero_share": 1.0
+   }
+  },
+  "pops_vs_ott_truthful": {
+   "rules": {
+    "n": 800,
+    "promotional": 400,
+    "precision": 0.6667,
+    "recall": 0.005,
+    "f1": 0.0099,
+    "fpr_genuine": 0.0025,
+    "fpr_genuine_with_links": 1.0,
+    "genuine_with_links": 1,
+    "pr_auc": 0.5008,
+    "confusion": {
+     "tp": 2,
+     "fp": 1,
+     "fn": 398,
+     "tn": 399
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.0952,
+     "0.10": 0.1818
+    }
+   },
+   "model": {
+    "n": 800,
+    "promotional": 400,
+    "precision": 0.5265,
+    "recall": 0.645,
+    "f1": 0.5798,
+    "fpr_genuine": 0.58,
+    "fpr_genuine_with_links": 1.0,
+    "genuine_with_links": 1,
+    "pr_auc": 0.5398,
+    "confusion": {
+     "tp": 258,
+     "fp": 232,
+     "fn": 142,
+     "tn": 168
+    },
+    "precision_at_prevalence": {
+     "0.05": 0.0553,
+     "0.10": 0.11
+    }
+   },
+   "bootstrap": {
+    "resamples": 2000,
+    "seed": 36,
+    "model_f1": [
+     0.5395,
+     0.6169
+    ],
+    "rules_f1": [
+     0.0,
+     0.0255
+    ],
+    "f1_difference": [
+     0.5254,
+     0.6085
+    ],
+    "model_fpr_genuine": [
+     0.5328,
+     0.629
+    ],
+    "difference_above_zero_share": 1.0
+   }
+  }
+ },
+ "gate": {
+  "rule": "ship only if the model's held-out F1 beats the rules' and its false-positive rate is 10% or less",
+  "model_f1": 0.9604,
+  "rules_f1": 0.7645,
+  "model_fpr_genuine": 0.0025,
+  "ships": true
+ },
+ "export": {
+  "file": "backend/config/promo_risk_model.json",
+  "bytes": 267256,
+  "sha256": "6eb80d65ac20f13804bd2c330c7f8c3a2c2dddde4211c33759daa839fce5a029",
+  "max_difference_from_trained_model": 2.3193952625177872e-07,
+  "held_out_flags_that_differ": 0
+ },
+ "held_out_runs": "Scored in one final run on 1 Dec 2026. An earlier debug run the same day, without the embedding model, also scored them. Between the two runs only these changed: the embedding model joined the comparison (it lost on validation), the exported numbers were rounded to 7 significant digits, a check that the exported file scores as the trained model was added, and lint and type fixes. Both runs chose the same model on validation, with the same held-out numbers; no choice was made after either run.",
+ "held_out_analysis": {
+  "what": "held-out comments with no near-copy (ratio 0.9 or more) in videos 1 to 3; an analysis, no choice made",
+  "comments": 751,
+  "promotional": 377,
+  "model_f1": 0.9558,
+  "rules_f1": 0.7533
+ },
+ "metadata": {
+  "calibration_prevalence": 0.514938,
+  "length_p99": 519.2599999999998
+ },
+ "export_rules": {
+  "rule": "a TF-IDF term holding an AI tool's name (the repository's banned list) is dropped at export",
+  "terms_dropped": 1,
+  "texts_holding_a_dropped_term": {
+   "training": 7,
+   "validation": 4,
+   "held_out": 0,
+   "stress": 0
+  },
+  "texts_without_one": 8304,
+  "largest_score_change_without_one": 0.0,
+  "held_out_flags_changed": 0,
+  "held_out_f1_before": 0.9604,
+  "held_out_f1_after": 0.9604,
+  "note": "the held-out videos were scored again for this check only; no choice was made on it"
+ }
+}

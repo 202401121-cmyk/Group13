@@ -1,0 +1,102 @@
+{
+  "generated": "2026-12-01",
+  "commit": "9249269",
+  "runner": "python -m evals.promo_risk",
+  "trained": {
+    "generated": "2026-12-01",
+    "commit": "e3fb431",
+    "chosen": "lr_tfidf"
+  },
+  "held_out_runs": "Scored in one final run on 1 Dec 2026. An earlier debug run the same day, without the embedding model, also scored them. Between the two runs only these changed: the embedding model joined the comparison (it lost on validation), the exported numbers were rounded to 7 significant digits, a check that the exported file scores as the trained model was added, and lint and type fixes. Both runs chose the same model on validation, with the same held-out numbers; no choice was made after either run.",
+  "gate": {
+    "rule": "ship only if the model's held-out F1 beats the rules' and its false-positive rate is 10% or less",
+    "model_f1": 0.9604,
+    "rules_f1": 0.7645,
+    "model_fpr_genuine": 0.0025,
+    "ships": true
+  },
+  "measures": [
+    {
+      "id": "promo.held_out.f1",
+      "value": 0.9604,
+      "unit": "rate",
+      "status": "measured",
+      "source": "ml/results/promo_risk.json (ml/scripts/promo_train.py, the two held-out YouTube videos, scored in one final run; an earlier debug run also scored them, see held_out_runs there)",
+      "detail": "F1 for the promotional class on 818 held-out YouTube comments (419 promotional), at the threshold set on validation"
+    },
+    {
+      "id": "promo.held_out.f1_over_rules",
+      "value": 0.1959,
+      "unit": "difference",
+      "status": "measured",
+      "source": "ml/results/promo_risk.json (ml/scripts/promo_train.py, the two held-out YouTube videos, scored in one final run; an earlier debug run also scored them, see held_out_runs there)",
+      "detail": "the model's held-out F1 less the US-13 rules' (0.7645); paired bootstrap 95% interval [0.1659, 0.2298]"
+    },
+    {
+      "id": "promo.held_out.fpr_genuine",
+      "value": 0.0025,
+      "unit": "rate",
+      "status": "measured",
+      "source": "ml/results/promo_risk.json (ml/scripts/promo_train.py, the two held-out YouTube videos, scored in one final run; an earlier debug run also scored them, see held_out_runs there)",
+      "detail": "share of the 399 genuine held-out comments flagged"
+    },
+    {
+      "id": "promo.honest_long.mean_weight",
+      "value": 0.9861,
+      "unit": "rate",
+      "status": "measured",
+      "source": "ml/data/interim/promo_honest.jsonl (ml/scripts/promo_amend.py, from the raw data; not committed), app.promo",
+      "detail": "mean weight the app gives 400 Ott's truthful hotel reviews (long); 0.7092 before the review"
+    },
+    {
+      "id": "promo.honest_short.mean_weight",
+      "value": 0.9655,
+      "unit": "rate",
+      "status": "measured",
+      "source": "ml/data/interim/promo_honest.jsonl (ml/scripts/promo_amend.py, from the raw data; not committed), app.promo",
+      "detail": "mean weight the app gives 27 WikiSQE's untagged validation and test sentences (short); 0.7613 before the review"
+    },
+    {
+      "id": "promo.honest_with_link.mean_weight",
+      "value": 0.8807,
+      "unit": "rate",
+      "status": "measured",
+      "source": "ml/data/interim/promo_honest.jsonl (ml/scripts/promo_amend.py, from the raw data; not committed), app.promo",
+      "detail": "mean weight the app gives 13 genuine comments with a link, from every set; 0.6353 before the review"
+    }
+  ],
+  "honest_weights": {
+    "genuine_with_link": {
+      "texts": 13,
+      "before": 0.6353,
+      "after": 0.8807
+    },
+    "held_out_spam": {
+      "texts": 419,
+      "before": 0.4731,
+      "after": 0.6225
+    },
+    "ott_truthful": {
+      "texts": 400,
+      "before": 0.7092,
+      "after": 0.9861
+    },
+    "wikisqe_untagged": {
+      "texts": 27,
+      "before": 0.7613,
+      "after": 0.9655
+    }
+  },
+  "timing": {
+    "comments": 200,
+    "mean_characters": 247.2,
+    "runs": 15,
+    "median_ms": 94.7,
+    "fastest_ms": 90.4,
+    "slowest_ms": 103.3,
+    "target_ms": 100,
+    "embedding_ms": 0.0,
+    "covers": "near-copies, features, TF-IDF and the calibrated probability; the shipped model uses no embedding",
+    "machine": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD, Python 3.11.15"
+  }
+}

@@ -40,6 +40,7 @@ CORE_MODULES = (
     "app/memory",  # preference memory (US-06)
     "app/pipeline.py",
     "app/presearch.py",
+    "app/promo",  # promotional comment risk (US-36)
     "app/search_run_limits.py",
     "app/research",
     "app/verify",

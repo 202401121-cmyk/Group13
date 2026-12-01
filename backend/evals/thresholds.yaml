@@ -1050,6 +1050,111 @@ measures:
       value: 0.5
       source: 'US-06: repeated questions fall by 50% for users with history, measured on 20 seeded sessions'
       note: met
+  promo.held_out.f1:
+    kind: quality
+    direction: at_least
+    floor: 0.9104
+    measured: 0.9604
+    unit: rate
+    margin: 0.05 below the measured rate
+    measured_on: offline
+    source: backend/evals/results/promo-risk.json; ml/results/promo_risk.json (ml/scripts/promo_train.py, the two held-out
+      YouTube videos, scored in one final run; an earlier debug run also scored them, see held_out_runs there)
+    date: '2026-12-01'
+    commit: '9249269'
+    rule: The promotional comment classifier that ships (US-36, ml/MODELS.md card 7) keeps beating the US-13 rules on the
+      held-out YouTube videos without flagging more genuine comments (S6-17).
+  promo.held_out.f1_over_rules:
+    kind: quality
+    direction: at_least
+    floor: 0.1459
+    measured: 0.1959
+    unit: difference
+    margin: 0.05 below the measured difference of two rates
+    measured_on: offline
+    source: backend/evals/results/promo-risk.json; ml/results/promo_risk.json (ml/scripts/promo_train.py, the two held-out
+      YouTube videos, scored in one final run; an earlier debug run also scored them, see held_out_runs there)
+    date: '2026-12-01'
+    commit: '9249269'
+    rule: The promotional comment classifier that ships (US-36, ml/MODELS.md card 7) keeps beating the US-13 rules on the
+      held-out YouTube videos without flagging more genuine comments (S6-17).
+    target:
+      value: 0.0
+      source: 'US-36: it beats the simple rules from US-13 on F1 (S6-17 DECIDED 6, on the held-out YouTube videos)'
+      note: met
+  promo.held_out.fpr_genuine:
+    kind: quality
+    direction: at_most
+    floor: 0.0525
+    measured: 0.0025
+    unit: rate
+    margin: 0.05 above the measured rate
+    measured_on: offline
+    source: backend/evals/results/promo-risk.json; ml/results/promo_risk.json (ml/scripts/promo_train.py, the two held-out
+      YouTube videos, scored in one final run; an earlier debug run also scored them, see held_out_runs there)
+    date: '2026-12-01'
+    commit: '9249269'
+    rule: The promotional comment classifier that ships (US-36, ml/MODELS.md card 7) keeps beating the US-13 rules on the
+      held-out YouTube videos without flagging more genuine comments (S6-17).
+    target:
+      value: 0.1
+      source: 'S6-17 DECIDED 6: the model ships only with a false-positive rate on genuine comments of 10% or less'
+      note: met
+  promo.honest_long.mean_weight:
+    kind: quality
+    direction: at_least
+    floor: 0.9361
+    measured: 0.9861
+    unit: rate
+    margin: 0.05 below the measured rate, never below the met target of 0.9
+    measured_on: offline
+    source: backend/evals/results/promo-risk.json; ml/data/interim/promo_honest.jsonl (ml/scripts/promo_amend.py, from the
+      raw data; not committed), app.promo
+    date: '2026-12-01'
+    commit: '9249269'
+    rule: 'Honest text keeps its weight when the promotional classifier (US-36, card 7) scores it in the app: long reviews,
+      short sentences and genuine comments with a link (S6-17 review H1).'
+    target:
+      value: 0.9
+      source: 'S6-17 review H1: honest long text (Ott''s truthful reviews) keeps a mean weight of 0.9 or more in the app'
+      note: met
+  promo.honest_short.mean_weight:
+    kind: quality
+    direction: at_least
+    floor: 0.9155
+    measured: 0.9655
+    unit: rate
+    margin: 0.05 below the measured rate, never below the met target of 0.9
+    measured_on: offline
+    source: backend/evals/results/promo-risk.json; ml/data/interim/promo_honest.jsonl (ml/scripts/promo_amend.py, from the
+      raw data; not committed), app.promo
+    date: '2026-12-01'
+    commit: '9249269'
+    rule: 'Honest text keeps its weight when the promotional classifier (US-36, card 7) scores it in the app: long reviews,
+      short sentences and genuine comments with a link (S6-17 review H1).'
+    target:
+      value: 0.9
+      source: 'S6-17 review H1: honest short text (WikiSQE''s untagged sentences) keeps a mean weight of 0.9 or more in the
+        app'
+      note: met
+  promo.honest_with_link.mean_weight:
+    kind: quality
+    direction: at_least
+    floor: 0.8307
+    measured: 0.8807
+    unit: rate
+    margin: 0.05 below the measured rate
+    measured_on: offline
+    source: backend/evals/results/promo-risk.json; ml/data/interim/promo_honest.jsonl (ml/scripts/promo_amend.py, from the
+      raw data; not committed), app.promo
+    date: '2026-12-01'
+    commit: '9249269'
+    rule: 'Honest text keeps its weight when the promotional classifier (US-36, card 7) scores it in the app: long reviews,
+      short sentences and genuine comments with a link (S6-17 review H1).'
+    target:
+      value: 0.9
+      source: 'S6-17 review H1: honest comments with a link keep a mean weight of 0.9 or more in the app'
+      note: not met
   research.recorded.source_types:
     kind: quality
     direction: at_least

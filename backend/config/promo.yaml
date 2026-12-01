@@ -1,0 +1,66 @@
+# Promotional comment risk (US-36, S6-17; D-109 as changed by D-110). Read by app/promo/ and, as data, by the training
+# script in ml/scripts/ (the backend never imports from ml/). Card: ml/MODELS.md card 7.
+#
+# Each Reddit or YouTube comment a claim quotes gets a risk p from 0 to 1. The claim keeps its weight times
+# max(min_weight, (1 - 0.5 p') / sqrt(n)), p' below and n being how many near-copies of the comment the search's
+# community comments hold (itself included). Nothing is deleted, and the comment's text is scored in memory only, never
+# stored (D-53, D-70).
+#
+# The model file below is used only when ml/MODELS.md card 7's ship gate passed. When it is missing or broken, or it
+# needs the sentence embeddings and the memory embedder isn't loaded, the US-13 rules below give p instead: 1 when any
+# rule fires, else 0 (build rule 9).
+model_file: "promo_risk_model.json"
+# The model file's SHA-256 (ml/results/promo_risk.json, export): any other file is refused, and the rules are used.
+model_sha256: "6eb80d65ac20f13804bd2c330c7f8c3a2c2dddde4211c33759daa839fce5a029"
+min_weight: 0.1
+# S6-17 review H1, for the weight only (the label keeps p and the threshold; for Om to confirm): the model's p is
+# calibrated where about half the comments were promotional (the file's calibration_prevalence), so the weight reads it
+# moved to this prevalence instead: p' = sigmoid(logit p + logit(weight_prior) - logit(calibration_prevalence)).
+# null switches it off. A comment longer than the training comments' 99th percentile (the file's length_p99) is outside
+# what the model learnt, so its p' is 0 when length_guard is on. n, its near-copies, still applies.
+weight_prior: 0.05
+length_guard: true
+# M3: two texts are near-copies only when both are at least this long (normalised characters, or words): two short
+# recommendations ("sony wh-1000xm5", "sony wh-1000xm4") are two answers, not one pasted twice.
+near_copy_min_chars: 40
+near_copy_min_words: 8
+# The rules' and the model's near-copy line: rapidfuzz's ratio of the normalised texts, from 0 to 1.
+near_duplicate_at: 0.9
+# The most comments one search scores, and its time share. Past the share the rest are scored by the rules.
+max_comments: 400
+time_share_s: 2.0
+# US-13's simple rules, the baseline (S6-17 DECIDED 5). Fixed on 1 Dec 2026, before any testing, and never tuned on the
+# test data: a comment is flagged when it holds a link (US-13's link pattern), is a near-copy of another comment in the
+# same set, or holds one of these phrases as whole words (case and punctuation ignored).
+promo_phrases:
+  - "check out my"
+  - "check my"
+  - "my channel"
+  - "subscribe"
+  - "follow me"
+  - "dm me"
+  - "promo code"
+  - "coupon"
+  - "discount code"
+  - "use code"
+  - "use my code"
+  - "referral"
+  - "affiliate"
+  - "sponsored"
+  - "giveaway"
+  - "free gift"
+  - "buy now"
+  - "order now"
+  - "limited time"
+  - "click here"
+  - "click the link"
+  - "visit my"
+  - "link in bio"
+  - "best price"
+  - "earn money"
+  - "make money"
+  - "work from home"
+  - "call now"
+  - "prize"
+  - "winner"
+  - "cash"
