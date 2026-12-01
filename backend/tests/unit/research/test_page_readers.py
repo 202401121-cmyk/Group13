@@ -311,11 +311,12 @@ def test_the_caps_in_config_are_the_decided_ones() -> None:
     assert (settings.max_maker_pages, settings.max_store_pages) == (3, 3)
 
 
-def test_firecrawl_is_paced_at_10_a_minute() -> None:
+def test_firecrawl_is_paced_at_8_a_minute() -> None:
     clock = Clock()
-    gate = FirecrawlGate(clock=clock)
-    assert all(gate.try_start() is None and gate.finish(200) is None for _ in range(10))
-    assert gate.try_start() == "rate_limited"
+    gate = FirecrawlGate(clock=clock, sleep=clock.sleep)
+    assert all(gate.try_start() is None and gate.finish(200) is None for _ in range(8))  # S6-7: 8 of the account's 10
+    assert gate.try_start() == "rate_limited"  # its place comes in 60 s: far past the 5 s it may wait
+    assert clock.slept == []
     clock.now += 61
     assert gate.try_start() is None
 
@@ -341,11 +342,13 @@ def test_firecrawl_402_marks_it_dead_for_the_run() -> None:
 
 def test_firecrawl_429_cools_it() -> None:
     clock = Clock()
-    gate = FirecrawlGate(clock=clock)
+    gate = FirecrawlGate(clock=clock, jitter=lambda: 1.0)  # no Retry-After: cool_s, and the most jitter, a quarter more
     assert gate.try_start() is None
     gate.finish(429)
     assert gate.try_start() == "rate_limited"
-    clock.now += 61
+    clock.now += 74
+    assert gate.try_start() == "rate_limited"
+    clock.now += 2
     assert gate.try_start() is None
 
 

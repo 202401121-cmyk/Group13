@@ -95,6 +95,12 @@ These shape how staging behaves. Check them again before the demo: free plans ch
     - share the address only within the team until login exists (D-65, US-30).
 - **512 MB is shared by every search running at once**, so staging runs one search at a time (`SEARCH_RUN_WORKERS=1`).
   A second search gets the app's "busy, try again" answer.
+- **Firecrawl is paced at 8 requests a minute and 2 at once** (S6-7, `firecrawl_limits` in
+  `backend/config/research.yaml`), below the account's 10 a minute. The processes on one machine share that pace
+  through `backend/.cache/research/firecrawl_pace.json`, so it holds on the service itself (and an empty disk after a
+  spin-down simply starts a fresh minute). **The file is per machine only:** staging and a laptop using the same key
+  don't see each other's requests, so during a demo only one of them searches (docs/drills.md). A 429 pauses
+  Firecrawl for every stage on the machine, for its Retry-After or a backoff of at most 5 minutes.
 - **Every search is saved** (D-36), and staging saves into the team's Supabase: **staging keeps `DATABASE_URL`**
   (D-65, 14 Nov 2026), so saving is proved on the real database. A stranger's search would save the request they
   typed, which is private data (D-51). So the address stays within the team until login (US-30), and every session

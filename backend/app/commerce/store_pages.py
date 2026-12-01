@@ -19,8 +19,12 @@ site. Then every check is code, and any check that fails keeps the Google link:
 
 When the search finds no page on an offer's store (D-100 item 9), Firecrawl's map looks on that store's own site,
 known from config/stores.yaml or the store's name, with the model's name as its search term: 1 credit, at most
-MAX_STORE_MAPS a search, inside commerce's time. The address it finds then passes the same checks, 1 to 5. The checks
-for different offers run at once (commerce's own pool), inside commerce's limit.
+MAX_STORE_MAPS sent a search, inside commerce's time. Only a map that made a map counts as one of them (S6-7): not one
+kept from earlier, not one refused before it left (our cap, no time left, Firecrawl's gate pacing it or switched off),
+and not one Firecrawl refused with a 429, which makes no map and spends no credit (that 429 pauses the gate, so the
+next maps are refused before they leave). A 402, or any other answer that spent a credit, counts. The address a map
+finds then passes the same checks, 1 to 5. The checks for different offers run at once (commerce's own pool), inside
+commerce's limit.
 
 The price and its time stay the shopping result's: a store page's own price never replaces it (D-99 #4).
 
@@ -52,7 +56,7 @@ from app.entities.normalise import plain_name
 from app.llm.retry import RetryClock
 from app.research.cache import ResearchCache
 from app.research.pages import NEVER_READ, ROBOTS_AGENT, is_logged_in_page
-from app.research.readers import FirecrawlClient, JinaReader, PageSnapshot
+from app.research.readers import FirecrawlClient, JinaReader, PageSnapshot, never_sent
 from app.research.reddit.settings import archive_user_agent
 from app.research.retrying import send_tracked
 from app.research.robots import RobotsRules
@@ -219,7 +223,7 @@ class StorePageChecker:
         self.safe_browsing = safe_browsing
         self.readers = [reader for reader in (firecrawl, jina) if reader is not None]
         self.firecrawl = firecrawl
-        self.maps = 0  # Firecrawl maps sent for this search's store pages (MAX_STORE_MAPS)
+        self.maps = 0  # Firecrawl maps sent for this search's store pages (MAX_STORE_MAPS): never a kept or refused one
         self._maps_lock = threading.Lock()
         self.stores = tuple(stores) if stores is not None else load_stores()
         self.max_crawl_delay_s = max_crawl_delay_s
@@ -248,17 +252,25 @@ class StorePageChecker:
     def _mapped(self, product: Product, name: str, usage: SearchUsage, ends: float) -> str | None:
         """The store's own page for this model, found by Firecrawl's map on the store's own site when the search found
         none (D-100 item 9): the first address on that site naming the model in its title or its words. None when the
-        store's site isn't known, Firecrawl isn't there, MAX_STORE_MAPS were sent, or commerce's time is short."""
+        store's site isn't known, Firecrawl isn't there, MAX_STORE_MAPS were sent, or commerce's time is short. A map
+        kept from earlier costs nothing, one refused before it left (our cap, no time, Firecrawl's gate) sent nothing,
+        and one Firecrawl refused with a 429 made no map and spent nothing: none is one of the MAX_STORE_MAPS (S6-7)."""
         known = store_for(name, self.stores)
         domain = shown_domain(name) or (known.domain if known is not None else None)
         mapping = getattr(self.firecrawl, "map", None)
         if domain is None or mapping is None or ends - self._clock() < STEP_MIN_S:
             return None
-        with self._maps_lock:
-            if self.maps >= MAX_STORE_MAPS:
-                return None
-            self.maps += 1
-        found = mapping(f"https://www.{domain}", query_for(product), usage, until=ends)
+        site, search = f"https://www.{domain}", query_for(product)
+        found = getattr(self.firecrawl, "kept_map", lambda *_: None)(site, search)
+        if found is None:
+            with self._maps_lock:
+                if self.maps >= MAX_STORE_MAPS:
+                    return None
+                self.maps += 1
+            found = mapping(site, search, usage, until=ends)
+            if isinstance(found, tuple) and (never_sent(found) or found[0] == "rate_limited"):
+                with self._maps_lock:
+                    self.maps -= 1
         if isinstance(found, tuple):
             log.info("commerce: a store's site was not mapped (%s)", found[0])
             return None

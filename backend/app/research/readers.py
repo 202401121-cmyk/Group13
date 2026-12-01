@@ -10,12 +10,16 @@
   step up to. maxAge is our 24-hour page cache (Firecrawl caps it at 7 days); a rendered scrape is never kept in
   Firecrawl's cache (actions turn storeInCache off).
 - map (D-100 items 2 and 9) finds a page's address on one site by the product's name, for 1 credit. Batch scrape is
-  here for a stage's several pages; under our plan's limits single calls never lose to it (docs/api-setup.md).
+  here for a stage's several pages; under our plan's limits single calls never lose to it (docs/api-setup.md). No
+  stage uses it (S6-7): its start goes through the gate, but its progress checks and its cancel don't, and it reads
+  with both of the plan's browsers while holding one slot. A stage that takes it up puts those through the gate first.
 - Firecrawl's limits (docs.firecrawl.dev/rate-limits, read 25 Nov 2026): the free plan allows 10 requests a minute
-  and 2 at once. They live in research.yaml (firecrawl_limits), not here (D-99). A scrape is 1 credit; a search 2
-  credits per 10 results. Our own caps (research.yaml) keep a search, a day and the plan's credits inside that.
-  HTTP 401 or 402 switches Firecrawl off for the run; 429 cools it. Its pacing never waits for the minute: a full minute
-  means the page is skipped, and the coverage note says so.
+  and 2 at once, for the whole account. We pace at 8 a minute (S6-7), in research.yaml (firecrawl_limits), not here
+  (D-99), and the processes on one machine share that pace through a small file (PaceFile). A scrape is 1 credit; a
+  search 2 credits per 10 results. Our own caps (research.yaml) keep a search, a day and the plan's credits inside that.
+  HTTP 401 or 402 switches Firecrawl off for the run; 429 cools it for the whole process and the machine, for its
+  Retry-After or a backoff. A full minute is waited for only by a request with a deadline, and only when its place
+  comes before then; otherwise the page is skipped, and the coverage note says so.
 - Commerce (US-24, D-99) asks either reader for a page's snapshot: its own HTTP status, its address after redirects,
   its title and its HTML as served, so code can check the page is a product page before a link to it is shown.
 
@@ -27,22 +31,28 @@ a repr; only HTTP statuses do.
 from __future__ import annotations
 
 import contextlib
+import itertools
 import json
 import logging
+import os
+import random
 import re
+import tempfile
 import threading
 import time
+import uuid
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
-from typing import Any
+from pathlib import Path
+from typing import Any, TypeVar
 
 import httpx
 
 from app.contracts import SourceFailure, SourceType
-from app.llm.retry import RetryClock
+from app.llm.retry import RetryClock, parse_retry_after
 
 from .cache import ResearchCache
 from .cleaning import clean_text
@@ -84,6 +94,20 @@ RENDER_MIN_S = 6.0  # with less than this left, the rendered step isn't sent: it
 RENDER_MAX_S = 15.0  # the most a rendered scrape may take, deadline or not: waits, scrolling and the read
 BATCH_POLL_S = 1.0  # how often a batch scrape's progress is asked for
 JINA, FIRECRAWL = "Jina Reader", "Firecrawl"  # the names the coverage note uses (app/pipeline.py)
+# S6-7: Firecrawl's minute and cool-down, shared by the processes on this machine (PaceFile). None: each process alone.
+DEFAULT_PACE_PATH: Path | None = Path(__file__).resolve().parents[2] / ".cache" / "research" / "firecrawl_pace.json"
+PACE_WINDOW_S = 60.0  # Firecrawl's minute
+COOL_JITTER = 0.25  # a 429 with no Retry-After cools up to a quarter longer, at random: processes wake apart
+MAX_DOUBLINGS = 16  # 429s in a row past this double the cool-down no further (it is capped at cool_max_s anyway)
+PACE_FUTURE_S = 1.0  # a time in the pace file later than now by more than this is no real one (a clock moved back)
+LOCK_WAIT_S = 2.0  # the pace file's lock is waited for this long before the gate counts this process alone
+LOCK_POLL_S = 0.01  # the mean step of that wait: each is between half and one and a half of it, at random
+LOCK_REST_S = 5.0  # after the lock or the file failed, the gate counts this process alone this long, then tries again
+LOCK_STALE_S = 10.0  # a lock this old was left by a process that stopped while holding it: a change takes milliseconds
+TEMP_PREFIX = ".firecrawl-pace-"  # the pace file's temporary files (and a stale lock moved aside)
+TEMP_STALE_S = 60.0  # a temporary file this old was left by a process that stopped: it is removed
+NOT_SENT = ("is not set", "a cap is reached", "no time left", "paced", "switched off", "OverBudget")
+T = TypeVar("T")
 
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -144,6 +168,12 @@ class SearchPages:
 def search_credits(results: int, *, read: bool) -> int:
     """What a Firecrawl search costs: 2 credits for each 10 results, and 1 for each result it reads (D-101)."""
     return SEARCH_CREDITS * -(-results // SEARCH_RESULTS) + (results * SCRAPE_CREDITS if read else 0)
+
+
+def never_sent(failure: tuple[FailureReason, str]) -> bool:
+    """A Firecrawl failure whose request never left the machine (D-78): no key, our own cap, no time left to ask, the
+    gate's refusal (paced, or switched off for the run), or a live run's budget (OverBudget). An HTTP status left."""
+    return any(said in failure[1] for said in NOT_SENT)
 
 
 def reader_failure(reader: str, reason: FailureReason, detail: str, kind: SourceType) -> SourceFailure:
@@ -246,11 +276,252 @@ def firecrawl_limits() -> FirecrawlLimits:
     return load_research_settings(env={}).firecrawl_limits
 
 
+@dataclass(frozen=True)
+class PaceState:
+    """What the pace file holds: the requests sent in the last minute (when, and whose), oldest first, and the moment
+    Firecrawl cools until, on the wall clock (seconds since the epoch: a time every process on the laptop reads alike).
+    """
+
+    sent: tuple[tuple[float, str], ...] = ()
+    cool_until: float = 0.0
+
+
+Place = tuple[float, str]  # a request's place in the minute: when it was booked (the gate's clock) and its own name
+
+
+class PaceFile:
+    """Firecrawl's minute and its cool-down, shared by every process on this machine through one small JSON file
+    (S6-7): two runs a minute apart are one account to Firecrawl, so they keep one pace. Never the database (rule 8).
+
+    A change is made under a lock: a file beside it, made with O_CREAT | O_EXCL so only one process holds it, holding
+    its holder's own token, and removed by that holder once the change is written. The lock is waited for up to
+    LOCK_WAIT_S, in steps of random length. A lock older than LOCK_STALE_S was left by a process that stopped while
+    holding it: it is moved aside under a name of its own and removed only if what was moved is still that old lock;
+    a fresh lock moved by mistake (another process broke the old one first and took the lock) is put back, so two
+    processes never hold it at once.
+
+    Entries older than a minute expire as the file is read, and so do times no real request could have: not finite, or
+    later than now (a wall clock moved back), and a cool-down longer than cool_max_s. A file that can't be read as the
+    pace is treated as empty and written afresh. Any other trouble (no lock in time, a disk error) leaves the gate
+    counting this process alone for LOCK_REST_S, never failing a search (rule 9); it is logged once. Different machines
+    can't share it (docs/drills.md: one search source at a time against the account during a demo).
+    """
+
+    def __init__(
+        self,
+        path: Path,
+        *,
+        cool_max_s: float = 300.0,
+        sleep: Callable[[float], None] = time.sleep,
+        jitter: Callable[[], float] = random.random,
+    ) -> None:
+        self.path = path
+        self.lock_path = path.with_name(f"{path.name}.lock")
+        self.cool_max_s = cool_max_s
+        self._sleep = sleep
+        self._jitter = jitter
+        self._warned = False
+        self._rest_until = float("-inf")
+        self._token = ""  # what this process wrote in the lock it last took
+
+    def change(self, now: float, edit: Callable[[PaceState], tuple[PaceState, T]]) -> T | None:
+        """`edit`'s answer on the file's pace at `now` (wall clock), its new pace written back when it changed. None
+        when the file can't be used now: the gate then counts this process alone."""
+        if now < self._rest_until:
+            return None
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            if not self._lock():
+                self._rest(now, "its lock was not free in time")
+                return None
+            try:
+                state = self._read(now)
+                new, answer = edit(state)
+                if new != state:
+                    self._write(new)
+                return answer
+            finally:
+                self._unlock()
+        except (OSError, ValueError) as exc:  # ValueError: a pace that isn't plain numbers is never written
+            self._rest(now, type(exc).__name__)
+            return None
+
+    def _rest(self, now: float, why: str) -> None:
+        self._rest_until = now + LOCK_REST_S
+        self._warn(f"research: Firecrawl's pace file is not usable ({why}); this process paces alone for now")
+
+    def _warn(self, message: str) -> None:
+        if not self._warned:
+            self._warned = True
+            log.warning(message)
+
+    def _lock(self) -> bool:
+        """The lock, waited for up to LOCK_WAIT_S in steps of random length, so processes waiting together don't keep
+        asking at the same moment. A stale lock is broken (_break) and the lock taken at once."""
+        waited = 0.0
+        while True:
+            if self._create() or (self._stale(self.lock_path, LOCK_STALE_S) and self._break() and self._create()):
+                return True
+            if waited >= LOCK_WAIT_S:
+                return False
+            pause = LOCK_POLL_S * (0.5 + self._jitter())
+            self._sleep(pause)
+            waited += pause
+
+    def _create(self) -> bool:
+        """The lock, made only if none exists, with this process's token in it; False when another process holds it.
+        Windows may say "access denied" for a lock another process is removing: that is waited out too, but only while
+        a lock is there, so a folder we may not write to is an error, not a wait."""
+        token = f"{os.getpid()}-{uuid.uuid4().hex}-{time.time():.6f}"
+        try:
+            handle = os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            return False
+        except PermissionError:
+            if self.lock_path.exists():
+                return False
+            raise
+        with os.fdopen(handle, "w", encoding="utf-8") as file:
+            file.write(token)
+        self._token = token
+        return True
+
+    def _break(self) -> bool:
+        """A stale lock moved aside under a name of its own, then removed if what was moved is still stale. A fresh
+        lock is moved only when another process broke the stale one and took the lock first: it is put back, and the
+        lock is busy. True when the stale lock is gone."""
+        aside = self.path.with_name(f"{TEMP_PREFIX}stale-{uuid.uuid4().hex}.tmp")
+        try:
+            os.rename(self.lock_path, aside)
+        except OSError:
+            return False  # gone already, or held open by its holder: busy
+        if self._stale(aside, LOCK_STALE_S):
+            with contextlib.suppress(OSError):
+                os.unlink(aside)
+            return True
+        self._put_back(aside)
+        return False
+
+    def _put_back(self, aside: Path) -> None:
+        """Another process's fresh lock, moved aside by mistake, back in place, unless a lock is there again by now: it
+        is then dropped (its holder's own token no longer matches, so it removes nothing on its way out)."""
+        with contextlib.suppress(OSError):
+            if self.lock_path.exists():
+                os.unlink(aside)
+            else:
+                os.replace(aside, self.lock_path)
+
+    def _unlock(self) -> None:
+        """The lock removed, only if it is still the one this process took (another may have broken it as stale)."""
+        with contextlib.suppress(OSError):
+            if self.lock_path.read_text(encoding="utf-8") == self._token:
+                os.unlink(self.lock_path)
+
+    @staticmethod
+    def _stale(path: Path, age_s: float) -> bool:
+        """A file last changed over `age_s` ago, on the real clock, as the file's own time is. False when it is gone."""
+        try:
+            return os.stat(path).st_mtime < time.time() - age_s
+        except OSError:
+            return False
+
+    def _read(self, now: float) -> PaceState:
+        if not self.path.exists():
+            return PaceState()
+        try:
+            state = _pace_state(json.loads(self.path.read_text(encoding="utf-8")), now, self.cool_max_s)
+        except ValueError:
+            state = None
+        if state is None:
+            self._warn("research: Firecrawl's pace file could not be read; it is ignored and written afresh")
+            return PaceState()
+        return state
+
+    def _write(self, state: PaceState) -> None:
+        """The pace written whole, through a temporary file; temporary files a stopped process left are removed."""
+        for left in self.path.parent.glob(f"{TEMP_PREFIX}*.tmp"):
+            if self._stale(left, TEMP_STALE_S):
+                with contextlib.suppress(OSError):
+                    os.unlink(left)
+        body = {"sent": [list(entry) for entry in state.sent], "cool_until": state.cool_until}
+        handle, temporary = tempfile.mkstemp(dir=self.path.parent, prefix=TEMP_PREFIX, suffix=".tmp")
+        try:
+            with os.fdopen(handle, "w", encoding="utf-8") as file:
+                json.dump(body, file, allow_nan=False)
+            os.replace(temporary, self.path)
+        except (OSError, ValueError):
+            with contextlib.suppress(OSError):
+                os.unlink(temporary)
+            raise
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _pace_state(raw: object, now: float, cool_max_s: float) -> PaceState | None:
+    """The file's pace at `now`, or None when it isn't the pace's shape. A time no real request could have is dropped,
+    so a bad file can neither stop Firecrawl nor loosen its pace: a sent time older than a minute, later than now (by
+    more than PACE_FUTURE_S: a wall clock moved back), or not finite; a cool-down already over, longer than cool_max_s
+    from now, or not finite."""
+    if not isinstance(raw, dict):
+        return None
+    sent, cool = raw.get("sent", []), raw.get("cool_until", 0.0)
+    if not isinstance(sent, list) or not _is_number(cool):
+        return None
+    kept: list[tuple[float, str]] = []
+    for entry in sent:
+        if not (isinstance(entry, list) and len(entry) == 2 and _is_number(entry[0]) and isinstance(entry[1], str)):
+            return None
+        if now - PACE_WINDOW_S < entry[0] <= now + PACE_FUTURE_S:  # NaN and infinities fail both
+            kept.append((float(entry[0]), entry[1]))
+    if not now < cool <= now + cool_max_s + PACE_FUTURE_S:
+        cool = 0.0
+    return PaceState(tuple(sorted(kept)), float(cool))
+
+
+def _booking(per_minute: int, now: float, name: str) -> Callable[[PaceState], tuple[PaceState, tuple[bool, float]]]:
+    """A place in the shared minute: (cooling, wait). Cooling: a 429 told a process on this machine to slow down.
+    Otherwise the seconds until a place frees, or 0.0 when this request's place is booked."""
+
+    def edit(state: PaceState) -> tuple[PaceState, tuple[bool, float]]:
+        if state.cool_until > now:
+            return state, (True, 0.0)
+        if len(state.sent) >= per_minute:
+            return state, (False, state.sent[-per_minute][0] + PACE_WINDOW_S - now)
+        return PaceState((*state.sent, (now, name)), state.cool_until), (False, 0.0)
+
+    return edit
+
+
+def _dropping(name: str) -> Callable[[PaceState], tuple[PaceState, None]]:
+    """A booked place given back: its request never went."""
+
+    def edit(state: PaceState) -> tuple[PaceState, None]:
+        return PaceState(tuple(e for e in state.sent if e[1] != name), state.cool_until), None
+
+    return edit
+
+
+def _cooling(until: float) -> Callable[[PaceState], tuple[PaceState, None]]:
+    """Firecrawl cools until `until` for every process on this machine."""
+
+    def edit(state: PaceState) -> tuple[PaceState, None]:
+        return PaceState(state.sent, max(state.cool_until, until)), None
+
+    return edit
+
+
 class FirecrawlGate:
     """Firecrawl's limits for the whole process: so many at once and a minute (research.yaml), and its health.
 
-    A request past the ones at once waits briefly for a slot. A full minute is not waited for: the page is skipped. 401
-    or 402 switches Firecrawl off until the process restarts; 429 cools it for the configured seconds.
+    The minute is paced below the account's own limit (S6-7: 8 of Firecrawl's 10), and, with a pace file, shared with
+    every other process on this machine (PaceFile). A request past the minute's places waits for the next one when its
+    caller has a deadline and the place comes inside it, else it is refused and the page skipped. A request past the
+    ones at once waits briefly for a slot. 401 or 402 switches Firecrawl off until the process
+    restarts. A 429 cools it, for every stage of the process and every process sharing the file: for its Retry-After,
+    at most cool_max_s, or, when it gives none, cool_s doubled for each 429 in a row (at most cool_max_s), stretched by
+    up to a quarter at random so two processes don't wake together.
     """
 
     def __init__(
@@ -260,45 +531,67 @@ class FirecrawlGate:
         limits: FirecrawlLimits | None = None,
         per_minute: int | None = None,
         wait_s: float = 5.0,
+        pace_file: Path | None = None,
+        wall: Callable[[], float] = time.time,
+        sleep: Callable[[float], None] = time.sleep,
+        jitter: Callable[[], float] = random.random,
     ) -> None:
         known = limits if limits is not None else firecrawl_limits()
         self._clock = clock
         self._per_minute = per_minute if per_minute is not None else known.per_minute
         self._cool_s = known.cool_s
+        self._cool_max_s = known.cool_max_s
         self._wait_s = wait_s
+        self._wall = wall  # the pace file's clock: every process reads it alike
+        self._sleep = sleep
+        self._jitter = jitter
+        self._file = (
+            PaceFile(pace_file, cool_max_s=known.cool_max_s, sleep=sleep, jitter=jitter)
+            if pace_file is not None
+            else None
+        )
+        self._name = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"  # this gate's requests, among every process's in the file
+        self._numbers = itertools.count(1)
         self._slots = threading.BoundedSemaphore(known.at_once)
         self._lock = threading.Lock()
         self._mine = threading.local()  # this thread's place in the minute, while its request is held
-        self._started: deque[float] = deque()
+        self._started: deque[Place] = deque()
         self._dead: FailureReason | None = None
         self._cool_until = 0.0
+        self._strikes = 0  # 429s in a row with no Retry-After
 
     def try_start(self, wait_s: float | None = None) -> FailureReason | None:
-        """None means go (a slot is taken, so finish() must follow). Otherwise why not. `wait_s`: the longest a slot is
-        waited for, when less than the gate's own (D-101: a search whose answer is due inside a window).
+        """None means go (a slot is taken, so finish() must follow). Otherwise why not. `wait_s`: the longest this
+        request may wait, from a caller with a deadline (D-101: a search whose answer is due inside a window): for the
+        minute's next place, then for a slot (never more than the gate's own for a slot). A caller with no deadline
+        (None) never waits for the minute: a full minute refuses it at once, and only a slot is waited for, briefly.
 
-        The minute's place is held before waiting for a slot, so requests waiting together can't pass 10 a minute, and
+        The minute's place is held before waiting for a slot, so requests waiting together can't pass the minute, and
         Firecrawl's health is read again after the wait: another request may have just switched it off or cooled it.
         """
-        with self._lock:
-            problem = self._problem()
-            if problem is not None:
-                return problem
-            now = self._clock()
-            while self._started and self._started[0] <= now - 60.0:
-                self._started.popleft()
-            if len(self._started) >= self._per_minute:
-                return "rate_limited"
-            self._started.append(now)
-            self._mine.place = now
-        if not self._slots.acquire(timeout=self._wait_s if wait_s is None else min(self._wait_s, wait_s)):
-            self._give_back(now)
+        left = 0.0 if wait_s is None else wait_s  # for the minute's next place
+        while True:
+            with self._lock:
+                problem = self._problem()
+                if problem is not None:
+                    return problem
+                booked = self._book()
+                if isinstance(booked, tuple):
+                    self._mine.place = booked
+                    break
+            if booked is None or booked > left:
+                return "rate_limited"  # cooling elsewhere, or the next place comes too late for this request
+            self._sleep(booked)
+            left -= booked
+        slot_s = self._wait_s if wait_s is None else min(self._wait_s, max(0.0, left))
+        if not self._slots.acquire(timeout=slot_s):
+            self.give_back(booked)
             return "rate_limited"
         with self._lock:
             problem = self._problem()
         if problem is not None:
             self._slots.release()
-            self._give_back(now)
+            self.give_back(booked)
             return problem
         return None
 
@@ -308,45 +601,84 @@ class FirecrawlGate:
             return self._dead
         return "rate_limited" if self._clock() < self._cool_until else None
 
-    def book_retry(self) -> bool:
-        """A retry inside a running request's slot (US-31): it needs its own place in the minute, and Firecrawl well."""
+    def _book(self) -> Place | float | None:
+        """A place in the minute, booked here and in the pace file, or the seconds until one frees, or None while a
+        429 has Firecrawl cooling on this machine. The caller holds the lock."""
+        now = self._clock()
+        while self._started and self._started[0][0] <= now - PACE_WINDOW_S:
+            self._started.popleft()
+        if len(self._started) >= self._per_minute:
+            return self._started[-self._per_minute][0] + PACE_WINDOW_S - now
+        place = (now, f"{self._name}-{next(self._numbers)}")
+        if self._file is not None:
+            wall = self._wall()
+            shared = self._file.change(wall, _booking(self._per_minute, wall, place[1]))
+            if shared is not None:  # None: the file can't be used now, and this process counts alone
+                cooling, wait = shared
+                if cooling:
+                    return None
+                if wait > 0:
+                    return wait
+        self._started.append(place)
+        return place
+
+    def book_retry(self) -> Place | None:
+        """A retry inside a running request's slot (US-31): it needs its own place in the minute, and Firecrawl well.
+        Its place, which give_back() returns if the retry isn't sent after all, or None for no retry. Never waited for:
+        its request already holds a slot."""
         with self._lock:
             if self._problem() is not None:
-                return False
-            now = self._clock()
-            while self._started and self._started[0] <= now - 60.0:
-                self._started.popleft()
-            if len(self._started) >= self._per_minute:
-                return False
-            self._started.append(now)
-            return True
+                return None
+            booked = self._book()
+            return booked if isinstance(booked, tuple) else None
 
-    def _give_back(self, started: float) -> None:
-        """A held place in the minute whose request never went out."""
-        with self._lock, contextlib.suppress(ValueError):
-            self._started.remove(started)
+    def give_back(self, place: Place) -> None:
+        """A held place in the minute whose request never went: here and in the pace file."""
+        with self._lock:
+            with contextlib.suppress(ValueError):
+                self._started.remove(place)
+            if self._file is not None:
+                self._file.change(self._wall(), _dropping(place[1]))
 
     def unsent(self) -> None:
         """This thread's request never went (no time left, or a cap refused it): its slot and its place in the minute
-        go back, so 10 a minute counts only requests sent."""
+        go back, so the minute counts only requests sent."""
         self._slots.release()
-        self._give_back(getattr(self._mine, "place", -1.0))
+        self.give_back(self._mine.place)
 
-    def finish(self, status: int | None) -> None:
-        """The request is over: give its slot back, and note what its status says about Firecrawl."""
+    def finish(self, status: int | None, retry_after: str | None = None) -> None:
+        """The request is over: give its slot back, and note what its status says about Firecrawl. `retry_after`: a
+        429's Retry-After header, as sent."""
         with self._lock:
             if status in (401, 402) and self._dead is None:
                 self._dead = "blocked" if status == 401 else "quota_exhausted"
                 log.warning("research: Firecrawl switched off for this run (HTTP %d)", status)
             elif status == 429:
-                self._cool_until = max(self._cool_until, self._clock() + self._cool_s)
+                cool = self._cool_for(retry_after)
+                self._cool_until = max(self._cool_until, self._clock() + cool)
+                log.warning("research: Firecrawl asked us to slow down (HTTP 429); paused for %.0f s", cool)
+                if self._file is not None:
+                    wall = self._wall()
+                    self._file.change(wall, _cooling(wall + cool))
+            elif status is not None:
+                self._strikes = 0
         self._slots.release()
+
+    def _cool_for(self, retry_after: str | None) -> float:
+        """How long a 429 pauses Firecrawl. The caller holds the lock."""
+        said = parse_retry_after(retry_after, datetime.fromtimestamp(self._wall(), UTC))
+        if said is not None:
+            return min(said, self._cool_max_s)
+        self._strikes += 1
+        backoff = self._cool_s * 2.0 ** min(self._strikes - 1, MAX_DOUBLINGS)
+        return min(self._cool_max_s, backoff * (1 + COOL_JITTER * self._jitter()))
 
 
 @cache
 def shared_gate() -> FirecrawlGate:
-    """The one gate every Firecrawl client in the process shares, made when first needed."""
-    return FirecrawlGate()
+    """The one gate every Firecrawl client in the process shares, made when first needed. Its minute and cool-down are
+    shared with the other processes on this machine through DEFAULT_PACE_PATH (None: this process alone)."""
+    return FirecrawlGate(pace_file=DEFAULT_PACE_PATH)
 
 
 class FirecrawlClient:
@@ -428,10 +760,9 @@ class FirecrawlClient:
         only, for MAP_CREDITS (D-100 items 2 and 9). Kept 24 hours, so a second ask that day costs nothing."""
         if not self._api_key:
             return "blocked", "FIRECRAWL_API_KEY is not set"
-        key = ("firecrawl_map", site, search)
-        kept = self.cache.get_text(key)
+        kept = self.kept_map(site, search)
         if kept is not None:
-            return _links(kept)
+            return kept
         if usage.left("firecrawl") < MAP_CREDITS:
             return "quota_exhausted", "a cap is reached"
         body: dict[str, Any] = {
@@ -448,15 +779,25 @@ class FirecrawlClient:
         if not isinstance(found, list):
             return "error", "the reply had no links"
         links = [link for item in found if (link := _mapped(item)) is not None]
-        self.cache.put_text(key, json.dumps([[link.url, link.title] for link in links]))
+        self.cache.put_text(("firecrawl_map", site, search), json.dumps([[link.url, link.title] for link in links]))
         return links
+
+    def kept_map(self, site: str, search: str) -> list[MappedLink] | tuple[FailureReason, str] | None:
+        """What map() answers from its 24-hour cache, sending nothing (S6-7: a kept map is not one of commerce's 3 a
+        search), or None when nothing is kept."""
+        kept = self.cache.get_text(("firecrawl_map", site, search))
+        return None if kept is None else _links(kept)
 
     def batch_scrape(
         self, urls: Sequence[str], usage: SearchUsage, *, until: float
     ) -> dict[str, ReaderText | tuple[FailureReason, str]]:
         """Several pages in one request (D-100 item 4): every page and credit counted before it goes, all or none, its
         progress asked for until `until`, then what was read. A page not read by then is cancelled with the job, so it
-        costs nothing more; one Firecrawl couldn't read says why. Never retried."""
+        costs nothing more; one Firecrawl couldn't read says why. Never retried.
+
+        Unused by every stage (S6-7): only its first request goes through the gate. Its progress checks and its cancel
+        don't, and it reads with up to at_once of the plan's browsers while holding one slot, so a stage that takes it
+        up first puts those through the gate (and the module's test of its use changes with it)."""
         wanted = list(dict.fromkeys(urls))
         if not self._api_key:
             return dict.fromkeys(wanted, ("blocked", "FIRECRAWL_API_KEY is not set"))
@@ -657,6 +998,7 @@ class FirecrawlClient:
         if problem is not None:
             return problem, "switched off for this run" if problem in ("blocked", "quota_exhausted") else "paced"
         status: int | None = None
+        retry_after: str | None = None
         went = False
         timeout_s = READER_TIMEOUT_S
         try:
@@ -670,8 +1012,15 @@ class FirecrawlClient:
                 return "quota_exhausted", "a cap is reached"
 
             def again() -> bool:
-                """A retry costs what the first request did: a place in the minute, its page and its credits (US-31)."""
-                return retry and self.gate.book_retry() and self._take(usage, credits, page)
+                """A retry costs what the first request did: a place in the minute, its page and its credits (US-31).
+                A place booked for a retry a cap then refuses goes back (S6-7): the minute counts only requests sent."""
+                place = self.gate.book_retry() if retry else None
+                if place is None:
+                    return False
+                if self._take(usage, credits, page):
+                    return True
+                self.gate.give_back(place)
+                return False
 
             went = True
             response = send_once_more(
@@ -685,7 +1034,7 @@ class FirecrawlClient:
                 timeout_s,
                 again,
                 "Firecrawl",
-                rate_limits=False,  # its 429 pauses Firecrawl for the whole process (cool_s): never retried
+                rate_limits=False,  # its 429 pauses Firecrawl for the whole process and machine: never retried
             )
             if isinstance(response, httpx.TimeoutException):
                 return "timeout", f"no reply within {timeout_s:g}s"
@@ -693,6 +1042,7 @@ class FirecrawlClient:
                 return "error", f"request failed ({type(response).__name__})"
             status = response.status_code
             if status != 200:
+                retry_after = response.headers.get("retry-after")  # read by the gate on a 429 only
                 return _reason(status), f"HTTP {status}"
             try:
                 reply = response.json()
@@ -703,7 +1053,7 @@ class FirecrawlClient:
             return reply
         finally:
             if went:
-                self.gate.finish(status)
+                self.gate.finish(status, retry_after)
             else:
                 self.gate.unsent()
 

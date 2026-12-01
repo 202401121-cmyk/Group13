@@ -13,6 +13,8 @@ No test may ever reach the internet, a real LLM provider or a developer's saved 
   settings on a laptop with a .env as in CI, which has none. The live tests turn it back on for themselves;
 - the cache sweep (at every app start-up and at each search, US-12) sees only empty folders of its own, never a
   developer's backend/.cache/;
+- Firecrawl's shared gate is made afresh for each test and keeps no pace file (S6-7), so no test reads or writes the
+  pace in backend/.cache/ and one test's 429 never pauses the next;
 - no model is downloaded: not the matcher's, the citation check's or memory's. Each loads in a thread of its own,
   which can outlive the test that started it, so a blocker stays in place for the whole session too.
 Tests that need LLM answers build a stage with their own FakeLLMClient; tests that need a database build their
@@ -38,6 +40,7 @@ from app.db import NullRequestStore, shared_memory_aliases
 from app.enrich import EnrichStage
 from app.extract import ExtractStage
 from app.research import ResearchStage
+from app.research.readers import shared_gate
 from app.research.reddit.factory import shared_breakers
 from tests.fakes.llm import FakeLLMClient
 from tests.network_guard import NetworkGuard, may_use_network
@@ -91,6 +94,15 @@ def _no_early_search(monkeypatch: pytest.MonkeyPatch) -> None:
 def _no_live_llm(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.presearch.default_llm", lambda: FakeLLMClient())
     monkeypatch.setattr("app.cli.default_llm", lambda: FakeLLMClient())
+
+
+@pytest.fixture(autouse=True)
+def _fresh_firecrawl_gate(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """The process's one Firecrawl gate, without the machine's pace file. A test that wants a file gives its own."""
+    monkeypatch.setattr("app.research.readers.DEFAULT_PACE_PATH", None)
+    shared_gate.cache_clear()
+    yield
+    shared_gate.cache_clear()
 
 
 @pytest.fixture(autouse=True)
