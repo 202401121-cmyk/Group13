@@ -809,3 +809,45 @@
     transform: none;
   }
 }
+
+/*
+ * Printing (US-37, D-110): "Save as PDF" opens the browser's print dialog. The printout keeps the results, their
+ * scores and confidence, the coverage note and the evidence list (each quote with its source), in black on white
+ * whatever the theme, and leaves out the site around them: the header, the footer, the buttons and any open panel.
+ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body * {
+    background: transparent !important;
+    color: #000 !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  header,
+  footer,
+  [data-print="hide"],
+  [data-sonner-toaster],
+  [role="dialog"] {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  article,
+  li,
+  [data-print-product],
+  [data-print-criterion] {
+    break-inside: avoid;
+  }
+  a {
+    text-decoration: underline;
+  }
+}

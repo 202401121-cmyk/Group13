@@ -13,6 +13,7 @@ from .accounts import (
     NullAccountStore,
     PageAfter,
     SavedSearchRow,
+    SharedSearch,
     UserGone,
 )
 from .aliases import AliasStore, InMemoryAliasStore, PostgresAliasStore, alias_store_for, shared_memory_aliases
@@ -70,6 +71,7 @@ __all__ = [
     "SaveOutcome",
     "SavedSearchRow",
     "SearchRow",
+    "SharedSearch",
     "UserGone",
     "alias_store_for",
     "default_account_store",

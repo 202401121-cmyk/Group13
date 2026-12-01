@@ -21,6 +21,7 @@ import type { ProgressEvent as WireEvent } from "@/types/contracts/ProgressEvent
 import type { SearchRequest } from "@/types/contracts/SearchRequest";
 import type {
   Citation,
+  Offer as WireOffer,
   ProductSummary,
   RankedProduct,
   ResolvedValue,
@@ -29,6 +30,7 @@ import type {
   SourceType,
 } from "@/types/contracts/SearchResult";
 import type { SearchRun } from "@/types/contracts/SearchRun";
+import type { SharedResult } from "@/types/contracts/SharedResult";
 import {
   ResearchError,
   type CancelOutcome,
@@ -54,6 +56,36 @@ import {
 } from "./types";
 import { formatINR } from "@/lib/request/format";
 import { WITHHELD, isPriceStale, newestPriceTime, shortDay, sourceDateLabel } from "./view";
+
+/** What a card reads of a source: a shared result's sources keep these and no more (US-37). */
+type SourceFields = Pick<
+  Source,
+  "id" | "url" | "type" | "site" | "community" | "title" | "published_at" | "fetched_at"
+>;
+
+/** What a card reads of a ranked product: a shared result's ranking has these too (US-37). */
+type RankedFields = Pick<
+  RankedProduct,
+  | "product_id"
+  | "rank"
+  | "score"
+  | "contributions"
+  | "coverage"
+  | "chance_first"
+  | "confidence"
+  | "label"
+  | "gap_to_leader"
+  | "tied_with"
+  | "separating_criterion"
+  | "unchecked"
+  | "unchecked_reasons"
+>;
+
+/** What a card reads of a store's offer. A shared one never says whether it is over the shopper's budget. */
+type OfferFields = Pick<
+  WireOffer,
+  "product_id" | "store" | "url" | "price" | "availability" | "as_of"
+> & { over_budget?: boolean };
 
 export const FINISH_FIRST = "Finish the questions first, then start the research.";
 
@@ -87,7 +119,7 @@ export { WITHHELD };
 
 const withheldFor = (type: SourceType) => (type === "reddit" ? WITHHELD.reddit : WITHHELD.other);
 
-function sourceRef(s: Source): SourceRef {
+function sourceRef(s: SourceFields): SourceRef {
   return {
     id: s.id,
     // The site, else the community ("r/..."), else the page's title.
@@ -101,7 +133,7 @@ function sourceRef(s: Source): SourceRef {
 /** The result's citations and sources, looked up by ID. */
 interface Cited {
   citations: Map<string, Citation>;
-  sources: Map<string, Source>;
+  sources: Map<string, SourceFields>;
 }
 
 /**
@@ -145,7 +177,10 @@ const PRICE_KEY = "price_inr";
  * at least one supporting claim. A number is shown in rupees; text is shown as the source wrote it, never read
  * as a price here (decide does that). Anything else is no sourced price.
  */
-function sourcedPrice(summary: ProductSummary | undefined, cited: Cited): SourcedPrice | null {
+function sourcedPrice(
+  summary: Pick<ProductSummary, "values"> | undefined,
+  cited: Cited,
+): SourcedPrice | null {
   const v = summary?.values.find((x) => x.criterion_key === PRICE_KEY);
   if (!v || (v.state !== "known" && v.state !== "disputed")) return null;
   const text =
@@ -173,7 +208,7 @@ const pointsOf = (contribution: number) => Math.round(contribution * 100) / 10;
 
 /** The three criteria that added the most points. An unknown value is never counted as 0 points. */
 function reasonsFor(
-  r: RankedProduct,
+  r: RankedFields,
   rows: CriterionValue[],
   label: (key: string) => string,
 ): ReasonView[] {
@@ -194,7 +229,7 @@ function reasonsFor(
 }
 
 /** Every product tied with another shows the best rank in its group ("=2"); ranks are never invented. */
-function displayRanks(ranked: RankedProduct[]): Map<string, number> {
+function displayRanks(ranked: RankedFields[]): Map<string, number> {
   const rank = new Map(ranked.map((r) => [r.product_id, r.rank]));
   const shown = new Map<string, number>();
   for (const r of ranked) {
@@ -208,40 +243,62 @@ function displayRanks(ranked: RankedProduct[]): Map<string, number> {
 
 /** The search's own rubric decides which criteria a card lists, in its order. */
 function criteriaRows(
-  summary: ProductSummary | undefined,
+  summary: Pick<ProductSummary, "values"> | undefined,
   keys: string[],
   label: (key: string) => string,
   cited: Cited,
 ): CriterionValue[] {
   return keys.map((key) => {
     const v = summary?.values.find((x) => x.criterion_key === key);
+    const unit = unitOf(v, cited);
     // No value at all is "unknown", shown as "Not verified" — never as zero (build rule 6).
     return {
       criterionId: key,
       label: label(key),
       state: v ? STATES[v.state] : "unknown",
       value: valueText(v),
+      ...(unit ? { unit } : {}),
       claims: claimsFor(v, cited),
     };
   });
 }
 
-export function resultFromSearch(
-  result: SearchResult,
-  rubric: RubricItem[],
-  now: number = Date.now(),
-): ResearchResult {
-  const titles = new Map(rubric.map((r) => [r.criterionId, r.title]));
-  const label = (key: string) => titles.get(key) ?? keyInWords(key);
-  const summaries = new Map(result.products.map((p) => [p.product.id, p]));
-  const keys = result.request.rubric.weights.map((w) => w.key);
-  const offers = result.commerce?.offers ?? [];
-  const ranked = [...(result.decision?.ranked ?? [])].sort((a, b) => a.rank - b.rank);
-  const shownRank = displayRanks(ranked);
-  const cited: Cited = {
-    citations: new Map(result.citations.map((c) => [c.claim_id, c])),
-    sources: new Map(result.sources.map((s) => [s.id, s])),
-  };
+/** A number's unit, from the first claim it rests on that gives one ("kg"). Text, a yes or no and a score have none. */
+function unitOf(v: ResolvedValue | undefined, cited: Cited): string | null {
+  if (typeof v?.value !== "number") return null;
+  for (const id of v.supporting_claim_ids) {
+    const unit = cited.citations.get(id)?.unit;
+    if (unit) return unit;
+  }
+  return null;
+}
+
+/** What the product cards are made from: a search's result, or a shared one (US-37). */
+interface CardParts {
+  /** A shared result's products have no community notes (SharedProductSummary, D-53): no split shows on them. */
+  products: (Pick<ProductSummary, "product" | "values"> &
+    Partial<Pick<ProductSummary, "community">>)[];
+  explanations: SearchResult["explanations"];
+  offers: OfferFields[];
+  noOffer: Record<string, string>;
+  keys: string[];
+  label: (key: string) => string;
+  cited: Cited;
+  now: number;
+}
+
+/** Makes a ranked product's card, and a held product's (US-23, P-47), from the same parts. */
+function cardMaker({
+  products,
+  explanations,
+  offers,
+  noOffer,
+  keys,
+  label,
+  cited,
+  now,
+}: CardParts) {
+  const summaries = new Map(products.map((p) => [p.product.id, p]));
 
   const offersFor = (productId: string): Offer[] =>
     offers
@@ -253,13 +310,17 @@ export function resultFromSearch(
         stale: isPriceStale(o.as_of, now),
         url: o.url,
         availability: o.availability,
-        overBudget: o.over_budget,
+        ...(o.over_budget === undefined ? {} : { overBudget: o.over_budget }),
       }));
+  const priceFor = (productId: string) =>
+    offers.some((o) => o.product_id === productId)
+      ? null
+      : sourcedPrice(summaries.get(productId), cited);
 
-  const products: ProductResult[] = ranked.map((r) => {
+  const ranked = (r: RankedFields, shownRank: Map<string, number>): ProductResult => {
     const summary = summaries.get(r.product_id);
     const rows = criteriaRows(summary, keys, label, cited);
-    const explanation = result.explanations.find((e) => e.product_id === r.product_id);
+    const explanation = explanations.find((e) => e.product_id === r.product_id);
     // Each sentence keeps the claims it cites. The trade-off has none, so it stands on its own line.
     const parts = explanation
       ? explanation.sentences
@@ -313,20 +374,59 @@ export function resultFromSearch(
       community: communityOf(summary, label),
       criteria: rows,
       offers: offersFor(r.product_id),
-      storeSearchUrl: result.commerce?.no_offer[r.product_id] ?? null,
-      sourcedPrice: offers.some((o) => o.product_id === r.product_id)
-        ? null
-        : sourcedPrice(summary, cited),
+      storeSearchUrl: noOffer[r.product_id] ?? null,
+      sourcedPrice: priceFor(r.product_id),
       value: null,
     };
+  };
+
+  // A held product's card, for when a change lets it back in (US-23, P-47): its values and prices, never a score.
+  const held = (productId: string): ProductResult => ({
+    id: productId,
+    name: summaries.get(productId)?.product.name ?? productId,
+    imageUrl: null,
+    rank: null,
+    score: null,
+    criteria: criteriaRows(summaries.get(productId), keys, label, cited),
+    offers: offersFor(productId),
+    storeSearchUrl: noOffer[productId] ?? null,
+    sourcedPrice: priceFor(productId),
+    value: null,
   });
+
+  return { ranked, held, summaries };
+}
+
+export function resultFromSearch(
+  result: SearchResult,
+  rubric: RubricItem[],
+  now: number = Date.now(),
+): ResearchResult {
+  const titles = new Map(rubric.map((r) => [r.criterionId, r.title]));
+  const label = (key: string) => titles.get(key) ?? keyInWords(key);
+  const ranked = [...(result.decision?.ranked ?? [])].sort((a, b) => a.rank - b.rank);
+  const shownRank = displayRanks(ranked);
+  const cards = cardMaker({
+    products: result.products,
+    explanations: result.explanations,
+    offers: result.commerce?.offers ?? [],
+    noOffer: result.commerce?.no_offer ?? {},
+    keys: result.request.rubric.weights.map((w) => w.key),
+    label,
+    cited: {
+      citations: new Map(result.citations.map((c) => [c.claim_id, c])),
+      sources: new Map(result.sources.map((s) => [s.id, s])),
+    },
+    now,
+  });
+  const products: ProductResult[] = ranked.map((r) => cards.ranked(r, shownRank));
 
   const filtered = result.decision?.filtered ?? [];
   const excluded = (group: "filtered_out" | "cant_tell"): ExcludedProduct[] =>
     filtered
       .filter((f) => f.group === group)
       .map((f) => ({
-        name: summaries.get(f.product_id)?.product.name ?? f.product_id,
+        name: cards.summaries.get(f.product_id)?.product.name ?? f.product_id,
         reason: f.reasons.join("; "),
         // The criterion's name, not the shopper's own words for the rule: this goes in a search link.
         ...(group === "cant_tell" && f.rule_attribute
@@ -335,27 +435,9 @@ export function resultFromSearch(
       }));
 
   const hint = result.decision?.relaxation_hint ?? null;
-  // A held product's card, for when a change lets it back in (US-23, P-47): its values and prices, never a score.
-  const heldCard = (productId: string): ProductResult => {
-    const summary = summaries.get(productId);
-    return {
-      id: productId,
-      name: summary?.product.name ?? productId,
-      imageUrl: null,
-      rank: null,
-      score: null,
-      criteria: criteriaRows(summary, keys, label, cited),
-      offers: offersFor(productId),
-      storeSearchUrl: result.commerce?.no_offer[productId] ?? null,
-      sourcedPrice: offers.some((o) => o.product_id === productId)
-        ? null
-        : sourcedPrice(summary, cited),
-      value: null,
-    };
-  };
   return {
     searchId: result.search_id,
-    rerank: rerankOf(result, ranked, label, heldCard),
+    rerank: rerankOf(result, ranked, label, cards.held),
     products,
     leftOut: excluded("filtered_out"),
     couldntCheck: excluded("cant_tell"),
@@ -372,13 +454,53 @@ export function resultFromSearch(
 }
 
 /**
+ * A shared result (US-37, D-110), read-only: the shown products with their values, scores and confidence, each value's
+ * claims and sources, the store prices and the coverage note. It has no explanations, nothing held back and nothing
+ * to re-rank from, and no search ID: "Where this comes from" shows the claims it carries. It was saved, so it never
+ * says it wasn't.
+ */
+export function resultFromShared(shared: SharedResult, now: number = Date.now()): ResearchResult {
+  const ranked = [...shared.ranked].sort((a, b) => a.rank - b.rank);
+  const cards = cardMaker({
+    products: shared.products,
+    explanations: [],
+    offers: shared.offers,
+    noOffer: shared.no_offer,
+    keys: shared.criteria,
+    label: keyInWords,
+    cited: {
+      citations: new Map(shared.citations.map((c) => [c.claim_id, c])),
+      sources: new Map(shared.sources.map((s) => [s.id, s])),
+    },
+    now,
+  });
+  const shownRank = displayRanks(ranked);
+  const products = ranked.map((r) => cards.ranked(r, shownRank));
+  return {
+    searchId: null,
+    rerank: null,
+    products,
+    leftOut: [],
+    couldntCheck: [],
+    coverageNote: shared.coverage_note,
+    partial: shared.partial,
+    relaxation: null,
+    pricesCheckedAt: newestPriceTime(products),
+    saved: true,
+    cachedAt: null,
+    llmUnavailable: false,
+    source: "live",
+  };
+}
+
+/**
  * What the browser re-ranks and re-filters from (US-23, P-42), all from this result: the rubric's weights, budget
  * and rules, each shown product's criterion scores, and what decide's filter read (checked_values, 1.10.0). Null when
  * nothing could be scored, as there is nothing to re-rank.
  */
 function rerankOf(
   result: SearchResult,
-  ranked: RankedProduct[],
+  ranked: RankedFields[],
   label: (key: string) => string,
   card: (productId: string) => ProductResult,
 ): RerankData | null {
@@ -454,7 +576,7 @@ function rerankOf(
  * keeps its label and note. Null when no community was compared.
  */
 function communityOf(
-  summary: ProductSummary | undefined,
+  summary: Partial<Pick<ProductSummary, "community">> | undefined,
   label: (key: string) => string,
 ): CommunityRead | null {
   const c = summary?.community;
@@ -476,15 +598,15 @@ function communityOf(
  * What decide couldn't check (1.12.0). A saved result from before 1.12.0 has neither field, though the generated type
  * says both are there: it reads as checked, as it was decided then.
  */
-function uncheckedOf(r: RankedProduct): string[] {
-  return (r as Partial<RankedProduct>).unchecked ?? [];
+function uncheckedOf(r: RankedFields): string[] {
+  return (r as Partial<RankedFields>).unchecked ?? [];
 }
 
-function uncheckedReasonsOf(r: RankedProduct): string[] {
-  return (r as Partial<RankedProduct>).unchecked_reasons ?? [];
+function uncheckedReasonsOf(r: RankedFields): string[] {
+  return (r as Partial<RankedFields>).unchecked_reasons ?? [];
 }
 
-function contributionsOf(r: RankedProduct): RerankData["scored"][number]["contributions"] {
+function contributionsOf(r: RankedFields): RerankData["scored"][number]["contributions"] {
   return r.contributions.map((c) => ({
     criterionKey: c.criterion_key,
     score: c.score,

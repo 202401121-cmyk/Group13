@@ -28,6 +28,7 @@ import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from datetime import datetime
 from typing import TypeVar
 from uuid import UUID
 
@@ -38,7 +39,7 @@ from psycopg_pool import ConnectionPool
 
 from app.contracts import Intent
 
-from .accounts import ACCOUNT_TABLES, AccountsUnavailable, PageAfter, SavedSearchRow, UserGone
+from .accounts import ACCOUNT_TABLES, AccountsUnavailable, PageAfter, SavedSearchRow, SharedSearch, UserGone
 from .breaker import CircuitBreaker
 from .settings import DatabaseSettings, describe_host
 from .store import DbHealth, JsonObject, RequestRow, SaveOutcome, SearchRow, request_row, search_row
@@ -76,6 +77,19 @@ limit %s
 FIRST_PAGE = SAVED_SEARCHES.format(after="")
 NEXT_PAGE = SAVED_SEARCHES.format(after="and (s.created_at, s.id) < (%s::timestamptz, %s::uuid)")
 SAVED_SEARCH = "select result from public.searches where id = %s and user_id = %s"
+# A saved search's read-only link (US-37, D-110): only the token's sha256 hash is stored, with its times. Setting and
+# clearing it name the owner, as every account query does; reading it names only the hash, as nobody is signed in.
+SHARE_SEARCH = (
+    "update public.searches set share_token_hash = %s, share_created_at = %s, share_expires_at = %s "
+    "where id = %s and user_id = %s"
+)
+UNSHARE_SEARCH = (
+    "update public.searches set share_token_hash = null, share_created_at = null, share_expires_at = null "
+    "where id = %s and user_id = %s"
+)
+SHARED_SEARCH = (
+    "select result, share_expires_at from public.searches where share_token_hash = %s and share_expires_at > %s"
+)
 # Deleting an account (US-11): every table that holds the user's rows, in ACCOUNT_TABLES' order. Each names the user.
 COUNT_ACCOUNT_ROWS = (
     "select (select count(*) from public.requests where user_id = %(user)s), "
@@ -181,6 +195,20 @@ class PostgresRequestStore:
 
     def saved_search(self, user_id: UUID, search_id: UUID) -> JsonObject | None:
         return self._read("saved search", lambda: self._one(user_id, search_id))
+
+    # --- share links (US-37) -----------------------------------------------------------------------------
+
+    def share_search(
+        self, user_id: UUID, search_id: UUID, token_hash: str, created_at: datetime, expires_at: datetime
+    ) -> bool:
+        params = (token_hash, created_at, expires_at, search_id, user_id)
+        return self._read("share link", lambda: self._update(SHARE_SEARCH, params))
+
+    def unshare_search(self, user_id: UUID, search_id: UUID) -> bool:
+        return self._read("share link", lambda: self._update(UNSHARE_SEARCH, (search_id, user_id)))
+
+    def shared_search(self, token_hash: str, now: datetime) -> SharedSearch | None:
+        return self._read("shared search", lambda: self._shared(token_hash, now))
 
     # --- deleting an account (US-11) ---------------------------------------------------------------------
 
@@ -315,6 +343,18 @@ class PostgresRequestStore:
             found = conn.execute(SAVED_SEARCH, (search_id, user_id)).fetchone()
         result = found[0] if found is not None else None
         return result if isinstance(result, dict) else None
+
+    def _update(self, query: str, params: tuple[object, ...]) -> bool:
+        """One update of a user's own row: True when it named a row of theirs."""
+        with self._get_pool().connection(timeout=self._timeout_s) as conn:
+            return conn.execute(query, params).rowcount == 1
+
+    def _shared(self, token_hash: str, now: datetime) -> SharedSearch | None:
+        with self._get_pool().connection(timeout=self._timeout_s) as conn:
+            found = conn.execute(SHARED_SEARCH, (token_hash, now)).fetchone()
+        if found is None or not isinstance(found[0], dict):
+            return None
+        return SharedSearch(result=found[0], expires_at=found[1])
 
     def _count_rows(self, user_id: UUID) -> dict[str, int]:
         with self._get_pool().connection(timeout=self._timeout_s) as conn:

@@ -106,6 +106,17 @@ from .research import (
     SourceFailure,
 )
 from .rubric import Rubric, WeightedCriterion, normalize
+from .share import (
+    SHARE_DAYS,
+    SHARE_PATH_PATTERN,
+    SHARE_TOKEN_PATTERN,
+    SharedOffer,
+    SharedProductSummary,
+    SharedRankedProduct,
+    SharedResult,
+    SharedSource,
+    ShareLink,
+)
 from .verify import (
     AlternativeValue,
     CommunityComparison,
@@ -137,6 +148,9 @@ __all__ = [
     "ROUGH_LEVEL_WEIGHTS",
     "SCHEMA_VERSION",
     "SEARCH_TIME_LIMIT_S",
+    "SHARE_DAYS",
+    "SHARE_PATH_PATTERN",
+    "SHARE_TOKEN_PATTERN",
     "STAGE_TIME_LIMITS_S",
     "AlternativeValue",
     "AskedQuestion",
@@ -229,6 +243,12 @@ __all__ = [
     "SearchRun",
     "SearchRunStarted",
     "SearchRunStatus",
+    "ShareLink",
+    "SharedOffer",
+    "SharedProductSummary",
+    "SharedRankedProduct",
+    "SharedResult",
+    "SharedSource",
     "Source",
     "SourceComment",
     "SourceDataClass",

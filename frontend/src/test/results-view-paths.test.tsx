@@ -42,6 +42,14 @@ vi.mock("@/lib/results/controller", async (original) => ({
     }),
 }));
 
+/** "Download CSV": what it was asked to write (US-37). */
+const csv = vi.hoisted(() => ({ products: null as null | { name: string }[] }));
+vi.mock("@/lib/results/csv", () => ({
+  downloadCsv: (products: { name: string }[]) => {
+    csv.products = products;
+  },
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     to,
@@ -300,6 +308,39 @@ describe("a change of priorities, at its edges", () => {
       `https://www.google.com/search?q=${encodeURIComponent(c.name)}`,
       `https://www.google.com/search?q=${encodeURIComponent("prd_other Usb c ports")}`,
     ]);
+  });
+
+  it("the CSV and the printout follow the page after a change: its new order, then what it let back in", async () => {
+    const result = buildMockResult(input, "success");
+    const [a, b] = result.products as [ProductResult, ProductResult];
+    const back: ProductResult = {
+      id: "prd_back_in",
+      name: "Back-in laptop",
+      rank: null,
+      score: null,
+      criteria: [],
+      offers: [],
+    };
+    result.rerank!.others.push(back);
+    csv.products = null;
+    render(result);
+    await openPanel();
+    report(
+      outcome({
+        shown: [
+          { productId: b.id, score: 81, move: 1 },
+          { productId: a.id, score: 60, move: -1 },
+        ],
+        letIn: [back.id],
+      }),
+    );
+    act(() => buttonNamed("Download CSV")!.click());
+    const written = await until(() => csv.products);
+    expect(written.map((p) => p.name)).toEqual([b.name, a.name, back.name]);
+    const printed = [...document.querySelectorAll("[data-print-product] > p:first-child")].map(
+      (p) => p.textContent,
+    );
+    expect(printed).toEqual([`1. ${b.name}`, `2. ${a.name}`, back.name]);
   });
 
   it("every weight at 0: the usual scores stand, and a product with none says so", async () => {

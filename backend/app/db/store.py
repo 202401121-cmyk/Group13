@@ -25,7 +25,15 @@ from uuid import UUID, uuid4
 
 from app.contracts import Intent
 
-from .accounts import AccountsUnavailable, PageAfter, SavedSearchRow, UserGone, newest_first, saved_search_row
+from .accounts import (
+    AccountsUnavailable,
+    PageAfter,
+    SavedSearchRow,
+    SharedSearch,
+    UserGone,
+    newest_first,
+    saved_search_row,
+)
 
 log = logging.getLogger(__name__)
 
@@ -171,11 +179,20 @@ class StoredSearch:
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
+@dataclass(frozen=True)
+class SearchShare:
+    """A saved search's share link as the in-memory store keeps it (US-37): the token's hash and its times."""
+
+    token_hash: str
+    created_at: datetime
+    expires_at: datetime
+
+
 class InMemoryRequestStore:
     """For tests: keeps rows in a list. fail=True makes it behave like a database that is down.
 
-    It is also an AccountStore (app/db/accounts.py), with the Postgres store's rules: a profile is made once, and a user
-    sees only their own saved searches, newest first.
+    It is also an AccountStore (app/db/accounts.py), with the Postgres store's rules: a profile is made once, a user
+    sees only their own saved searches, newest first, and only the owner turns a search's share link on or off.
     """
 
     def __init__(self, fail: bool = False) -> None:
@@ -184,6 +201,7 @@ class InMemoryRequestStore:
         self.saved: list[StoredSearch] = []
         self.profiles: dict[UUID, str | None] = {}
         self.users: set[UUID] | None = None  # None: every user exists; else the ids auth.users holds
+        self.shares: dict[UUID, SearchShare] = {}  # a saved search's id -> its share link (US-37)
         self._lock = threading.Lock()
 
     @property
@@ -265,3 +283,38 @@ class InMemoryRequestStore:
                 "profiles": int(user_id in self.profiles),
                 "preferences": 0,
             }
+
+    # --- share links (US-37) -----------------------------------------------------------------------------
+
+    def share_search(
+        self, user_id: UUID, search_id: UUID, token_hash: str, created_at: datetime, expires_at: datetime
+    ) -> bool:
+        if self.fail:
+            raise AccountsUnavailable("the database is down")
+        with self._lock:
+            if not self._owns(user_id, search_id):
+                return False
+            self.shares[search_id] = SearchShare(token_hash, created_at, expires_at)  # a new link replaces the old
+        return True
+
+    def unshare_search(self, user_id: UUID, search_id: UUID) -> bool:
+        if self.fail:
+            raise AccountsUnavailable("the database is down")
+        with self._lock:
+            if not self._owns(user_id, search_id):
+                return False
+            self.shares.pop(search_id, None)
+        return True
+
+    def shared_search(self, token_hash: str, now: datetime) -> SharedSearch | None:
+        if self.fail:
+            raise AccountsUnavailable("the database is down")
+        with self._lock:
+            for stored in self.saved:
+                share = self.shares.get(stored.id)
+                if share is not None and share.token_hash == token_hash and share.expires_at > now:
+                    return SharedSearch(result=json.loads(stored.row.result), expires_at=share.expires_at)
+        return None
+
+    def _owns(self, user_id: UUID, search_id: UUID) -> bool:
+        return any(stored.id == search_id and stored.row.user_id == user_id for stored in self.saved)

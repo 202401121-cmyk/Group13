@@ -1,0 +1,42 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the print stylesheet > is as agreed 1`] = `
+"@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body * {
+    background: transparent !important;
+    color: #000 !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  header,
+  footer,
+  [data-print="hide"],
+  [data-sonner-toaster],
+  [role="dialog"] {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  article,
+  li,
+  [data-print-product],
+  [data-print-criterion] {
+    break-inside: avoid;
+  }
+  a {
+    text-decoration: underline;
+  }
+}"
+`;
+
+exports[`the printout's evidence > lists each product's score, confidence and every quote with its source 1`] = `"<div data-print-evidence="true" class="mt-10 hidden print:block"><p class="font-serif text-2xl">Evidence and sources</p><div data-print-product="true" class="mt-6"><p class="text-lg font-semibold">1. Sample laptop A</p><p class="text-sm">Score 81.5 out of 100. Confidence: Medium. Data coverage: 86%.</p><div class="mt-2 text-sm"><div data-print-criterion="true" class="mt-2"><span class="font-semibold">Weight:</span> 1.4 kg (verified)<div class="ml-4"><div data-print-claim="true" class="mt-1"><q>It weighs 1.4 kg.</q> <span>— reviews.example.com (Review site, Checked 3 Nov 2026), <span class="break-all">https://reviews.example.com/a</span></span></div><div data-print-claim="true" class="mt-1"><span>Reddit's words aren't kept.</span> <span>— r/SuggestALaptop (Reddit), <span class="break-all">https://www.reddit.com/r/SuggestALaptop/comments/abc</span></span></div></div></div><div data-print-criterion="true" class="mt-2"><span class="font-semibold">Battery life:</span> 7 / 10 (estimated)</div><div data-print-criterion="true" class="mt-2"><span class="font-semibold">Keyboard:</span> Not verified</div><div data-print-criterion="true" class="mt-2"><span class="font-semibold">Display:</span> 8 (sources disagree)</div><div data-print-criterion="true" class="mt-2"><span class="font-semibold">Build:</span> Not verified</div></div></div></div>"`;

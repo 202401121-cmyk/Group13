@@ -1,0 +1,1003 @@
+{
+  "$defs": {
+    "AlternativeValue": {
+      "additionalProperties": false,
+      "description": "The other side of a disputed value (DR-03): what the outvoted sources say, and the claims that say it. 1.8.0",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 16,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "claim_ids": {
+          "description": "Among the value's conflicting claims",
+          "items": {
+            "pattern": "^clm_[a-f0-9]{8,64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Claim Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "score",
+        "claim_ids"
+      ],
+      "title": "AlternativeValue",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "description": "One claim that a value in the result cites, with where it came from.",
+      "properties": {
+        "claim_id": {
+          "pattern": "^clm_[a-f0-9]{8,64}$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "source_id": {
+          "description": "One of the result's sources",
+          "pattern": "^src_[a-f0-9]{8,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 600,
+              "minLength": 3,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The claim's exact words. None when not kept: Reddit's words are not saved (D-53)",
+          "title": "Quote"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the claim said, as a number or text. A text value from Reddit or a video's comments is saved as the marker (D-53). None for a score, or in a citation from before 1.11.0",
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 16,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The claim's 0 to 10 judgement, when it gave one",
+          "title": "Score"
+        },
+        "polarity": {
+          "anyOf": [
+            {
+              "enum": [
+                "positive",
+                "negative",
+                "neutral"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polarity"
+        },
+        "claim_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClaimType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the claim's source was fetched (build rule 4). None before 1.11.0",
+          "title": "Retrieved At"
+        }
+      },
+      "required": [
+        "claim_id",
+        "source_id",
+        "quote",
+        "value",
+        "unit",
+        "score",
+        "polarity",
+        "claim_type",
+        "retrieved_at"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "ClaimType": {
+      "description": "DR-05: community claims are experience; manufacturer and lab claims are spec.",
+      "enum": [
+        "spec",
+        "experience"
+      ],
+      "title": "ClaimType",
+      "type": "string"
+    },
+    "Contribution": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_key": {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Criterion Key",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "normalized_weight": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Normalized Weight",
+          "type": "number"
+        },
+        "contribution": {
+          "description": "score x weight, the share of the final score",
+          "minimum": 0,
+          "title": "Contribution",
+          "type": "number"
+        },
+        "state": {
+          "$ref": "#/$defs/ValueState"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "opinion",
+                "compared",
+                "estimated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the score was made: a source's opinion, a stated value compared with the other shown products' (P-20), or the peers' average (DR-09). Decide leaves it None where it made no score; None on a result from before 1.9.0",
+          "title": "Basis"
+        }
+      },
+      "required": [
+        "criterion_key",
+        "score",
+        "normalized_weight",
+        "contribution",
+        "state",
+        "basis"
+      ],
+      "title": "Contribution",
+      "type": "object"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "minimum": 0,
+          "title": "Amount",
+          "type": "number"
+        },
+        "currency": {
+          "default": "INR",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "title": "Money",
+      "type": "object"
+    },
+    "Product": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "Canonical display name",
+          "maxLength": 150,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "brand": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brand"
+        },
+        "kind": {
+          "default": "product",
+          "description": "product_type for commodities like 'ring-shank nails'",
+          "enum": [
+            "product",
+            "product_type"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Aliases",
+          "type": "array"
+        },
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/Variant"
+          },
+          "maxItems": 20,
+          "title": "Variants",
+          "type": "array"
+        },
+        "recommender_count": {
+          "default": 0,
+          "description": "Distinct authors who recommended it",
+          "minimum": 0,
+          "title": "Recommender Count",
+          "type": "integer"
+        },
+        "weighted_mentions": {
+          "default": 0.0,
+          "description": "Mentions after the 180-day half-life",
+          "minimum": 0,
+          "title": "Weighted Mentions",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "brand",
+        "kind",
+        "aliases",
+        "variants",
+        "recommender_count",
+        "weighted_mentions"
+      ],
+      "title": "Product",
+      "type": "object"
+    },
+    "ResolvedValue": {
+      "additionalProperties": false,
+      "properties": {
+        "product_id": {
+          "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+          "title": "Product Id",
+          "type": "string"
+        },
+        "criterion_key": {
+          "description": "A criterion key, or a hard-rule attribute such as 'ram_gb'",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Criterion Key",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/ValueState"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "supporting_claim_ids": {
+          "items": {
+            "pattern": "^clm_[a-f0-9]{8,64}$",
+            "type": "string"
+          },
+          "title": "Supporting Claim Ids",
+          "type": "array"
+        },
+        "conflicting_claim_ids": {
+          "items": {
+            "pattern": "^clm_[a-f0-9]{8,64}$",
+            "type": "string"
+          },
+          "title": "Conflicting Claim Ids",
+          "type": "array"
+        },
+        "alternatives": {
+          "description": "A disputed value's other side, each with its claims. 1.8.0",
+          "items": {
+            "$ref": "#/$defs/AlternativeValue"
+          },
+          "maxItems": 20,
+          "title": "Alternatives",
+          "type": "array"
+        }
+      },
+      "required": [
+        "product_id",
+        "criterion_key",
+        "state",
+        "score",
+        "value",
+        "confidence",
+        "supporting_claim_ids",
+        "conflicting_claim_ids",
+        "alternatives"
+      ],
+      "title": "ResolvedValue",
+      "type": "object"
+    },
+    "SharedOffer": {
+      "additionalProperties": false,
+      "description": "A store's price for a shown product, when it was checked. Nothing about the shopper's budget.",
+      "properties": {
+        "product_id": {
+          "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+          "title": "Product Id",
+          "type": "string"
+        },
+        "store": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Store",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "availability": {
+          "default": "unknown",
+          "enum": [
+            "in_stock",
+            "out_of_stock",
+            "unknown"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "product_id",
+        "store",
+        "url",
+        "price",
+        "availability",
+        "as_of"
+      ],
+      "title": "SharedOffer",
+      "type": "object"
+    },
+    "SharedProductSummary": {
+      "additionalProperties": false,
+      "description": "A shown product and its values. No community notes: a shared result has no field that could hold a community's\nwords (D-53).",
+      "properties": {
+        "product": {
+          "$ref": "#/$defs/Product"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/ResolvedValue"
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "product",
+        "values"
+      ],
+      "title": "SharedProductSummary",
+      "type": "object"
+    },
+    "SharedRankedProduct": {
+      "additionalProperties": false,
+      "description": "One shown product's place, score and confidence. Never a note that quotes the shopper's own must-haves.",
+      "properties": {
+        "product_id": {
+          "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+          "title": "Product Id",
+          "type": "string"
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "0 to 100. None when nothing could be scored",
+          "title": "Score"
+        },
+        "contributions": {
+          "items": {
+            "$ref": "#/$defs/Contribution"
+          },
+          "minItems": 1,
+          "title": "Contributions",
+          "type": "array"
+        },
+        "coverage": {
+          "description": "Share of the score backed by real evidence, not estimates",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Coverage",
+          "type": "number"
+        },
+        "chance_first": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chance First"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "enum": [
+                "best_match",
+                "runner_up"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "gap_to_leader": {
+          "minimum": 0,
+          "title": "Gap To Leader",
+          "type": "number"
+        },
+        "tied_with": {
+          "items": {
+            "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+            "type": "string"
+          },
+          "title": "Tied With",
+          "type": "array"
+        },
+        "separating_criterion": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Separating Criterion"
+        },
+        "unchecked": {
+          "description": "What couldn't be checked for it (US-31): its tier",
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Unchecked",
+          "type": "array"
+        },
+        "unchecked_reasons": {
+          "description": "The same, in plain words that name no must-have, such as 'We couldn't find its price'",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Unchecked Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "product_id",
+        "rank",
+        "score",
+        "contributions",
+        "coverage",
+        "chance_first",
+        "confidence",
+        "label",
+        "gap_to_leader",
+        "tied_with",
+        "separating_criterion",
+        "unchecked",
+        "unchecked_reasons"
+      ],
+      "title": "SharedRankedProduct",
+      "type": "object"
+    },
+    "SharedSource": {
+      "additionalProperties": false,
+      "description": "Where evidence came from, as a shared page shows it: its address, kind, name and dates. Never its text.",
+      "properties": {
+        "id": {
+          "pattern": "^src_[a-f0-9]{8,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/SourceType"
+        },
+        "tier": {
+          "$ref": "#/$defs/SourceTier"
+        },
+        "title": {
+          "description": "The page's title. A Reddit thread's is the marker (D-53)",
+          "maxLength": 300,
+          "title": "Title",
+          "type": "string"
+        },
+        "site": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site"
+        },
+        "community": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Community"
+        },
+        "fetched_at": {
+          "format": "date-time",
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "type",
+        "tier",
+        "title",
+        "site",
+        "community",
+        "fetched_at",
+        "published_at"
+      ],
+      "title": "SharedSource",
+      "type": "object"
+    },
+    "SourceTier": {
+      "description": "DR-03: lower number = more authoritative for factual specs.",
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "title": "SourceTier",
+      "type": "integer"
+    },
+    "SourceType": {
+      "enum": [
+        "reddit",
+        "youtube",
+        "web_search",
+        "review_site",
+        "manufacturer",
+        "lab",
+        "retailer"
+      ],
+      "title": "SourceType",
+      "type": "string"
+    },
+    "ValueState": {
+      "enum": [
+        "known",
+        "disputed",
+        "unknown",
+        "estimated"
+      ],
+      "title": "ValueState",
+      "type": "string"
+    },
+    "Variant": {
+      "additionalProperties": false,
+      "description": "DR-02: versions that differ in price or specs are separate variants of one product.",
+      "properties": {
+        "id": {
+          "pattern": "^var_[A-Za-z0-9_-]{3,64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "e.g. '16 GB RAM / 512 GB SSD / India'",
+          "maxLength": 120,
+          "title": "Label",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "e.g. {'ram': '16GB', 'region': 'IN'}",
+          "title": "Attributes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "attributes"
+      ],
+      "title": "Variant",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A saved search as its share link shows it, read-only and without signing in (US-37, D-110): the shown products\nwith their values, scores and confidence, the claims behind those values and their sources, the store prices, and\nthe coverage note. Nothing the shopper typed or answered, nothing remembered, no user id and no session.",
+  "properties": {
+    "schema_version": {
+      "default": "1.14.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The kind of product, such as 'laptop'",
+      "title": "Category"
+    },
+    "criteria": {
+      "description": "The criteria compared, in the search's order",
+      "items": {
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Criteria",
+      "type": "array"
+    },
+    "finished_at": {
+      "description": "When the search finished",
+      "format": "date-time",
+      "title": "Finished At",
+      "type": "string"
+    },
+    "expires_at": {
+      "description": "When this link stops working",
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "partial": {
+      "default": false,
+      "title": "Partial",
+      "type": "boolean"
+    },
+    "coverage_note": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Coverage Note"
+    },
+    "products": {
+      "description": "The shown products, each with its values on the criteria and its price. No community notes",
+      "items": {
+        "$ref": "#/$defs/SharedProductSummary"
+      },
+      "maxItems": 50,
+      "title": "Products",
+      "type": "array"
+    },
+    "ranked": {
+      "items": {
+        "$ref": "#/$defs/SharedRankedProduct"
+      },
+      "maxItems": 50,
+      "title": "Ranked",
+      "type": "array"
+    },
+    "offers": {
+      "items": {
+        "$ref": "#/$defs/SharedOffer"
+      },
+      "title": "Offers",
+      "type": "array"
+    },
+    "no_offer": {
+      "description": "A shown product with no matching listing -> a store search link",
+      "patternProperties": {
+        "^prd_[A-Za-z0-9_-]{3,64}$": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "title": "No Offer",
+      "type": "object"
+    },
+    "sources": {
+      "description": "Every source a citation names, no other",
+      "items": {
+        "$ref": "#/$defs/SharedSource"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "citations": {
+      "description": "Each claim a shown value cites, with its source and quote (D-53 applies)",
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "title": "Citations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "category",
+    "criteria",
+    "finished_at",
+    "expires_at",
+    "partial",
+    "coverage_note",
+    "products",
+    "ranked",
+    "offers",
+    "no_offer",
+    "sources",
+    "citations"
+  ],
+  "title": "SharedResult",
+  "type": "object"
+}

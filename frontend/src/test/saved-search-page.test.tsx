@@ -21,6 +21,8 @@ import { setAccountServiceForTests } from "@/lib/account/service";
 import { AccountError, ACCOUNT_MESSAGES, type SavedSearch } from "@/lib/account/types";
 import { savedAt } from "@/lib/account/format";
 import { setAuthServiceForTests } from "@/lib/auth/service";
+import { setShareServiceForTests } from "@/lib/share/service";
+import { ShareError } from "@/lib/share/types";
 import type { AuthState } from "@/lib/auth/types";
 import type { ResearchResult } from "@/lib/results/types";
 import { Route } from "@/routes/my-searches.$searchId";
@@ -121,6 +123,28 @@ describe("a saved search, signed in", () => {
     );
     expect(shown.props?.["result"]).toBe(result);
     expect(shown.props?.["sessionId"]).toBeNull();
+  });
+
+  it("offers its owner a read-only share link, and names the CSV file by its kind (US-37)", async () => {
+    account(async (id) => ({
+      id,
+      request: "Air fryer under 8k for two",
+      category: "air_fryer",
+      finishedAt: FINISHED,
+      result,
+    }));
+    const revoke = vi.fn(async () => {
+      throw new ShareError("signedOut");
+    });
+    setShareServiceForTests({ isMock: true, create: vi.fn(), revoke, open: vi.fn() });
+    const control = await show();
+    expect(heading(2)).toHaveTextContent("Share these results");
+    expect(shown.props?.["fileName"]).toBe("air_fryer");
+    expect(link("My searches")?.getAttribute("data-print")).toBe("hide");
+    await press(button("Turn off sharing"));
+    expect(revoke).toHaveBeenCalledWith(ID);
+    expect(control.auth.dropSession).toHaveBeenCalledTimes(1); // a sign-in no longer accepted: sign in again
+    setShareServiceForTests(null);
   });
 
   it("says it couldn't find a search that isn't the shopper's, and points to their own", async () => {

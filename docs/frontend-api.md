@@ -52,6 +52,9 @@ The brief page's rubric editor (S3-14) calls `POST /api/presearch/{session_id}/r
 | `GET /api/me/searches` | The signed-in shopper's saved searches, newest first, 20 a page | none; query `cursor` (optional) | `SavedSearchList` | 401, 422, 503 | [signing in](#signing-in-us-30) |
 | `GET /api/me/searches/{id}` | One of the signed-in shopper's saved searches | none | `SearchResult` (`saved: true`) | 401, 404, 503 | [signing in](#signing-in-us-30) |
 | `GET /api/me/searches/{id}/evidence` | The sources behind one value of a saved search, from its saved row (US-29) | none; query `product_id`, `criterion_key` | `EvidenceResponse` | 401, 404, 422, 503 | [signing in](#signing-in-us-30) |
+| `POST /api/me/searches/{id}/share` | Makes a read-only link to one of the signed-in shopper's saved searches, for 30 days (US-37) | none | 201 `ShareLink` | 401, 404, 503 | [share links](#share-links-us-37) |
+| `DELETE /api/me/searches/{id}/share` | Turns that link off | none | 204 | 401, 404, 503 | [share links](#share-links-us-37) |
+| `GET /api/share/{token}` | Opens a shared result, read-only, with no sign-in | none | `SharedResult` | 404, 503 | [share links](#share-links-us-37) |
 | `GET /api/me/preferences` | Everything remembered for the signed-in shopper, newest first | none | `PreferenceList` | 401, 503 | [what the app remembers](#what-the-app-remembers-and-deleting-the-account-us-11) |
 | `GET /api/me/preferences/export` | The same, as a JSON file to download | none | `PreferenceExport` (`Content-Disposition: attachment`) | 401, 503 | [what the app remembers](#what-the-app-remembers-and-deleting-the-account-us-11) |
 | `PATCH /api/me/preferences/{id}` | Changes one: its words, a weight, a must-have on or off | `PreferenceEdit` | `PreferenceItem` (`X-Memory-Note` when the new words couldn't be matched yet) | 401, 404, 422, 503 | [what the app remembers](#what-the-app-remembers-and-deleting-the-account-us-11) |
@@ -713,6 +716,43 @@ back to the result's own citations.
 | 422 | The `cursor` wasn't made by this route | `That page link doesn't work. Please start again from the first page.` |
 | 503 | The database is off or down. Searches still work. | `Your account can't be reached right now. Searching still works; please try again in a minute.` |
 | 503 | Sign-in can't be checked (the backend's `SUPABASE_URL` is unset, or the signing keys can't be fetched) | `We can't check sign-ins right now. Please try again in a minute.` |
+
+### Share links (US-37)
+
+The owner of a saved search can share it with a read-only link that anyone may open without an account (D-110).
+Contracts `ShareLink` and `SharedResult`, schema 1.14.0 (additive: nothing an earlier route sends changed).
+
+- **`POST /api/me/searches/{id}/share`**, with the owner's token and no body: 201 and a `ShareLink`,
+  `{"path": "/shared/<token>", "created_at": "...", "expires_at": "..."}`. The token is 22 URL-safe characters (128
+  random bits). The search is read back first, as its link would show it: one saved in a form that can't be shown
+  answers 422 and no link is made. Build the full address from the site's own origin. **Show it once**: the backend keeps only a hash of
+  the token, so it can't give it again. A new link turns the old one off. The link stops working 30 days after it was
+  made. The answer has `Cache-Control: no-store`.
+- **`DELETE /api/me/searches/{id}/share`**, with the owner's token: 204, and the link stops working at once. 204 also
+  when the search has no link.
+- **`GET /api/share/{token}`**, with **no** token (send none; one sent is ignored): a `SharedResult` with the shown
+  products (`products`, each `ProductSummary` with its values on the search's `criteria` and its price, no community
+  notes: `SharedProductSummary` has no such field), their places and scores (`ranked`: score, confidence, coverage,
+  ties, each criterion's points and weight, and the unchecked tier with plain `unchecked_reasons`; a must-have that
+  is no price, spec or criterion we know is named `must_have`, never by its own words), the store prices (`offers`, `no_offer`), the claims behind the values (`citations`) and their
+  sources (`sources`: address, kind, name and dates, never the page's text), the `coverage_note`, `partial`,
+  `category`, `finished_at` and `expires_at`. It never holds the request as typed, the answers, the must-haves or
+  budget, explanations, what was held back, what is remembered, a user id, a session ID or a search ID. Reddit's and
+  a video's viewers' words stay the marker or a `null` quote, as in a saved result. The answer has `Cache-Control:
+  no-store`, `X-Robots-Tag: noindex` and `Referrer-Policy: no-referrer`.
+
+The frontend's page for a link is `/shared/<token>` (`src/routes/shared.$token.tsx`). It renders the shared result
+read-only with the results view: no "Change what matters", no comparison, and "Where this comes from" shows the claims
+the result carries.
+
+| Status | When | `detail` |
+|---|---|---|
+| 401 | Making or turning off a link without a sign-in, or with one that isn't accepted | `Please sign in to share your saved searches.` (a bad token: `Your sign-in has expired or isn't valid. Please sign in again.`) |
+| 404 | Making or turning off: that saved search isn't this shopper's, or doesn't exist | `We couldn't find that saved search.` |
+| 422 | Making a link: the saved search can't be shown as a shared result | `This saved search can't be shared: it was saved in a form we can no longer show. Run the search again.` |
+| 404 | Opening: the link is unknown, turned off or more than 30 days old (all alike) | `This shared link doesn't work. It may have been turned off, or it is more than 30 days old.` |
+| 503 | The database is off or down (making or turning off). Searches still work. | `Your account can't be reached right now. Searching still works; please try again in a minute.` |
+| 503 | The database is off or down (opening) | `Shared results can't be opened right now. Please try again in a minute.` |
 
 ## What the app remembers, and deleting the account (US-11)
 

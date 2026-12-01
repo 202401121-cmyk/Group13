@@ -22,6 +22,8 @@ import type { SavedSearchList } from "@/types/contracts/SavedSearchList";
 import type { SearchResult } from "@/types/contracts/SearchResult";
 import type { SearchRun } from "@/types/contracts/SearchRun";
 import type { SearchRunStarted } from "@/types/contracts/SearchRunStarted";
+import type { ShareLink } from "@/types/contracts/ShareLink";
+import type { SharedResult } from "@/types/contracts/SharedResult";
 import { ApiError, MESSAGES } from "./client";
 
 export interface Contracts {
@@ -43,6 +45,8 @@ export interface Contracts {
   PreferenceList: PreferenceList;
   PreferenceItem: PreferenceItem;
   PreferenceExport: PreferenceExport;
+  ShareLink: ShareLink;
+  SharedResult: SharedResult;
 }
 export type ContractName = keyof Contracts;
 
@@ -67,6 +71,8 @@ const SCHEMAS: Record<ContractName, () => Promise<{ default: unknown }>> = {
   PreferenceList: () => import("@contracts/schema/PreferenceList.json"),
   PreferenceItem: () => import("@contracts/schema/PreferenceItem.json"),
   PreferenceExport: () => import("@contracts/schema/PreferenceExport.json"),
+  ShareLink: () => import("@contracts/schema/ShareLink.json"),
+  SharedResult: () => import("@contracts/schema/SharedResult.json"),
 };
 
 /** CommonJS packages arrive as { default } or { default: { default } } depending on the bundler. */

@@ -39,10 +39,12 @@ from app.api import (
     owned_by,
     presearch_router,
     search_runs_router,
+    share_router,
 )
 from app.api.exclusions import router as exclusions_router
 from app.api.presearch import plain_validation_message
 from app.api.rate_limits import TOO_MANY_SEARCHES, RateLimits, RequestLimit, load_rate_limit_settings, search_allowed
+from app.api.share import hide_share_tokens
 from app.auth import OptionalUser
 from app.cache import default_result_cache, sweep_results
 from app.contracts import SCHEMA_VERSION, SearchRequest, SearchResult
@@ -172,6 +174,7 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
             app.state.search_runs.close()
 
     app = FastAPI(title="ShopSense", version=SCHEMA_VERSION, lifespan=lifespan)
+    hide_share_tokens()  # US-37: a share link's token never reaches the access log
     app.state.search_runs = SearchRuns(default_runner, load_run_settings(env))
     app.state.rate_limits = RateLimits(load_rate_limit_settings(env))  # read at each request, so tests can swap it
     app.state.housekeeping = Housekeeping(
@@ -203,6 +206,7 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
     app.include_router(exclusions_router)  # US-10: stateless, reads exclusions from words
     app.include_router(search_runs_router)
     app.include_router(account_router)  # US-30: /api/me
+    app.include_router(share_router)  # US-37: a saved search's read-only link, and opening one
     return app
 
 
