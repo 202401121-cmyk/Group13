@@ -498,3 +498,103 @@ def test_a_result_without_a_decide_input_records_its_pick_and_no_input() -> None
     result, _ = FakeApp().search(SimpleNamespace())  # type: ignore[arg-type]
     out = live.outcome_of(result, None, "earbuds")
     assert out.finished and out.decide_input is None and out.live == {}
+
+
+# --- S6-11: the fresh record (--final) --------------------------------------------------------------------------------
+
+
+def test_a_final_record_holds_its_own_share_and_each_record_keeps_the_share_it_began_with() -> None:
+    final = live.new_record(final=True)
+    assert final["story"] == live.FINAL_STORY and final["runner"] == live.FINAL_RUNNER
+    assert (
+        final["budget"]["per_search"] == live.FINAL_PER_SEARCH == {"serper": 6, "reddit": 14, "jina": 4, "firecrawl": 7}
+    )
+    assert final["calls_used"] == {"llm": 0, "serper": 0, "reddit": 0, "jina": 0, "firecrawl": 0}
+    final["budget"]["per_search"]["serper"] = 1
+    assert live.FINAL_PER_SEARCH["serper"] == 6  # the record holds a copy, never the constant itself
+    assert live.shares(final) == {"serper": 1, "reddit": 14, "jina": 4, "firecrawl": 7}  # read from the record
+    first = live.new_record()
+    assert first["runner"] == live.RUNNER and live.shares(first) == live.PER_SEARCH
+    assert live.shares({"budget": {"per_search": {"serper": "6"}}}) == {"serper": 6}
+
+
+def test_the_days_room_uses_the_share_it_is_given() -> None:
+    per_day = {"serper": 80, "reddit_archive": 400, "jina": 200, "firecrawl": 300}
+    assert live.day_room({"serper": 68}, per_day, 2, live.FINAL_PER_SEARCH) == []  # 12 left, 2 x 6 needed
+    assert live.day_room({"serper": 69, "firecrawl": 287}, per_day, 2, live.FINAL_PER_SEARCH) == [
+        "serper (11 left today, 12 needed)",
+        "firecrawl (13 left today, 14 needed)",
+    ]
+    assert live.day_room({"serper": 68}, per_day, 2) == ["serper (12 left today, 24 needed)"]  # S5-13's own share
+
+
+def test_a_final_runs_searches_take_the_records_share() -> None:
+    record = live.new_record(final=True)
+    room, saved, _ = _room({"serper": 74})  # 6 left: one search at the final share, never two
+    why = live.run(FakeApp().app(), room, record, PAIRS, "a made-up shared brief")
+    assert why == "no room today for pair p01: serper (6 left today, 12 needed)"
+    assert record[live.PERSONAS]["finished"] and len(saved) == 1
+    assert room.budget.shares == [{"llm": 300 // 5, **live.FINAL_PER_SEARCH}]
+
+
+def _made_up_inputs(monkeypatch: pytest.MonkeyPatch) -> None:
+    import dataclasses
+
+    from evals.us51_inputs import read_all
+
+    keys = [w.key for w in _decide_input().rubric.weights]
+    made_up = [Persona(f"x{n}", "made up", {k: float(n + i) for i, k in enumerate(keys)}) for n in range(5)]
+    monkeypatch.setattr(live, "read_all", lambda: dataclasses.replace(read_all(), personas=made_up, pairs=PAIRS[:1]))
+
+
+def test_main_final_starts_a_fresh_record_at_its_path_then_resumes_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _made_up_inputs(monkeypatch)
+    path = tmp_path / "us51-live-final.json.gz"
+    room, _, _ = _room()
+    room.save = lambda record: live.write_record(record, path)
+    assert live.main(["--final"], FakeApp().app(), room, path) == 0
+    record = live.load_record(path)
+    assert record["story"] == live.FINAL_STORY and record["budget"]["per_search"] == live.FINAL_PER_SEARCH
+    assert record["runs"] == [{"date": "2026-11-27", "commit": "abc1234", "stopped": live.ALL_RUN}]
+    assert len(room.budget.shares) == 3  # the personas' search and both sides of p01
+    assert all({k: s[k] for k in live.FINAL_PER_SEARCH} == live.FINAL_PER_SEARCH for s in room.budget.shares)
+    assert live.main(["--final"], FakeApp().app(), room, path) == 0  # the record exists: read, never begun again
+    again = live.load_record(path)
+    assert len(again["runs"]) == 2 and set(again["pairs"]) == {"p01"} and len(room.budget.shares) == 3
+
+
+@pytest.mark.parametrize("argv", [["--final", "--final"], ["--final", "x"], ["final"], ["--anything"]])
+def test_any_other_argument_is_refused(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    assert live.main(argv) == 2
+    assert "usage: python -m evals.us51_live [--final]" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(("argv", "final"), [([], False), (["--final"], True)])
+def test_main_with_no_room_given_saves_the_live_rooms_record_to_its_own_path(
+    argv: list[str], final: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _made_up_inputs(monkeypatch)
+    paths = {"first": tmp_path / "us51-live.json.gz", "final": tmp_path / "us51-live-final.json.gz"}
+    monkeypatch.setattr(live, "LIVE_RECORD", paths["first"])  # the defaults, moved out of evals/results/
+    monkeypatch.setattr(live, "FINAL_RECORD", paths["final"])
+    room, _, _ = _room()
+    room.save = lambda record: pytest.fail("the live room's own save must be replaced")
+    given: list[dict[str, Any]] = []
+
+    def live_room(record: Mapping[str, Any]) -> Any:
+        given.append(json.loads(json.dumps(record)))  # as it was when the live room was made
+        return room
+
+    monkeypatch.setattr(live, "live_room", live_room)
+    assert live.main(argv, FakeApp().app()) == 0
+    expected, other = (paths["final"], paths["first"]) if final else (paths["first"], paths["final"])
+    assert given[0]["runner"] == (live.FINAL_RUNNER if final else live.RUNNER) and given[0]["pairs"] == {}
+    assert room.save.func is live.write_record and room.save.keywords == {"path": expected}  # type: ignore[attr-defined]
+    assert expected.exists() and not other.exists()
+    assert live.load_record(expected)["runs"][-1]["stopped"] == live.ALL_RUN
+    given_path = tmp_path / "given.json.gz"
+    room.save = lambda record: pytest.fail("replaced again")
+    assert live.main(argv, FakeApp().app(), None, given_path) == 0  # a path given wins over the default
+    assert room.save.keywords == {"path": given_path} and given_path.exists()  # type: ignore[attr-defined]

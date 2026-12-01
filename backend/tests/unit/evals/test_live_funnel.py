@@ -392,6 +392,34 @@ def test_a_brief_runs_offline_and_records_its_funnel(monkeypatch: pytest.MonkeyP
     assert set(brief["offers"]) == {"products", "offers", "store_own_page", "via_google_shopping"}
 
 
+def test_the_record_counts_the_checked_tier_and_the_ranked_products_confidence() -> None:
+    """S6-11 (#83): ranked with a score and not in the unchecked tier is the checked tier; a product in the unchecked
+    tier, or ranked with no score, is not. Confidence is counted over every ranked product."""
+    from types import SimpleNamespace
+
+    result = examples.search_result()
+    assert result.decision is not None
+    none = SimpleNamespace(outputs=[])
+
+    def products(ranked: list[dict[str, Any]]) -> dict[str, Any]:
+        decision = {**result.decision.model_dump(), "ranked": ranked}  # type: ignore[union-attr]
+        changed = SearchResult.model_validate({**result.model_dump(), "decision": decision})
+        return live_briefs._numbers("laptop", changed, none, [], none, none, {})["products"]  # type: ignore[arg-type]
+
+    ranked = [r.model_dump() for r in result.decision.ranked]
+    ranked[0] |= {"confidence": "high"}
+    unchecked = {"unchecked": ["price_inr"], "unchecked_reasons": ["No price was found."], "label": None}
+    ranked[2] |= unchecked | {"confidence": "low"}  # the unchecked tier: last, never labelled, confidence low
+    tiers = products(ranked)
+    assert (tiers["ranked"], tiers["checked_tier"], tiers["unchecked_tier"]) == (3, 2, 1)
+    assert tiers["confidence"] == {"high": 1, "low": 1, "medium": 1}
+    assert list(tiers["confidence"]) == ["high", "low", "medium"]  # sorted: the same counts, the same record
+    unscored = [r.model_dump() | {"score": None, "label": None} for r in result.decision.ranked]
+    plain = products(unscored)  # ranked with no score (1.8.0): in neither tier's count
+    assert (plain["ranked"], plain["checked_tier"], plain["unchecked_tier"]) == (3, 0, 0)
+    assert plain["confidence"] == {"low": 1, "medium": 2}
+
+
 def test_priced_offers_count_the_stores_own_pages_apart_from_google_shopping() -> None:
     from types import SimpleNamespace
 

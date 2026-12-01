@@ -5,6 +5,11 @@ recorded" before the model is used. Each model replaces a simpler baseline, and 
 ("replace, never rewrite"). The datasets are described in
 [DATA.md](DATA.md).
 
+**The final evaluation tables** (S6-11, US-51, #83): every US-51 metric before and after, and the 20-brief study, are in
+one generated report, [backend/evals/results/final_report.md](../backend/evals/results/final_report.md) (and `.json`),
+made by `python -m evals.final_report`. The numbers there, each with its date and commit, are the ones the final report
+uses.
+
 ## Rules for every model
 
 - Every Hugging Face model is pinned by revision: an exact commit hash, never `main` or "latest". Record the name and

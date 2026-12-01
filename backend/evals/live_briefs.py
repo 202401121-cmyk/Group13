@@ -856,6 +856,8 @@ def _numbers(
             "coverage": [round(r.coverage, 4) for r in ranked],
             # S6-3 (D-104): ranked in the unchecked tier (D-103), and the kept products whose price decide can read
             "unchecked_tier": sum(1 for r in ranked if r.unchecked),
+            "checked_tier": sum(1 for r in ranked if r.score is not None and not r.unchecked),  # S6-11 (#83)
+            "confidence": dict(sorted(Counter(r.confidence for r in ranked).items())),  # S6-11: high, medium, low
             "priced": sum(1 for pid in products if readable_price(indexed.get(pid, {}).get(checks.PRICE_KEY))),
         },
         "offers": priced_offers(offers),
