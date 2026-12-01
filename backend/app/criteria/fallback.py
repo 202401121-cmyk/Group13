@@ -30,7 +30,7 @@ class FamilySet(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    criteria: list[Criterion] = Field(min_length=7, max_length=8)
+    criteria: list[Criterion] = Field(min_length=7, max_length=9)  # 9: phones and laptops (S6-18)
 
     @model_validator(mode="after")
     def _check(self) -> FamilySet:

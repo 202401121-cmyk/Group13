@@ -389,7 +389,7 @@ def _read(stage: GuardedExtractStage, names: tuple[str, ...]) -> None:
 
 
 def test_the_reddit_budget_counts_real_use() -> None:
-    """These threads hold about 2,960 each and really use about 1,100. As holds 6 fit the 18,000; as real use all 8."""
+    """These threads hold about 3,010 each and really use about 1,100. As holds 5 fit the 18,000; as real use all 8."""
     stage, adapter = _pooled_real_use(Clock(), budget=load_llm_config().pool.reddit_tokens_per_search)
     _read(stage, EIGHT)
     assert len(adapter.calls) == 8
@@ -400,8 +400,8 @@ def test_with_the_switch_off_the_reddit_budget_counts_holds() -> None:
     budget = load_llm_config().pool.reddit_tokens_per_search
     stage, adapter = _pooled_real_use(Clock(), budget=budget, real_use=False)
     _read(stage, EIGHT)
-    assert len(adapter.calls) == 6
-    assert "2 Reddit threads were not read" in _note(stage)
+    assert len(adapter.calls) == 5  # 6 before S6-18 added battery_capacity's line to the laptop's prompt
+    assert "3 Reddit threads were not read" in _note(stage)
 
 
 def test_the_reddit_budget_is_still_enforced_with_real_use() -> None:

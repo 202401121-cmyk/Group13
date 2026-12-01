@@ -154,3 +154,14 @@ def test_the_teams_file_gives_every_persona_with_the_judged_five_first() -> None
     found = inputs.read_all()
     assert shared == found.shared_brief and by == found.personas_written_by
     assert every[:5] == found.personas and [p.id for p in every[5:]] == found.personas_unused
+
+
+def test_the_shared_brief_leaves_out_keys_no_persona_has_a_level_for_yet() -> None:
+    """S6-18 added battery_capacity to the smartphone set after the personas were written: never filled in silently."""
+    from app.criteria.fallback import fallback_criteria
+
+    assert "battery_capacity" in {c.key for c in fallback_criteria("smartphone").criteria}
+    assert "battery_capacity" in inputs.ADDED_AFTER_MEASURING
+    assert "battery_capacity" not in KEYS and len(KEYS) == 8
+    _, personas, _ = inputs.read_every_persona()  # the committed file reads, with a level for every key it uses
+    assert personas and all(set(p.weights) >= set(KEYS) for p in personas)

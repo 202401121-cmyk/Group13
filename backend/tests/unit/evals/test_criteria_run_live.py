@@ -31,7 +31,7 @@ def test_a_generated_set_of_7_to_10_clear_criteria_passes() -> None:
     assert (row.brief, row.source, row.count, row.problems, row.passed) == (
         "laptop gaming",
         "generated",
-        8,
+        9,  # the laptop set, with battery_capacity since S6-18
         [],
         True,
     )
@@ -41,7 +41,8 @@ def test_each_problem_with_a_set_is_named() -> None:
     vague = _criterion("design_looks", "How it looks on a desk and in a bag.")
     thin = _criterion("weight", "Light enough.")
     result = _set(source="fallback", battery_life=vague, weight=thin)
-    small = CriteriaSet.model_validate({**result.model_dump(), "criteria": result.model_dump()["criteria"][2:]})
+    six = [c for c in result.model_dump()["criteria"][2:] if c["key"] != "battery_capacity"]
+    small = CriteriaSet.model_validate({**result.model_dump(), "criteria": six})
     row = run_live.check("laptop travel", small)
     assert row.problems == [
         "fell back (fallback)",

@@ -36,6 +36,15 @@ criteria:
       personal_care:
         units: [min, h, day, week]
         plausible: [5, 129600]  # minutes: a trimmer's 60 min to a toothbrush's 3 weeks and more
+  battery_capacity:  # S6-18 (D-108): a phone's or laptop's mAh, never hours; battery_life keeps the hours
+    units: [mah]  # watt-hours are energy, not charge, so "54 Wh" is never read as mAh
+    plausible: [10, 50000]  # anywhere: an earbud's cell to a large power bank
+    means: how much charge the battery holds, not hours of use
+    sets:
+      smartphone:
+        plausible: [1000, 25000]  # a small phone's 2000 to a rugged phone's 22000
+      laptop:
+        plausible: [1500, 20000]
   weight:
     units: [kg, g, lb, oz]
     means: how heavy it is, never a size or a load it carries

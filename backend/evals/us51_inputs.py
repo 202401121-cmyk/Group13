@@ -21,6 +21,7 @@ import yaml  # type: ignore[import-untyped]  # PyYAML ships no type stubs
 from app.contracts import ROUGH_LEVEL_WEIGHTS, CriteriaInput, CriteriaSet
 from app.criteria.fallback import fallback_set
 
+from .interview_sim import ADDED_AFTER_MEASURING
 from .run_baselines import BACKEND
 
 BRIEFS_DIR = BACKEND / "evals" / "briefs"
@@ -86,8 +87,12 @@ class Inputs:
 
 
 def shared_criteria() -> CriteriaSet:
-    """The shared brief's fixed criteria: the smartphone set in config/criteria_fallback.yaml."""
-    return fallback_set(CriteriaInput(category=SHARED_CATEGORY, category_label="Smartphone"))
+    """The shared brief's fixed criteria: the smartphone set in config/criteria_fallback.yaml, as the personas were
+    written for it (27 Nov 2026). A key the set gained since (S6-18's battery_capacity, ADDED_AFTER_MEASURING) has no
+    persona's level, and a level is never filled in silently, so it stays out until the personas' authors give one."""
+    full = fallback_set(CriteriaInput(category=SHARED_CATEGORY, category_label="Smartphone"))
+    kept = [c.model_dump() for c in full.criteria if c.key not in ADDED_AFTER_MEASURING]
+    return CriteriaSet.model_validate({**full.model_dump(), "criteria": kept})
 
 
 def _read(path: Path) -> dict[str, Any]:

@@ -1,5 +1,5 @@
 {
- "_note": "criteria_fallback.yaml on main b737044 (S4-32), every field but the definition. Update only with a deliberate change to a set.",
+ "_note": "criteria_fallback.yaml on main b737044 (S4-32), every field but the definition. Update only with a deliberate change to a set. S6-18 (D-108): battery_capacity added to the laptop and smartphone sets.",
  "families": {
   "computing": [
    {
@@ -605,6 +605,13 @@
     "default_weight": 7
    },
    {
+    "key": "battery_capacity",
+    "label": "Battery capacity",
+    "direction": "higher_is_better",
+    "unit": "mAh",
+    "default_weight": 3
+   },
+   {
     "key": "display_quality",
     "label": "Display quality",
     "default_weight": 6
@@ -645,6 +652,13 @@
     "direction": "higher_is_better",
     "unit": "h",
     "default_weight": 8
+   },
+   {
+    "key": "battery_capacity",
+    "label": "Battery capacity",
+    "direction": "higher_is_better",
+    "unit": "mAh",
+    "default_weight": 4
    },
    {
     "key": "processor_speed",

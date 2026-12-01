@@ -217,11 +217,68 @@ def test_no_budget_is_passed_as_no_budget() -> None:
 
 
 def test_spec_keys_only_fill_the_room_the_criteria_leave_price_first() -> None:
-    laptop = [c.key for c in fallback_criteria("laptop").criteria]  # 8 fixed criteria
+    laptop = [c.key for c in fallback_criteria("laptop").criteria if c.key != "battery_capacity"]  # 8 criteria
     counted = public_prompt_keys("laptop", [*laptop, "coding_performance"], ["ram_gb", "weight_kg"], True, SETTINGS)
     assert len(counted.criteria) == 8  # coding_performance's stand-in is processor_speed, already in the search
     assert counted.specs == (PRICE_KEY, "ram_gb")  # 10 lines in all: weight_kg waits for room
     assert len(counted.criteria) + len(counted.specs) == MAX_PROMPT_KEYS
+    # The whole laptop set has 9 since S6-18 (battery_capacity): its lowest-weight criterion makes room for a rule.
+    full = public_prompt_keys("laptop", [*laptop, "battery_capacity"], ["ram_gb", "weight_kg"], True, SETTINGS)
+    assert (len(full.criteria), full.specs) == (8, (PRICE_KEY, "ram_gb"))
+    assert "battery_capacity" not in full.criteria
+
+
+def test_a_full_fixed_set_gives_way_to_the_price_and_a_rule() -> None:
+    """S6-18 review: a budgeted laptop search with a RAM rule on the 9-criteria set still asks for the price and the
+    rule; the lowest-weight fixed criterion (battery_capacity, 3) is left out of public prompts."""
+    laptop = [c.key for c in fallback_criteria("laptop").criteria]
+    keys = public_prompt_keys("laptop", laptop, ["ram_gb"], True, SETTINGS)
+    assert keys.specs == (PRICE_KEY, "ram_gb")
+    assert "battery_capacity" not in keys.criteria and len(keys.criteria) == 8
+    assert len(keys.criteria) + len(keys.specs) <= MAX_PROMPT_KEYS
+    # with only the price to ask, nothing gives way
+    priced = public_prompt_keys("laptop", laptop, [], True, SETTINGS)
+    assert (priced.criteria, priced.specs) == (tuple(laptop), (PRICE_KEY,))
+
+
+def test_only_the_searchs_own_fixed_criteria_give_way_never_a_generated_ones_stand_in() -> None:
+    """A stand-in carries a shopper's generated criterion; the fixed criteria the search names as they are give way."""
+    laptop = [c.key for c in fallback_criteria("laptop").criteria if c.key != "processor_speed"]
+    keys = public_prompt_keys("laptop", [*laptop, "coding_performance"], ["ram_gb", "weight_kg"], True, SETTINGS)
+    assert keys.renames == {"processor_speed": "coding_performance"} and "processor_speed" in keys.criteria
+    assert keys.specs == (PRICE_KEY, "ram_gb") and "battery_capacity" not in keys.criteria
+
+
+def test_a_rule_on_the_same_fact_as_a_sent_criterion_reads_that_criterions_claims() -> None:
+    """S6-18 review: "a phone with at least 6000 mAh battery" has a battery_mah rule, and the smartphone set has
+    battery_capacity. One line asks for the fact; its claims also come back under the rule's key."""
+    phone = [c.key for c in fallback_criteria("smartphone").criteria]
+    keys = public_prompt_keys("smartphone", phone, ["battery_mah"], True, SETTINGS)
+    assert keys.specs == (PRICE_KEY,) and "battery_capacity" in keys.criteria
+    assert keys.copies == {"battery_capacity": ("battery_mah",)}
+    page = review_source(
+        "https://www.store.example/zephyr", title="A made-up listing", text="Zephyr Note 9 | 6000 mAh | 45W Charging"
+    )
+    raw = RawExtraction(
+        mentions=[],
+        claims=[  # given as battery life: it moves to battery_capacity, its one home, and the rule reads it too
+            RawClaim(
+                product_mention="Zephyr Note 9",
+                criterion_key="battery_life",
+                value="6000 mAh",
+                quote="6000 mAh | 45W Charging",
+                polarity="neutral",
+            )
+        ],
+    )
+    stage = GuardedExtractStage(FakeLLMClient({LLMTask.EXTRACT_CLAIMS: raw}), SETTINGS, lambda: datetime.now(UTC))
+    stage.ask_for_specs(CTX.search_id, ["battery_mah"], True)
+    out = stage.run(_input(phone, page, "smartphone"), CTX)
+    assert sorted((c.criterion_key, c.value) for c in out.claims) == [
+        ("battery_capacity", "6000 mAh"),
+        ("battery_mah", "6000 mAh"),
+    ]
+    assert len({c.id for c in out.claims}) == 2
 
 
 def test_with_room_every_known_rule_key_is_asked_for() -> None:
@@ -257,7 +314,7 @@ def test_features_come_after_the_price_and_the_rules_within_the_limit() -> None:
     features = ("touchscreen", "notch")
     counted = public_prompt_keys("laptop", ["battery_life"], ["ram_gb"], True, SETTINGS, features=features)
     assert counted.specs == (PRICE_KEY, "ram_gb", "has_touchscreen", "has_notch")
-    laptop = [c.key for c in fallback_criteria("laptop").criteria]  # 8 fixed criteria: room for two more lines
+    laptop = [c.key for c in fallback_criteria("laptop").criteria][:8]  # 8 fixed criteria: room for two more lines
     full = public_prompt_keys("laptop", laptop, ["ram_gb"], True, SETTINGS, features=features)
     assert full.specs == (PRICE_KEY, "ram_gb")  # the features wait for room
     some = public_prompt_keys("laptop", laptop[:7], ["ram_gb"], True, SETTINGS, features=features)

@@ -11,6 +11,7 @@ them as a coverage note at the end. Claims are never kept here: Reddit text and 
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 import threading
@@ -380,13 +381,20 @@ class GuardedExtractStage:
 
 
 def _under_own_keys(result: ExtractionResult, criteria: PromptCriteria) -> ExtractionResult:
-    """A claim made under a fixed key sent in place of a generated one goes back under the search's own key (US-14)."""
-    if not criteria.renames:
+    """A claim made under a fixed key sent in place of a generated one goes back under the search's own key (US-14).
+    A claim under a key a rule reads (S6-18: battery_capacity for a battery_mah rule) is also given to the rule, as a
+    copy with its own id, so verify and decide read the rule's value though the prompt asked for it once."""
+    if not criteria.renames and not criteria.copies:
         return result
-    claims = [
-        Claim.model_validate({**c.model_dump(), "criterion_key": criteria.claim_key(c.criterion_key)})
-        if c.criterion_key is not None and c.criterion_key in criteria.renames
-        else c
-        for c in result.claims
-    ]
+    claims: list[Claim] = []
+    for c in result.claims:
+        sent = c.criterion_key or ""
+        claims.append(
+            Claim.model_validate({**c.model_dump(), "criterion_key": criteria.claim_key(sent)})
+            if sent in criteria.renames
+            else c
+        )
+        for rule in criteria.copies.get(sent, ()):
+            copy_id = "clm_" + hashlib.sha256(f"{c.id}\n{rule}".encode()).hexdigest()[:24]
+            claims.append(Claim.model_validate({**c.model_dump(), "id": copy_id, "criterion_key": rule}))
     return ExtractionResult.model_validate({**result.model_dump(), "claims": [c.model_dump() for c in claims]})

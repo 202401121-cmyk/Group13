@@ -276,10 +276,13 @@ class Replay:
         self.pages = pages  # (labelled pages, of them answered in this recording)
 
 
-def replay(folder: Path, adjust: Callable[[Any], Any] | None = None) -> Replay:
+def replay(
+    folder: Path, adjust: Callable[[Any], Any] | None = None, rubric: Callable[[Rubric], Rubric] | None = None
+) -> Replay:
     """Replay one recording offline: its sources, the real extract stage on its recorded replies, then the rest.
 
-    `adjust` may change the stages before the run (US-41's coverage harness puts a live enrich and recorders in)."""
+    `adjust` may change the stages before the run (US-41's coverage harness puts a live enrich and recorders in).
+    `rubric` may change the recorded rubric (S6-18's replay adds the criteria a fixed set has gained since)."""
     from app.decide import WeightedDecideStage
     from app.enrich import EnrichStage
     from app.entities import FuzzyMatchStage
@@ -311,8 +314,10 @@ def replay(folder: Path, adjust: Callable[[Any], Any] | None = None) -> Replay:
     )
     if adjust is not None:
         stages = adjust(stages)
-    rubric = Rubric.model_validate(run["rubric"])
-    request = SearchRequest(session_id=SESSION, raw_query=manifest["request"], rubric=rubric)
+    recorded = Rubric.model_validate(run["rubric"])
+    request = SearchRequest(
+        session_id=SESSION, raw_query=manifest["request"], rubric=rubric(recorded) if rubric else recorded
+    )
     result = PipelineRunner(stages, InMemoryResultStore()).run(request)
     answered = {str(src.url) for src in sources if any(src.text[:200] in user for user in llm.answered_prompts)}
     expected, pages = expected_on_answered_pages(manifest, answered)

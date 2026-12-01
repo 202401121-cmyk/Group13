@@ -1,0 +1,748 @@
+{
+  "recordings": [
+    {
+      "recording": "gate_air_fryer",
+      "claims_before": 12,
+      "claims_after": 12,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "Baltra Jwel BAF-202 6L Digital Air Fryer",
+        "Lifelong LLHF421 4.5 L Air Fryer",
+        "Wonderchef Platinum Manual 4.5L Air Fryer"
+      ],
+      "top_after": [
+        "Baltra Jwel BAF-202 6L Digital Air Fryer",
+        "Lifelong LLHF421 4.5 L Air Fryer",
+        "Wonderchef Platinum Manual 4.5L Air Fryer"
+      ],
+      "ranks_before": [
+        {
+          "product": "Baltra Jwel BAF-202 6L Digital Air Fryer",
+          "rank": 1,
+          "score": 90.0,
+          "coverage": 1.0,
+          "confidence": "high",
+          "chance_first": 1.0
+        },
+        {
+          "product": "Lifelong LLHF421 4.5 L Air Fryer",
+          "rank": 2,
+          "score": 30.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Wonderchef Platinum Manual 4.5L Air Fryer",
+          "rank": 3,
+          "score": 30.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Kent New Ultra 4L Digital Air Fryer",
+          "rank": 4,
+          "score": 10.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        }
+      ],
+      "ranks_after": [
+        {
+          "product": "Baltra Jwel BAF-202 6L Digital Air Fryer",
+          "rank": 1,
+          "score": 90.0,
+          "coverage": 1.0,
+          "confidence": "high",
+          "chance_first": 1.0
+        },
+        {
+          "product": "Lifelong LLHF421 4.5 L Air Fryer",
+          "rank": 2,
+          "score": 30.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Wonderchef Platinum Manual 4.5L Air Fryer",
+          "rank": 3,
+          "score": 30.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Kent New Ultra 4L Digital Air Fryer",
+          "rank": 4,
+          "score": 10.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        }
+      ]
+    },
+    {
+      "recording": "gate_earbuds",
+      "claims_before": 1,
+      "claims_after": 1,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "TWS Earbuds"
+      ],
+      "top_after": [
+        "TWS Earbuds"
+      ],
+      "ranks_before": [
+        {
+          "product": "TWS Earbuds",
+          "rank": 1,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        }
+      ],
+      "ranks_after": [
+        {
+          "product": "TWS Earbuds",
+          "rank": 1,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        }
+      ]
+    },
+    {
+      "recording": "gate_laptop",
+      "claims_before": 37,
+      "claims_after": 37,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "Acer AL15-52H UN.347SI.01G Standard Laptop",
+        "Acer Aspire 3 A325-45 UN.344SI.013 Standard Laptop",
+        "Acer Aspire Pro AP14-55 UN.37SSI.003 Laptop"
+      ],
+      "top_after": [
+        "Acer AL15-52H UN.347SI.01G Standard Laptop",
+        "Acer Aspire 3 A325-45 UN.344SI.013 Standard Laptop",
+        "Acer Aspire Pro AP14-55 UN.37SSI.003 Laptop"
+      ],
+      "ranks_before": [
+        {
+          "product": "Acer AL15-52H UN.347SI.01G Standard Laptop",
+          "rank": 1,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Acer Aspire 3 A325-45 UN.344SI.013 Standard Laptop",
+          "rank": 2,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Acer Aspire Pro AP14-55 UN.37SSI.003 Laptop",
+          "rank": 3,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Acer Travel Lite TL14-42M 14 Laptop",
+          "rank": 4,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Asus CX9406 Googlebook Laptop",
+          "rank": 5,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Asus Vivobook 15 X1504VAP-BQ1543WS Laptop",
+          "rank": 6,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Dell Inspiron 15 3530 (OIN353034011RINB1M) Laptop",
+          "rank": 7,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Dell Inspiron 15 3530 (OIN353034011RINS1M) Laptop",
+          "rank": 8,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "HP 15 250R G10 Laptop",
+          "rank": 9,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "HP OmniPad 12 12-M0005QU Convertible Laptop",
+          "rank": 10,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        }
+      ],
+      "ranks_after": [
+        {
+          "product": "Acer AL15-52H UN.347SI.01G Standard Laptop",
+          "rank": 1,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Acer Aspire 3 A325-45 UN.344SI.013 Standard Laptop",
+          "rank": 2,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Acer Aspire Pro AP14-55 UN.37SSI.003 Laptop",
+          "rank": 3,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Acer Travel Lite TL14-42M 14 Laptop",
+          "rank": 4,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Asus CX9406 Googlebook Laptop",
+          "rank": 5,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Asus Vivobook 15 X1504VAP-BQ1543WS Laptop",
+          "rank": 6,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Dell Inspiron 15 3530 (OIN353034011RINB1M) Laptop",
+          "rank": 7,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "Dell Inspiron 15 3530 (OIN353034011RINS1M) Laptop",
+          "rank": 8,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "HP 15 250R G10 Laptop",
+          "rank": 9,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        },
+        {
+          "product": "HP OmniPad 12 12-M0005QU Convertible Laptop",
+          "rank": 10,
+          "score": null,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": null
+        }
+      ]
+    },
+    {
+      "recording": "gate_smartphone",
+      "claims_before": 44,
+      "claims_after": 47,
+      "claims_gone": [],
+      "claims_moved_in": [
+        [
+          "Motorola Edge 70 Fusion",
+          "battery_capacity",
+          "7000 mAh",
+          ""
+        ],
+        [
+          "Samsung Galaxy F70 Pro 5G",
+          "battery_capacity",
+          "6000 mAh",
+          ""
+        ],
+        [
+          "vivo T5x",
+          "battery_capacity",
+          "7200 mAh",
+          ""
+        ]
+      ],
+      "values_changed": [
+        {
+          "product": "Motorola Edge 70 Fusion",
+          "criterion": "battery_capacity",
+          "before": null,
+          "after": "7000 mAh"
+        },
+        {
+          "product": "Samsung Galaxy F70 Pro 5G",
+          "criterion": "battery_capacity",
+          "before": null,
+          "after": "6000 mAh"
+        },
+        {
+          "product": "vivo T5x",
+          "criterion": "battery_capacity",
+          "before": null,
+          "after": "7200 mAh"
+        }
+      ],
+      "top_before": [
+        "Motorola Edge 60 Fusion",
+        "OnePlus N6 5G (Fresh Mint, 128 GB)",
+        "vivo T4 5G"
+      ],
+      "top_after": [
+        "realme P4 5G (Steel Grey, 256 GB)",
+        "Motorola Edge 60 Fusion",
+        "POCO X8 Power 5G"
+      ],
+      "ranks_before": [
+        {
+          "product": "Motorola Edge 60 Fusion",
+          "rank": 1,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.098
+        },
+        {
+          "product": "OnePlus N6 5G (Fresh Mint, 128 GB)",
+          "rank": 2,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.098
+        },
+        {
+          "product": "vivo T4 5G",
+          "rank": 3,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.097
+        },
+        {
+          "product": "vivo T5x 5G (Cosmic Green, 128 GB)",
+          "rank": 4,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.096
+        },
+        {
+          "product": "REDMI Note 15 SE 5G Snapdragon (Crimson Reserve, 128 GB)",
+          "rank": 5,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.095
+        },
+        {
+          "product": "Samsung Galaxy A36 5G (Dark Green, 128 GB)",
+          "rank": 6,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.095
+        },
+        {
+          "product": "Samsung Galaxy F70 5G",
+          "rank": 7,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.088
+        },
+        {
+          "product": "realme P4 5G (Steel Grey, 256 GB)",
+          "rank": 8,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.087
+        },
+        {
+          "product": "IQOO Z11xa 5G (Titan Black, 128 GB)",
+          "rank": 9,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.083
+        },
+        {
+          "product": "Nothing Phone (3a)",
+          "rank": 10,
+          "score": 84.03,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.081
+        },
+        {
+          "product": "Motorola Edge 70 Fusion",
+          "rank": 12,
+          "score": 86.11,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Samsung Galaxy F70 Pro 5G",
+          "rank": 15,
+          "score": 83.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "vivo T5x",
+          "rank": 16,
+          "score": 83.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        }
+      ],
+      "ranks_after": [
+        {
+          "product": "realme P4 5G (Steel Grey, 256 GB)",
+          "rank": 1,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.082
+        },
+        {
+          "product": "Motorola Edge 60 Fusion",
+          "rank": 2,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.081
+        },
+        {
+          "product": "POCO X8 Power 5G",
+          "rank": 3,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.081
+        },
+        {
+          "product": "vivo T5x 5G (Cosmic Green, 128 GB)",
+          "rank": 4,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.079
+        },
+        {
+          "product": "IQOO Z11xa 5G (Titan Black, 128 GB)",
+          "rank": 5,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.077
+        },
+        {
+          "product": "Samsung Galaxy F70 5G",
+          "rank": 6,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.077
+        },
+        {
+          "product": "REDMI Note 15 SE 5G Snapdragon (Crimson Reserve, 128 GB)",
+          "rank": 7,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.075
+        },
+        {
+          "product": "vivo T5x",
+          "rank": 8,
+          "score": 84.65,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.074
+        },
+        {
+          "product": "Samsung Galaxy A17",
+          "rank": 9,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.069
+        },
+        {
+          "product": "vivo T4 5G",
+          "rank": 10,
+          "score": 78.27,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.069
+        },
+        {
+          "product": "Motorola Edge 70 Fusion",
+          "rank": 15,
+          "score": 83.89,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.001
+        },
+        {
+          "product": "Samsung Galaxy F70 Pro 5G",
+          "rank": 16,
+          "score": 65.82,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        }
+      ]
+    },
+    {
+      "recording": "gate_smartwatch",
+      "claims_before": 19,
+      "claims_after": 19,
+      "claims_gone": [],
+      "claims_moved_in": [],
+      "values_changed": [],
+      "top_before": [
+        "Amazfit Balance",
+        "Titan Smart Pro",
+        "Amazfit Active 2 Square"
+      ],
+      "top_after": [
+        "Amazfit Balance",
+        "Titan Smart Pro",
+        "Amazfit Active 2 Square"
+      ],
+      "ranks_before": [
+        {
+          "product": "Amazfit Balance",
+          "rank": 1,
+          "score": 90.0,
+          "coverage": 1.0,
+          "confidence": "high",
+          "chance_first": 0.996
+        },
+        {
+          "product": "Titan Smart Pro",
+          "rank": 2,
+          "score": 34.7,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.004
+        },
+        {
+          "product": "Amazfit Active 2 Square",
+          "rank": 3,
+          "score": 54.4,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Combat",
+          "rank": 4,
+          "score": 36.7,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "beatXP Vega",
+          "rank": 5,
+          "score": 27.8,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Rise",
+          "rank": 6,
+          "score": 27.8,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Rise Luxe",
+          "rank": 7,
+          "score": 27.8,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Hunter",
+          "rank": 8,
+          "score": 18.9,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Ninja Call Pro Plus",
+          "rank": 9,
+          "score": 18.9,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Ninja Calling Pro",
+          "rank": 10,
+          "score": 10.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        }
+      ],
+      "ranks_after": [
+        {
+          "product": "Amazfit Balance",
+          "rank": 1,
+          "score": 90.0,
+          "coverage": 1.0,
+          "confidence": "high",
+          "chance_first": 0.996
+        },
+        {
+          "product": "Titan Smart Pro",
+          "rank": 2,
+          "score": 34.7,
+          "coverage": 0.0,
+          "confidence": "low",
+          "chance_first": 0.004
+        },
+        {
+          "product": "Amazfit Active 2 Square",
+          "rank": 3,
+          "score": 54.4,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Combat",
+          "rank": 4,
+          "score": 36.7,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "beatXP Vega",
+          "rank": 5,
+          "score": 27.8,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Rise",
+          "rank": 6,
+          "score": 27.8,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Rise Luxe",
+          "rank": 7,
+          "score": 27.8,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Hunter",
+          "rank": 8,
+          "score": 18.9,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Ninja Call Pro Plus",
+          "rank": 9,
+          "score": 18.9,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        },
+        {
+          "product": "Fire-Boltt Ninja Calling Pro",
+          "rank": 10,
+          "score": 10.0,
+          "coverage": 1.0,
+          "confidence": "low",
+          "chance_first": 0.0
+        }
+      ]
+    }
+  ]
+}

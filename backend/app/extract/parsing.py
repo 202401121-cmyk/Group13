@@ -255,13 +255,14 @@ def _fitted(
 ) -> RawClaim | None:
     """The claim as it can be used (S6-16, US-14, US-17): as it is when its value's unit fits its criterion (or there
     is no unit to judge); else under the one other criterion here whose units it fits and whose name the quote says
-    ("10 years warranty" under capacity goes to warranty_length); else None, and it is dropped. A value is never
-    converted between kinds: "2 years" is never a battery life, whatever it would be in hours."""
+    ("10 years warranty" under capacity goes to warranty_length), or whose name starts as the claimed one's does (S6-18:
+    "7000 mAh" from a spec line, under battery_life, goes to battery_capacity); else None, and it is dropped. A value
+    is never converted between kinds: "2 years" is never a battery life, whatever it would be in hours."""
     key = item.criterion_key or ""
     accepts = criterion_units(key, category)
     if accepts is None or misfit(item.value, item.unit, accepts) is None:
         return item
-    words = set(_QUOTE_WORD.findall(quote.casefold()))
+    words = set(_QUOTE_WORD.findall(quote.casefold())) | {key.split("_")[0]}  # what the claim says it is about
     homes = [
         other
         for other in criterion_keys

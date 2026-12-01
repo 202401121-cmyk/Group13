@@ -15,6 +15,7 @@ from app.intake.lexicon import load_lexicon
 
 HIGHER = {
     "attachments",
+    "battery_capacity",  # S6-18 (D-108): mAh, phones and laptops
     "battery_life",
     "capacity",
     "height_presets",

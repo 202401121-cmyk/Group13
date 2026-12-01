@@ -134,7 +134,7 @@ def test_the_ten_criteria_are_the_laptops_then_the_phones_as_recall_reads_them()
     texts = memory_cost.ten_criteria()
     assert len(texts) == 10
     assert texts[0] == f"{laptop[0].label}: {laptop[0].definition}"
-    assert texts[8:] == [f"{c.label}: {c.definition}" for c in phone[:2]]
+    assert texts[len(laptop) :] == [f"{c.label}: {c.definition}" for c in phone[: 10 - len(laptop)]]  # 9 + 1 (S6-18)
 
 
 def test_the_peak_is_the_first_reading(monkeypatch: pytest.MonkeyPatch) -> None:
