@@ -9,7 +9,9 @@ import { MissingSession, PageLoading } from "@/components/interview/shared";
 import { BriefSections } from "@/components/results/BriefSections";
 import { ResearchProgress } from "@/components/results/ResearchProgress";
 import { Disclosure, Notice, StatusBadge } from "@/components/results/primitives";
+import { SearchWaitNote } from "@/components/results/SearchWaitNote";
 import { researchInput } from "@/lib/results/view";
+import { useSearchWait } from "@/lib/results/searchWait";
 import { useInterview } from "@/lib/interview/useInterview";
 import { loadSession, saveSession, type Session } from "@/lib/session/store";
 import { rubricForBrief, weightRows, type WeightRow } from "@/lib/results/rubric";
@@ -375,7 +377,8 @@ function BriefSummary({ session, rows }: { session: Session; rows: WeightRow[] }
 }
 
 function failureMessage(state: Extract<ResearchState, { status: "error" }>): string {
-  if (state.kind === "busy" && state.message) return state.message;
+  // The backend's own sentence when it is full (503) or the shopper is over the search limit (429, US-47).
+  if ((state.kind === "busy" || state.kind === "limited") && state.message) return state.message;
   return state.kind === "network"
     ? "We lost the connection while researching. Your brief is safe."
     : "Something went wrong while researching. Your brief is safe.";
@@ -587,14 +590,17 @@ function Failure({
   onRetry: () => void;
   onBack: () => void;
 }) {
+  // Over the search limit (US-47), "Try again" waits for the backend's Retry-After.
+  const wait = useSearchWait();
   return (
     <section>
       <ResearchHeading category={category} />
       <div className="mt-8">
         <Notice tone="error">{message}</Notice>
+        <SearchWaitNote seconds={wait} />
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <PillButton onClick={onRetry} className="min-h-11">
+        <PillButton onClick={onRetry} disabled={wait > 0} className="min-h-11">
           Try again
         </PillButton>
         <PillButton variant="outline" onClick={onBack} className="min-h-11">

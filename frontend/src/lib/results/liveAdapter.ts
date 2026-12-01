@@ -525,6 +525,7 @@ function asResearchError(e: unknown): unknown {
   if (!(e instanceof ApiError)) return e;
   if (e.kind === "network" || e.kind === "timeout") return new ResearchError("network", e.message);
   if (e.status === 503) return new ResearchError("busy", e.message);
+  if (e.kind === "limited") return new ResearchError("limited", e.message, e.retryAfterS);
   if (e.kind === "server") return new ResearchError("server", e.message);
   return new ResearchError("unknown", e.message);
 }
@@ -691,13 +692,19 @@ export function createLiveResearchService(
     async function streamClosed() {
       stream?.close();
       let run: RunSnapshot | null = null;
+      let waitMs = options.reopenWaitMs ?? REOPEN_WAIT_MS;
       try {
         run = await readRun(searchId, input);
       } catch (e) {
         const passing =
           e instanceof ApiError &&
-          (e.kind === "network" || e.kind === "timeout" || e.kind === "server");
+          (e.kind === "network" ||
+            e.kind === "timeout" ||
+            e.kind === "server" ||
+            e.kind === "limited");
         if (!passing) throw e;
+        // Over a rate limit (US-47): the run is fine; try again once the backend's wait is over.
+        if (e.retryAfterS !== null) waitMs = Math.max(waitMs, e.retryAfterS * 1000);
       }
       if (closed) return;
       if (run) {
@@ -707,7 +714,7 @@ export function createLiveResearchService(
           return;
         }
       }
-      reopenTimer = setTimeout(open, options.reopenWaitMs ?? REOPEN_WAIT_MS);
+      reopenTimer = setTimeout(open, waitMs);
     }
 
     function open() {

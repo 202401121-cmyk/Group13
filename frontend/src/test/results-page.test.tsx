@@ -4,7 +4,7 @@
  * The research controller, the interview and the session store are stand-ins the test drives; nothing reaches a
  * network. Each test loads the page afresh, so the on-demand chunks load (or fail) as that test says.
  */
-import type { ComponentType, ReactNode } from "react";
+import { act, type ComponentType, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as harness from "@/test/helpers/routeHarness";
 import { initialInterview } from "@/lib/interview/reducer";
@@ -311,6 +311,27 @@ describe("each state of a run", () => {
     await open({ status: "error", runId: 1, searchId: null, kind, message });
     expect(harness.byRole("alert")).toEqual([said]);
     expect(document.title).toBe("Search problem | ShopSense");
+    await harness.press(harness.button("Try again"));
+    expect(h.retryResearch).toHaveBeenCalledWith(SID);
+  });
+
+  it("over the search limit: the backend's sentence, a countdown, and Try again held until it ends (US-47)", async () => {
+    const said =
+      "You've started a lot of searches in the last minute. Please wait a little, then try again.";
+    await open({ status: "error", runId: 1, searchId: null, kind: "limited", message: said });
+    expect(harness.byRole("alert")).toEqual([said]);
+    const { holdSearches } = await import("@/lib/results/searchWait"); // the page's own copy
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    await act(async () => holdSearches(2));
+    expect(harness.byRole("timer")).toEqual(["You can search again in 2 seconds."]);
+    expect(harness.button("Try again")?.disabled).toBe(true);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
+    expect(harness.byRole("timer")).toEqual(["You can search again in 1 second."]);
+    expect(harness.button("Try again")?.disabled).toBe(true);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
+    expect(harness.byRole("timer")).toEqual([]);
+    expect(harness.button("Try again")?.disabled).toBe(false);
+    vi.useRealTimers();
     await harness.press(harness.button("Try again"));
     expect(h.retryResearch).toHaveBeenCalledWith(SID);
   });

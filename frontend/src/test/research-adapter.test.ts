@@ -309,6 +309,21 @@ describe("starting a run", () => {
     await expect(svc.start(input)).rejects.toMatchObject({ kind: "busy", message: busy });
   });
 
+  it("over the search limit, the backend's sentence and its Retry-After come through (US-47)", async () => {
+    const detail =
+      "You've started a lot of searches in the last minute. Please wait a little, then try again.";
+    const limited = new Response(JSON.stringify({ detail }), {
+      status: 429,
+      headers: { "Content-Type": "application/json", "Retry-After": "37" },
+    });
+    const { svc } = live(scripted(session(finished), limited));
+    await expect(svc.start(input)).rejects.toMatchObject({
+      kind: "limited",
+      message: detail,
+      retryAfterS: 37,
+    });
+  });
+
   it("an answer that breaks the contract shows the clear error", async () => {
     const { svc } = live(scripted(session(finished), json(202, { search_id: "not-an-id" })));
     await expect(svc.start(input)).rejects.toMatchObject({
@@ -551,6 +566,51 @@ describe("following a run", () => {
     expect(f.onError).not.toHaveBeenCalled();
     expect(f.onEnd).not.toHaveBeenCalled();
     f.close();
+  });
+
+  it("a closed stream whose read meets a rate limit waits for Retry-After, then goes on (US-47)", async () => {
+    let limited = true;
+    const { client } = fakeBackend(() =>
+      limited
+        ? new Response(JSON.stringify({ detail: "Too many requests." }), {
+            status: 429,
+            headers: { "Content-Type": "application/json", "Retry-After": "1" },
+          })
+        : json(200, runDone),
+    );
+    const streams = fakeStreams();
+    const svc = createLiveResearchService(client, {
+      baseUrl: BASE,
+      openStream: streams.open,
+      reopenWaitMs: 1,
+    });
+    const f = following(svc);
+    const closedAt = Date.now();
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(streams.opened).toHaveLength(2), { timeout: 4_000 });
+    expect(Date.now() - closedAt).toBeGreaterThanOrEqual(900); // not the 1 ms wait: the backend's second
+    expect(f.onError).not.toHaveBeenCalled(); // the run stays researching
+    limited = false;
+    streams.opened[1]!.end();
+    await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
+  });
+
+  it("a rate limit with no Retry-After reopens after the usual wait", async () => {
+    let limited = true;
+    const { client } = fakeBackend(() => (limited ? json(429, {}) : json(200, runDone)));
+    const streams = fakeStreams();
+    const svc = createLiveResearchService(client, {
+      baseUrl: BASE,
+      openStream: streams.open,
+      reopenWaitMs: 1,
+    });
+    const f = following(svc);
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(streams.opened).toHaveLength(2));
+    expect(f.onError).not.toHaveBeenCalled();
+    limited = false;
+    streams.opened[1]!.end();
+    await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
   });
 
   it("while the backend can't be reached, a closed stream goes on trying", async () => {

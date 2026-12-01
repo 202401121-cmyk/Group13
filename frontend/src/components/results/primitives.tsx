@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { pillButton } from "@/components/shopsense/pill-button";
+import { searchWaitText, useSearchWait } from "@/lib/results/searchWait";
 import type { Confidence, ValueState } from "@/lib/results/types";
 
 /** Horizontal weight meter. The percentage is always shown as text too. */
@@ -149,6 +150,8 @@ export const LLM_UNAVAILABLE_TEXT =
 
 /** Every LLM provider failed (US-31): said plainly, with a button that starts the same search again. */
 export function LlmUnavailableNotice({ onRetry }: { onRetry: () => void }) {
+  // Over the search limit (US-47), "Try again" waits for the backend's Retry-After, as every start does.
+  const wait = useSearchWait();
   return (
     <Notice
       tone="error"
@@ -156,6 +159,7 @@ export function LlmUnavailableNotice({ onRetry }: { onRetry: () => void }) {
         <button
           type="button"
           onClick={onRetry}
+          disabled={wait > 0}
           className={cn(pillButton({ variant: "primary", size: "sm" }), "min-h-11")}
         >
           Try again
@@ -163,6 +167,11 @@ export function LlmUnavailableNotice({ onRetry }: { onRetry: () => void }) {
       }
     >
       {LLM_UNAVAILABLE_TEXT}
+      {wait > 0 && (
+        <span role="timer" className="mt-1 block">
+          {searchWaitText(wait)}
+        </span>
+      )}
     </Notice>
   );
 }

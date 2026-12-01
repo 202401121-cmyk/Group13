@@ -14,7 +14,8 @@ services:
     rootDir: backend
     # Editable: the app reads backend/config/ through its own path, so it must run from the source tree.
     buildCommand: pip install -e .
-    # One process (512 MB). The app reads no client address, so no proxy-header flags are needed.
+    # One process (512 MB). No proxy-header flags: the rate limits (US-47) read Render's X-Forwarded-For themselves,
+    # from the right, past the proxies in TRUSTED_PROXIES (docs/deploy.md).
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health  # 200 whether the database is ok, off or down: a search never needs it (rule 10)
     autoDeployTrigger: checksPass  # main is not protected, so only commits whose CI passed reach staging
@@ -78,6 +79,9 @@ services:
       - key: EXTRACT_MAX_SOURCES
         sync: false
       - key: SEARCH_RUN_WORKERS
+        sync: false
+      # Render's proxy network, so the rate limits know each guest by their own address (US-47, docs/deploy.md).
+      - key: TRUSTED_PROXIES
         sync: false
 
   # The citation check's model on its own free host (S5-4c, D-93, P-49): 363.5 MB alone, where beside the app it

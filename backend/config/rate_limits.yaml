@@ -1,0 +1,14 @@
+# How often each person may search, so one person can't use up the free quota (US-47, NFR-16, D-110).
+#
+# Each limit is a sliding window kept in the server's memory (app/api/rate_limits.py): never in the database, and an
+# entry is forgotten once it is older than the window. Over a limit, the API answers 429 with Retry-After (seconds)
+# and its usual {"detail": "<one plain sentence>"}; the frontend counts down from Retry-After.
+#
+# The client address of a guest comes from Render's X-Forwarded-For only when the request came through a proxy in
+# TRUSTED_PROXIES (an environment setting, docs/deploy.md); otherwise it is the socket's own address.
+window_seconds: 60
+# Search starts (POST /api/search/runs and POST /api/search) per signed-in user, or per client address for a guest.
+searches_per_window: 10
+# Every API request together, whoever sends it. GET /api/health is never counted, so Render's health check always
+# gets its answer.
+requests_per_window: 200

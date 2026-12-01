@@ -42,8 +42,8 @@ The brief page's rubric editor (S3-14) calls `POST /api/presearch/{session_id}/r
 | `POST /api/presearch/{session_id}/rubric` | The shopper's rubric edits: switch a must-have, add or remove a leave-out, set a weight | `RubricEditRequest` | `RubricEditResponse` (the rebuilt `Rubric`) | 404, 409, 422 | [editing the rubric](#editing-the-rubric-us-09) |
 | `POST /api/presearch/exclusions/parse` | Reads leave-outs from the shopper's words ("no Xiaomi"); needs no session | `text` (1 to 200 characters) | `ExclusionParseResponse` | 422 | [reading leave-outs](#reading-leave-outs-from-words-us-10) |
 | `GET /api/presearch/{session_id}` | Everything about the session, for a page reload | none | the session | 404 | [presearch.md](api/presearch.md#get-apipresearchsession_id) |
-| `POST /api/search` | Runs the search with the finished rubric | `SearchRequest` | `SearchResult` | 422 | below |
-| `POST /api/search/runs` | Starts the same search in the background | `SearchRequest` | 202 `SearchRunStarted` | 422, 503 | [search runs](#search-runs-with-live-progress-us-12) |
+| `POST /api/search` | Runs the search with the finished rubric | `SearchRequest` | `SearchResult` | 422, 429 | below |
+| `POST /api/search/runs` | Starts the same search in the background | `SearchRequest` | 202 `SearchRunStarted` | 422, 429, 503 | [search runs](#search-runs-with-live-progress-us-12) |
 | `GET /api/search/runs/{search_id}` | The run's state, and its result once it has finished | none | `SearchRun` | 404 | [search runs](#search-runs-with-live-progress-us-12) |
 | `GET /api/search/runs/{search_id}/events` | The run's progress, live (Server-Sent Events) | none | `text/event-stream` | 204, 404 | [search runs](#following-its-progress) |
 | `DELETE /api/search/runs/{search_id}` | Cancels the run | none | `SearchRun` (202 while it stops) | 404 | [search runs](#cancelling) |
@@ -67,7 +67,14 @@ What each error means:
 | 404 | The search run is unknown, or ended more than 30 minutes ago | `We couldn't find that search. Finished searches are only kept for a while.` |
 | 409 | A step was called out of order | Says which step comes first |
 | 422 | The body is not valid | Names the field, and never repeats what was typed |
+| 429 | Over the shopper's search limit: 10 search starts a minute per signed-in user, or per network address for a guest (`POST /api/search/runs` and `POST /api/search` together, US-47); `Retry-After` says how many seconds to wait | `You've started a lot of searches in the last minute. Please wait a little, then try again.` |
+| 429 | Over the limit for all requests together: 200 a minute, from everyone (any route but `GET /api/health`); `Retry-After` says how many seconds to wait | `ShopSense is getting a lot of requests right now. Please try again in a moment.` |
 | 503 | Every search worker is busy (starting a search run only); `Retry-After` says how many seconds to wait | `ShopSense is busy with other searches right now. Please try again in a moment.` |
+
+A 429's `Retry-After` is whole seconds, at least 1: when the oldest counted request leaves the minute. The search page
+shows "You can search again in N seconds", counts down from it, and keeps its start button off until then. The limits
+are kept in the server's memory, never in the database, and forget each entry after the minute
+(`backend/config/rate_limits.yaml`, `backend/app/api/rate_limits.py`).
 
 The evidence route has its own sentences, which say why it can't answer: see [when it can't answer](#when-it-cant-answer).
 

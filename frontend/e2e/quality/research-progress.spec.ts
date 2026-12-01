@@ -141,6 +141,11 @@ async function everyState(page: Page, check: Check) {
   await page.clock.resume();
   await check("busy");
 
+  await startHeld(page, id, "too-many");
+  await page.clock.runFor(400);
+  await expect(page.getByRole("timer")).toHaveText("You can search again in 20 seconds.");
+  await check("too many searches, counting down", { paused: true });
+
   await startHeld(page, id, "stop-too-late");
   await page.clock.runFor(1_000);
   await pageStopButton(page).click();
@@ -553,6 +558,48 @@ test.describe("the research screen", () => {
     await page.clock.runFor(400);
     await expect(page.getByText(/busy with other searches right now/).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  test("over the search limit: when to search again, counting down, with Try again held until then (US-47)", async ({
+    page,
+  }) => {
+    const id = await reachBrief(page);
+    await startHeld(page, id, "too-many"); // the preview's 429, with Retry-After: 20
+    await page.clock.runFor(400);
+    await expect(
+      page.getByText(/started a lot of searches in the last minute/).first(),
+    ).toBeVisible();
+    const timer = page.getByRole("timer");
+    const tryAgain = page.getByRole("button", { name: "Try again" });
+    await expect(timer).toHaveText("You can search again in 20 seconds.");
+    await expect(tryAgain).toBeDisabled();
+    await page.clock.runFor(5_000);
+    await expect(timer).toHaveText("You can search again in 15 seconds.");
+    await expect(tryAgain).toBeDisabled();
+    await page.clock.runFor(14_000);
+    await expect(timer).toHaveText("You can search again in 1 second.");
+    await page.clock.runFor(1_000);
+    await expect(timer).toHaveCount(0);
+    await expect(tryAgain).toBeEnabled();
+  });
+
+  test("over the search limit, the brief's Start research waits too (US-47)", async ({ page }) => {
+    const id = await reachBrief(page);
+    await startHeld(page, id, "too-many");
+    await page.clock.runFor(400);
+    await expect(page.getByRole("timer")).toHaveText("You can search again in 20 seconds.");
+    await page.getByRole("button", { name: "Back to your brief" }).click();
+    await page.clock.runFor(100);
+    await expect(page).toHaveURL(new RegExp(`/s/${id}/brief$`));
+    const start = page.getByRole("button", { name: /Start research/ });
+    await expect(start).toBeDisabled();
+    await expect(page.getByRole("timer")).toHaveText("You can search again in 20 seconds.");
+    await page.clock.runFor(19_000);
+    await expect(page.getByRole("timer")).toHaveText("You can search again in 1 second.");
+    await expect(start).toBeDisabled();
+    await page.clock.runFor(1_000); // the wait began when the 429 came, 300 ms after the tap
+    await expect(start).toBeEnabled();
+    await expect(page.getByRole("timer")).toHaveCount(0);
   });
 
   test("a failed run shows the clear error", async ({ page }) => {

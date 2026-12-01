@@ -5,7 +5,8 @@
  * - VITE_API_BASE_URL: where the backend runs, default http://localhost:8000.
  *
  * Every call has a time limit and can be cancelled. Every failure becomes an ApiError whose message is a
- * plain sentence the screen can show as it is: the backend's own `detail` for a 4xx, otherwise ours.
+ * plain sentence the screen can show as it is: the backend's own `detail` for a 4xx, otherwise ours. A 429 (US-47)
+ * also carries the seconds its Retry-After asks to wait.
  * Responses come back as `unknown`; the adapters check them against the contract (./schemas.ts) before use.
  *
  * Signed in (US-30), every call carries `Authorization: Bearer <access token>`, read from the BearerSource at the
@@ -45,6 +46,7 @@ export type ApiErrorKind =
   | "expired" // 404: the session has expired (or never existed)
   | "conflict" // 409: a step was called out of order
   | "invalid" // 422: the request or an edit was not valid
+  | "limited" // 429: over a rate limit (US-47); retryAfterS says how long to wait
   | "server" // 5xx
   | "bad_response"; // the answer did not match the contract
 
@@ -55,6 +57,8 @@ export const MESSAGES = {
   server: "Something went wrong on our side. Please try again.",
   badResponse: "ShopSense sent back something we couldn't read. Please try again.",
   other: "Something went wrong. Please try again.",
+  limited:
+    "You've started a lot of searches in the last minute. Please wait a little, then try again.",
 } as const;
 
 export class ApiError extends Error {
@@ -62,6 +66,8 @@ export class ApiError extends Error {
     public readonly kind: ApiErrorKind,
     message: string,
     public readonly status: number | null = null,
+    /** A 429's Retry-After, in seconds; null when there was none, or it wasn't a number of seconds. */
+    public readonly retryAfterS: number | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -188,7 +194,7 @@ export function createApiClient(
       clearTimeout(timer);
       opts.signal?.removeEventListener("abort", onAbort);
     }
-    if (!response.ok) throw errorFor(response.status, data);
+    if (!response.ok) throw errorFor(response.status, data, response.headers);
     // 204 No Content is the one success with no body (a deleted preference, US-11).
     if (data === undefined && response.status !== 204)
       throw new ApiError("bad_response", MESSAGES.badResponse, response.status);
@@ -228,8 +234,20 @@ function detailOf(data: unknown): string | null {
   return typeof detail === "string" && detail.length > 0 && detail.length <= 300 ? detail : null;
 }
 
-function errorFor(status: number, data: unknown): ApiError {
+/** The longest wait a Retry-After may ask for: an hour. A longer one is cut to this. */
+export const MAX_RETRY_AFTER_S = 3600;
+
+/** Retry-After as whole seconds, the only form the backend sends, at most an hour; null for anything else. */
+export function retryAfterSeconds(headers: Headers): number | null {
+  const raw = headers.get("Retry-After")?.trim() ?? "";
+  return /^\d+$/.test(raw) ? Math.min(Number(raw), MAX_RETRY_AFTER_S) : null;
+}
+
+function errorFor(status: number, data: unknown, headers: Headers): ApiError {
   const detail = detailOf(data);
+  if (status === 429) {
+    return new ApiError("limited", detail ?? MESSAGES.limited, status, retryAfterSeconds(headers));
+  }
   if (status === 404) {
     // FastAPI answers an unknown route with "Not Found"; only the session routes send a sentence.
     return new ApiError(

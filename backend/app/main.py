@@ -9,6 +9,10 @@ http://localhost:3000).
 
 While the app runs, its housekeeping deletes expired Reddit text without waiting for a search (D-53, US-12): at
 start-up and then every SWEEP_EVERY_S, the cache files past their limit, and the finished runs past their keep-time.
+It also forgets the rate limits' expired entries (US-47).
+
+Rate limits (US-47, D-110, app/api/rate_limits.py): 10 search starts a minute per signed-in user or per guest's
+address, and 200 API requests a minute overall, health checks apart; over a limit, 429 with Retry-After.
 """
 
 from __future__ import annotations
@@ -21,7 +25,7 @@ from contextlib import asynccontextmanager
 
 import anyio
 from dotenv import dotenv_values, find_dotenv
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -38,6 +42,7 @@ from app.api import (
 )
 from app.api.exclusions import router as exclusions_router
 from app.api.presearch import plain_validation_message
+from app.api.rate_limits import TOO_MANY_SEARCHES, RateLimits, RequestLimit, load_rate_limit_settings, search_allowed
 from app.auth import OptionalUser
 from app.cache import default_result_cache, sweep_results
 from app.contracts import SCHEMA_VERSION, SearchRequest, SearchResult
@@ -50,9 +55,13 @@ log = logging.getLogger(__name__)
 DEFAULT_FRONTEND_ORIGINS = ("http://localhost:3000",)  # the frontend's dev server (npm run dev)
 
 
+def _nothing() -> None:
+    pass
+
+
 class Housekeeping:
     """D-53 without a search: at start-up, then every `every_s`, finished runs past their keep-time and expired cache
-    files go.
+    files go, and so do the rate limits' expired entries (US-47).
 
     Each tick runs in a worker thread of its own, so file work never holds up a request on the event loop and never
     waits for the requests' threads. The runs go first: that is quick and in memory, so a slow disk never holds it up.
@@ -68,10 +77,12 @@ class Housekeeping:
         every_s: float = SWEEP_EVERY_S,
         wait: Callable[[float], Awaitable[None]] = anyio.sleep,
         sweep_results: Callable[[], None] = sweep_results,
+        forget_limits: Callable[[], None] = _nothing,
     ) -> None:
         self.runs = runs
         self.sweep = sweep
         self.sweep_results = sweep_results  # whole searches kept for a repeat (US-34), past serve_limit
+        self.forget_limits = forget_limits  # the rate limits' entries older than their window (US-47)
         self.every_s = every_s
         self.wait = wait
         self.ticks = 0
@@ -83,6 +94,7 @@ class Housekeeping:
             ("run store", self.runs.drop_expired),
             ("cache sweep", self.sweep),
             ("result cache", self.sweep_results),
+            ("rate limits", self.forget_limits),
         )
         for part, job in jobs:
             try:
@@ -161,7 +173,12 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
 
     app = FastAPI(title="ShopSense", version=SCHEMA_VERSION, lifespan=lifespan)
     app.state.search_runs = SearchRuns(default_runner, load_run_settings(env))
-    app.state.housekeeping = Housekeeping(app.state.search_runs)
+    app.state.rate_limits = RateLimits(load_rate_limit_settings(env))  # read at each request, so tests can swap it
+    app.state.housekeeping = Housekeeping(
+        app.state.search_runs, forget_limits=lambda: app.state.rate_limits.forget_expired()
+    )
+    # Added first, so it sits inside CORS: a browser can read a 429 and its Retry-After (US-47).
+    app.add_middleware(RequestLimit)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins(env),
@@ -176,7 +193,12 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
     )
     app.add_exception_handler(RequestValidationError, plain_validation_error)  # type: ignore[arg-type]
     app.get("/api/health")(health)
-    app.post("/api/search", response_model=SearchResult)(search)
+    app.post(
+        "/api/search",
+        response_model=SearchResult,
+        dependencies=[Depends(search_allowed)],  # US-47: shares the search runs' limit
+        responses={429: {"description": TOO_MANY_SEARCHES}},
+    )(search)
     app.include_router(presearch_router)
     app.include_router(exclusions_router)  # US-10: stateless, reads exclusions from words
     app.include_router(search_runs_router)
