@@ -1,0 +1,4 @@
+$ curl -s https://shopsense-backend-staging.onrender.com/api/health
+{"status":"ok","schema_version":"1.15.0","database":"ok"}
+$ curl -s -o /dev/null -w "%{http_code}" https://shopsense-iota.vercel.app/
+200

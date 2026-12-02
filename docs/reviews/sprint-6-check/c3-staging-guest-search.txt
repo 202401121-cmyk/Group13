@@ -1,0 +1,25 @@
+Staging guest search, timed (S6-15 release check). Browser: Chrome, at https://shopsense-iota.vercel.app/research.
+Request typed: best laptop for coding under ₹70,000
+Session: sess_4a24ca4c61f07d1c11e0563f. Started 2 Dec 2026, 21:47 UTC. Times are from typing the request.
+
+10 s   "Here's what we understood". Note on the page: "Our backup reader filled this in. Please check it."
+       PRODUCT Laptop | USED FOR No use given | BUDGET Up to ₹70,000 | REGION India | MUST-HAVES No must-haves given
+31 s   "What matters for a laptop": 9 criteria (battery endurance, portability weight, display size, ...).
+39 s   Question 1: "Price-to-features: how much does it matter to you?" (0 of 9 settled)
+       Typed back: "what does price-to-features mean?"
+54 s   Answer shown: "I couldn't read that, so I used the usual weight for Price-to-features. You can go back and change it."
+       The interview moved on to "Battery endurance". The question asked back was not answered.
+1 min 33 s  "Your brief is ready" (9 of 9 settled; the other answers were given with the buttons).
+1 min 44 s  "Researching laptops for you": the step cards ran.
+1 min 54 s  "Results for your laptop". Page text, in order:
+       "Results ready. No options matched."
+       "Skipped commerce because no product was ranked, so there was nothing to price. 5 hard-to-read pages were read,
+       5 by Jina Reader. 30 sources were not read, to keep the search from running too long. 3 sources could not be
+       read, because the AI services were busy or their answers could not be used."
+       "Removing your ₹70,000 budget would let 13 products through."
+       "No option matched your brief this time."
+       "Couldn't check (13)": "We couldn't tell if these meet your must-haves, so they aren't ranked." Every one says
+       "We couldn't find its price".
+
+Not run: the signed-in search (demo step 3), the worst case live with one key off (step 10) and a new category
+(step 11). See the report, S6-B1.
