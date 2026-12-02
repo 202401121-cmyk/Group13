@@ -275,6 +275,11 @@ class EmbedderHolder:
                 raise MemoryUnavailable(f"the model was still loading after {timeout:.2g} s")
             raise MemoryUnavailable(self._reason or "the model could not be loaded")
 
+    def ready(self) -> Embedder | None:
+        """The embedder if it is loaded already, else None. Never starts a load and never waits (US-36 reuses it)."""
+        with self._lock:
+            return self._embedder
+
     def _load(self) -> None:
         started = time.monotonic()
         load = self._load_with if self._load_with is not None else load_embedder

@@ -103,6 +103,7 @@ from app.extract import default_extract_stage
 from app.extract.schedule import SendWindow, public_page, read_in_lanes
 from app.extract.settings import load_extract_settings
 from app.llm.errors import AuthFailed, InvalidOutput, ProviderTimeout, RateLimited, ServerError
+from app.promo import weigh_claims
 from app.research import default_research_stage
 from app.research.readers import FIRECRAWL, JINA
 from app.research.reddit.recommenders import count_recommenders
@@ -1081,6 +1082,7 @@ class _Search:
 
     def verify(self) -> StageReport:
         research = _require(self.research_out, "research")
+        self.claims = self._promo_weighted(self.claims, research.sources)
         inp = self._verify_input(self.claims, research.sources)
         try:
             self.verify_out, report = self._run(self.stages.verify, inp)
@@ -1089,6 +1091,19 @@ class _Search:
         finally:
             self._forget_filter_keys()
         return report
+
+    def _promo_weighted(self, claims: Sequence[Claim], sources: Sequence[Source]) -> list[Claim]:
+        """US-36 (S6-17): the one place claims from community comments are down-weighted by their promotional risk
+        and near-copies, before verify weighs them. Every claim stays; a failure keeps them as they were (rule 9).
+        A stub's sample sources are made up, not anyone's comments, so they keep their weights, as their counts do.
+        It may use only what the search can spare after verify's own limit (H2); with nothing to spare it is skipped."""
+        if self.sample_sources:
+            return list(claims)
+        try:
+            return weigh_claims(claims, sources, budget_s=self.ctx.seconds_left - self.limits[StageName.VERIFY])
+        except Exception as exc:
+            log.warning("promo: claims not weighted for promotional risk: %s", type(exc).__name__)
+            return list(claims)
 
     def _verify_input(self, claims: Sequence[Claim], sources: Sequence[Source]) -> VerifyInput:
         """Verify's input for these claims and sources. Its filter keys are handed to the stage first."""

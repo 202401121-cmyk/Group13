@@ -350,17 +350,164 @@ personal part, and the LLM writes evidence sentences from public quotes.
   its 5 s limit: the top 3 products with public quotes of the 3 recorded runs that have them (6 products; 1 pair at the
   median and 3 at most), replayed offline.
 
-## 7. Promotional comment classifier (stretch)
+## 7. Promotional comment classifier
 
 | | |
 |---|---|
-| Story | US-36 (stretch) |
-| Owner | Om Pandya with Rushiraj Navar |
-| Type | A simple classifier trained from scratch |
-| Data | 300 hand-labelled comments |
-| Baseline or fallback | The US-13 rules |
-| Target | Higher F1 than the rules |
-| Sprint | 6, only if the earlier targets are met |
+| Story | US-36 (stretch), S6-17; D-109 as changed by D-110 |
+| Owner | Om Pandya (data choice, model selection, the ship gate) with Rushiraj Navar (the pipeline, training scripts and the app) |
+| Type | Logistic regression on word 1-2-gram and character 3-5-gram TF-IDF plus five dense features, Platt-calibrated, trained from scratch with scikit-learn 1.9.1 (`ml/scripts/promo_train.py`). Exported as plain JSON (never a pickle) to `backend/config/promo_risk_model.json` (267,256 bytes, sha256 `6eb80d65ac20f13804bd2c330c7f8c3a2c2dddde4211c33759daa839fce5a029`, pinned in `backend/config/promo.yaml`) and scored in plain Python by `backend/app/promo/`. It uses no sentence embedding, so the server needs no model beyond what it has. The file also carries the licences of the data it is made from, the calibration's prevalence and the training comments' 99th-percentile length (added by `ml/scripts/promo_amend.py` after the review, with no retraining: every score is the same). **Export rule:** a TF-IDF term holding an AI tool's name, which the repository never writes in a file, is dropped at export (`promo_model.drop_banned`; one word term). It was in 7 training texts and 4 validation texts (the training videos' out-of-fold comments, scored by the fold models, so validation and the choice are unchanged), and in no held-out or stress text: every other text scores exactly as before (largest change 0.0 over 8,304 texts), and the held-out numbers are unchanged (checked by scoring the held-out videos once more; no choice made on it) |
+| Data | Public comments labelled by people or by the datasets' authors, never by an AI tool (D-55, D-110): the UCI YouTube Spam Collection, the UCI SMS Spam Collection and WikiSQE's `promotion`, `peacock term` and `marketing material` sentences with as many untagged ones. Ott's deceptive opinion spam v1.4 and POPS v1.0 are stress tests only. Sources, versions, licences and checksums: [DATA.md](DATA.md) section 10 |
+| Baseline or fallback | The US-13 rules (below), fixed on 1 Dec 2026 before any testing. They also score a comment when the model file is missing, not the pinned one or broken, when a model that needs the embedder finds it not loaded, when scoring fails, or past the time share (build rule 9) |
+| Target | Higher F1 than the rules (US-36), with false positives on genuine comments at 10% or less (DECIDED 6); and, since the review, honest text keeping a mean weight of 0.9 or more in the app. All are floors in `backend/evals/thresholds.yaml` |
+| Sprint | 6 |
+
+**Deviations.**
+- **From the story (D-110).** US-36 asks for "300 hand-labelled comments". Nobody labelled comments by hand: the first
+  criterion is met with public, people-labelled comments instead (above). Its "author age" is used only where a source
+  gives it, and none does (the YouTube files have a comment date, not an account's age; the app's Reddit data has no
+  account age either), so author age is not a feature.
+- **Validation (L1).** Model choice, calibration and the threshold used the out-of-fold YouTube comments only. SMS's
+  and WikiSQE's validation splits were made but never used. Platt was fitted on scores from the three fold models
+  (each trained without one video), and applied to the final model refitted on all training rows, whose scores can sit
+  a little differently; the held-out results below are what that combination gives.
+
+**The US-13 rules, the baseline.** US-13's code scores Reddit comments on upvotes, length and whether they name a model;
+it has no promotional rule. So the baseline is the one DECIDED 5 names, written down before testing
+(`backend/config/promo.yaml`): a comment is flagged when it has a link (US-13's own link pattern,
+`app/research/reddit/quality.py`), is a near-copy of another comment in the same set (rapidfuzz ratio 0.9 or more on the
+normalised text), or holds one of 31 promotional phrases as whole words. Any one flags it.
+
+**Splits (DECIDED 1).** YouTube by video: videos 1 to 3 (Psy, Katy Perry, LMFAO; 1,138 comments, 586 promotional) train;
+videos 4 and 5 (Eminem, Shakira; 818 comments, 419 promotional) are the held-out test, the closest to our comments.
+**How the held-out videos were used (M4):** they were scored in one final run on 1 Dec 2026. An earlier debug run the
+same day, without the embedding model, also scored them. Between the two runs only these changed: the embedding model
+joined the comparison (it lost on validation), the exported numbers were rounded to 7 significant digits, a check that
+the exported file scores as the trained model was added, and lint and type fixes. Both runs chose the same model on
+validation, with the same held-out numbers; no choice was made after either run. SMS and WikiSQE: 70/15/15 by
+near-duplicate group, so no copy sits on two sides (SMS 3,935 / 832 / 807; WikiSQE 117 / 27 / 34). Every vectoriser,
+scaler and model is fitted on training rows only.
+
+**Features (DECIDED 2).** Word 1-2-gram TF-IDF (3,000 terms) and character 3-5-gram TF-IDF (6,000 terms), sublinear,
+each term in at least 2 training rows, links replaced by one token; link count; near-duplicate score within the same
+set (a video in training, one search in the app); length (log of characters); capital-letter share;
+promotional-phrase count. The 384-dimension embedding from the model memory loads (card 5, the same pinned revision and
+file, checked against `memory_reference.json` at a lowest cosine of 0.999998) was computed and compared, but it lost.
+
+**Model comparison (DECIDED 3).** Leave-one-video-out cross-validation on the three training videos (each fold also
+trains on SMS and WikiSQE's training rows), with C searched over four values per model. Validation F1 is on the
+out-of-fold YouTube comments, at the best threshold whose false positives on genuine comments are 10% or less:
+
+| Model | Best C | Validation F1 | False positives, genuine |
+|---|---|---|---|
+| **Logistic regression, TF-IDF (chosen)** | 10 | **0.9252** | 0.071 |
+| Linear SVM, TF-IDF | 1 | 0.9233 | 0.083 |
+| Logistic regression, embeddings | 3 | 0.7996 | 0.100 |
+| Calibrated average of the best two (the LR and the SVM) | | 0.9241 | 0.082 |
+
+The optional fine-tuned small transformer (report-only) was not tried: no GPU notebook was used.
+
+**Calibration and threshold (DECIDED 4).** Platt scaling on the out-of-fold validation scores (a = 0.6924, b = 0.8842);
+threshold 0.5449, the best validation F1 at 10% false positives or less. The final model is refitted on all training
+rows with C = 10.
+
+**Results on the held-out videos, scored in one final run (DECIDED 5; see M4 above;
+[ml/results/promo_risk.md](results/promo_risk.md), `promo_risk.json`):**
+
+| 818 comments, 419 promotional | Precision | Recall | F1 | False positives, genuine | PR-AUC | Precision at 5% prevalence | at 10% |
+|---|---|---|---|---|---|---|---|
+| **Model** | 0.997 | 0.926 | **0.960** | **0.0025** (1 of 399) | 0.992 | 0.951 | 0.976 |
+| US-13 rules | 0.830 | 0.709 | 0.764 | 0.153 (61 of 399) | 0.737 | 0.196 | 0.340 |
+
+- **Confusion matrices.** Model: 388 caught, 31 missed, 1 false alarm, 398 genuine kept. Rules: 297, 122, 61, 338.
+- **Paired bootstrap** (2,000 resamples of the same comments, seed 36), 95% intervals: model F1 0.946 to 0.973; rules
+  F1 0.729 to 0.797; the difference 0.166 to 0.230 (above 0 in every resample).
+- **Each video:** Eminem F1 0.973 (rules 0.800), Shakira 0.942 (rules 0.717).
+- **Comments unseen in training (M5, an analysis only; no choice made on it):** on the 751 held-out comments with no
+  near-copy (0.9 or more) in videos 1 to 3 (377 promotional), model F1 0.956, rules 0.753.
+- **Genuine comments with links: not measured.** None of the 399 genuine held-out comments has a link US-13's pattern
+  finds, so the false-positive rate on them can't be measured there. The app-side check below gives the weight that 13
+  genuine comments with links keep instead.
+- **Links stripped:** model F1 0.947 (recall 0.902), rules 0.742: the model does not rest on links alone.
+- **Precision at a realistic prevalence:** the held-out videos are about half promotional. Rescaled to 5% and 10%
+  promotional, the model keeps a precision of 0.951 and 0.976; the rules fall to 0.196 and 0.340.
+
+**Stress tests (never trained on):**
+
+| Set | Model F1 | Model false positives | Rules F1 | Rules false positives |
+|---|---|---|---|---|
+| SMS test (807) | 0.943 | 0.007 | 0.510 | 0.122 |
+| WikiSQE test (34) | 0.684 | **0.400** | 0.333 | 0.067 |
+| Ott positive: deceptive against truthful (800) | 0.535 | **0.580** | 0.034 | 0.003 |
+| POPS against Ott's truthful (800) | 0.580 | **0.580** | 0.010 | 0.003 |
+
+- **What the stress tests show.** Deceptive hotel reviews read like real ones; neither the model nor the rules can tell
+  them apart (PR-AUC 0.53 and 0.54, about chance). The model also labels 58% of the truthful hotel reviews and 40% of
+  WikiSQE's untagged sentences: long, polished text scores high, as length is one of its strongest features (spam was
+  longer than ordinary comments in YouTube and SMS). The label (at p and the threshold) is unchanged by the review; the
+  weight is what the review changed (below). Nothing here has been measured on Reddit comments, as no labelled Reddit
+  set exists (DATA.md section 10).
+
+**Ship gate (DECIDED 6, fixed before testing).** The model is used only if its held-out F1 beats the rules' and its
+false-positive rate is 10% or less: 0.960 against 0.764, at 0.0025. **It ships.**
+
+**In the app (DECIDED 8, as changed by the review).** `backend/app/promo/` scores the community comments that some
+claim quotes (a Reddit thread's post or comment, or a YouTube video's viewer comment; never the video's description).
+Each one's near-copies are counted among all the search's community comments (n, itself included); two texts are
+near-copies only when both are at least 40 normalised characters or 8 words long (M3: "sony wh-1000xm5" and
+"sony wh-1000xm4" are two answers). A claim quoted from a comment keeps its weight times
+max(0.1, (1 - 0.5 p') / sqrt(n)). That happens in one place, `_Search._promo_weighted` in `backend/app/pipeline.py`,
+just before verify. Nothing is deleted.
+- **What p' is (H1). This changes what "p" means in DECIDED 8, for the weight only: for Om to confirm.** p is
+  calibrated on comments about half of which were promotional (the file's `calibration_prevalence`, 0.515), far above
+  what a search sees. So the weight reads p moved to `weight_prior` (5%, `config/promo.yaml`; `null` switches it off):
+  p' = sigmoid(logit p + logit 0.05 - logit 0.515). A comment longer than the training comments' 99th percentile (519
+  characters, the file's `length_p99`) is outside what the model learnt, so its p' is 0 (`length_guard`); its n still
+  applies. The label keeps p and the threshold, so no gate number changes.
+- **The label.** A comment at the threshold or above is labelled "may be promotional", with plain reasons ("it has a
+  link", "the same words appear 5 times in this search", "it uses sales words", or "its wording reads like an ad") on
+  its in-memory verdict. The contracts have no field to show it to the shopper, so it is not shown yet (a contract
+  change, D-23).
+- **Read as written (M2).** YouTube comments arrive with every link already replaced by "a link" (research does that,
+  so no viewer is named); before scoring, each "a link" in a YouTube comment reads as a link again, in memory. A rating
+  such as "9.0/10" reads as "9.0 out of 10": US-13's link pattern would count it as a link. This is the app's input
+  only; the model was not retrained.
+- **Time (H2).** Scoring may use the time share (2 s) or what the search can spare after verify's own limit, whichever is
+  less, and is skipped when nothing is left. Near-copies are found in chunks inside that deadline; a comment not reached
+  is taken as alone, never as a copy. Past the deadline, the rules score the rest.
+- **What verify does with it (M1).** Verify counts one site once: within one subreddit it takes the values by their
+  plain (unweighted) median and multiplies the site's weight by the mean of its claims' weights. So pasted copies in one
+  subreddit never added votes there; their lower weights only lower that site's factor. **A note for verify's owner:**
+  if claim weights should move a site's own median, that is a verify change (not made here).
+- Comment text is scored in memory only and never stored or logged (D-53, D-70): the log gets counts. A stub's sample
+  sources are made up, not anyone's comments, so they keep their weights (as their recommender counts do).
+
+**Honest text in the app (H1; `python -m evals.promo_risk`, `backend/evals/results/promo-risk.json`).** The app's own
+scoring, each group as one search, before the review and now (mean weight):
+
+| Group | Texts | Before | Now | Floor |
+|---|---|---|---|---|
+| Ott's truthful hotel reviews (long) | 400 | 0.709 | **0.986** | 0.936 (target 0.9, met) |
+| WikiSQE's untagged sentences (short) | 27 | 0.761 | **0.966** | 0.916 (target 0.9, met) |
+| Genuine comments with a link | 13 | 0.635 | **0.881** | 0.831 (target 0.9, **not met**) |
+| Held-out spam (weights only, no floor) | 419 | 0.473 | 0.623 | |
+
+The price is plain: held-out spam keeps 0.62 of its weight on average, against 0.47 before. And a single honest comment
+with one product link, as the edge-case test writes it, keeps 0.81 (it was 0.54): the model's p for it is 0.93.
+
+**The floors** in `backend/evals/thresholds.yaml`: held-out F1 at least 0.9104, F1 over the rules at least 0.1459
+(target above 0), false positives at most 0.0525 (target 0.10), and the three honest-text weights above.
+
+**Speed (DECIDED 7).** Scoring 200 made-up comments (247 characters on average) in the app's code took a median of
+95 ms (fastest 90 ms, 15 runs) in the last run on the AMD Ryzen 7 5800HS laptop, and 118 ms in an earlier run while
+more jobs ran on it (`backend/evals/results/promo-risk.json`); it was 259 ms before the review's speed work (L5: idf x coef precomputed,
+no logarithm for a term seen once, the near-copy matrix in a few threaded chunks, normalised text and phrases read
+once). That covers everything: near-copies, features, TF-IDF and the probability. No embedding is involved, as the
+shipped model uses none. **The 100 ms target was met in the last run but not reliably**: it depends on the load.
+
+**Run.** `python ml/scripts/fetch_promo_data.py`, then `python ml/scripts/promo_train.py` (about 4 minutes, plus about
+12 minutes to embed 8,457 texts the first time), `python ml/scripts/promo_amend.py`, then `python -m evals.promo_risk`
+and `python -m evals.thresholds --write` from `backend/`.
 
 ## 8. Fuzzy title baseline (Phase 0)
 

@@ -3,3 +3,12 @@
 # numpy 2.5+ needs Python 3.12; CI runs 3.11. Move to 2.5 when CI does.
 numpy==2.4.6
 rapidfuzz==3.14.6
+# The promotional comment classifier (US-36, S6-17): training and testing only, never on the server (the app scores
+# the exported JSON in plain Python). Pinned exactly after checking PyPI on 1 Dec 2026 (the latest releases that day);
+# scipy, joblib and threadpoolctl are scikit-learn's own dependencies, pinned with it. pyarrow reads WikiSQE's
+# Parquet files.
+scikit-learn==1.9.1
+scipy==1.17.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+pyarrow==26.0.1
