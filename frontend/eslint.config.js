@@ -16,6 +16,8 @@ export default tseslint.config(
       ".nitro",
       "playwright-report",
       "test-results",
+      "reports", // Stryker's mutation reports (S6-6)
+      ".stryker-tmp", // Stryker's working copy, while it runs
       "src/routeTree.gen.ts",
       "src/types/contracts",
     ],

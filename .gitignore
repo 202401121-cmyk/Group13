@@ -44,3 +44,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 backend/evals/interim/
+
+# Mutation testing (S6-6): the tools' working copies and reports, made by each run
+backend/mutants/
+frontend/.stryker-tmp/
+frontend/reports/mutation/

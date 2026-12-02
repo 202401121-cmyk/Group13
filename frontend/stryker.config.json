@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "S6-6 (D-98, P-60): mutation testing of the results page's own scoring. Run: npx stryker run (docs/testing/mutation.md).",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.ts",
+    "related": true
+  },
+  "mutate": ["src/lib/results/rerank.ts", "src/lib/results/refilter.ts"],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress", "json", "html"],
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "htmlReporter": { "fileName": "reports/mutation/mutation.html" },
+  "_inPlace": "the tests reach ../shared/contracts by a relative alias, which a sandbox one folder deeper would miss",
+  "inPlace": true,
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": "always",
+  "thresholds": { "high": 80, "low": 60, "break": null }
+}
