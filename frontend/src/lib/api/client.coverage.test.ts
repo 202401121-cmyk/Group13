@@ -73,7 +73,8 @@ describe("a 4xx without a usable sentence", () => {
   it("any other 4xx is invalid: its sentence if it sends one, else ours", async () => {
     const plain = await failure(answering(400, {}).get("/x", opts));
     expect(plain).toMatchObject({ kind: "invalid", message: MESSAGES.other, status: 400 });
-    const said = await failure(answering(429, { detail: "Too many searches." }).get("/x", opts));
-    expect(said).toMatchObject({ kind: "invalid", message: "Too many searches.", status: 429 });
+    // 429 has its own kind since US-47 ("limited"), so a 403 stands for the other 4xx here.
+    const said = await failure(answering(403, { detail: "Not allowed." }).get("/x", opts));
+    expect(said).toMatchObject({ kind: "invalid", message: "Not allowed.", status: 403 });
   });
 });
