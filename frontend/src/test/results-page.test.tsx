@@ -560,15 +560,15 @@ describe("while research runs", () => {
       "We haven't heard from ShopSense for a minute. Your search may still be running.",
       false,
     ],
-    ["checking", "Checking for results.", true],
+    ["checking", "Reloading the result.", true],
     ["unreachable", "We still can't reach ShopSense. Check your connection and try again.", false],
   ] as const)(
-    "a %s connection says so, and lets the shopper check for results",
+    "a %s connection says so, and offers to reload the result",
     async (connection, words, busy) => {
       await open(researching({ connection, stopNote: "tooLate" }));
       expect(harness.pageText()).toContain(words);
       expect(liveRegion()).toBe(words); // the connection's news comes first
-      const check = harness.button("Check for results")!;
+      const check = harness.button("Reload the result")!;
       expect(check.disabled).toBe(busy);
       expect(check.getAttribute("aria-busy")).toBe(String(busy));
       if (!busy) {

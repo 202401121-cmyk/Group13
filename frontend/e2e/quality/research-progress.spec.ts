@@ -99,14 +99,14 @@ async function everyState(page: Page, check: Check) {
   await startHeld(page, id, "connection-lost");
   await page.clock.runFor(1_000);
   await page.clock.runFor(61_000); // 60 seconds after the last event, which comes at about 1.8 s
-  await expect(page.getByRole("button", { name: "Check for results" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reload the result" })).toBeVisible();
   await check("quiet for 60 seconds", { paused: true });
 
   await startHeld(page, id, "timeout");
   await page.clock.runFor(1_000);
   await page.clock.runFor(61_000); // 60 seconds after the last event, which comes at about 1.8 s
-  await page.getByRole("button", { name: "Check for results" }).click();
-  await expect(page.getByText("Checking for results.").first()).toBeVisible();
+  await page.getByRole("button", { name: "Reload the result" }).click();
+  await expect(page.getByText("Reloading the result.").first()).toBeVisible();
   await check("checking for results", { paused: true });
 
   // A reload with the clock held: the run is being read again.
@@ -373,7 +373,7 @@ test.describe("the research screen", () => {
     await page.clock.runFor(61_000); // 60 seconds after the last event, which comes at about 1.8 s
     await expect(page.getByText(/haven't heard from ShopSense for a minute/).first()).toBeVisible();
     await expect(stageRow(page, FINDING).getByText("Done"), "progress stays").toBeVisible();
-    await page.getByRole("button", { name: "Check for results" }).click();
+    await page.getByRole("button", { name: "Reload the result" }).click();
     await page.clock.runFor(400);
     await expect(heading(page, /Results for your/)).toBeVisible();
   });
@@ -446,7 +446,7 @@ test.describe("the research screen", () => {
     await page.clock.runFor(1_000);
     await expect(page.getByText("Stopping your search").first()).toBeVisible();
     await page.clock.runFor(60_000);
-    await page.getByRole("button", { name: "Check for results" }).click();
+    await page.getByRole("button", { name: "Reload the result" }).click();
     await page.clock.runFor(400);
     await expect(heading(page, "Search stopped")).toBeVisible();
   });

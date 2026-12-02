@@ -22,7 +22,9 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
-      command: `${PYTHON} -m tests.worst_case.fake_stack --port ${BACKEND} --frontend-origin http://localhost:${FRONTEND}`,
+      // Each stage waits 0.5 s, so a search runs about 4 s: long enough for reconnect.spec.ts to cut its progress
+      // stream while it is still going (US-53).
+      command: `${PYTHON} -m tests.worst_case.fake_stack --port ${BACKEND} --frontend-origin http://localhost:${FRONTEND} --stage-seconds 0.5`,
       cwd: "../../../backend",
       url: `http://localhost:${BACKEND}/api/health`,
       timeout: 60_000,

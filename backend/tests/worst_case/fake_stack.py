@@ -7,6 +7,8 @@ providers, the search's stub stages and the database off. No key is read and no 
 - **The search:** every stage as its Sprint 1 stub (research's example sources, extract's example claims, decide's
   example ranking), so a result always comes back, labelled a sample.
 - **The database is off:** nothing is saved.
+- **`--stage-seconds`:** each stage first waits this long (0 by default), so a search lasts long enough for a browser
+  test to cut its progress stream while it is still going (US-53).
 
     python -m tests.worst_case.fake_stack --port 8100 --frontend-origin http://localhost:3200   (from backend/)
 """
@@ -15,7 +17,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import threading
 from collections.abc import Callable, Sequence
+from dataclasses import fields
+from typing import Any
 
 from fastapi import FastAPI
 
@@ -24,6 +29,7 @@ import app.presearch as presearch_flow
 from app.api import SearchRuns, load_run_settings
 from app.api.presearch import get_llm, get_request_store
 from app.commerce import CommerceStage
+from app.contracts import StageContext
 from app.db import NullRequestStore
 from app.decide import DecideStage
 from app.enrich import EnrichStage
@@ -55,6 +61,37 @@ def stub_stages() -> SearchStages:
     )
 
 
+class Slowed:
+    """A stage that waits `seconds` before it runs, never holding a lock; its fallback is the stage's own."""
+
+    def __init__(self, real: Any, seconds: float) -> None:
+        self.real = real
+        self.name = real.name
+        self.is_placeholder = getattr(real, "is_placeholder", False)
+        self.seconds = seconds
+
+    def run(self, inp: Any, ctx: StageContext) -> Any:
+        threading.Event().wait(self.seconds)
+        return self.real.run(inp, ctx)
+
+    def fallback(self, inp: Any, ctx: StageContext, error: Exception) -> Any:
+        return self.real.fallback(inp, ctx, error)
+
+
+def slowed(stages: Callable[[], SearchStages], seconds: float) -> Callable[[], SearchStages]:
+    """`stages`, each made to wait `seconds` first; unchanged for 0."""
+    if seconds <= 0:
+        return stages
+
+    def build() -> SearchStages:
+        built = stages()
+        for stage in fields(built):
+            setattr(built, stage.name, Slowed(getattr(built, stage.name), seconds))
+        return built
+
+    return build
+
+
 def build_app(frontend_origin: str = "", stages: Callable[[], SearchStages] = stub_stages) -> FastAPI:
     """The app with fake providers, `stages` for every search and the database off."""
     app = create_app(env={"FRONTEND_ORIGINS": frontend_origin} if frontend_origin else {})
@@ -75,6 +112,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m tests.worst_case.fake_stack")
     parser.add_argument("--port", type=int, default=8100)
     parser.add_argument("--frontend-origin", default="http://localhost:3200")
+    parser.add_argument("--stage-seconds", type=float, default=0.0, help="each stage waits this long first")
     args = parser.parse_args(argv)
     os.environ.update(OFFLINE)
     # This process only: the interview's shared client (asked for when a typed reply needs it) is the fake one too, and
@@ -83,7 +121,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     fake = FakeLLMClient()
     presearch_flow.default_llm = lambda: fake
     app_main.default_search_stages = stub_stages
-    uvicorn.run(build_app(args.frontend_origin), host="127.0.0.1", port=args.port, log_level="warning")
+    app = build_app(args.frontend_origin, slowed(stub_stages, args.stage_seconds))
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0
 
 

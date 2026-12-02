@@ -6,6 +6,7 @@ import searchExample from "@contracts/examples/search_result.json";
 import { MESSAGES } from "@/lib/api/client";
 import {
   FINISH_FIRST,
+  RECONNECT_WAITS_MS,
   createLiveResearchService,
   resultFromSearch,
 } from "@/lib/results/liveAdapter";
@@ -40,12 +41,42 @@ const input = {
 
 type Handler = Parameters<typeof fakeBackend>[0];
 
-/** The live service on a fake backend and fake streams. */
+/** Waits the adapter asks for before it opens a stream again, ended by the test: no real time passes (US-53). */
+function fakeWaits() {
+  const pending: { then: () => void; live: boolean }[] = [];
+  const asked: number[] = [];
+  const calledOff: number[] = []; // the place in `asked` of each wait called off before it ended
+  return {
+    asked,
+    calledOff,
+    wait(ms: number, then: () => void) {
+      const entry = { then, live: true };
+      const index = asked.push(ms) - 1;
+      pending.push(entry);
+      return () => {
+        if (entry.live) calledOff.push(index);
+        entry.live = false;
+      };
+    },
+    /** The oldest wait ends, unless it was called off. */
+    pass() {
+      const entry = pending.shift();
+      if (entry?.live) entry.then();
+    },
+  };
+}
+
+/** The live service on a fake backend, fake streams and fake waits. */
 function live(handler: Handler = hang) {
   const { client, calls } = fakeBackend(handler);
   const streams = fakeStreams();
-  const svc = createLiveResearchService(client, { baseUrl: BASE, openStream: streams.open });
-  return { svc, calls, streams };
+  const waits = fakeWaits();
+  const svc = createLiveResearchService(client, {
+    baseUrl: BASE,
+    openStream: streams.open,
+    wait: waits.wait,
+  });
+  return { svc, calls, streams, waits };
 }
 
 /** Follows a run and records what the screen would be told. */
@@ -475,23 +506,105 @@ describe("following a run", () => {
     expect(f.onError.mock.calls[0]![0]).toMatchObject({ message: MESSAGES.badResponse });
   });
 
-  it("a dropped connection is left to the browser, which sends Last-Event-ID", async () => {
-    const { svc, calls, streams } = live();
+  const eventsUrl = `${BASE}/api/search/runs/${SEARCH}/events`;
+  const idsSeen = (f: ReturnType<typeof following>) =>
+    f.onEvent.mock.calls.map(([e]) => (e as { id: number }).id);
+
+  it("a dropped connection is closed and opened again after 1 second, from the last event", async () => {
+    const { svc, calls, streams, waits } = live();
     const f = following(svc);
-    streams.opened[0]!.drop();
-    await new Promise((r) => setTimeout(r, 20));
-    expect(calls).toHaveLength(0);
+    expect(streams.opened[0]!.url).toBe(eventsUrl);
+    streams.opened[0]!.send("progress", event(1));
+    streams.opened[0]!.send("progress", event(2, { status: "done", message: "Found 3." }));
+    streams.opened[0]!.send("progress", event(3, { stage: "extract" }));
+    await vi.waitFor(() => expect(f.onEvent).toHaveBeenCalledTimes(3));
+    streams.opened[0]!.drop(); // the browser would retry by itself: our own waits take over
+    await vi.waitFor(() => expect(waits.asked).toEqual([1_000]));
+    expect(streams.opened[0]!.readyState).toBe(2);
     expect(streams.opened).toHaveLength(1);
+    expect(calls).toHaveLength(0); // it heard from the stream, so the stream itself says what it missed
+    waits.pass();
+    expect(streams.opened).toHaveLength(2);
+    expect(streams.opened[1]!.url).toBe(`${eventsUrl}?last_event_id=3`);
+    expect(f.onError).not.toHaveBeenCalled();
+    f.close();
+  });
+
+  it("a drop mid-search resumes with no stage lost or repeated", async () => {
+    const { svc, streams, waits } = live(() => json(200, runDone));
+    const f = following(svc);
+    const first = streams.opened[0]!;
+    first.send("progress", event(1));
+    first.send("progress", event(2, { status: "done", message: "Found 3." }));
+    first.send("progress", event(3, { stage: "extract" }));
+    await vi.waitFor(() => expect(f.onEvent).toHaveBeenCalledTimes(3));
+    first.end();
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    waits.pass();
+    const resumed = streams.opened[1]!;
+    expect(resumed.url).toBe(`${eventsUrl}?last_event_id=3`);
+    resumed.send("progress", event(3, { stage: "extract" })); // a repeat is never handed on twice
+    resumed.send("progress", event(4, { stage: "extract", status: "done", message: "Read 3." }));
+    resumed.send("run", runDone);
+    await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
+    expect(idsSeen(f)).toEqual([1, 2, 3, 4]);
     expect(f.onError).not.toHaveBeenCalled();
   });
 
-  it("a closed stream reads the run and reopens it", async () => {
-    const { svc, calls, streams } = live(() => json(200, runRunning));
+  it("waits 1, 2, 4, 8, then 15 seconds, and gives up after 6 tries", async () => {
+    const { svc, calls, streams, waits } = live(() => json(200, runRunning));
+    const f = following(svc);
+    for (let tried = 0; tried < 6; tried++) {
+      streams.opened.at(-1)!.end();
+      await vi.waitFor(() => expect(waits.asked).toHaveLength(tried + 1));
+      waits.pass();
+    }
+    expect(waits.asked).toEqual([1_000, 2_000, 4_000, 8_000, 15_000, 15_000]);
+    expect(streams.opened).toHaveLength(7); // the first stream, then 6 tries
+    expect(f.onError).not.toHaveBeenCalled();
+    streams.opened.at(-1)!.end();
+    await vi.waitFor(() => expect(f.onError).toHaveBeenCalledTimes(1));
+    expect(f.onError.mock.calls[0]![0]).toMatchObject({
+      kind: "network",
+      message: MESSAGES.network,
+    });
+    expect(waits.asked).toHaveLength(6);
+    expect(streams.opened).toHaveLength(7);
+    expect(streams.opened.every((s) => s.readyState === 2)).toBe(true);
+    expect(calls).toHaveLength(7); // each stream that said nothing: the run was read, and it was still going
+    expect(f.onEnd).not.toHaveBeenCalled();
+  });
+
+  it("an event on a reopened stream starts the count again", async () => {
+    const { svc, streams, waits } = live(() => json(200, runRunning));
+    const f = following(svc);
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(waits.asked).toEqual([1_000]));
+    waits.pass();
+    streams.opened[1]!.end();
+    await vi.waitFor(() => expect(waits.asked).toEqual([1_000, 2_000]));
+    waits.pass();
+    streams.opened[2]!.send("progress", event(9, { stage: "decide" }));
+    await vi.waitFor(() => expect(idsSeen(f)).toContain(9));
+    streams.opened[2]!.drop();
+    await vi.waitFor(() => expect(waits.asked).toEqual([1_000, 2_000, 1_000]));
+    f.close();
+  });
+
+  it("a stream that says nothing reads the run, hands on what it missed and opens again from there", async () => {
+    const { svc, calls, streams, waits } = live(() => json(200, runRunning));
     const f = following(svc);
     streams.opened[0]!.end();
     await vi.waitFor(() => expect(f.onEvent).toHaveBeenCalledTimes(runRunning.progress.length));
     expect(calls.map((c) => c.path)).toEqual([`/api/search/runs/${SEARCH}`]);
-    await vi.waitFor(() => expect(streams.opened).toHaveLength(2), { timeout: 4_000 });
+    await vi.waitFor(() => expect(waits.asked).toEqual([1_000]));
+    waits.pass();
+    const newest = Math.max(...runRunning.progress.map((e) => e.event_id));
+    expect(streams.opened[1]!.url).toBe(`${eventsUrl}?last_event_id=${newest}`);
+    streams.opened[1]!.send("progress", runRunning.progress[0]); // already had: not handed on again
+    streams.opened[1]!.send("progress", event(newest + 1, { stage: "decide" })); // news, checked after it
+    await vi.waitFor(() => expect(idsSeen(f)).toContain(newest + 1));
+    expect(f.onEvent).toHaveBeenCalledTimes(runRunning.progress.length + 1);
     expect(f.onEnd).not.toHaveBeenCalled();
     f.close();
   });
@@ -506,16 +619,12 @@ describe("following a run", () => {
             json: () => Promise.reject(new TypeError("network error")),
           } as Response)
         : json(200, runDone);
-    const { client } = fakeBackend(answer);
-    const streams = fakeStreams();
-    const svc = createLiveResearchService(client, {
-      baseUrl: BASE,
-      openStream: streams.open,
-      reopenWaitMs: 1,
-    });
+    const { svc, streams, waits } = live(answer);
     const f = following(svc);
     streams.opened[0]!.end();
-    await vi.waitFor(() => expect(streams.opened).toHaveLength(2));
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    waits.pass();
+    expect(streams.opened).toHaveLength(2);
     expect(f.onError).not.toHaveBeenCalled();
     cut = false;
     streams.opened[1]!.end();
@@ -538,58 +647,46 @@ describe("following a run", () => {
     expect(f.onError).not.toHaveBeenCalled();
   });
 
-  it("a stream that closes after the end reads the result", async () => {
-    const { svc, streams } = live(() => json(200, runDone));
+  it("a finished run fetches the result, with no wait and no new stream", async () => {
+    const { svc, streams, waits } = live(() => json(200, runDone));
     const f = following(svc);
     streams.opened[0]!.end(); // what a 204 does, once a reconnect comes after the final event
     await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
+    expect(f.onEnd.mock.calls[0]![0].result.source).toBe("live");
     expect(streams.opened).toHaveLength(1);
+    expect(waits.asked).toEqual([]);
   });
 
-  it("a stream that keeps closing keeps trying, and never fails the search by itself", async () => {
-    const { client } = fakeBackend(() => json(200, runRunning));
-    const streams = fakeStreams();
-    const svc = createLiveResearchService(client, {
-      baseUrl: BASE,
-      openStream: streams.open,
-      reopenWaitMs: 1,
-    });
+  it("a reopened stream that says nothing finds the run finished and shows its result", async () => {
+    const { svc, streams, waits } = live(() => json(200, runDone));
     const f = following(svc);
-    await vi.waitFor(
-      () => {
-        const last = streams.opened.at(-1)!;
-        if (last.readyState !== 2) last.end();
-        expect(streams.opened.length).toBeGreaterThanOrEqual(10);
-      },
-      { timeout: 4_000, interval: 5 },
-    );
-    expect(f.onError).not.toHaveBeenCalled();
-    expect(f.onEnd).not.toHaveBeenCalled();
-    f.close();
+    streams.opened[0]!.send("progress", event(1));
+    await vi.waitFor(() => expect(f.onEvent).toHaveBeenCalledTimes(1));
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    waits.pass();
+    streams.opened[1]!.end(); // nothing more on it (a proxy cut it again, say): the run's state answers
+    await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
+    expect(streams.opened).toHaveLength(2);
   });
 
   it("a closed stream whose read meets a rate limit waits for Retry-After, then goes on (US-47)", async () => {
     let limited = true;
-    const { client } = fakeBackend(() =>
+    const { svc, streams, waits } = live(() =>
       limited
         ? new Response(JSON.stringify({ detail: "Too many requests." }), {
             status: 429,
-            headers: { "Content-Type": "application/json", "Retry-After": "1" },
+            headers: { "Content-Type": "application/json", "Retry-After": "37" },
           })
         : json(200, runDone),
     );
-    const streams = fakeStreams();
-    const svc = createLiveResearchService(client, {
-      baseUrl: BASE,
-      openStream: streams.open,
-      reopenWaitMs: 1,
-    });
     const f = following(svc);
-    const closedAt = Date.now();
     streams.opened[0]!.end();
-    await vi.waitFor(() => expect(streams.opened).toHaveLength(2), { timeout: 4_000 });
-    expect(Date.now() - closedAt).toBeGreaterThanOrEqual(900); // not the 1 ms wait: the backend's second
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    expect(waits.asked[0]).toBe(37_000); // not the first 1 s step: the backend's wait
     expect(f.onError).not.toHaveBeenCalled(); // the run stays researching
+    waits.pass();
+    expect(streams.opened).toHaveLength(2);
     limited = false;
     streams.opened[1]!.end();
     await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
@@ -597,17 +694,13 @@ describe("following a run", () => {
 
   it("a rate limit with no Retry-After reopens after the usual wait", async () => {
     let limited = true;
-    const { client } = fakeBackend(() => (limited ? json(429, {}) : json(200, runDone)));
-    const streams = fakeStreams();
-    const svc = createLiveResearchService(client, {
-      baseUrl: BASE,
-      openStream: streams.open,
-      reopenWaitMs: 1,
-    });
+    const { svc, streams, waits } = live(() => (limited ? json(429, {}) : json(200, runDone)));
     const f = following(svc);
     streams.opened[0]!.end();
-    await vi.waitFor(() => expect(streams.opened).toHaveLength(2));
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    expect(waits.asked[0]).toBe(RECONNECT_WAITS_MS[0]);
     expect(f.onError).not.toHaveBeenCalled();
+    waits.pass();
     limited = false;
     streams.opened[1]!.end();
     await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
@@ -615,22 +708,162 @@ describe("following a run", () => {
 
   it("while the backend can't be reached, a closed stream goes on trying", async () => {
     let up = false;
-    const { client } = fakeBackend(() =>
+    const { svc, streams, waits } = live(() =>
       up ? json(200, runDone) : Promise.reject(new TypeError("Failed to fetch")),
     );
-    const streams = fakeStreams();
-    const svc = createLiveResearchService(client, {
-      baseUrl: BASE,
-      openStream: streams.open,
-      reopenWaitMs: 1,
-    });
     const f = following(svc);
     streams.opened[0]!.end();
-    await vi.waitFor(() => expect(streams.opened).toHaveLength(2));
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    waits.pass();
+    expect(streams.opened).toHaveLength(2);
     expect(f.onError).not.toHaveBeenCalled();
     up = true;
     streams.opened[1]!.end();
     await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
+  });
+
+  it("a run read that shows new stages starts the count again: a stream that never works still ends", async () => {
+    // A proxy that answers 502 to every stream, while the run itself goes on and reads show each new stage.
+    const STAGE_KEYS = [
+      "research",
+      "extract",
+      "match",
+      "verify",
+      "enrich",
+      "decide",
+      "explain",
+      "commerce",
+    ];
+    const progress = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        event(i + 1, {
+          stage: STAGE_KEYS[Math.floor(i / 2)],
+          status: i % 2 ? "done" : "started",
+          message: i % 2 ? "Done." : "Started.",
+        }),
+      );
+    let reads = 0;
+    const { svc, calls, streams, waits } = live(() => {
+      reads += 1;
+      return reads <= 12
+        ? json(200, { ...runRunning, progress: progress(reads) })
+        : json(200, runDone);
+    });
+    const f = following(svc);
+    for (let tried = 0; tried < 12; tried++) {
+      streams.opened.at(-1)!.end();
+      await vi.waitFor(() => expect(waits.asked).toHaveLength(tried + 1));
+      waits.pass();
+    }
+    expect(waits.asked).toEqual(Array(12).fill(1_000)); // news each time: never past the first wait
+    expect(f.onError).not.toHaveBeenCalled();
+    expect(idsSeen(f)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+    streams.opened.at(-1)!.end();
+    await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
+    expect(f.onEnd.mock.calls[0]![0].result.source).toBe("live");
+    expect(calls).toHaveLength(13);
+  });
+
+  it("a stream that sends only repeats and then drops counts as a try", async () => {
+    const { svc, streams, waits } = live(() => json(200, runRunning));
+    const f = following(svc);
+    for (const e of runRunning.progress) streams.opened[0]!.send("progress", e);
+    await vi.waitFor(() => expect(f.onEvent).toHaveBeenCalledTimes(runRunning.progress.length));
+    streams.opened[0]!.drop();
+    await vi.waitFor(() => expect(waits.asked).toEqual([1_000]));
+    waits.pass();
+    streams.opened[1]!.send("progress", runRunning.progress[0]); // a repeat: no news
+    streams.opened[1]!.end();
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(2));
+    expect(waits.asked).toEqual([1_000, 2_000]);
+    expect(f.onEvent).toHaveBeenCalledTimes(runRunning.progress.length);
+    f.close();
+  });
+
+  it("a stream that drops right after the final event makes no wait and reads the run once", async () => {
+    const { svc, calls, streams, waits } = live(() => json(200, runDone));
+    const f = following(svc);
+    streams.opened[0]!.send("run", runDone);
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(f.onEnd).toHaveBeenCalledTimes(1));
+    const ended = svc.read(SEARCH, input); // settles after anything the drop set off
+    await expect(ended).resolves.toMatchObject({ status: "done" });
+    expect(waits.asked).toEqual([]);
+    expect(calls.map((c) => c.path)).toEqual([
+      `/api/search/runs/${SEARCH}`, // the final event's read
+      `/api/search/runs/${SEARCH}`, // the test's own read
+    ]);
+    expect(streams.opened).toHaveLength(1);
+  });
+
+  it("closing while the run is read after a drop says nothing more", async () => {
+    let answer: (r: Response) => void = () => undefined;
+    const { svc, calls, streams, waits } = live(
+      () => new Promise<Response>((resolve) => (answer = resolve)),
+    );
+    const f = following(svc);
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    f.close();
+    const first = answer;
+    const later = svc.read(SEARCH, input); // the same read, started after: it settles after the first
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
+    first(json(200, runRunning));
+    answer(json(200, runRunning));
+    await expect(later).resolves.toMatchObject({ status: "running" });
+    expect(f.onEvent).not.toHaveBeenCalled();
+    expect(waits.asked).toEqual([]);
+    expect(streams.opened).toHaveLength(1);
+  });
+
+  it("closing while it waits calls the wait off", async () => {
+    const { svc, streams, waits } = live(() => json(200, runRunning));
+    const f = following(svc);
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    expect(waits.calledOff).toEqual([]);
+    f.close();
+    expect(waits.calledOff).toEqual([0]);
+    waits.pass();
+    expect(streams.opened).toHaveLength(1);
+  });
+
+  it("an error from a stream it has already left is ignored", async () => {
+    const { svc, calls, streams, waits } = live(() => json(200, runRunning));
+    const f = following(svc);
+    streams.opened[0]!.end();
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(1));
+    streams.opened[0]!.end(); // the old stream says so again
+    waits.pass();
+    streams.opened[1]!.end(); // the new one drops: checked after anything the old one set off
+    await vi.waitFor(() => expect(waits.asked).toHaveLength(2));
+    expect(calls).toHaveLength(2); // one read for each stream, none for the repeat
+    expect(waits.asked).toEqual([1_000, 2_000]);
+    f.close();
+  });
+
+  it("the real wait is a timer of that many milliseconds", async () => {
+    vi.useFakeTimers();
+    try {
+      const { client } = fakeBackend(() => json(200, runRunning));
+      const streams = fakeStreams();
+      const svc = createLiveResearchService(client, { baseUrl: BASE, openStream: streams.open });
+      const f = following(svc);
+      streams.opened[0]!.end();
+      await vi.advanceTimersByTimeAsync(999);
+      expect(streams.opened).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(streams.opened).toHaveLength(2);
+      streams.opened[1]!.end();
+      await vi.advanceTimersByTimeAsync(10);
+      expect(vi.getTimerCount()).toBe(1); // the second wait, 2 s
+      f.close();
+      expect(vi.getTimerCount()).toBe(0); // called off
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(streams.opened).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("an unknown search ID says it can't be found", async () => {

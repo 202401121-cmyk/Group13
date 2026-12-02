@@ -609,12 +609,19 @@ export interface EventSourceLike {
 export interface LiveResearchOptions {
   baseUrl: string;
   openStream: (url: string) => EventSourceLike;
-  reopenWaitMs?: number;
+  /** Waits `ms`, then calls `then`; gives back what calls the wait off. Tests pass a fake: no real time passes. */
+  wait?: (ms: number, then: () => void) => () => void;
 }
 
-/** EventSource.CLOSED. The browser's own object doesn't exist on the server or in every test. */
-const STREAM_CLOSED = 2;
-const REOPEN_WAIT_MS = 3_000;
+/** The waits before each try at opening a dropped stream again (US-53): 1, 2, 4, 8, then 15 seconds. */
+export const RECONNECT_WAITS_MS = [1_000, 2_000, 4_000, 8_000, 15_000] as const;
+/** The tries at that, in a row with nothing heard, before the screen says the connection is lost. */
+export const RECONNECT_TRIES = 6;
+
+const realWait = (ms: number, then: () => void) => {
+  const timer = setTimeout(then, ms);
+  return () => clearTimeout(timer);
+};
 
 const runPath = (searchId: string) => `/api/search/runs/${searchId}`;
 
@@ -643,16 +650,23 @@ export function createLiveResearchService(
     );
 
   function follow(searchId: string, input: ResearchInput, handlers: FollowHandlers) {
+    const wait = options.wait ?? realWait;
     let closed = false;
     let stream: EventSourceLike | null = null;
-    let reopenTimer: ReturnType<typeof setTimeout> | null = null;
+    let callOffWait: (() => void) | null = null;
     // Checking an event is asynchronous, so they are checked one at a time, in the order they came.
     let queue: Promise<void> = Promise.resolve();
+    // Every event handed on, by ID, so a replayed one never is twice; the newest is where a new stream resumes.
+    const handedOn = new Set<number>();
+    let lastId = 0;
+    // Tries at opening the stream again since one last said anything, and whether the open one has.
+    let tries = 0;
+    let heard = false;
 
     function close() {
       closed = true;
       stream?.close();
-      if (reopenTimer) clearTimeout(reopenTimer);
+      callOffWait?.();
     }
 
     function inOrder(work: () => Promise<void>) {
@@ -667,6 +681,15 @@ export function createLiveResearchService(
       if (closed) return;
       close();
       handlers.onEnd(run);
+    }
+
+    /** Hands an event on unless it already was. True when it was news. */
+    function handOn(event: ProgressEvent): boolean {
+      if (handedOn.has(event.id)) return false;
+      handedOn.add(event.id);
+      lastId = Math.max(lastId, event.id);
+      handlers.onEvent(event);
+      return true;
     }
 
     /** The final event has come: the run's state is the answer, and if that can't be had, the event is. */
@@ -685,47 +708,69 @@ export function createLiveResearchService(
     }
 
     /**
-     * The browser has given up on this stream (a 502, say, or a proxy that won't carry it). The run says whether
-     * to show its end or try again. Trying again never fails the search by itself: with no word for 60 seconds
-     * the screen says so, and the 170-second limit ends the wait.
+     * The stream dropped (US-53): a lost connection, a 502, a proxy that won't carry it, or a 204 once the run has
+     * ended. A stream that said nothing gets the run read first: an ended run shows its result, a gone one says so,
+     * and one still going hands on what was missed. Then it opens again from the last event, after waits of 1, 2,
+     * 4, 8, then 15 seconds. News (a new event, on a stream or in a run read here) starts the count again; after 6
+     * tries in a row with no news, the screen says the connection is lost and offers to try again. Until then, with
+     * no word for 60 seconds, it says so and offers to reload the result.
      */
-    async function streamClosed() {
-      stream?.close();
-      let run: RunSnapshot | null = null;
-      let waitMs = options.reopenWaitMs ?? REOPEN_WAIT_MS;
-      try {
-        run = await readRun(searchId, input);
-      } catch (e) {
-        const passing =
-          e instanceof ApiError &&
-          (e.kind === "network" ||
-            e.kind === "timeout" ||
-            e.kind === "server" ||
-            e.kind === "limited");
-        if (!passing) throw e;
-        // Over a rate limit (US-47): the run is fine; try again once the backend's wait is over.
-        if (e.retryAfterS !== null) waitMs = Math.max(waitMs, e.retryAfterS * 1000);
-      }
-      if (closed) return;
-      if (run) {
-        run.events.forEach((event) => handlers.onEvent(event));
-        if (run.status !== "running") {
-          end(run);
-          return;
+    async function dropped() {
+      if (closed) return; // the final event came first: the run has ended
+      // Over a rate limit (US-47) the run is fine: the next try waits at least as long as the backend asks.
+      let limitedMs = 0;
+      if (!heard) {
+        let run: RunSnapshot | null = null;
+        try {
+          run = await readRun(searchId, input);
+        } catch (e) {
+          const passing =
+            e instanceof ApiError &&
+            (e.kind === "network" ||
+              e.kind === "timeout" ||
+              e.kind === "server" ||
+              e.kind === "limited");
+          if (!passing) throw e;
+          if (e.retryAfterS !== null) limitedMs = e.retryAfterS * 1000;
+        }
+        // Closed while it read: nothing more is said, and the check below makes no wait.
+        if (run && !closed) {
+          let news = false;
+          for (const event of run.events) if (handOn(event)) news = true;
+          if (news) tries = 0;
+          if (run.status !== "running") {
+            end(run);
+            return;
+          }
         }
       }
-      reopenTimer = setTimeout(open, waitMs);
+      if (tries >= RECONNECT_TRIES) throw new ResearchError("network", MESSAGES.network);
+      const ms = Math.max(
+        RECONNECT_WAITS_MS[Math.min(tries, RECONNECT_WAITS_MS.length - 1)]!,
+        limitedMs,
+      );
+      tries += 1;
+      if (closed) return;
+      callOffWait = wait(ms, () => {
+        callOffWait = null;
+        open();
+      });
     }
 
     function open() {
       if (closed) return;
-      const es = options.openStream(`${options.baseUrl}${runPath(searchId)}/events`);
+      heard = false;
+      // The ID goes in the address, as a new stream (EventSource or fetch) can't be given Last-Event-ID itself.
+      const resume = lastId > 0 ? `?last_event_id=${lastId}` : "";
+      const es = options.openStream(`${options.baseUrl}${runPath(searchId)}/events${resume}`);
       stream = es;
       es.addEventListener("progress", (m) =>
         inOrder(async () => {
-          if (closed) return;
+          if (closed) return; // come after it closed: not even checked
           const event = await eventFrom(m.data, searchId);
-          if (!closed) handlers.onEvent(event);
+          if (closed || !handOn(event)) return; // a repeat is no news
+          heard = true;
+          tries = 0;
         }),
       );
       es.addEventListener("run", (m) =>
@@ -734,9 +779,12 @@ export function createLiveResearchService(
         }),
       );
       es.addEventListener("error", () => {
-        // While it is reconnecting, the browser is on it, and it sends Last-Event-ID by itself.
-        if (closed || es.readyState !== STREAM_CLOSED) return;
-        inOrder(streamClosed);
+        // A stream already left behind has nothing more to say.
+        if (closed || es !== stream) return;
+        // The browser's own retry (every 3 s or so, for ever) gives way to the waits above.
+        es.close();
+        stream = null;
+        inOrder(dropped);
       });
     }
 

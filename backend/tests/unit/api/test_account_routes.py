@@ -566,6 +566,19 @@ def test_a_stranger_who_has_seen_every_event_still_gets_404_not_204(world: World
         assert _unknown(world.client.get(path, headers={**headers, "Last-Event-ID": newest}))
 
 
+def test_another_users_resume_is_refused_and_the_owners_resumes(world: World) -> None:
+    """US-53: resuming a stream (header or query) is the owner's only, with the same 404 as an unknown ID."""
+    mine = bearer(SIGNER.token(A))
+    search_id = _finished_run(world, mine)
+    path = f"/api/search/runs/{search_id}/events"
+    resumed = world.client.get(f"{path}?last_event_id=3", headers=mine)
+    assert resumed.status_code == 200
+    assert next(line for line in resumed.text.splitlines() if line.startswith("id:")) == "id: 4"
+    for headers in ({}, bearer(SIGNER.token(B))):
+        assert _unknown(world.client.get(f"{path}?last_event_id=3", headers=headers))
+        assert _unknown(world.client.get(path, headers={**headers, "Last-Event-ID": "3"}))
+
+
 def test_a_result_that_cannot_lose_its_owner_ends_the_run_as_failed(
     world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
