@@ -188,6 +188,7 @@ def _closed_port() -> int:
         return int(s.getsockname()[1])
 
 
+@pytest.mark.timing
 def test_the_database_down_gives_an_empty_list_and_a_failed_save_never_raises() -> None:
     down = PostgresRequestStore(
         DatabaseSettings(url=f"postgresql://nobody:x@127.0.0.1:{_closed_port()}/none", timeout_s=1.0)

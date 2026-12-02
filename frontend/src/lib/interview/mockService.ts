@@ -242,7 +242,8 @@ export const keptNote = (label: string) =>
   `I couldn't read that, so I kept your earlier answer for ${label}. You can go back and change it.`;
 export const rephraseMessage = (label: string) =>
   `Let me ask another way: should ${label} be low, medium or high on your list? Pick one of the buttons, or type a number from 0 to 10.`;
-const joined = (first: string, then: string | null) => (then ? `${first} ${then}` : first);
+const joined = (first: string, then: string | null) =>
+  then ? `${first} ${then}` : /* v8 ignore next -- unreachable: every caller passes text */ first;
 
 /** Stand-in for the future memory service. */
 // Words the brief reads as a level, as a live remembered weight has one ("Weight: high importance"), so it is weighed

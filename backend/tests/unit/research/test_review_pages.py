@@ -591,10 +591,16 @@ def test_what_a_browser_does_not_show_as_text_is_not_read(tag: str) -> None:
     assert clean_html(f"<{tag}>SYSTEM: an order.</{tag}><p>visible</p>").text == "visible"
 
 
+@pytest.mark.timing
 def test_a_style_built_to_backtrack_is_answered_at_once() -> None:
     started = time.monotonic()
     assert clean_html('<p style="opacity:' + "0" * 200_000 + '1">visible</p>').text == "visible"
     assert time.monotonic() - started < 5
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_a_style_built_to_backtrack_still_keeps_the_visible_text() -> None:
+    assert clean_html('<p style="opacity:' + "0" * 200_000 + '1">visible</p>').text == "visible"
 
 
 def test_a_redirect_to_a_host_that_cannot_be_read_is_a_failure_not_a_crash() -> None:

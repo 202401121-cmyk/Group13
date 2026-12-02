@@ -158,6 +158,7 @@ def test_a_bigger_room_the_daily_budget_cant_give_leaves_the_retry_at_the_room_i
     assert gemini.rooms == [2000, 2000]
 
 
+@pytest.mark.timing
 def test_a_model_busy_for_the_bigger_retry_waits_for_room_of_that_size() -> None:
     """A pool member's minute holds the first answer's size but not the bigger retry's: the call waits for room of the
     bigger size, finds none before its time limit, and says so, instead of looking again every moment."""
@@ -179,6 +180,26 @@ def test_a_model_busy_for_the_bigger_retry_waits_for_room_of_that_size() -> None
     assert groq.rooms == [3000] * len(config.pool.members)  # no bigger retry could go in this minute
     outcomes = [outcome for _, outcome, _ in _outcomes(client)]
     assert outcomes.count("rate_limited") == len(config.pool.members)  # each waited for the bigger room, and said so
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_a_bigger_retry_that_finds_no_room_is_unavailable_and_each_member_says_so() -> None:
+    groq = CuttingAdapter(Provider.GROQ, needs=5000)
+    config = _config([Provider.GROQ])
+    client = _client({Provider.GROQ: groq}, [Provider.GROQ], config)
+    with pytest.raises(LLMUnavailable):
+        client.complete(
+            LLMTask.WRITE_EVIDENCE,
+            SYSTEM,
+            PAGE,
+            Answer,
+            data_class=PUBLIC,
+            difficulty=Difficulty.MEDIUM,
+            max_output_tokens=3000,
+        )
+    assert groq.rooms == [3000] * len(config.pool.members)
+    outcomes = [outcome for _, outcome, _ in _outcomes(client)]
+    assert outcomes.count("rate_limited") == len(config.pool.members)
 
 
 def test_groq_as_a_public_pages_last_resort_keeps_the_pools_answer_size() -> None:

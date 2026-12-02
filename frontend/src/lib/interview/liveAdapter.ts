@@ -147,7 +147,12 @@ function viewExclusion(e: {
   value: string;
   always?: boolean;
 }): ExclusionView {
-  return { kind: e.kind, value: e.value, always: e.always ?? false };
+  return {
+    kind: e.kind,
+    value: e.value,
+    /* v8 ignore next -- unreachable: the contract makes always required on every exclusion */
+    always: e.always ?? false,
+  };
 }
 
 /** One edit as the rubric route takes it: exactly the fields of its kind (docs/frontend-api.md). */

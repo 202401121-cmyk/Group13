@@ -136,6 +136,7 @@ def test_with_less_than_firecrawls_second_left_nothing_is_sent_or_counted() -> N
     assert web.requests == [] and usage.used["firecrawl"] == 0
 
 
+@pytest.mark.timing
 def test_a_slot_is_waited_for_no_longer_than_the_window_leaves() -> None:
     gate = FirecrawlGate(wait_s=30.0)
     for _ in range(2):  # both of Firecrawl's slots are taken by other requests

@@ -181,6 +181,15 @@ def test_an_unreadable_llm_config_counts_as_groqs_1200(monkeypatch: pytest.Monke
         groq_public_answer.cache_clear()  # the next test reads the real config again
 
 
+def test_a_system_prompt_without_the_claims_phrase_is_refused() -> None:
+    """The price-first variant swaps the claims phrase: a reworded prompt must fail loudly, not send the old count."""
+    import app.extract.prompts as prompts
+
+    prompts._check_claims_phrase(SYSTEM_PROMPT)  # the real prompt holds it
+    with pytest.raises(RuntimeError, match="update the price-first variant"):
+        prompts._check_claims_phrase(SYSTEM_PROMPT.replace("at most 10", "at most 12"))
+
+
 # --- the stage -------------------------------------------------------------------------------------------------------
 
 

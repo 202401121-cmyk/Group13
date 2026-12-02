@@ -443,6 +443,7 @@ def test_a_call_that_never_went_out_gives_its_hold_back() -> None:
     assert "not read, to stay within" not in note
 
 
+@pytest.mark.timing
 def test_a_finished_call_no_longer_holds_up_a_thread() -> None:
     """Nothing is running, so there is nothing to wait for."""
     adapter = _FixedUse(Provider.GROQ, replies=(BLANK,), used=1000)
@@ -453,6 +454,7 @@ def test_a_finished_call_no_longer_holds_up_a_thread() -> None:
     assert len(adapter.calls) == 1
 
 
+@pytest.mark.timing
 def test_with_the_switch_off_a_thread_is_skipped_at_once() -> None:
     stage = _stage(_llm(), budget=1000, real_use=False)
     source = _reddit("aaa")
@@ -523,6 +525,7 @@ def test_a_thread_that_waited_takes_that_time_off_its_calls_limit() -> None:
     assert spy.spent >= 0.15
 
 
+@pytest.mark.timing
 def test_a_thread_that_did_not_wait_has_its_whole_limit() -> None:
     spy = _Spy()
     stage = _stage(spy, real_use=True)  # type: ignore[arg-type]
@@ -549,6 +552,7 @@ def _side_by_side(real_use: bool) -> tuple[GuardedExtractStage, FakeAdapter]:
     return stage, adapter
 
 
+@pytest.mark.timing
 def test_a_thread_waits_while_running_calls_may_free_the_budget() -> None:
     """Sources start together, so the budget fills with holds that will shrink. Skipping now would waste it."""
     started = time.monotonic()
@@ -564,6 +568,7 @@ def test_with_the_switch_off_a_thread_never_waits_for_the_budget() -> None:
     assert "4 Reddit threads were not read" in _note(stage)
 
 
+@pytest.mark.timing
 def test_a_thread_is_skipped_at_once_when_no_finish_could_free_the_budget() -> None:
     stage = _stage(_llm(), budget=1000, real_use=True)
     source = _reddit("aaa")
@@ -574,6 +579,7 @@ def test_a_thread_is_skipped_at_once_when_no_finish_could_free_the_budget() -> N
     assert "1 Reddit thread was not read" in _note(stage)
 
 
+@pytest.mark.timing
 def test_a_finished_calls_real_use_counts_against_a_thread_that_would_wait() -> None:
     stage = _stage(_llm(), budget=1000, real_use=True)
     source = _reddit("aaa")

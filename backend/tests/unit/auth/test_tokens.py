@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import threading
 import time
 import uuid
 
@@ -335,6 +336,7 @@ def test_a_malformed_key_is_skipped_and_the_others_still_work(signer: TestSigner
     assert verifier.verify(signer.token(USER)).id == USER
 
 
+@pytest.mark.timing
 def test_a_slow_key_fetch_gives_up_at_its_deadline(signer: TestSigner) -> None:
     def slow() -> dict[str, object]:
         time.sleep(2)
@@ -347,12 +349,32 @@ def test_a_slow_key_fetch_gives_up_at_its_deadline(signer: TestSigner) -> None:
     assert time.monotonic() - started < 1.5
 
 
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_a_key_fetch_with_no_answer_by_its_deadline_is_unavailable(
+    signer: TestSigner, caplog: pytest.LogCaptureFixture
+) -> None:
+    release = threading.Event()
+
+    def slow() -> dict[str, object]:
+        release.wait(5)
+        return jwks(signer)
+
+    verifier = TokenVerifier(SETTINGS, KeySet(slow, clock=Clock(), deadline_s=0.05))
+    try:
+        with caplog.at_level(logging.WARNING), pytest.raises(AuthUnavailable):
+            verifier.verify(signer.token(USER))
+    finally:
+        release.set()
+    assert "no answer within 0.05 s" in caplog.text
+
+
 def test_a_token_whose_algorithm_differs_from_its_keys_is_refused(signer: TestSigner) -> None:
     rsa_signer = TestSigner(kid=signer.kid, kty="RSA")  # signs RS256 but names the ES256 key's id
     verifier, _ = verifier_for(signer)
     _refused(verifier, rsa_signer.token(USER))
 
 
+@pytest.mark.timing
 def test_requests_with_usable_keys_never_wait_for_a_fetch(signer: TestSigner) -> None:
     """While one request fetches the key set, another that still has keys goes on with them."""
     import threading

@@ -319,7 +319,7 @@ def evaluate_own(gold: Gold, wdc80: Choice, resamples: int = RESAMPLES, seed: in
         raise PairSetError("the split by family left one side empty")
     dev_pairs = [item.as_pair("dev") for item in split.dev]
     choice = choose_on_dev(SCORERS, lambda scorer: sweep_pairs(scorer, dev_pairs))
-    if choice is None:
+    if choice is None:  # pragma: no cover - unreachable: a non-empty dev side has a defined F1 at the lowest threshold
         raise PairSetError("no threshold gives a defined F1 on the dev side")
     return OwnEvaluation(
         split, _at(choice, split.test, resamples, seed), _at(wdc80, split.test, resamples, seed), resamples, seed

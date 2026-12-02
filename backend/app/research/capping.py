@@ -23,7 +23,7 @@ def cap_text(text: str, max_tokens: int) -> str:
     if estimate_tokens(text) <= max_tokens:
         return text
     kept: list[str] = []
-    for paragraph in text.split(_PARAGRAPH):
+    for paragraph in text.split(_PARAGRAPH):  # pragma: no branch - unreachable: if all fit, line 23 already returned
         if estimate_tokens(_PARAGRAPH.join([*kept, paragraph])) > max_tokens:
             break
         kept.append(paragraph)

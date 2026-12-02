@@ -141,6 +141,7 @@ export function RubricEditor({
       try {
         if (gen !== generation.current) return false; // an earlier save failed: this one went with the rollback
         const answer = await service.editRubric(sessionId, edits);
+        /* v8 ignore if -- unreachable: generation changes only in a queued save's catch, and saves run one at a time */
         if (gen !== generation.current) return false;
         saved.current = answer.rubric;
         if (inFlight.current === 1) {

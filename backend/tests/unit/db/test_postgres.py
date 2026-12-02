@@ -47,12 +47,14 @@ def test_a_store_needs_a_url() -> None:
         PostgresRequestStore(DatabaseSettings())
 
 
+@pytest.mark.timing
 def test_an_unreachable_database_fails_within_the_time_limit(store: PostgresRequestStore) -> None:
     start = time.monotonic()
     assert store.save_request(SESSION, ex.QUERY, ex.intent()) == "failed"
     assert time.monotonic() - start < 0.5 + 0.5
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_three_failures_open_the_breaker_and_later_saves_fail_at_once(store: PostgresRequestStore) -> None:
     for _ in range(3):

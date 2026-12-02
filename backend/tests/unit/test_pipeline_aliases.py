@@ -80,6 +80,7 @@ def test_an_alias_saved_by_an_earlier_search_is_used() -> None:
     assert _id_of(alone, "Sony WH-1000XM5") == product_id_for("Sony WH-1000XM5") != product_id
 
 
+@pytest.mark.timing
 def test_the_database_down_gives_memory_aliases_and_the_search_finishes(down: PostgresRequestStore) -> None:
     aliases = PostgresAliasStore(down, InMemoryAliasStore())
     started = time.monotonic()

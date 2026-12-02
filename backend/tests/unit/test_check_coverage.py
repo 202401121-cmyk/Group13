@@ -1,4 +1,4 @@
-"""The coverage gates (US-32): 70% on each core module, 80% on app/decide/."""
+"""The coverage gates (US-32, D-106): 100% on each core module and on app/decide/."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ ALL_GOOD = {module: (100, 100) for module in [*CORE_MODULES, DECIDE_MODULE]}
 
 
 def test_the_gates_are_the_agreed_ones() -> None:
-    assert (CORE_GATE, DECIDE_GATE) == (70, 80)
+    assert (CORE_GATE, DECIDE_GATE) == (100, 100)
     assert DECIDE_MODULE == "app/decide"
     assert DECIDE_MODULE not in CORE_MODULES
     for module in ("app/criteria", "app/intake", "app/interview", "app/llm", "app/research", "app/pipeline.py"):
@@ -31,18 +31,18 @@ def test_the_gates_are_the_agreed_ones() -> None:
 
 
 def test_it_passes_at_the_gates() -> None:
-    totals = {**ALL_GOOD, "app/llm": (70, 100), DECIDE_MODULE: (80, 100)}
+    totals = {**ALL_GOOD, "app/llm": (1234, 1234), DECIDE_MODULE: (987, 987)}
     assert check(totals)[1] == []
 
 
-def test_it_fails_below_70_on_a_core_module() -> None:
-    _, failures = check({**ALL_GOOD, "app/llm": (69, 100)})
-    assert failures == ["app/llm: 69.0% is below the 70% gate"]
+def test_one_statement_short_on_a_core_module_fails() -> None:
+    _, failures = check({**ALL_GOOD, "app/llm": (1999, 2000)})
+    assert failures == ["app/llm: 100.0% is below the 100% gate (1 of 2000 not run)"]  # 99.95% prints rounded
 
 
-def test_it_fails_below_80_on_decide() -> None:
+def test_one_statement_short_on_decide_fails() -> None:
     _, failures = check({**ALL_GOOD, DECIDE_MODULE: (79, 100)})
-    assert failures == ["app/decide: 79.0% is below the 80% gate"]
+    assert failures == ["app/decide: 79.0% is below the 100% gate (21 of 100 not run)"]
 
 
 def test_a_core_module_with_no_data_fails() -> None:
@@ -113,7 +113,7 @@ def test_it_reads_real_coverage_data(tmp_path: Path) -> None:
 def test_it_exits_non_zero_when_a_gate_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--data-file", str(_measured(tmp_path))]) == 1
     out = capsys.readouterr().out
-    assert "app/llm: 66.7% is below the 70% gate" in out
+    assert "app/llm: 66.7% is below the 100% gate" in out
     assert "app/decide: no coverage data" in out
 
 

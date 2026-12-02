@@ -190,6 +190,11 @@ export function ResultsView({
   // CSV and the printout's evidence follow it (US-37).
   const onScreen = [...leaders, ...others, ...(view?.letIn ?? []), ...tier];
   const everyCard = [...result.products, ...(result.rerank?.others ?? [])];
+  const cardOf = (id: string) => {
+    const found = everyCard.find((p) => p.id === id);
+    /* v8 ignore next -- unreachable: picks only come from the cards */
+    return found ?? [];
+  };
   const pick = (p: ProductResult) => ({
     checked: picked.includes(p.id),
     onChange: (checked: boolean) => {
@@ -274,13 +279,22 @@ export function ResultsView({
       setDrawer({ target, opener, evidence: null });
       void sourcesFor(searchId, product.id, criterion.criterionId, criterion.claims).then(
         (evidence) => {
-          if (answers.isCurrent(token)) setDrawer((d) => (d ? { ...d, evidence } : d));
+          if (answers.isCurrent(token))
+            setDrawer(
+              (d) =>
+                d
+                  ? { ...d, evidence }
+                  : /* v8 ignore start -- unreachable: the drawer closes only through closeSources, which cancels first */
+                    d,
+              /* v8 ignore stop */
+            );
         },
       );
     },
     [answers, searchId],
   );
   const closeSources = () => {
+    /* v8 ignore next -- unreachable: the drawer closes only through closeSources, so it is open here */
     const opener = drawer?.opener ?? null;
     answers.cancel();
     setDrawer(null);
@@ -473,7 +487,7 @@ export function ResultsView({
       {result.rerank && compareOpen && (
         <Suspense fallback={<p role="status">Loading…</p>}>
           <CompareView
-            products={picked.flatMap((id) => everyCard.find((p) => p.id === id) ?? [])}
+            products={picked.flatMap(cardOf)}
             onShowSources={showSources}
             onClose={() => {
               setCompareOpen(false);

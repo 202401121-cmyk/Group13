@@ -143,7 +143,7 @@ def header_problem(found: Sequence[str], header: Sequence[str]) -> str | None:
     for number, (expected, cell) in enumerate(zip(header, found, strict=True), start=1):
         if expected != cell:
             return f"header column {number} is {cell!r}, expected {expected!r}"
-    return None  # unreachable: the tuples differ, so some cell differs
+    return None  # pragma: no cover - unreachable: the tuples differ, so some cell differs
 
 
 def write_rows(path: Path, header: Sequence[str], rows: Sequence[Sequence[str]]) -> None:

@@ -183,6 +183,7 @@ export function attachResearch(input: ResearchInput, searchId: string): boolean 
           dispatch(id, { type: "TIMEOUT", runId });
           return;
         }
+        /* v8 ignore else -- unreachable: the timer is set before it is read, and cleared only after the run ends */
         if (r.timer) clearTimeout(r.timer);
         r.timer = setTimeout(() => dispatch(id, { type: "TIMEOUT", runId }), left);
         followRun(id, r, runId, searchId, input);

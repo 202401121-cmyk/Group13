@@ -94,7 +94,9 @@ class ArchiveHttp:
         url = f"{self.base_url}{path}"
         time_left = budget.time_left() if budget is not None else math.inf
         earlier: Fetched | None = None  # a failure being retried: it stands if the budget can't pay for the retry
-        for attempt in (1, 2):
+        attempt = 0
+        while True:  # two attempts at most: the second always returns
+            attempt += 1
             if budget is not None and not budget.take():
                 if earlier is not None:  # the retry can't be paid for: the first reply stands
                     return earlier
@@ -141,7 +143,6 @@ class ArchiveHttp:
             log.info("reddit %s: %s; trying once more in %.1fs", self.label, kind, wait_s)
             earlier = failed
             self._sleep(wait_s)
-        raise AssertionError("unreachable")  # pragma: no cover
 
     def _wait_for(self, status: int, headers: httpx.Headers) -> float | None:
         """How long to wait before the retry, or None: it doesn't say how long, or asks too long to be worth it."""

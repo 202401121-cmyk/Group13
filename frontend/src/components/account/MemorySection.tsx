@@ -175,7 +175,11 @@ export function MemorySection({ userId }: { userId: string }) {
       };
       const run = (async () => {
         try {
-          await (held ? held.send() : service.forget(item.id));
+          await (held
+            ? held.send()
+            : /* v8 ignore start -- unreachable: every timer has its hold */
+              service.forget(item.id));
+          /* v8 ignore stop */
           removed();
           if (epoch.current === at) setStatus(`Forgotten: ${item.text}`);
         } catch (e) {
@@ -226,7 +230,9 @@ export function MemorySection({ userId }: { userId: string }) {
       for (const [id, timer] of waitingNow) {
         clearTimeout(timer);
         const hold = held.get(id);
-        (hold ?? service.holdForget(id)).sendAsPageGoes(); // fetch with keepalive and the header, always
+        /* v8 ignore next -- unreachable: every timer has its hold */
+        const sending = hold ?? service.holdForget(id);
+        sending.sendAsPageGoes(); // fetch with keepalive and the header, always
       }
       waitingNow.clear();
       held.clear();
@@ -248,6 +254,7 @@ export function MemorySection({ userId }: { userId: string }) {
   function forget(item: RememberedItem) {
     setProblem(null);
     setStatus("");
+    /* v8 ignore if -- unreachable: Forget is drawn only when the item is not being edited */
     if (editing === item.id) setEditing(null);
     arm(item);
     focusSoon(`undo-${item.id}`);
@@ -269,6 +276,7 @@ export function MemorySection({ userId }: { userId: string }) {
     change: MemoryEdit,
     focusAfter: string,
   ): Promise<string | null> {
+    /* v8 ignore if -- unreachable: both callers check busy first */
     if (busy.has(item.id)) return null;
     marking(item.id, true);
     setProblem(null);

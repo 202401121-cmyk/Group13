@@ -329,7 +329,7 @@ def with_env_overrides(config: LLMConfig, env: Mapping[str, str]) -> LLMConfig:
                 continue
             if field == "model":
                 row = next((m for m in models if m["provider"] == provider), None)
-                if row is not None:
+                if row is not None:  # pragma: no branch - unreachable: a validated config gives every provider a model
                     row["model"] = text
                 continue
             settings = next(p for p in providers if p["name"] == provider)

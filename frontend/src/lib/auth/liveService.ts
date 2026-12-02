@@ -106,9 +106,9 @@ export function createLiveAuthService(options: LiveAuthOptions): AuthService {
   let firstError: string | undefined;
 
   const auth = () => (client ??= makeClient(options.url, options.publishableKey));
-  let markReady: () => void = () => undefined;
   // Settled once the session has been read: a call made at page load waits for it, so a signed-in shopper's first
-  // call carries their token.
+  // call carries their token. The promise's executor runs at once, so markReady is set before anything can call it.
+  let markReady!: () => void;
   const ready = new Promise<void>((resolve) => (markReady = resolve));
 
   function apply(session: SessionLike | null) {

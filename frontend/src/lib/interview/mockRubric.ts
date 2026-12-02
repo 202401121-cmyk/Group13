@@ -115,6 +115,7 @@ function phrases(text: string): string[] {
   if (starts.length === 0) return text.split(LIST_SPLIT); // a bare list, such as "Xiaomi, Realme"
   const parts: string[] = [];
   starts.forEach((m, i) => {
+    /* v8 ignore next -- unreachable: matchAll always sets index */
     const from = (m.index ?? 0) + m[0].length;
     const to = starts[i + 1]?.index ?? text.length;
     parts.push(...text.slice(from, to).split(LIST_SPLIT));
@@ -185,6 +186,7 @@ function leaveOuts(request: ExclusionView[], edits: readonly RubricEditView[]): 
   }
   const kept = request.filter((e) => !removed.includes(exclusionKey(e)));
   for (const a of added) {
+    /* v8 ignore else -- unreachable: the added keys exclude every key already kept */
     if (!kept.some((k) => exclusionKey(k) === exclusionKey(a))) kept.push(a);
   }
   return kept;

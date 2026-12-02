@@ -118,6 +118,7 @@ def test_a_failed_insert_gives_saved_false_and_no_row(store: PostgresRequestStor
     assert stored_results(database_url, session) == []
 
 
+@pytest.mark.timing
 def test_a_locked_table_gives_saved_false_in_time_and_no_row_lands_later(database_url: str) -> None:
     timeout_s = 0.5
     built = PostgresRequestStore(DatabaseSettings(url=database_url, timeout_s=timeout_s, save_timeout_s=timeout_s))

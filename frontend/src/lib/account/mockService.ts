@@ -82,6 +82,7 @@ export function createMockAccountService(latency = 150): AccountService {
       if (!found) throw new AccountError("notFound");
       const input = {
         sessionId: "sess_mock000000000000000000",
+        /* v8 ignore next -- unreachable: every saved search in the mock table has a category */
         category: found.category ?? "product",
         rubric: RUBRIC,
         mustHaves: [],

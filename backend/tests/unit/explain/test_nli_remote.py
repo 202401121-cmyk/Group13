@@ -205,6 +205,7 @@ def test_an_answer_that_is_not_json_is_unavailable() -> None:
         RemoteNli(remote(), client).entailment([("a quote", "a sentence")])
 
 
+@pytest.mark.timing
 def test_a_call_slower_than_its_limit_is_unavailable_and_not_waited_for() -> None:
     service = Service(wait=0.6)
     started = time.monotonic()
@@ -238,6 +239,7 @@ def test_the_holder_is_always_ready_with_the_services_scorer() -> None:
     assert isinstance(holder, NliHolder)
 
 
+@pytest.mark.timing
 def test_the_wake_call_never_delays_a_search() -> None:
     gate = threading.Event()
     asked = threading.Event()
@@ -455,6 +457,7 @@ def test_the_service_down_or_refusing_gives_the_fallback_with_one_log_line(
     assert len(service.checks()) <= 1  # the first failure falls back for the rest
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_the_service_slower_than_2_seconds_gives_the_fallback_with_one_log_line(
     caplog: pytest.LogCaptureFixture,

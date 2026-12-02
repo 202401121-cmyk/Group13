@@ -140,6 +140,7 @@ def test_a_store_that_is_down_saves_no_search() -> None:
     assert store.searches == []
 
 
+@pytest.mark.timing
 def test_an_unreachable_database_answers_false_within_the_time_limit(
     store: PostgresRequestStore, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -151,6 +152,7 @@ def test_an_unreachable_database_answers_false_within_the_time_limit(
     assert "search save failed (host=127.0.0.1)" in line.getMessage()
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_three_failures_open_the_breaker_and_the_next_save_is_skipped_at_once(
     store: PostgresRequestStore, caplog: pytest.LogCaptureFixture

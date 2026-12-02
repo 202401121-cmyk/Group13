@@ -115,6 +115,7 @@ def test_a_cancelled_repeat_is_never_saved(tmp_path: Path) -> None:
     assert store.results == []
 
 
+@pytest.mark.timing
 def test_a_repeat_through_the_api_answers_from_the_cache_within_3_seconds(tmp_path: Path) -> None:
     request = _request()
     cache = _seeded(tmp_path, request)
@@ -136,6 +137,28 @@ def test_a_repeat_through_the_api_answers_from_the_cache_within_3_seconds(tmp_pa
     finally:
         runs.close()
     assert max(seconds) <= 3.0 and len(store.results) == 10
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_a_repeat_through_the_api_answers_from_the_cache(tmp_path: Path) -> None:
+    request = _request()
+    cache = _seeded(tmp_path, request)
+    store = InMemoryResultStore()
+    runs = SearchRuns(lambda: PipelineRunner(Untouched(), store, cache=cache), RunSettings(workers=2))  # type: ignore[arg-type]
+    app = create_app(env={})
+    app.dependency_overrides[get_search_runs] = lambda: runs
+    try:
+        with TestClient(app) as client:
+            for _ in range(2):
+                search_id = client.post("/api/search/runs", json=request.model_dump(mode="json")).json()["search_id"]
+                while (state := client.get(f"/api/search/runs/{search_id}").json())["status"] in ("queued", "running"):
+                    time.sleep(0.01)
+                assert state["status"] == "done"
+                assert state["result"]["cached"] is True
+                assert state["result"]["cached_at"] is not None
+    finally:
+        runs.close()
+    assert len(store.results) == 2
 
 
 def test_the_apis_runners_carry_the_result_cache(monkeypatch: pytest.MonkeyPatch) -> None:

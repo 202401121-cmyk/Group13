@@ -228,6 +228,7 @@ function topCategories(items: SavedPage["items"]) {
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  /* v8 ignore next -- unreachable: this runs only with 2 or more items, so top[0] exists */
   const most = top[0]?.[1] ?? 1;
   return top.map(([label, count]) => ({ label, count, share: count / most }));
 }

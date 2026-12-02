@@ -105,6 +105,7 @@ function BriefReview() {
       for (const e of events) window.removeEventListener(e, preload);
     };
     const preload = () => {
+      /* v8 ignore if -- unreachable: preload removes its listeners on its first call */
       if (done) return;
       done = true;
       stop();
@@ -157,6 +158,7 @@ function BriefReview() {
   const rows = weightRows(rubric ?? []);
 
   function change(criterionId: string) {
+    /* v8 ignore if -- unreachable: change is made only after the no-session return */
     if (!session) return;
     const next = interviewReducer(state, { type: "GO_BACK", criterionId });
     saveSession({ ...session, interview: toInterviewSnapshot(next) });
@@ -164,6 +166,7 @@ function BriefReview() {
   }
 
   async function start() {
+    /* v8 ignore if -- unreachable: start is made only after the no-session return, and Start is disabled while starting */
     if (!session || starting || !rubric) return;
     setStarting(true);
     // The shopper's last change to the brief reaches the backend before the search reads it (US-09). If it failed,

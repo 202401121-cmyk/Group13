@@ -425,6 +425,7 @@ def test_a_model_not_in_the_cache_is_downloaded_once_at_the_pinned_revision(tmp_
     assert asked == [True, False, True, False]  # each file: the cache, then the download
 
 
+@pytest.mark.timing
 def test_the_model_loads_once_per_process_and_in_the_background(monkeypatch: pytest.MonkeyPatch) -> None:
     release = threading.Event()
     calls: list[str] = []
@@ -446,6 +447,26 @@ def test_the_model_loads_once_per_process_and_in_the_background(monkeypatch: pyt
     assert calls == ["matcher-load"]  # one load, in its own thread
 
 
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_every_stage_shares_one_model_loaded_once_in_its_own_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    release = threading.Event()
+    calls: list[str] = []
+
+    def slow_load(settings: MatcherSettings) -> PairScorer:
+        calls.append(threading.current_thread().name)
+        release.wait(5)
+        return ConstScorer(1.0)
+
+    monkeypatch.setattr(model_module, "load_model_scorer", slow_load)
+    settings = _settings()
+    first, second = ModelMatchStage(settings=settings), ModelMatchStage(settings=settings)
+    assert first.model is second.model is shared_model(settings)
+    release.set()
+    assert first.run(_input(*OPEN_PAIR), _ctx()).method == "model"
+    assert second.run(_input(*OPEN_PAIR), _ctx()).method == "model"
+    assert calls == ["matcher-load"]
+
+
 def test_a_failed_load_is_tried_again_only_after_its_pause() -> None:
     now = [0.0]
     loader = Loader(error=ModelUnavailable("the download failed (ConnectionError)"))
@@ -460,6 +481,7 @@ def test_a_failed_load_is_tried_again_only_after_its_pause() -> None:
     assert loader.calls == 2
 
 
+@pytest.mark.timing
 def test_a_thread_that_cannot_start_is_a_failed_load_not_a_failed_search(monkeypatch: pytest.MonkeyPatch) -> None:
     def no_thread(self: threading.Thread) -> None:
         raise RuntimeError("can't start new thread")
@@ -477,6 +499,23 @@ def test_a_thread_that_cannot_start_is_a_failed_load_not_a_failed_search(monkeyp
     assert loader.calls == 0
 
 
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_no_thread_to_load_in_is_a_failed_load_and_the_search_goes_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_thread(self: threading.Thread) -> None:
+        raise RuntimeError("can't start new thread")
+
+    loader = Loader(ConstScorer(1.0))
+    settings = _settings()
+    holder = ModelHolder(settings, load=loader)
+    monkeypatch.setattr(threading.Thread, "start", no_thread)
+    stage = ModelMatchStage(settings=settings, model=holder)  # building the stage still works
+    with pytest.raises(ModelUnavailable, match=r"could not be loaded \(RuntimeError\)"):
+        holder.get(timeout=5)
+    assert stage.run(_input(*OPEN_PAIR), _ctx()).method == "fuzzy"
+    assert loader.calls == 0
+
+
+@pytest.mark.timing
 def test_a_run_waits_for_another_searchs_batch_only_within_its_share(caplog: pytest.LogCaptureFixture) -> None:
     scorer = OnnxPairScorer(FakeSession(), FakeTokenizer(), threshold=THRESHOLD)
     settings = _settings(time_share_s=0.2)
@@ -493,6 +532,24 @@ def test_a_run_waits_for_another_searchs_batch_only_within_its_share(caplog: pyt
         scorer._lock.release()
     assert result.method == "fuzzy"
     assert waited < 1.0
+    (line,) = _warnings(caplog)
+    assert "share" in line
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_a_run_that_cannot_get_the_model_within_its_share_falls_back_to_fuzzy(caplog: pytest.LogCaptureFixture) -> None:
+    scorer = OnnxPairScorer(FakeSession(), FakeTokenizer(), threshold=THRESHOLD)
+    settings = _settings(time_share_s=0.2)
+    stage = ModelMatchStage(settings=settings, model=_loaded(scorer, settings))
+    with pytest.raises(ShareSpent), scorer._lock:  # another search's batch is running
+        scorer.score_until([("a", "b")], 0.05)
+    scorer._lock.acquire()
+    try:
+        with caplog.at_level(logging.WARNING):
+            result = stage.run(_input(*OPEN_PAIR), _ctx())
+    finally:
+        scorer._lock.release()
+    assert result.method == "fuzzy"
     (line,) = _warnings(caplog)
     assert "share" in line
 
@@ -528,6 +585,7 @@ class _AsSlowAsTheModel:
         return [0.0] * len(pairs)
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_the_time_share_keeps_1000_mentions_under_5_seconds(
     worst_case_names: list[str], caplog: pytest.LogCaptureFixture

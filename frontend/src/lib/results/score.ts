@@ -60,9 +60,13 @@ export function normalizeWeights(weights: WeightInput[]): Map<string, number> {
 
 /** The shares over the criteria some shown product has a score on (scoring._weights). */
 function presentShares(normalized: Map<string, number>, present: string[]): Map<string, number> {
+  /* v8 ignore next -- unreachable: every criterion looked up is a weight key */
   const total = sum(present.map((k) => normalized.get(k) ?? 0));
   return new Map(
-    present.map((k) => [k, total <= 0 ? 1 / present.length : (normalized.get(k) ?? 0) / total]),
+    present.map(
+      /* v8 ignore next -- unreachable: every criterion looked up is a weight key */
+      (k) => [k, total <= 0 ? 1 / present.length : (normalized.get(k) ?? 0) / total],
+    ),
   );
 }
 

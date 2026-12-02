@@ -122,7 +122,7 @@ def _header_problem(header: Sequence[str]) -> str | None:
     for number, (expected, found) in enumerate(zip(HEADER, header, strict=True), start=1):
         if expected != found:
             return f"header column {number} is {found!r}, expected {expected!r}"
-    return None  # unreachable: the tuples differ, so some column differs
+    return None  # pragma: no cover - unreachable: the tuples differ, so some column differs
 
 
 def _check_row(result: CheckResult, row: int, record: Sequence[str], first_row_of: dict[str, int]) -> Pair | None:

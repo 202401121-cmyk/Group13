@@ -115,6 +115,7 @@ def test_past_the_deadline_the_near_copy_step_stops_and_takes_the_rest_as_alone(
     assert "near-copies found for 1 of 4 quoted comments in time" in caplog.text
 
 
+@pytest.mark.timing
 def test_a_thousand_long_comments_finish_within_the_share() -> None:
     rng = random.Random(7)
     words = ["battery", "screen", "keyboard", "laptop", "price", "warranty", "speaker", "charger", "hinge", "display"]

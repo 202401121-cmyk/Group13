@@ -165,7 +165,7 @@ def level_written(text: str) -> RoughLevel | None:
 
 def _level(raw: str | None) -> RoughLevel | None:
     if raw is None:
-        return None
+        return None  # pragma: no cover - unreachable: its only caller checks for None first
     key = re.sub(r"[\s-]+", "_", raw.strip().lower())
     return next((level for level in RoughLevel if level.value == key), None)
 

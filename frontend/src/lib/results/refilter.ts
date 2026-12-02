@@ -278,7 +278,9 @@ function either(texts: string[]): string {
 }
 
 function and(texts: string[]): string {
-  return texts.length === 1 ? texts[0]! : `${texts.slice(0, -1).join(", ")} and ${texts.at(-1)}`;
+  /* v8 ignore if -- unreachable: its caller has already returned for 0 and 1 versions */
+  if (texts.length === 1) return texts[0]!;
+  return `${texts.slice(0, -1).join(", ")} and ${texts.at(-1)}`;
 }
 
 const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];

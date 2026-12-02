@@ -324,6 +324,7 @@ def test_the_stage_reads_its_words_once_and_hands_them_to_verify() -> None:
     assert stage.fallback(inp, ctx, RuntimeError("x")).values == verify(inp, TABLE, "tier_order").values
 
 
+@pytest.mark.timing
 def test_800_community_claims_with_distinct_negated_quotes_take_under_two_seconds() -> None:
     """A dense run of community text: 40 products, 20 communities, 800 quotes, each with its own words, a negation
     and a complaint, in 20 threads of 40 posts."""

@@ -213,7 +213,9 @@ def apply_edits(state: InterviewState, edits: Sequence[RubricEdit]) -> Interview
                     always.append(edit.exclusion)
             elif all(_key(e) != key for e in added):
                 added.append(edit.exclusion)
-        elif edit.kind == "remove_exclusion" and edit.exclusion is not None:
+        elif (
+            edit.kind == "remove_exclusion" and edit.exclusion is not None
+        ):  # pragma: no branch - unreachable: RubricEdit lets only the four kinds through
             key = _key(edit.exclusion)
             added = [e for e in added if _key(e) != key]
             always = [e for e in always if _key(e) != key]  # a leave-out removed keeps no "Always"

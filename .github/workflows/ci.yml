@@ -55,10 +55,16 @@ jobs:
           ruff format --check .
       - name: Types
         run: mypy app evals scripts
-      - name: Tests (no live APIs)
-        run: pytest -q -m "not live" --cov --cov-report=term-missing
-      - name: Coverage gates (70% on core modules, 80% on app/decide/)
+      # US-32 (D-96, D-106): 100% of lines and branches of app, evals and scripts (backend/pyproject.toml). Tests that
+      # assert a wall-clock duration run in the next step, without coverage, whose tracing slows them.
+      - name: Tests with coverage (no live APIs, no timing tests)
+        run: pytest -q -m "not live and not timing" --cov --cov-report=term-missing:skip-covered
+      - name: Timing tests (no coverage)
+        run: pytest -q -m "timing and not live"
+      - name: Coverage gates (100% on every core module and on app/decide/)
         run: python -m scripts.check_coverage
+      - name: Every coverage exclusion has its reason, and the list is up to date
+        run: python -m scripts.coverage_exclusions --check
       # The citation check's own service (S5-4c, D-93): its pinned requirements, lint, types and tests with coverage.
       # The model is a fake there, so nothing is downloaded; the pin is checked against backend/config/nli.yaml.
       # Its own venv, so its pins never change the backend's packages before the contracts export below.
@@ -133,8 +139,10 @@ jobs:
           ruff format --check --config backend/pyproject.toml ml
       - name: Types
         run: mypy --config-file backend/pyproject.toml --strict ml/scripts ml/tests
-      - name: Tests
-        run: python -m pytest ml/tests -q
+      - name: Tests (100% of lines and branches of ml/scripts)
+        run: >-
+          python -m pytest ml/tests -q --cov=ml/scripts --cov-branch --cov-config=backend/pyproject.toml
+          --cov-report=term-missing:skip-covered --cov-fail-under=100
       - name: Smoke runs
         run: |
           python ml/scripts/check_labels.py ml/labelling/pairs_template.csv ml/examples/pairs_labeller_a.csv ml/examples/pairs_labeller_b.csv
@@ -229,5 +237,6 @@ jobs:
         if: steps.has-app.outputs.exists == 'true'
       - run: npx tsc --noEmit
         if: steps.has-app.outputs.exists == 'true'
-      - run: npm test --if-present
+      # US-32: with coverage, so vitest.config.ts's thresholds gate the job.
+      - run: npm test -- --coverage
         if: steps.has-app.outputs.exists == 'true'

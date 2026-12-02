@@ -106,7 +106,15 @@ export default function CompareView({
                             <button
                               type="button"
                               onClick={(e) =>
-                                onShowSources(p, { ...c, claims: c.claims ?? [] }, e.currentTarget)
+                                onShowSources(
+                                  p,
+                                  {
+                                    ...c,
+                                    /* v8 ignore next -- unreachable: the button renders only when claims has items */
+                                    claims: c.claims ?? [],
+                                  },
+                                  e.currentTarget,
+                                )
                               }
                               aria-label={`Sources for ${p.name}'s ${row.label}`}
                               className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-2"

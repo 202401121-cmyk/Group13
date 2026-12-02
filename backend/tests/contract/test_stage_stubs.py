@@ -15,6 +15,7 @@ from app.decide import DecideStage, WeightedDecideStage
 from app.enrich import EnrichStage
 from app.entities import MatchStage
 from app.explain import ExplainStage, TemplateExplainStage
+from app.explain.nli_settings import load_nli_settings
 from app.explain.parsing import RawEvidence
 from app.extract import ExtractStage
 from app.intake import IntakeStage
@@ -67,8 +68,14 @@ CASES: list[tuple[Any, BaseModel, type[BaseModel]]] = [
         C.DecideResult,
     ),
     (
-        # D-91: the real stage asks for evidence sentences, so it gets a canned answer here (none: the template)
-        ExplainStage(FakeLLMClient({C.LLMTask.WRITE_EVIDENCE: RawEvidence(sentences=[])})),
+        # D-91: the real stage asks for evidence sentences, so it gets a canned answer here (none: the template).
+        # Built while the tests are collected, before conftest.py sets NLI=off, so its settings say off themselves:
+        # with the default (on) it began loading the real model in a thread that reached huggingface.co during a
+        # later test (S6-5, the Windows flake).
+        ExplainStage(
+            FakeLLMClient({C.LLMTask.WRITE_EVIDENCE: RawEvidence(sentences=[])}),
+            settings=load_nli_settings(env={"NLI": "off"}),
+        ),
         C.ExplainInput(ranked=ex.decision().ranked, claims=ex.claims(), user_priorities=WEIGHT_KEYS[:3]),
         C.ExplainResult,
     ),

@@ -82,6 +82,7 @@ class _Hangs:
         raise ProviderTimeout(self.provider, f"no reply in {timeout_s:.1f} s")
 
 
+@pytest.mark.timing
 def test_a_provider_that_hangs_ends_in_an_answer_inside_the_turn_never_a_skipped_question() -> None:
     """The classifier's deadline ends 1 s before the turn's 5 s (HEADROOM_S), so its timeout always reaches criterion
     11 (an answer the shopper can change). The runner's own limit never comes first, so its fallback, which skips the
@@ -103,6 +104,7 @@ def test_a_provider_that_hangs_ends_in_an_answer_inside_the_turn_never_a_skipped
     assert took <= limit - HEADROOM_S + 0.5  # the call ended by the 4 s line, with the turn's time to spare
 
 
+@pytest.mark.timing
 def test_when_both_groq_models_hang_the_reply_is_still_an_answer_inside_the_turn() -> None:
     """classify_reply's first attempt may use its whole deadline (4 s: 5 s less the 1 s headroom), and its hedge asks
     gpt-oss-20b at 1.5 s with what is left. When both hang there is no third model and no retry: the reply counts as

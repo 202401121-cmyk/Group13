@@ -139,6 +139,7 @@ function SavedList({ userId }: { userId: string }) {
     focusFrom.current = null;
     const active = document.activeElement;
     if (active && active !== document.body && active !== moreButton.current) return;
+    /* v8 ignore next -- unreachable: the list ref is always mounted when the effect runs */
     const rows = [...(listRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-index]") ?? [])];
     const fresh = rows.find((row) => Number(row.dataset["index"]) >= from);
     if (fresh) fresh.focus();

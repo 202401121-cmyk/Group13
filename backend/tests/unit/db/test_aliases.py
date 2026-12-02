@@ -62,6 +62,7 @@ def test_aliases_that_do_not_fit_are_not_kept() -> None:
     assert store.load("Not A Category!") == {}
 
 
+@pytest.mark.timing
 def test_with_the_database_down_aliases_come_from_memory_and_nothing_raises(
     down: PostgresRequestStore, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -77,6 +78,7 @@ def test_with_the_database_down_aliases_come_from_memory_and_nothing_raises(
     assert lines and all(FAKE_PASSWORD not in line for line in lines)
 
 
+@pytest.mark.timing
 def test_a_search_never_waits_for_a_database_that_does_not_answer(down: PostgresRequestStore) -> None:
     store = PostgresAliasStore(down, InMemoryAliasStore())
     store.prefetch("headphones")
@@ -88,6 +90,7 @@ def test_a_search_never_waits_for_a_database_that_does_not_answer(down: Postgres
     assert store.settle(30 * TIMEOUT_S)  # and the background work gave up in time, too
 
 
+@pytest.mark.timing
 def test_an_open_breaker_skips_the_database() -> None:
     breaker = CircuitBreaker(max_failures=1, cooldown_s=60)
     breaker.record_failure()

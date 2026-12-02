@@ -309,7 +309,7 @@ def quantity(value: object) -> Quantity | None:
         return None
     try:
         number = float(match["number"].replace(",", ""))
-    except ValueError:
+    except ValueError:  # pragma: no cover - unreachable: the pattern allows only what float() reads
         return None
     if not math.isfinite(number):
         return None

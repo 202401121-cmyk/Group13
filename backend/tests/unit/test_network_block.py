@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import contextlib
 import socket
+import sys
 import textwrap
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -257,3 +259,63 @@ def test_a_test_that_starts_a_model_download_itself_still_fails(pytester: pytest
     result = pytester.runpytest_inprocess("-p", "no:cacheprovider")
     result.assert_outcomes(passed=1, errors=1)
     result.stdout.fnmatch_lines(["*a test tried to download the memory model*"])
+
+
+# S6-5: a load left running is the Windows flake's cause, so it fails the test that left it, not a later one.
+LOAD_GUARD = "from tests.conftest import _no_model_load_thread_left, pytest_collection_finish"
+
+
+def test_a_test_that_leaves_a_model_load_running_fails_at_its_own_teardown(pytester: pytest.Pytester) -> None:
+    pytester.syspathinsert(BACKEND)
+    pytester.makeconftest(LOAD_GUARD)
+    pytester.makepyfile(
+        """
+        import threading
+
+        release = threading.Event()
+
+        def test_leaves_a_load_running():
+            threading.Thread(target=release.wait, args=(30,), name="nli-load", daemon=True).start()
+
+        def test_after_it_is_not_blamed():
+            release.set()
+
+        def test_a_load_that_ends_in_time_is_fine():
+            threading.Thread(target=lambda: None, name="matcher-load", daemon=True).start()
+        """
+    )
+    result = pytester.runpytest_inprocess("-p", "no:cacheprovider")
+    result.assert_outcomes(passed=3, errors=1)
+    result.stdout.fnmatch_lines(
+        ["*ERROR at teardown of test_leaves_a_load_running*", "*left a model load running (nli-load)*"]
+    )
+
+
+HELD = threading.Event()  # what the load begun at collection waits for; the test gives it a fresh one
+
+
+def test_a_model_load_begun_while_collecting_stops_the_run(
+    pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    held = threading.Event()
+    monkeypatch.setattr(sys.modules[__name__], "HELD", held)
+    pytester.syspathinsert(BACKEND)
+    pytester.makeconftest(LOAD_GUARD)
+    pytester.makepyfile(
+        """
+        import threading
+
+        from tests.unit.test_network_block import HELD
+
+        threading.Thread(target=HELD.wait, args=(30,), name="memory-load", daemon=True).start()
+
+        def test_never_runs():
+            pass
+        """
+    )
+    try:
+        result = pytester.runpytest_inprocess("-p", "no:cacheprovider")
+    finally:
+        held.set()
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(["*a model load began while the tests were collected (memory-load)*"])

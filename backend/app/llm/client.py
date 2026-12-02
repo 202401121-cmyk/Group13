@@ -516,13 +516,11 @@ class WrapperLLMClient:
                     unread.remove(future)
                     if (answer := self._answer_of(future)) is not None:
                         return answer
-                if not unread:
-                    return None
                 left = call.stage_ends_at - self.pool.now()
-                if left <= 0:
+                if not unread or left <= 0:  # every attempt read, or the call's deadline has come
                     return None
                 wait(unread, timeout=left, return_when=FIRST_COMPLETED)
-            return None
+            return None  # pragma: no cover - unreachable: the loop returns as soon as unread is empty
         finally:
             workers.shutdown(wait=False, cancel_futures=True)
 
@@ -945,8 +943,10 @@ class WrapperLLMClient:
         """A failure set aside for a retry that never went out (no room, no budget): it counts after all."""
         provider, member = plan.model.provider, self._member(plan.model)
         if self.health.record_failure(provider, error, member):
-            log.warning("llm %s switched off for this run: %s", provider.value, error)
-            self._reported_dead.add((provider, member))
+            log.warning(  # pragma: no cover - unreachable: only a 401 or 402 switches one off, never retried
+                "llm %s switched off for this run: %s", provider.value, error
+            )
+            self._reported_dead.add((provider, member))  # pragma: no cover - unreachable: only for a 401 or 402
 
     def _retry_wait(self, call: _Call[T], plan: _Plan, error: Exception, cut_short: bool, last: bool) -> float | None:
         """The wait before the one retry a failure gets (US-31, app/llm/retry.py), or None.
