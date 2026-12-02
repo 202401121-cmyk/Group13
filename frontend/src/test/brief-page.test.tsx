@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route } from "@/routes/s.$sessionId.brief";
 import { ApiError } from "@/lib/api/client";
 import { trackRubricSave } from "@/lib/interview/rubricSaves";
+import { holdSearches } from "@/lib/results/searchWait";
 import type { EditableRubric } from "@/lib/interview/types";
 import type { RubricItem } from "@/lib/results/types";
 import { loadSession, saveSession } from "@/lib/session/store";
@@ -245,6 +246,28 @@ describe("waiting for the last change to save", () => {
     expect(research.startResearch).not.toHaveBeenCalled();
     expect(startButton().disabled).toBe(false);
     expect(startButton().getAttribute("aria-busy")).toBe("false");
+  });
+});
+
+describe("over the search limit (US-47)", () => {
+  beforeEach(() => {
+    rubricService.loadRubric.mockResolvedValue(editable);
+    fakeInterview.open(finished);
+  });
+
+  it("holds Start research, and says when the shopper can search again, until the wait is over", async () => {
+    await open();
+    expect(startButton().disabled).toBe(false);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    await act(async () => holdSearches(3));
+    expect(startButton().disabled).toBe(true);
+    expect(getByRole("timer").textContent).toBe("You can search again in 3 seconds.");
+    await act(async () => void (await vi.advanceTimersByTimeAsync(2000)));
+    expect(getByRole("timer").textContent).toBe("You can search again in 1 second.");
+    expect(startButton().disabled).toBe(true);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
+    expect(queryByRole("timer")).toBeNull();
+    expect(startButton().disabled).toBe(false);
   });
 });
 

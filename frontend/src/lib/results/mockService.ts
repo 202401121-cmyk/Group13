@@ -52,6 +52,7 @@ export const MOCK_SCENARIOS = [
   { id: "connection-lost", label: "Connection goes quiet" },
   { id: "stop-too-late", label: "Stop comes too late" },
   { id: "busy", label: "ShopSense is busy" },
+  { id: "too-many", label: "Too many searches in a minute" },
   { id: "invalid-event", label: "Unreadable progress" },
   { id: "run-failed", label: "The search fails" },
   { id: "llm-unavailable", label: "The AI services are down, then retry" },
@@ -273,6 +274,8 @@ const notFound = () =>
   );
 
 const BUSY = "ShopSense is busy with other searches right now. Please try again in a moment.";
+/** The backend's 429 (US-47), with the Retry-After this preview waits. */
+export const MOCK_LIMIT_WAIT_S = 20;
 
 export function createMockResearchService(): ResearchService {
   /** Tells a run's open stream that a stop has come. */
@@ -290,6 +293,8 @@ export function createMockResearchService(): ResearchService {
       const scenario = outageSeen ? "success" : (input.scenario ?? "success");
       if (input.scenario === "llm-unavailable" && !outageSeen) outages.add(input.sessionId);
       if (scenario === "busy") throw new ResearchError("busy", BUSY);
+      if (scenario === "too-many")
+        throw new ResearchError("limited", MESSAGES.limited, MOCK_LIMIT_WAIT_S);
       const searchId = newSearchId();
       saveRun(searchId, { scenario, broken: false, startedAt: Date.now(), stoppedAt: null });
       return searchId;

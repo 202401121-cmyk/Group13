@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import searchExample from "@contracts/examples/search_result.json";
 import { LlmUnavailableNotice } from "@/components/results/primitives";
+import { holdSearches } from "@/lib/results/searchWait";
 import { ResultCard, TooCloseToCall } from "@/components/results/ResultCard";
 import { checkContract } from "@/lib/api/schemas";
 import { resultFromSearch } from "@/lib/results/liveAdapter";
@@ -219,6 +220,37 @@ describe("an LLM outage (US-31)", () => {
     );
     const button = [...host.querySelectorAll("button")].find((b) => b.textContent === "Try again")!;
     await act(async () => button.click());
+    expect(onRetry).toHaveBeenCalledOnce();
+    await act(async () => root.unmount());
+  });
+});
+
+describe("the outage's Try again over the search limit (US-47)", () => {
+  let host: HTMLDivElement | null = null;
+  afterEach(() => {
+    host?.remove();
+    vi.useRealTimers();
+  });
+
+  it("waits with every other start, and says when it can search again", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const onRetry = vi.fn();
+    host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => root.render(<LlmUnavailableNotice onRetry={onRetry} />));
+    const button = () =>
+      [...host!.querySelectorAll("button")].find((b) => b.textContent === "Try again")!;
+    expect(button().disabled).toBe(false);
+    await act(async () => holdSearches(2));
+    expect(button().disabled).toBe(true);
+    expect(host.querySelector("[role=timer]")).toHaveTextContent(
+      "You can search again in 2 seconds.",
+    );
+    await act(async () => void (await vi.advanceTimersByTimeAsync(2000)));
+    expect(button().disabled).toBe(false);
+    expect(host.querySelector("[role=timer]")).toBeNull();
+    await act(async () => button().click());
     expect(onRetry).toHaveBeenCalledOnce();
     await act(async () => root.unmount());
   });

@@ -291,12 +291,14 @@ export interface ResearchResult {
   source: "mock" | "live";
 }
 
-export type ResearchErrorKind = "network" | "server" | "unknown" | "busy" | "notFound";
+/** "limited": too many searches started in the last minute (US-47); `retryAfterS` says how long to wait. */
+export type ResearchErrorKind = "network" | "server" | "unknown" | "busy" | "notFound" | "limited";
 
 export class ResearchError extends Error {
   constructor(
     public kind: ResearchErrorKind,
     message: string,
+    public retryAfterS: number | null = null,
   ) {
     super(message);
   }

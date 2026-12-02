@@ -20,6 +20,7 @@ import {
   type ResearchService,
   type RunSnapshot,
 } from "@/lib/results/types";
+import { searchWaitSeconds } from "@/lib/results/searchWait";
 
 const fake = vi.hoisted(() => ({ service: null as unknown }));
 vi.mock("@/lib/results/service", () => ({ getResearchService: () => fake.service }));
@@ -119,6 +120,39 @@ describe("starting", () => {
       kind: "busy",
       message: "ShopSense is busy.",
     });
+  });
+});
+
+describe("over the search limit (US-47)", () => {
+  it("says so, and holds every start for the backend's Retry-After", async () => {
+    service({
+      start: vi.fn(() => Promise.reject(new ResearchError("limited", "Too many searches.", 25))),
+    });
+    startResearch(input);
+    await flush();
+    expect(getResearchState(id)).toMatchObject({
+      status: "error",
+      kind: "limited",
+      message: "Too many searches.",
+    });
+    expect(searchWaitSeconds()).toBe(25);
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(searchWaitSeconds()).toBe(0);
+  });
+
+  it("a check that meets the limit is a passing trouble: the search goes on", async () => {
+    const s = service();
+    startResearch(input);
+    await flush();
+    await vi.advanceTimersByTimeAsync(QUIET_AFTER_MS);
+    vi.mocked(s.read).mockRejectedValueOnce(new ResearchError("limited", "Too many requests.", 5));
+    checkForResults(id);
+    await flush();
+    expect(getResearchState(id)).toMatchObject({
+      status: "researching",
+      connection: "unreachable",
+    });
+    await vi.advanceTimersByTimeAsync(5_000);
   });
 });
 
@@ -413,6 +447,30 @@ describe("a reload", () => {
     await flush();
     expect(getResearchState(id)).toMatchObject({ status: "done", result: RESULT });
     expect(s.start).not.toHaveBeenCalled();
+  });
+
+  it("a retry after a rate limit met while reading the run picks it up again, and starts nothing new (US-47)", async () => {
+    const s = service({
+      read: vi
+        .fn()
+        .mockRejectedValueOnce(new ResearchError("limited", "Too many requests.", 2))
+        .mockResolvedValue(run()),
+    });
+    startResearch(input);
+    await flush();
+    stream().onError(new ResearchError("limited", "Too many requests.", 2));
+    expect(getResearchState(id)).toMatchObject({
+      status: "error",
+      kind: "limited",
+      searchId: SEARCH,
+    });
+    await vi.advanceTimersByTimeAsync(2_000); // the wait the shopper sees before Try again
+    expect(retryResearch(id)).toBe(true);
+    expect(getResearchState(id)).toMatchObject({ status: "attaching", searchId: SEARCH });
+    await flush();
+    expect(s.read).toHaveBeenCalledWith(SEARCH, input);
+    expect(s.cancel).not.toHaveBeenCalled(); // a healthy run is never stopped
+    expect(s.start).toHaveBeenCalledTimes(1);
   });
 
   it("a retry after a stream's lost connection reads the same run", async () => {

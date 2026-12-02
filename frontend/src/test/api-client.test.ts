@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, MESSAGES, TIMEOUTS, apiConfig } from "@/lib/api/client";
+import { ApiError, MESSAGES, TIMEOUTS, apiConfig, retryAfterSeconds } from "@/lib/api/client";
 import { fakeBackend, hang, json } from "./helpers/fakeBackend";
 import { fakeBearer } from "./helpers/fakeAuth";
 
@@ -233,6 +233,55 @@ describe("PATCH, a DELETE with a body, and 204 (US-11)", () => {
     const { client } = fakeBackend(() => new Response(null, { status: 200 }));
     await expect(client.delete("/api/x/1", { timeoutMs: 1000 })).rejects.toMatchObject({
       kind: "bad_response",
+    });
+  });
+});
+
+describe("over a rate limit (US-47)", () => {
+  const limited = (headers: Record<string, string>, body: unknown) => () =>
+    new Response(JSON.stringify(body), {
+      status: 429,
+      headers: { "Content-Type": "application/json", ...headers },
+    });
+
+  it("a 429 keeps the backend's sentence and the seconds Retry-After asks to wait", async () => {
+    const detail =
+      "You've started a lot of searches in the last minute. Please wait a little, then try again.";
+    const { client } = fakeBackend(limited({ "Retry-After": "42" }, { detail }));
+    const err = await client
+      .post("/api/search/runs", {}, { timeoutMs: 1000 })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ kind: "limited", message: detail, status: 429, retryAfterS: 42 });
+  });
+
+  it("with no sentence and no Retry-After, it says so in its own words and gives no wait", async () => {
+    const { client } = fakeBackend(limited({}, "not json"));
+    await expect(client.get("/api/x", { timeoutMs: 1000 })).rejects.toMatchObject({
+      kind: "limited",
+      message: MESSAGES.limited,
+      retryAfterS: null,
+    });
+  });
+
+  it("reads Retry-After only as whole seconds", () => {
+    const of = (value?: string) =>
+      retryAfterSeconds(new Headers(value === undefined ? {} : { "Retry-After": value }));
+    expect(of(" 7 ")).toBe(7);
+    expect(of("0")).toBe(0);
+    expect(of()).toBeNull();
+    expect(of("Wed, 21 Oct 2026 07:28:00 GMT")).toBeNull(); // the date form: the backend never sends it
+    expect(of("-5")).toBeNull();
+    expect(of("1.5")).toBeNull();
+    expect(of("3601")).toBe(3600); // at most an hour, however long the number
+    expect(of("99999999")).toBe(3600);
+    expect(of("9".repeat(400))).toBe(3600);
+  });
+
+  it("other errors carry no wait", async () => {
+    const { client } = fakeBackend(() => json(503, { detail: "Busy." }));
+    await expect(client.get("/api/x", { timeoutMs: 1000 })).rejects.toMatchObject({
+      retryAfterS: null,
     });
   });
 });

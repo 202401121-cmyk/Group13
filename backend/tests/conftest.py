@@ -15,6 +15,7 @@ No test may ever reach the internet, a real LLM provider or a developer's saved 
   developer's backend/.cache/;
 - Firecrawl's shared gate is made afresh for each test and keeps no pace file (S6-7), so no test reads or writes the
   pace in backend/.cache/ and one test's 429 never pauses the next;
+- the module-level app's rate limits (US-47) start empty for every test, so the order of tests never matters;
 - no model is downloaded: not the matcher's, the citation check's or memory's. Each loads in a thread of its own,
   which can outlive the test that started it, so a blocker stays in place for the whole session too.
 Tests that need LLM answers build a stage with their own FakeLLMClient; tests that need a database build their
@@ -65,6 +66,16 @@ def _no_real_cache_sweep(monkeypatch: pytest.MonkeyPatch, _empty_cache_root: Pat
     """The app sweeps the cache folders as it starts (US-12): in tests, empty ones. A test may point them elsewhere."""
     monkeypatch.setattr("app.research.cache.DEFAULT_CACHE_DIR", _empty_cache_root / "research")
     monkeypatch.setattr("app.research.cache.REDDIT_CACHE_DIR", _empty_cache_root / "reddit")
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits() -> None:
+    """The module-level app (app.main.app) keeps its rate limits in memory (US-47): every test starts it with empty
+    counters, so no test's searches or requests count against the next one's, whatever the order."""
+    import app.main
+    from app.api.rate_limits import RateLimits
+
+    app.main.app.state.rate_limits = RateLimits(app.main.app.state.rate_limits.settings)
 
 
 @pytest.fixture(autouse=True)

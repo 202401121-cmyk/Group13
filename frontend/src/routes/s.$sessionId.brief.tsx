@@ -6,6 +6,7 @@ import { PillButton } from "@/components/shopsense/ui";
 import { pillButton } from "@/components/shopsense/pill-button";
 import { MissingSession, PageLoading } from "@/components/interview/shared";
 import { BriefSections } from "@/components/results/BriefSections";
+import { SearchWaitNote } from "@/components/results/SearchWaitNote";
 import { RubricEditor } from "@/components/rubric/RubricEditor";
 import { researchInput } from "@/lib/results/view";
 import { useInterview } from "@/lib/interview/useInterview";
@@ -25,6 +26,7 @@ import {
   useResearch,
 } from "@/lib/results/controller";
 import { MOCK_SCENARIOS } from "@/lib/results/mockService";
+import { useSearchWait } from "@/lib/results/searchWait";
 import { inSentence } from "@/lib/text";
 
 export const Route = createFileRoute("/s/$sessionId/brief")({
@@ -85,6 +87,8 @@ function BriefReview() {
     null,
   );
   const info = researchServiceInfo();
+  // Over the search limit (US-47), "Start research" waits for the backend's Retry-After.
+  const wait = useSearchWait();
   const rubricNow = ready && state ? rubricForBrief(state, !info.isMock) : null;
   const seedRef = useRef<RubricSeed | null>(null);
   seedRef.current = session && rubricNow ? { brief: session.brief, items: rubricNow } : null;
@@ -263,6 +267,8 @@ function BriefReview() {
             {waiting ? "Saving your last change…" : ""}
           </p>
 
+          <SearchWaitNote seconds={wait} />
+
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
             <Link
               to="/s/$sessionId/questions"
@@ -273,7 +279,7 @@ function BriefReview() {
             </Link>
             <PillButton
               onClick={() => void start()}
-              disabled={starting || !rubric}
+              disabled={starting || !rubric || wait > 0}
               aria-busy={starting}
               className="min-h-11"
             >

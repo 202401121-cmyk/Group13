@@ -158,6 +158,7 @@ and the file name the same ones.
 | `NLI_SECRET` | The same long random value as `shopsense-nli`'s `NLI_SECRET` (see "The citation service"). At least 32 characters; shorter or empty switches the check off. | **yes** |
 | `EXTRACT_MAX_SOURCES` | `5` | no |
 | `SEARCH_RUN_WORKERS` | `1` | no |
+| `TRUSTED_PROXIES` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`: Render's private network, where its proxy reaches the service from (see below). Left empty on Render, the backend uses these same ranges and says so in the log at start-up. Never `0.0.0.0/0`. | no |
 | `PYTHON_VERSION` | Set by `render.yaml` (`3.11.15`). Nothing to enter. | no |
 <!-- render-variables -->
 
@@ -179,6 +180,33 @@ and the file name the same ones.
   it quotes its evidence word for word; code's sentences always appear (D-91).
 - **`EXTRACT_MAX_SOURCES=5`.** A search reads at most 5 sources: shorter on 0.1 CPU, with fewer model calls.
 - **`SEARCH_RUN_WORKERS=1`.** One search at a time on 512 MB.
+- **`TRUSTED_PROXIES`, for the rate limits (US-47, D-110).** Each guest may start 10 searches a minute, counted by
+  their network address (an IPv6 guest by their /64), and the API answers at most 200 requests a minute in all
+  (`backend/config/rate_limits.yaml`). On Render the socket's address is always Render's proxy, which passes the
+  shopper's address in `X-Forwarded-For`. Anyone can send that header, so the backend reads it only when the socket's
+  address is in `TRUSTED_PROXIES`; from anywhere else it is ignored, and the socket's own address is used. Render
+  doesn't publish its proxy's addresses, but nothing outside Render reaches the service except through that proxy,
+  over Render's private network; so the private ranges above can only be Render's proxy, or another of our own
+  services, which never sends the header. **Left empty on Render** (where Render sets `RENDER`), the backend trusts
+  these same private ranges and logs `TRUSTED_PROXIES is not set: on Render, ...` at start-up; anywhere else, empty
+  trusts nothing. Don't set uvicorn's `--proxy-headers` or `FORWARDED_ALLOW_IPS`: the app reads the header itself.
+  - **Which entry is the shopper, and why (a deviation, pending agreement).** DECIDED 1 says "the first address in
+    Render's forwarding header". Reports on Render's community forum say its proxy adds to an `X-Forwarded-For` the
+    browser sent instead of replacing it. If so, the first entry is whatever the browser wrote: a guest could get more
+    than 10 searches a minute by writing a new one each time, or lock another shopper out by writing theirs. So the
+    backend reads the header from the right, past every address inside `TRUSTED_PROXIES`, and the first address that
+    isn't a trusted proxy is the shopper: the one Render's proxy itself saw. Where Render replaces the header, this is
+    the same address as the first. **Vaishvi, Pal and Om to agree** this reading in place of DECIDED 1's wording.
+  - **The one-time check on staging.** Once per process, the first search start that carries the header logs its
+    shape, never an address, as a warning: `rate limits, one-time check: the socket is trusted; X-Forwarded-For has 1
+    entry: public`. After a deploy, start one search as a guest and read that line in Render's log. Expected: the
+    socket is `trusted`, and the entry just left of any `trusted` ones is `public`. If the socket is `public` or
+    `private`, `TRUSTED_PROXIES` doesn't cover Render's proxy: every guest shares one count until it does, so ask
+    Render support for the range. More `public` entries further left are what a browser or another proxy wrote; they
+    are never used.
+  - **Then check two guests:** start searches from two different networks (a phone on mobile data and a laptop on
+    Wi-Fi). Each must get its own 10. The overall 200 requests a minute still holds for everyone, and a signed-in
+    shopper is always counted by their account.
 - **`DATABASE_URL` is set** so saving can be proved. A search still finishes without it: the health check then says
   `"database": "off"` (unset) or `"down"` (unreachable), and nothing else changes.
 

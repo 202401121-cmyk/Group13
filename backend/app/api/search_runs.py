@@ -1,6 +1,7 @@
 """Search runs with live progress (US-12, P-07): start a search, follow it stage by stage, cancel it, fetch it by ID.
 
-    POST   /api/search/runs                     202 {"search_id"}; 503 with Retry-After when every worker is busy
+    POST   /api/search/runs                     202 {"search_id"}; 503 with Retry-After when every worker is busy;
+                                                429 with Retry-After over the shopper's search limit (US-47)
     GET    /api/search/runs/{search_id}         the run's state (SearchRun), with its result once it has finished
     GET    /api/search/runs/{search_id}/events  Server-Sent Events: each ProgressEvent, then one final "run" event
     DELETE /api/search/runs/{search_id}         cancel; 202 while it stops, 200 (and no change) when it is too late
@@ -92,6 +93,7 @@ from .evidence import (
     evidence_for,
     saved_evidence_for,
 )
+from .rate_limits import TOO_MANY_SEARCHES, search_allowed
 
 log = logging.getLogger(__name__)
 
@@ -578,7 +580,12 @@ Runs = Annotated[SearchRuns, Depends(get_search_runs)]
 _UNKNOWN: dict[int | str, dict[str, Any]] = {404: {"description": NOT_FOUND}}
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED, responses={503: {"description": BUSY}})
+@router.post(
+    "",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(search_allowed)],  # US-47: 10 a minute per signed-in user or guest's address
+    responses={503: {"description": BUSY}, 429: {"description": TOO_MANY_SEARCHES}},
+)
 def start_run(request: SearchRequest, runs: Runs, response: Response, user: OptionalUser) -> SearchRunStarted:
     search_id = runs.start(owned_by(request, user))  # a signed-in user's search is saved with their id (US-30)
     if search_id is None:

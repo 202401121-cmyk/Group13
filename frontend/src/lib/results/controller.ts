@@ -8,6 +8,7 @@ import {
   type ResearchState,
 } from "./machine";
 import { getResearchService } from "./service";
+import { holdSearches } from "./searchWait";
 import {
   QUIET_AFTER_MS,
   RESEARCH_TIMEOUT_MS,
@@ -72,6 +73,8 @@ function cleanup(r: Run) {
 
 function fail(id: string, runId: number, e: unknown) {
   const known = e instanceof ResearchError;
+  // Over the search limit (US-47): every start button waits for the backend's Retry-After.
+  if (known && e.kind === "limited") holdSearches(e.retryAfterS);
   dispatch(id, {
     type: "FAIL",
     runId,
@@ -91,10 +94,11 @@ function finish(id: string, runId: number, run: RunSnapshot) {
   }
 }
 
-/** The backend couldn't be reached just now, or was full. That says nothing about the run itself. */
+/** The backend couldn't be reached just now, or was full or over its limit. That says nothing about the run itself. */
 function isPassing(e: unknown): boolean {
   return (
-    e instanceof ResearchError && (e.kind === "network" || e.kind === "server" || e.kind === "busy")
+    e instanceof ResearchError &&
+    (e.kind === "network" || e.kind === "server" || e.kind === "busy" || e.kind === "limited")
   );
 }
 
@@ -192,9 +196,10 @@ export function retryResearch(id: string) {
   const r = runFor(id);
   if (!r.input) return false;
   const s = r.state;
-  // A lost connection says nothing about the run, which may be fine or finished. Reading it again costs nothing;
-  // a new search costs a whole run's calls and throws away the search ID.
-  if (s.status === "error" && s.kind === "network" && s.searchId) {
+  // A lost connection, or a rate limit met while reading the run (US-47), says nothing about the run, which may be
+  // fine or finished. Reading it again costs nothing; a new search costs a whole run's calls and throws away the
+  // search ID.
+  if (s.status === "error" && (s.kind === "network" || s.kind === "limited") && s.searchId) {
     return attachResearch(r.input, s.searchId);
   }
   const old = searchIdOf(s);
