@@ -57,10 +57,11 @@ def result(items: list[dict[str, Any]], method: str = "weighted", **extra: Any) 
     return C.DecideResult.model_validate({"ranked": items, "method": method, **extra})
 
 
-def test_the_schema_is_1_12_0_everywhere() -> None:
-    assert C.SCHEMA_VERSION == "1.12.0"
-    assert ex.search_result().schema_version == "1.12.0"
-    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == "1.12.0"
+def test_the_schema_is_at_least_1_12_0_everywhere() -> None:
+    """US-42 moved it to 1.13.0 (tests/contract/test_us42_community_contracts.py)."""
+    assert tuple(int(part) for part in C.SCHEMA_VERSION.split(".")) >= (1, 12, 0)
+    assert ex.search_result().schema_version == C.SCHEMA_VERSION
+    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == C.SCHEMA_VERSION
 
 
 def test_a_checked_product_has_no_unchecked_and_older_results_still_read() -> None:

@@ -331,7 +331,8 @@
       "communities": [
         "r/developersIndia"
       ],
-      "note": null
+      "note": null,
+      "criteria": []
     },
     {
       "product_id": "prd_orion_play_15",
@@ -339,7 +340,8 @@
       "communities": [
         "r/developersIndia"
       ],
-      "note": "Only one community discussed it, so confidence is one step lower."
+      "note": "Only one community discussed it, so confidence is one step lower.",
+      "criteria": []
     }
   ],
   "dropped_unsourced": [],

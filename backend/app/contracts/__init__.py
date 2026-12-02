@@ -106,7 +106,16 @@ from .research import (
     SourceFailure,
 )
 from .rubric import Rubric, WeightedCriterion, normalize
-from .verify import AlternativeValue, CommunitySignal, ResolvedValue, ValueState, VerifyInput, VerifyResult
+from .verify import (
+    AlternativeValue,
+    CommunityComparison,
+    CommunitySignal,
+    CommunityView,
+    ResolvedValue,
+    ValueState,
+    VerifyInput,
+    VerifyResult,
+)
 
 __all__ = [
     "MAX_COMMENT_CHARS",
@@ -139,7 +148,9 @@ __all__ = [
     "ClaimType",
     "CommerceInput",
     "CommerceResult",
+    "CommunityComparison",
     "CommunitySignal",
+    "CommunityView",
     "Contract",
     "Contribution",
     "CriteriaInput",

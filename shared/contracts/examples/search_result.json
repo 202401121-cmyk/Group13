@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.12.0",
+  "schema_version": "1.13.0",
   "search_id": "srch_demo0001",
   "request": {
     "session_id": "sess_demo0001",
@@ -226,7 +226,8 @@
         "communities": [
           "r/developersIndia"
         ],
-        "note": null
+        "note": null,
+        "criteria": []
       }
     },
     {
@@ -491,7 +492,8 @@
         "communities": [
           "r/developersIndia"
         ],
-        "note": "Only one community discussed it, so confidence is one step lower."
+        "note": "Only one community discussed it, so confidence is one step lower.",
+        "criteria": []
       }
     },
     {

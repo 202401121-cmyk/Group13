@@ -101,6 +101,71 @@ measures:
       value: 0.15
       source: 'US-22: it wrongly rejects at most 15% of the correct ones (measured on the 60 held out)'
       note: not met
+  community.products.labels_right_after:
+    kind: quality
+    direction: at_least
+    floor: 8.0
+    measured: 9
+    unit: count
+    margin: 10% below the measured value, never below 8
+    measured_on: offline
+    source: backend/evals/results/us42-community-reading.json; backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json
+    date: '2026-12-01'
+    commit: e3fb431 (with changes not committed to the labels or the trust code)
+    rule: Reading community text the way a person would (US-42, S6-20) keeps what it gets right now on the 40 labelled public
+      sentences and the 10 products with known community splits.
+  community.sentences.all_accuracy_after:
+    kind: quality
+    direction: at_least
+    floor: 0.575
+    measured: 0.6
+    unit: rate
+    margin: 0.05 below the measured rate, never below 0.575
+    measured_on: offline
+    source: backend/evals/results/us42-community-reading.json; backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json
+    date: '2026-12-01'
+    commit: e3fb431 (with changes not committed to the labels or the trust code)
+    rule: Reading community text the way a person would (US-42, S6-20) keeps what it gets right now on the 40 labelled public
+      sentences and the 10 products with known community splits.
+  community.sentences.negation_accuracy_after:
+    kind: quality
+    direction: at_least
+    floor: 0.6375
+    measured: 0.6875
+    unit: rate
+    margin: 0.05 below the measured rate, never below 0.625
+    measured_on: offline
+    source: backend/evals/results/us42-community-reading.json; backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json
+    date: '2026-12-01'
+    commit: e3fb431 (with changes not committed to the labels or the trust code)
+    rule: Reading community text the way a person would (US-42, S6-20) keeps what it gets right now on the 40 labelled public
+      sentences and the 10 products with known community splits.
+  community.sentences.sarcasm_accuracy_after:
+    kind: quality
+    direction: at_least
+    floor: 0.5
+    measured: 0.5
+    unit: rate
+    margin: 0.05 below the measured rate, never below 0.5
+    measured_on: offline
+    source: backend/evals/results/us42-community-reading.json; backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json
+    date: '2026-12-01'
+    commit: e3fb431 (with changes not committed to the labels or the trust code)
+    rule: Reading community text the way a person would (US-42, S6-20) keeps what it gets right now on the 40 labelled public
+      sentences and the 10 products with known community splits.
+  community.sentences.sentiment_accuracy_after:
+    kind: quality
+    direction: at_least
+    floor: 0.625
+    measured: 0.6667
+    unit: rate
+    margin: 0.05 below the measured rate, never below 0.625
+    measured_on: offline
+    source: backend/evals/results/us42-community-reading.json; backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json
+    date: '2026-12-01'
+    commit: e3fb431 (with changes not committed to the labels or the trust code)
+    rule: Reading community text the way a person would (US-42, S6-20) keeps what it gets right now on the 40 labelled public
+      sentences and the 10 products with known community splits.
   decide.briefs_as_expected:
     kind: quality
     direction: at_least

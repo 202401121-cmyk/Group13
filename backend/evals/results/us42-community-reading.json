@@ -1,0 +1,491 @@
+{
+ "generated": "2026-12-01",
+ "commit": "e3fb431 (with changes not committed to the labels or the trust code)",
+ "runner": "python -m evals.community_reading (offline: the rules on labelled public sentences)",
+ "story": "US-42 (S6-20, D-110)",
+ "about_products": "Each product's known label is what the same compare() gives on the people's own labels (the pool sentences' positive or negative), so it measures the reading, not the comparison.",
+ "word_list_changes": "After the first measurement, in response to the code review and with no entry drawn from the test sample: added positive idioms (couldn't be better, can't recommend * enough, can't go wrong, can't beat, no complaints, no regrets, never had an issue, never had a problem, can't complain, never seen better), negative idioms (don't buy, do not buy, wouldn't buy, won't buy, never buying, never buy, don't waste, do not waste, never again), neutral idioms (no doubt, not only), 'and' as a phrase end, and the negative words complaints, regrets, disappoints; removed the sarcasm markers oh great, oh joy, oh wonderful, oh perfect, just what i needed, just what i wanted, thanks a lot, gotta love, got to love, you gotta love, big surprise, what a surprise, shocking i know, who would have thought, real smooth, wow just wow and because that makes sense; removed warranty, replacement, refund and rma from the concrete failures. Rules changed too: a negation ends after the first sentiment word it turns or 3 words; a claim turns only when its quote says one thing; sarcasm lowers praise only.",
+ "first_measurement": {
+  "all_accuracy": {
+   "before": 0.55,
+   "after": 0.575
+  },
+  "sentiment_accuracy": {
+   "before": 0.5833,
+   "after": 0.5833
+  },
+  "negation_accuracy": {
+   "before": 0.5625,
+   "after": 0.5625
+  },
+  "sarcasm_accuracy": {
+   "before": 0.5,
+   "after": 0.5625
+  },
+  "products_right": {
+   "before": 7,
+   "after": 9
+  }
+ },
+ "notes": [],
+ "sentences": {
+  "all": {
+   "n": 40,
+   "right_before": 23,
+   "right_after": 24
+  },
+  "sentiment": {
+   "n": 24,
+   "right_before": 15,
+   "right_after": 16
+  },
+  "negation": {
+   "n": 16,
+   "right_before": 10,
+   "right_after": 11
+  },
+  "sarcasm": {
+   "n": 16,
+   "right_before": 8,
+   "right_after": 8
+  },
+  "rows": [
+   {
+    "id": "s01",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s02",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s03",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s04",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s05",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s06",
+    "right_before": false,
+    "right_after": true
+   },
+   {
+    "id": "s07",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s08",
+    "right_before": true,
+    "right_after": false
+   },
+   {
+    "id": "s09",
+    "right_before": false,
+    "right_after": true
+   },
+   {
+    "id": "s10",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s11",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s12",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s13",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s14",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s15",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s16",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s17",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s18",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s19",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s20",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s21",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s22",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s23",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s24",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s25",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s26",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s27",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s28",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s29",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s30",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s31",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s32",
+    "right_before": false,
+    "right_after": false
+   },
+   {
+    "id": "s33",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s34",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s35",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s36",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s37",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s38",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s39",
+    "right_before": true,
+    "right_after": true
+   },
+   {
+    "id": "s40",
+    "right_before": true,
+    "right_after": true
+   }
+  ]
+ },
+ "products": [
+  {
+   "product": "P01 all like it",
+   "known": "consistent",
+   "before": "consistent",
+   "after": "consistent",
+   "known_criteria": {
+    "comfort": "consistent"
+   },
+   "before_criteria": {
+    "comfort": "consistent"
+   },
+   "after_criteria": {
+    "comfort": "consistent"
+   }
+  },
+  {
+   "product": "P02 all dislike it",
+   "known": "consistent",
+   "before": "consistent",
+   "after": "consistent",
+   "known_criteria": {
+    "sound": "consistent"
+   },
+   "before_criteria": {
+    "sound": "consistent"
+   },
+   "after_criteria": {
+    "sound": "consistent"
+   }
+  },
+  {
+   "product": "P03 a plain split",
+   "known": "split",
+   "before": "split",
+   "after": "split",
+   "known_criteria": {
+    "battery_life": "split"
+   },
+   "before_criteria": {
+    "battery_life": "split"
+   },
+   "after_criteria": {
+    "battery_life": "split"
+   }
+  },
+  {
+   "product": "P04 a split negation hides",
+   "known": "split",
+   "before": "consistent",
+   "after": "split",
+   "known_criteria": {
+    "battery_life": "split"
+   },
+   "before_criteria": {
+    "battery_life": "consistent"
+   },
+   "after_criteria": {
+    "battery_life": "split"
+   }
+  },
+  {
+   "product": "P05 praise in negation, no split",
+   "known": "consistent",
+   "before": "split",
+   "after": "consistent",
+   "known_criteria": {
+    "comfort": "consistent"
+   },
+   "before_criteria": {
+    "comfort": "split"
+   },
+   "after_criteria": {
+    "comfort": "consistent"
+   }
+  },
+  {
+   "product": "P06 one community",
+   "known": "single_source",
+   "before": "single_source",
+   "after": "single_source",
+   "known_criteria": {
+    "sound": "single_source"
+   },
+   "before_criteria": {
+    "sound": "single_source"
+   },
+   "after_criteria": {
+    "sound": "single_source"
+   }
+  },
+  {
+   "product": "P07 one community, in negation",
+   "known": "single_source",
+   "before": "single_source",
+   "after": "single_source",
+   "known_criteria": {
+    "comfort": "single_source"
+   },
+   "before_criteria": {
+    "comfort": "single_source"
+   },
+   "after_criteria": {
+    "comfort": "single_source"
+   }
+  },
+  {
+   "product": "P08 too few to compare",
+   "known": "not compared",
+   "before": "not compared",
+   "after": "not compared",
+   "known_criteria": {},
+   "before_criteria": {},
+   "after_criteria": {}
+  },
+  {
+   "product": "P09 three communities",
+   "known": "split",
+   "before": "split",
+   "after": "split",
+   "known_criteria": {
+    "battery_life": "split"
+   },
+   "before_criteria": {
+    "battery_life": "split"
+   },
+   "after_criteria": {
+    "battery_life": "split"
+   }
+  },
+  {
+   "product": "P10 split on one criterion",
+   "known": "split",
+   "before": "consistent",
+   "after": "consistent",
+   "known_criteria": {
+    "battery_life": "consistent",
+    "comfort": "split"
+   },
+   "before_criteria": {
+    "battery_life": "consistent",
+    "comfort": "consistent"
+   },
+   "after_criteria": {
+    "battery_life": "consistent",
+    "comfort": "consistent"
+   }
+  }
+ ],
+ "measures": [
+  {
+   "id": "community.sentences.all_accuracy_before",
+   "value": 0.575,
+   "unit": "rate",
+   "status": "baseline",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 40 labelled sentences, before the US-42 rules (the plain word count)"
+  },
+  {
+   "id": "community.sentences.all_accuracy_after",
+   "value": 0.6,
+   "unit": "rate",
+   "status": "measured",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 40 labelled sentences, with the US-42 rules; its floor is never below the before value (or this value, if lower)",
+   "least": 0.575
+  },
+  {
+   "id": "community.sentences.sentiment_accuracy_before",
+   "value": 0.625,
+   "unit": "rate",
+   "status": "baseline",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 24 sentiment sentences (UCI, Amazon), before the US-42 rules (the plain word count)"
+  },
+  {
+   "id": "community.sentences.sentiment_accuracy_after",
+   "value": 0.6667,
+   "unit": "rate",
+   "status": "measured",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 24 sentiment sentences (UCI, Amazon), with the US-42 rules; its floor is never below the before value (or this value, if lower)",
+   "least": 0.625
+  },
+  {
+   "id": "community.sentences.negation_accuracy_before",
+   "value": 0.625,
+   "unit": "rate",
+   "status": "baseline",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 16 sentiment sentences with a negation word, before the US-42 rules (the plain word count)"
+  },
+  {
+   "id": "community.sentences.negation_accuracy_after",
+   "value": 0.6875,
+   "unit": "rate",
+   "status": "measured",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 16 sentiment sentences with a negation word, with the US-42 rules; its floor is never below the before value (or this value, if lower)",
+   "least": 0.625
+  },
+  {
+   "id": "community.sentences.sarcasm_accuracy_before",
+   "value": 0.5,
+   "unit": "rate",
+   "status": "baseline",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 16 sarcasm sentences (iSarcasmEval), before the US-42 rules (the plain word count)"
+  },
+  {
+   "id": "community.sentences.sarcasm_accuracy_after",
+   "value": 0.5,
+   "unit": "rate",
+   "status": "measured",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "share right on the 16 sarcasm sentences (iSarcasmEval), with the US-42 rules; its floor is never below the before value (or this value, if lower); a reader that never says sarcastic scores 0.5",
+   "least": 0.5
+  },
+  {
+   "id": "community.products.labels_right_before",
+   "value": 7,
+   "unit": "count",
+   "status": "baseline",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "products of 10 whose community label is the known one (given by the same compare()), before"
+  },
+  {
+   "id": "community.products.labels_right_after",
+   "value": 9,
+   "unit": "count",
+   "status": "measured",
+   "source": "backend/evals/community_reading.py on tests/fixtures/community_reading/sentences.json",
+   "detail": "products of 10 whose community label is the known one (given by the same compare()), with the US-42 rules",
+   "least": 8.0
+  }
+ ]
+}

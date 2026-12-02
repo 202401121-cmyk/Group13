@@ -39,6 +39,7 @@ from app.explain.nli_settings import NliSettings
 
 from .citation.evidence_sheet_2 import OUT as EVIDENCE_2_OUT
 from .citation.run import CITATION_OUT
+from .community_reading import OUT as COMMUNITY_OUT
 from .enrich_coverage import OUT as ENRICH_OUT
 from .gate import GATE_OUT
 from .interview_sim import FIXED_OUT as SIM_OUT
@@ -62,6 +63,7 @@ RECORDS = (  # every floor's record
     ENRICH_OUT,
     METRICS_OUT,
     PROMO_OUT,
+    COMMUNITY_OUT,
 )
 RHO_MARGIN = 0.05  # a Spearman median's floor: the measured value less this (D-74)
 RATE_MARGIN = 0.05
@@ -252,7 +254,7 @@ class Rule:
     margin: str
     rule: str
     limit: float | None = None
-    least: float | None = None  # a floor never below this: a met plan target (P-45)
+    least: float | None = None  # a floor never below this: a met plan target (P-45), or a value before (US-42)
 
 
 def _stage_limit(measure_id: str) -> tuple[float, str] | None:
@@ -272,6 +274,8 @@ def _stage_limit(measure_id: str) -> tuple[float, str] | None:
 
 # Why a quality measure has a floor at all: the reason behind it, by family (the longest matching prefix wins).
 WHY: dict[str, str] = {
+    "community.": "Reading community text the way a person would (US-42, S6-20) keeps what it gets right now on the 40 "
+    "labelled public sentences and the 10 products with known community splits.",
     "matching.fuzzy.": "The fuzzy baseline (ml/MODELS.md card 8) is the matcher's fallback: it must not get worse.",
     "matching.model.": "The trained matcher (ml/MODELS.md card 1) must not get worse than Sprint 3's.",
     "matching.stage.same_merged": "The match stage (rules and fuzzy) must keep merging the same products it merges "
@@ -335,6 +339,10 @@ def rule_for(measure: Mapping[str, Any]) -> Rule:
     if measure_id in EXACT:
         return Rule("quality", "at_least", "none: hand-written expectations are right or wrong", why)
     direction: Direction = "at_most" if measure_id in AT_MOST else "at_least"
+    before = measure.get("least")  # a measure that says so is never floored below its value before (US-42, S6-20)
+    if before is not None and unit in ("rate", "count"):
+        margin = f"{RATE_MARGIN} below the measured rate" if unit == "rate" else "10% below the measured value"
+        return Rule("quality", direction, f"{margin}, never below {before:g}", why, least=float(before))
     if unit == "rate":
         side = "above" if direction == "at_most" else "below"
         plan = PLAN_TARGETS.get(measure_id)
@@ -380,6 +388,8 @@ def floor_for(rule: Rule, measured: float) -> float:
     if rule.margin.startswith("one conflict"):
         return max(0.0, measured - 1)
     lowered = measured * (1 - COUNT_MARGIN)
+    if rule.least is not None:  # a count that is never floored below its value before (US-42)
+        return max(float(math.floor(round(lowered, 9))), rule.least)
     if float(measured).is_integer():
         return float(math.floor(round(lowered, 9)))
     return math.floor(round(lowered * 100, 6)) / 100  # rounded first, so float error never costs a hundredth

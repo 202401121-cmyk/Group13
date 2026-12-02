@@ -1,0 +1,972 @@
+{
+ "about": "US-42 test sentences (S6-20, D-110), sampled by backend/evals/community_data.py from two public datasets labelled by people. No Reddit or YouTube text; nothing written or labelled by the team or a model.",
+ "seed": 4242,
+ "sources": {
+  "uci": {
+   "name": "Sentiment Labelled Sentences (UCI Machine Learning Repository, dataset 331)",
+   "authors": "Dimitrios Kotzias, Misha Denil, Nando de Freitas, Padhraic Smyth (KDD 2015)",
+   "page": "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences",
+   "doi": "https://doi.org/10.24432/C57604",
+   "file": "sentiment labelled sentences/amazon_cells_labelled.txt",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "labels": "positive (1) or negative (0), by the dataset's authors",
+   "retrieved": "2026-12-01",
+   "sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343"
+  },
+  "isarcasm": {
+   "name": "iSarcasmEval (SemEval-2022 Task 6), English test set for sub-task A",
+   "authors": "Ibrahim Abu Farha, Silviu Vlad Oprea, Steven Wilson, Walid Magdy (SemEval 2022)",
+   "page": "https://github.com/iabufarha/iSarcasmEval",
+   "paper": "https://aclanthology.org/2022.semeval-1.111",
+   "file": "test/task_A_En_test.csv at commit dfc708b53bde1bb571abfb5692f63231c2232195",
+   "licence": "MIT (Copyright (c) 2022 Ibrahim Abu Farha)",
+   "licence_url": "https://github.com/iabufarha/iSarcasmEval/blob/dfc708b53bde1bb571abfb5692f63231c2232195/LICENSE",
+   "labels": "sarcastic (1) or not (0), by each text's own author",
+   "retrieved": "2026-12-01",
+   "sha256": "0ea25619ca3358ecc8440daac1b9bba4d18455bf5b76d874d8dd6a959e72fc49"
+  }
+ },
+ "attribution": "UCI sentences: Kotzias et al., 'From Group to Individual Labels using Deep Features', KDD 2015, CC BY 4.0, sampled unchanged; only surrounding whitespace is trimmed. iSarcasmEval (MIT licence, Copyright (c) 2022 Ibrahim Abu Farha; the licence text is in 'licence_text'): its texts are people's tweets, so none is committed. Each row keeps its row number in the pinned file and the sha256 of its text; evals/community_reading.py rebuilds the texts from the checked download in evals/interim/.",
+ "licence_text": "MIT License\n\nCopyright (c) 2022 Ibrahim Abu Farha\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+ "sentences": [
+  {
+   "id": "s01",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 568",
+   "text": "Great it was new packaged nice works good, no problems and it came in less time then I expected!!!!",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s02",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 154",
+   "text": "I know that sounds funny, but to me it seemed like sketchy technology that wouldn't work well.Well, this one works great.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s03",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 35",
+   "text": "Car charger as well as AC charger are included to make sure you never run out of juice.Highy recommended",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s04",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 702",
+   "text": "You can't beat the price on these.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s05",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 537",
+   "text": "Bluetooth range is good - a few days ago I left my phone in the trunk, got a call, and carried the conversation without a hitch.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s06",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 890",
+   "text": "It was that loud.Glad to say that the Plantronics 510 maintains a flawless connection to my cell and with no static during normal use.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s07",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 451",
+   "text": "i'm glad i found this product on amazon it is hard to find, it wasn't high priced.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s08",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 365",
+   "text": "It definitely was not as good as my S11.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "s09",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 419",
+   "text": "Att is not clear, sound is very distorted and you have to yell when you talk.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s10",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 843",
+   "text": "Terrible.. My car will not accept this cassette.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s11",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 985",
+   "text": "Adapter does not provide enough charging current.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s12",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 934",
+   "text": "Does not charge the Cingular (ATT) 8525 phone.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s13",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 405",
+   "text": "don't waste your money and time.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s14",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 695",
+   "text": "The design might be ergonomic in theory but I could not stand having these in my ear.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s15",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 107",
+   "text": "That's a huge design flaw (unless I'm not using it correctly, which I don't think is the case).",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s16",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 477",
+   "text": "Uncomfortable In the Ear, Don't use with LG VX9900 (EnV).",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "s17",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 519",
+   "text": "The phone is sturdy and waterproof.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "s18",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 285",
+   "text": "I got it because it was so small and adorable.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "s19",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 471",
+   "text": "I have had TMobile service for 2 or 3 years now, and I am pretty happy with it.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "s20",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 89",
+   "text": "Product was excellent and works better than the verizon one and Boy was it cheaper!",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "s21",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 745",
+   "text": "If you like a loud buzzing to override all your conversations, then this phone is for you!",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "s22",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 755",
+   "text": "The camera on the phone may be used as a dustpan when indoors... I'd rather be using a disposable then this.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "s23",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 357",
+   "text": "The only thing that I think could improve is the sound leaks out from the headset.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "s24",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 787",
+   "text": "They work about 2 weeks then break.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "s25",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 1101",
+   "row": 1101,
+   "label": 1,
+   "sha256": "5fdd39775fa5f73e8b74d7350ff4a3ab7ff94438c2397ab159b119041f80c6e9"
+  },
+  {
+   "id": "s26",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 428",
+   "row": 428,
+   "label": 1,
+   "sha256": "45fca47f76779e65b1b9d282d178ffe976bb2733b19fb4e26c386167b18541be"
+  },
+  {
+   "id": "s27",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 228",
+   "row": 228,
+   "label": 1,
+   "sha256": "0f2d6f8eb2f9ccf506237fd308058e59e3aa060c412ada6c25aae06ea5662603"
+  },
+  {
+   "id": "s28",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 885",
+   "row": 885,
+   "label": 1,
+   "sha256": "503fdc3bc56c85d6ca554738a4cf69319b177d79e72a5bd63d6d3891b208ca44"
+  },
+  {
+   "id": "s29",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 22",
+   "row": 22,
+   "label": 1,
+   "sha256": "43938b7c1ad842495094ecb399cbf528c40dcbaf70b4ad01859a6e5f4c270420"
+  },
+  {
+   "id": "s30",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 57",
+   "row": 57,
+   "label": 1,
+   "sha256": "85f0ffe61c28ebf350e3a967ab5fa28eb0be7484675cdef7a741e2919e925d5a"
+  },
+  {
+   "id": "s31",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 1161",
+   "row": 1161,
+   "label": 1,
+   "sha256": "ac793221aa21a20180714b0b55357317baab4af4bd23526600a073851a71a05d"
+  },
+  {
+   "id": "s32",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 896",
+   "row": 896,
+   "label": 1,
+   "sha256": "401a0bc638a3857577cbfbdf9042f5aa6b2ed1114ca86b6eedf16281aa0b1d1a"
+  },
+  {
+   "id": "s33",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 547",
+   "row": 547,
+   "label": 0,
+   "sha256": "9ef787af6b9ffbe169d6638ec7db860029db311bc4b740907d30e4ed060a1f80"
+  },
+  {
+   "id": "s34",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 679",
+   "row": 679,
+   "label": 0,
+   "sha256": "1b843013dfa6e56e332d2a7cb0fa0e9860f50b347b40783d7f9105589551c25b"
+  },
+  {
+   "id": "s35",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 1144",
+   "row": 1144,
+   "label": 0,
+   "sha256": "12f2bdd1b48cacb76cc9e67b81dd37c6a3e9207bf6496e08b9cdb400514929ee"
+  },
+  {
+   "id": "s36",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 1304",
+   "row": 1304,
+   "label": 0,
+   "sha256": "513983cdf471193a7dbfddd6fe623c19f9bcbd97e9a8ac550eec7629475c7827"
+  },
+  {
+   "id": "s37",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 579",
+   "row": 579,
+   "label": 0,
+   "sha256": "4caf54fbf0cd5c80eb72cd40ecfccafe69aa407c1dddcc7679f3a2447eb04abf"
+  },
+  {
+   "id": "s38",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 1132",
+   "row": 1132,
+   "label": 0,
+   "sha256": "b8c57d9e49168fe95c9ba9700a84b507f49403e78b48d60fd9018883df258d6c"
+  },
+  {
+   "id": "s39",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 935",
+   "row": 935,
+   "label": 0,
+   "sha256": "8ba77f2ede78f24debe2577472d19238e18be5e48539ef20bd517a3d8874c6b7"
+  },
+  {
+   "id": "s40",
+   "task": "sarcasm",
+   "source": "isarcasm",
+   "at": "row 654",
+   "row": 654,
+   "label": 0,
+   "sha256": "66388f074add25b88889cb544776812c8663f5bb1ed255a220c030c7d8bdf4a9"
+  }
+ ],
+ "pool": [
+  {
+   "id": "p01",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 227",
+   "text": "I usually don't like headbands but this one is very lightweight & doesn't mess up my hair.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p02",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 633",
+   "text": "I did not have any problem with this item and would order it again if needed.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p03",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 613",
+   "text": "I like design and look of Jabra behing the ear headsets and 5020 is pretty comfortible to wear 24 hours a day without pain in the ear.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p04",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 909",
+   "text": "I can hear while I'm driving in the car, and usually don't even have to put it on it's loudest setting.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p05",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 592",
+   "text": "Linked to my phone without effort.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p06",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 214",
+   "text": "The range is very decent, I've been able to roam around my house with the phone in the living room with no reception/sound quality issues.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p07",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 196",
+   "text": "Light weight, I hardly notice it is there.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p08",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 700",
+   "text": "Comfortable fit - you need your headset to be comfortable for at least an hour at a time, if not for an entire day.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p09",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 153",
+   "text": "I had absolutely no problem with this headset linking to my 8530 Blackberry Curve!",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p10",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 900",
+   "text": "The pairing of the two devices was so easy it barely took a couple minutes before I started making calls with the voice dialing feature.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p11",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 935",
+   "text": "You get extra minutes so that you can carry out the call and not get cut off.\"",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p12",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 656",
+   "text": "No ear loop needed, it's tiny and the sound is great.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p13",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 120",
+   "text": ")Setup couldn't have been simpler.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p14",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 699",
+   "text": "Because both ears are occupied, background is not distracting at all.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p15",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 54",
+   "text": "This phone is pretty sturdy and I've never had any large problems with it.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p16",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 644",
+   "text": "They do not last forever, but is not overly expensive to replace.Easy to operate and the sound is much better than others I have tried.",
+   "label": "positive",
+   "negation": true
+  },
+  {
+   "id": "p17",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 549",
+   "text": "The case is a flimsy piece of plastic and has no front or side protection whatsoever.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p18",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 15",
+   "text": "The design is very odd, as the ear \"clip\" is not very comfortable at all.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p19",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 536",
+   "text": "All it took was one drop from about 6 inches above the kitchen counter and it was cracked.I am not impressed and I am not laughing.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p20",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 287",
+   "text": "I wouldn't recommend buying this product.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p21",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 790",
+   "text": "I can't use this case because the smell is disgusting.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p22",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 969",
+   "text": "This company charge me a restocking fee and still not given me my refund back.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p23",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 582",
+   "text": "Verizon tech support walked my through a few procedures, none of which worked and I ended up having to do a hard re-set, wiping out all my data.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p24",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 898",
+   "text": "Don't buy this product - It fails!.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p25",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 638",
+   "text": "However, BT headsets are currently not good for real time games like first-person shooters since the audio delay messes me up.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p26",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 655",
+   "text": "The charger arrived within the promised timeframe, but it did not work.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p27",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 540",
+   "text": "none of the new ones have ever quite worked properly.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p28",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 520",
+   "text": "I am not impressed with this and i would not recommend this item to anyone.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p29",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 283",
+   "text": "First of all, it doesn't wear well.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p30",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 562",
+   "text": "Please dont waste your money.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p31",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 887",
+   "text": "I didn't want the clip going over the top of my ear, causing discomfort.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p32",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 839",
+   "text": "Reaching for the bottom row is uncomfortable, and the send and end keys are not where I expect them to be.3.",
+   "label": "negative",
+   "negation": true
+  },
+  {
+   "id": "p33",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 911",
+   "text": "Good show, Samsung.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p34",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 808",
+   "text": "The reception through this headset is excellent.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p35",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 949",
+   "text": "nice leather.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p36",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 515",
+   "text": "very good product, well made.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p37",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 278",
+   "text": "Very good phone.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p38",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 183",
+   "text": "The sound quality is good and functionality is awesome.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p39",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 686",
+   "text": "Easy to pair with my Samsung Cell.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p40",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 298",
+   "text": "This one works and was priced right.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p41",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 517",
+   "text": "I am very impressed with the job that Motorola did on the sturdiness of this phone.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p42",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 296",
+   "text": "This is hands down the best phone I've ever had.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p43",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 93",
+   "text": "Worked great!.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p44",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 111",
+   "text": "Sound quality on both end is excellent, I use headset to call my wife and ask my wife to use headset to call me !2.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p45",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 810",
+   "text": "I have a Verizon LG phone and they work well together, good reception and range that exceeds 20 feet line of sight.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p46",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 403",
+   "text": "Excellent product for the price.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p47",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 928",
+   "text": "but it is great, i would really recommend it",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p48",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 458",
+   "text": "Nice solid keyboard.",
+   "label": "positive",
+   "negation": false
+  },
+  {
+   "id": "p49",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 354",
+   "text": "Their network coverage in Los Angeles is horrible.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p50",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 161",
+   "text": "All I can do is whine on the Internet, so here it goes.The more I use the thing the less I like it.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p51",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 992",
+   "text": "Painful on the ear.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p52",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 707",
+   "text": "So anyone near you will hear part of your conversation.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p53",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 651",
+   "text": "Battery is terrible.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p54",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 876",
+   "text": "This is by far the worst purchase I've made on Amazon.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p55",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 659",
+   "text": "Talk about USELESS customer service.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p56",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 351",
+   "text": "Were JERKS on the phone.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p57",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 387",
+   "text": "Poor sound quality.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p58",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 578",
+   "text": "That company is a joke.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p59",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 345",
+   "text": "Worst customer service.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p60",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 848",
+   "text": "Very unreliable service from T-mobile !",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p61",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 606",
+   "text": "This is infuriating.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p62",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 141",
+   "text": "What a waste.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p63",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 482",
+   "text": "Verizon's bills, however, are difficult to understand even though their pricing plans are simple.",
+   "label": "negative",
+   "negation": false
+  },
+  {
+   "id": "p64",
+   "task": "sentiment",
+   "source": "uci",
+   "at": "line 91",
+   "text": "For a product that costs as much as this one does, I expect it to work far better and with greater ease than this thing does.",
+   "label": "negative",
+   "negation": false
+  }
+ ]
+}

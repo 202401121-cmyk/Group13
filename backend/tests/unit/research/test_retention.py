@@ -188,9 +188,9 @@ REDDIT_VALUE = (
     "a resolved value, which can be a claim's own words: a string one is replaced by the marker on save unless every "
     "claim it rests on is cited from a source we know isn't Reddit (S3-10b). Numbers and true/false stay"
 )
-WAITS_FOR_COMMUNITY = (
-    "holds no Reddit text until US-42 fills CommunitySignal: the real verify leaves community empty, and only the "
-    "example's note exists, in fixed words"
+COMMUNITY_NOTE = (
+    "written by code (US-42, app/verify/community.py) from fixed words, community names and criterion keys: never a "
+    "claim's quote, so no Reddit words (test_the_real_verify_s_community_signal_holds_no_quote)"
 )
 EXPLAINED_FROM_FACTS = (
     "written from code's facts only, by the LLM or the template: criterion names, scores and points. No claim's words "
@@ -292,9 +292,12 @@ TEXT_FIELDS = {
     "products[].values[].criterion_key": SEARCH_FROM_CODE,
     "products[].values[].supporting_claim_ids[]": ID_OR_LINK,
     "products[].values[].conflicting_claim_ids[]": ID_OR_LINK,
-    "products[].community.note": WAITS_FOR_COMMUNITY,
+    "products[].community.note": COMMUNITY_NOTE,
     "products[].community.communities[]": ID_OR_LINK,
     "products[].community.product_id": SEARCH_FROM_CODE,
+    "products[].community.criteria[].criterion_key": SEARCH_FROM_CODE,
+    "products[].community.criteria[].views[].community": ID_OR_LINK,
+    "products[].community.criteria[].views[].claim_ids[]": ID_OR_LINK,
     "explanations[].product_id": ID_OR_LINK,
     "explanations[].sentences[].text": EXPLAINED_FROM_FACTS,
     "explanations[].sentences[].claim_ids[]": ID_OR_LINK,
@@ -524,12 +527,26 @@ class _Recorder:
         return schema.model_validate({"sentences": []})
 
 
-def test_the_real_verify_leaves_community_empty_until_us_42() -> None:
-    """community.note holds no Reddit text only while nothing fills it: when US-42 does, handle it in retention.py."""
-    inp = VerifyInput(match=ex.match(), claims=ex.claims(), sources=ex.sources(), criterion_keys=["battery_life"])
-    assert TrustVerifyStage().run(inp, StageContext(search_id="srch_retention01")).community == []
-    waits = sorted(k for k, v in TEXT_FIELDS.items() if v == WAITS_FOR_COMMUNITY)
-    assert waits == ["products[].community.note"]
+def test_the_real_verify_s_community_signal_holds_no_quote() -> None:
+    """US-42 fills CommunitySignal: its note and views are code's words, community names and ids, never a quote, so the
+    saved row keeps them as they are."""
+    quote = "Yeah right, the battery is great."
+    gym, runners = thread("aaa111", subreddit="gym", text=quote), thread("bbb222", subreddit="runners", text=quote)
+    claims = [
+        Claim.model_validate(_claim(src, id=f"clm_{n:012x}", quote=quote))
+        for n, src in enumerate([gym, runners, runners], start=1)
+    ]
+    inp = VerifyInput(match=ex.match(), claims=claims, sources=[gym, runners], criterion_keys=["battery_life"])
+    signals = TrustVerifyStage().run(inp, StageContext(search_id="srch_retention01")).community
+    assert signals and all(s.note for s in signals)
+    dumped = json.dumps([s.model_dump(mode="json") for s in signals])
+    assert quote not in dumped and "battery is great" not in dumped
+    kept = signals[0].model_dump(mode="json")
+    saved = without_reddit_text(
+        {"sources": [s.model_dump(mode="json") for s in (gym, runners)], "products": [{"community": kept}]}
+    )
+    assert saved["products"][0]["community"] == kept
+    assert sorted(k for k, v in TEXT_FIELDS.items() if v == COMMUNITY_NOTE) == ["products[].community.note"]
 
 
 def _deep_thread() -> Source:

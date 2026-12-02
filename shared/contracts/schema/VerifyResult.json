@@ -69,6 +69,51 @@
       "title": "AlternativeValue",
       "type": "object"
     },
+    "CommunityComparison": {
+      "additionalProperties": false,
+      "description": "US-42: the communities compared on one criterion of one product (None: their general opinion). 1.13.0\n\n- single_source: one community alone spoke, at least 3 times;\n- consistent or split: at least 2 communities and 3 mentions; split when one leans positive and another negative.",
+      "properties": {
+        "criterion_key": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Criterion Key"
+        },
+        "label": {
+          "enum": [
+            "consistent",
+            "split",
+            "single_source"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "views": {
+          "items": {
+            "$ref": "#/$defs/CommunityView"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Views",
+          "type": "array"
+        }
+      },
+      "required": [
+        "criterion_key",
+        "label",
+        "views"
+      ],
+      "title": "CommunityComparison",
+      "type": "object"
+    },
     "CommunitySignal": {
       "additionalProperties": false,
       "description": "US-42: whether communities agree about a product.",
@@ -107,15 +152,72 @@
           ],
           "default": null,
           "title": "Note"
+        },
+        "criteria": {
+          "description": "Per criterion, and None for general opinion: each community's view, so a split shows both sides with the community each came from. Empty on a result from before 1.13.0",
+          "items": {
+            "$ref": "#/$defs/CommunityComparison"
+          },
+          "maxItems": 31,
+          "title": "Criteria",
+          "type": "array"
         }
       },
       "required": [
         "product_id",
         "label",
         "communities",
-        "note"
+        "note",
+        "criteria"
       ],
       "title": "CommunitySignal",
+      "type": "object"
+    },
+    "CommunityView": {
+      "additionalProperties": false,
+      "description": "What one community says about a product on one criterion (US-42). 1.13.0\n\nIts name and the claims behind it, never anyone's words: the quotes stay with the claims (build rule 4).",
+      "properties": {
+        "community": {
+          "description": "'r/...' for Reddit, else the forum's site",
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Community",
+          "type": "string"
+        },
+        "stance": {
+          "description": "The weighted lean of its claims: sarcasm and vague complaints count for less",
+          "enum": [
+            "positive",
+            "negative",
+            "mixed"
+          ],
+          "title": "Stance",
+          "type": "string"
+        },
+        "mentions": {
+          "description": "Its claims on this product and criterion, however much each weighs",
+          "minimum": 1,
+          "title": "Mentions",
+          "type": "integer"
+        },
+        "claim_ids": {
+          "items": {
+            "pattern": "^clm_[a-f0-9]{8,64}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Claim Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "community",
+        "stance",
+        "mentions",
+        "claim_ids"
+      ],
+      "title": "CommunityView",
       "type": "object"
     },
     "ResolvedValue": {
