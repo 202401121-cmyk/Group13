@@ -44,6 +44,7 @@ import {
   type Offer,
   type ProductResult,
   type ProgressEvent,
+  type PromotionalReason,
   type ReasonView,
   type RerankData,
   type ResearchInput,
@@ -130,6 +131,21 @@ function sourceRef(s: SourceFields): SourceRef {
   };
 }
 
+/** The two fields of the promotional label (US-36, 1.15.0), as a citation or the evidence route gives them. */
+interface Promotion {
+  promotional: boolean;
+  promotional_reason: PromotionalReason | null;
+}
+
+/**
+ * A claim's promotional label (US-36, 1.15.0), set only on a flagged claim. A result saved before 1.15.0 has neither
+ * field, though the generated type says both are there: it reads as not flagged, as does a label with no reason.
+ */
+function promotionOf(c: Promotion): Pick<ClaimView, "promotional" | "promotionalReason"> {
+  const { promotional, promotional_reason: reason } = c as Partial<Promotion>;
+  return promotional === true && reason ? { promotional: true, promotionalReason: reason } : {};
+}
+
 /** The result's citations and sources, looked up by ID. */
 interface Cited {
   citations: Map<string, Citation>;
@@ -164,6 +180,7 @@ function citedClaims(sides: (readonly [string, ClaimView["side"]])[], cited: Cit
         quote: citation.quote,
         quoteWithheld: citation.quote === null ? withheldFor(source.type) : null,
         source: sourceRef(source),
+        ...promotionOf(citation),
       },
     ];
   });
@@ -647,6 +664,7 @@ function evidenceView(ev: EvidenceResponse): EvidenceView {
       url: c.source.url,
       dateLabel: sourceDateLabel(null, c.source.fetched_at),
     },
+    ...promotionOf(c),
   }));
   return {
     state: STATES[ev.state],

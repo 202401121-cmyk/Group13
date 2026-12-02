@@ -65,7 +65,17 @@ export interface ClaimView {
   source: SourceRef;
   /** What this source said the value is, when it is known. */
   valueText?: string | null;
+  /**
+   * The community comment quoted may be promotional (US-36, 1.15.0): it still counts, for less, and is never hidden.
+   * Missing (a result saved before 1.15.0) means not flagged.
+   */
+  promotional?: boolean;
+  /** Why it may be promotional, set when `promotional` is true. */
+  promotionalReason?: PromotionalReason | null;
 }
+
+/** Why a comment may be promotional: its first reason, as the backend found it. */
+export type PromotionalReason = "links" | "repeated_text" | "promotional_wording";
 
 export interface CriterionValue {
   /** The criterion's key, which the evidence route takes as criterion_key. */

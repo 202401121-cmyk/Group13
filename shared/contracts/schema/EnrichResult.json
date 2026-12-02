@@ -134,6 +134,30 @@
           "format": "date-time",
           "title": "Extracted At",
           "type": "string"
+        },
+        "promotional": {
+          "default": false,
+          "description": "True when the comment quoted may be promotional (US-36). It still counts, for less",
+          "title": "Promotional",
+          "type": "boolean"
+        },
+        "promotional_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "links",
+                "repeated_text",
+                "promotional_wording"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why it may be promotional, set exactly when promotional is true",
+          "title": "Promotional Reason"
         }
       },
       "required": [
@@ -151,7 +175,9 @@
         "polarity",
         "weight",
         "retrieved_at",
-        "extracted_at"
+        "extracted_at",
+        "promotional",
+        "promotional_reason"
       ],
       "title": "Claim",
       "type": "object"

@@ -8,7 +8,7 @@ Additive (D-23): new types for new routes; nothing an existing route sends chang
   the rubric, answers, memory, a user id, a session or a search id.
 - SharedRankedProduct: one plain reason per unchecked attribute, and no label in the unchecked tier.
 - SharedProductSummary: a product and its values, with no field for a community's notes (D-53).
-- The schema is 1.14.0.
+- The schema is 1.15.0 (US-36 moved it on from 1.14.0: tests/contract/test_us36_promo_label_contracts.py).
 """
 
 from __future__ import annotations
@@ -153,11 +153,11 @@ def test_a_shared_result_as_json_meets_its_exported_schema() -> None:
     assert schema_errors(link.model_dump(mode="json"), link_schema) == []
 
 
-def test_the_schema_is_1_14_0_everywhere() -> None:
-    assert C.SCHEMA_VERSION == "1.14.0"
-    assert shared().schema_version == "1.14.0"
-    assert ex.search_result().schema_version == "1.14.0"
-    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == "1.14.0"
+def test_the_schema_is_1_15_0_everywhere() -> None:
+    assert C.SCHEMA_VERSION == "1.15.0"
+    assert shared().schema_version == "1.15.0"
+    assert ex.search_result().schema_version == "1.15.0"
+    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == "1.15.0"
 
 
 def test_a_shared_product_has_no_room_for_community_notes() -> None:

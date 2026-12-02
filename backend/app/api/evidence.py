@@ -214,6 +214,8 @@ def _citation_evidence(citation: Citation, source: Source) -> ClaimEvidence:
         claim_type=citation.claim_type,
         retrieved_at=citation.retrieved_at or source.fetched_at,
         source=_evidence_source(source),
+        promotional=citation.promotional,
+        promotional_reason=citation.promotional_reason,
     )
 
 
@@ -282,6 +284,8 @@ def _claim_evidence(claim: Claim, source: Source) -> ClaimEvidence:
         claim_type=claim.claim_type,
         retrieved_at=claim.retrieved_at,
         source=_evidence_source(source),
+        promotional=claim.promotional,
+        promotional_reason=claim.promotional_reason,
     )
 
 

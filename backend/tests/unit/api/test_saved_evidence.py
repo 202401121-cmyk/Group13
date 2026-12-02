@@ -6,8 +6,10 @@ on a real Postgres with the recorded runs.
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -26,7 +28,10 @@ from app.contracts import Citation, EvidenceResponse, SearchResult, ValueState
 from app.contracts import examples as ex
 from app.db import NullAccountStore
 from app.research.retention import REDDIT_TEXT_NOT_KEPT, without_reddit_text
+from tests.contract.schema_check import schema_errors
 from tests.unit.api.test_account_routes import A, B, World
+
+SHARED = Path(__file__).resolve().parents[4] / "shared" / "contracts"
 
 RESULT = ex.search_result()
 CLAIMS = {c.id: c for c in ex.claims()}
@@ -277,3 +282,47 @@ def test_the_database_down_answers_503(world: World) -> None:
 def test_the_saved_row_is_a_valid_result_with_every_citation_read() -> None:
     reopened = SearchResult.model_validate(SAVED_ROW)
     assert reopened.citations and all(c.retrieved_at and c.polarity and c.claim_type for c in reopened.citations)
+
+
+def test_a_promotional_label_reopens_beside_an_honest_claim_with_its_quote_withheld(world: World) -> None:
+    """S6-25: a saved row keeps a claim's label and reason though its Reddit words are gone (D-53), and an honest claim
+    on the same disputed value stays unlabelled. The live answer from the run's claims gives the same labels."""
+    flagged_id, honest_id = "clm_46feb890769b8225", "clm_2c31271c5c981d18"  # the Reddit comment and the maker's page
+    data = RESULT.model_dump(mode="json")
+    for citation in data["citations"]:
+        if citation["claim_id"] == flagged_id:
+            citation.update(promotional=True, promotional_reason="repeated_text")
+    saved = world.save(A, result=without_reddit_text(data))
+    product_id, key, _ = next(v for v in _values() if v[2] is ValueState.DISPUTED)
+    body = EvidenceResponse.model_validate(world.get(_path(saved, product_id, key), A).json())
+    by_id = {c.claim_id: c for c in body.claims}
+    assert (by_id[flagged_id].promotional, by_id[flagged_id].promotional_reason) == (True, "repeated_text")
+    assert by_id[flagged_id].quote is None and body.quote_withheld_reason == QUOTE_WITHHELD
+    assert (by_id[honest_id].promotional, by_id[honest_id].promotional_reason) == (False, None)
+    assert by_id[honest_id].quote
+    claims = {
+        **CLAIMS,
+        flagged_id: CLAIMS[flagged_id].model_validate(
+            {**CLAIMS[flagged_id].model_dump(), "promotional": True, "promotional_reason": "repeated_text"}
+        ),
+    }
+    live = {c.claim_id: c for c in evidence_for(RESULT, claims, product_id, key).claims}
+    assert (live[flagged_id].promotional, live[flagged_id].promotional_reason) == (True, "repeated_text")
+    assert live[flagged_id].quote and not live[honest_id].promotional
+
+
+def test_an_old_saved_result_without_the_label_opens_unflagged(world: World) -> None:
+    old = without_reddit_text(RESULT.model_dump(mode="json"))
+    for citation in old["citations"]:
+        del citation["promotional"], citation["promotional_reason"]
+    saved = world.save(A, result=old)
+    response = world.get(f"/api/me/searches/{saved}", A)
+    assert response.status_code == 200
+    # What the frontend checks the answer against: the exported schema, where both fields are required. The route
+    # rebuilds the result through the model, so an old row comes back with the label's defaults.
+    schema = json.loads((SHARED / "schema" / "SearchResult.json").read_text(encoding="utf-8"))
+    assert schema_errors(response.json(), schema) == []
+    assert all(c["promotional"] is False and c["promotional_reason"] is None for c in response.json()["citations"])
+    product_id, key, _ = next(v for v in _values() if v[2] is ValueState.DISPUTED)
+    body = EvidenceResponse.model_validate(world.get(_path(saved, product_id, key), A).json())
+    assert body.claims and not any(c.promotional or c.promotional_reason for c in body.claims)

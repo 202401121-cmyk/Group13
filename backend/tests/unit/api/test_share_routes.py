@@ -223,6 +223,20 @@ def test_reddit_text_stays_the_marker_even_from_a_row_saved_with_it(shares: Shar
     assert all(c.quote is None for c in shared.citations if c.source_id == reddit.id)
 
 
+def test_a_promotional_label_is_shared_signed_out_with_the_quote_withheld(shares: Shares) -> None:
+    """S6-25: a saved Reddit claim keeps its label and reason in a shared result, though its words never do (D-53)."""
+    raw = ex.search_result().model_dump(mode="json")  # saved with the words, so the way out strips them too
+    flagged = "clm_46feb890769b8225"  # a made-up Reddit comment beside the maker's page on a disputed value
+    for citation in raw["citations"]:
+        if citation["claim_id"] == flagged:
+            citation.update(promotional=True, promotional_reason="links")
+    mine = shares.save(A, result=raw)
+    shared = SharedResult.model_validate(shares.open(shares.token(mine)).json())  # nobody signed in
+    labelled = [(c.claim_id, c.promotional_reason, c.quote) for c in shared.citations if c.promotional]
+    assert labelled == [(flagged, "links", None)]
+    assert all(c.promotional_reason is None for c in shared.citations if c.claim_id != flagged)
+
+
 @pytest.mark.parametrize(
     "token",
     ["A" * 22, "short", "A" * 23, "a" * 21 + "!", "%20" * 8],

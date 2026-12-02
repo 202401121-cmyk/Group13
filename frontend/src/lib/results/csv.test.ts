@@ -1,6 +1,7 @@
 /**
- * US-37 "Download CSV": one row per product per criterion (value, unit, verified or estimated, source address), built
- * in the browser, and safe to open in a spreadsheet: a cell that would run as a formula is turned into text.
+ * US-37 "Download CSV": one row per product per criterion (value, unit, verified or estimated, source address, and
+ * since US-36 whether a claim behind it may be promotional), built in the browser, and safe to open in a spreadsheet:
+ * a cell that would run as a formula is turned into text.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CSV_COLUMNS, csvCell, csvFileName, downloadCsv, resultCsv } from "./csv";
@@ -65,6 +66,7 @@ describe("the CSV file", () => {
         "kg",
         "Verified",
         "https://reviews.example.com/nova; https://maker.example.com/nova",
+        "",
       ]
         .map((c) => `"${c}"`)
         .join(","),
@@ -81,7 +83,47 @@ describe("the CSV file", () => {
     const rows = lines(
       resultCsv(result([product({ criteria: [], rank: null, confidence: null })])),
     );
-    expect(rows[1]).toBe('"","Nova Book 14","78.3","","","","","",""');
+    expect(rows[1]).toBe('"","Nova Book 14","78.3","","","","","","",""');
+  });
+
+  it('says "May be promotional" and why, after the source address, when a claim behind a value is flagged', () => {
+    const flagged = (
+      url: string,
+      promotionalReason: NonNullable<ClaimView["promotionalReason"]>,
+    ): ClaimView => ({ ...claim(url), promotional: true, promotionalReason });
+    const rows = lines(
+      resultCsv(
+        result([
+          product({
+            criteria: [
+              {
+                criterionId: "weight",
+                label: "Weight",
+                state: "verified",
+                value: "1.4",
+                // A flagged comment beside an honest review: the review still counts, and the label names the comment.
+                claims: [
+                  claim("https://reviews.example.com/nova"),
+                  flagged("https://www.reddit.com/r/x/1", "links"),
+                  flagged("https://www.reddit.com/r/x/2", "links"), // each reason once
+                  flagged("https://www.reddit.com/r/x/3", "repeated_text"),
+                ],
+              },
+              {
+                criterionId: "battery_life",
+                label: "Battery life",
+                state: "verified",
+                value: "8",
+                claims: [claim("https://reviews.example.com/nova")],
+              },
+            ],
+          }),
+        ]),
+      ),
+    );
+    expect(CSV_COLUMNS.slice(-2)).toEqual(["Source address", "May be promotional"]);
+    expect(rows[1]!.endsWith('"Yes: contains links; repeated in several comments"')).toBe(true);
+    expect(rows[2]!.endsWith('"https://reviews.example.com/nova",""')).toBe(true); // honest: empty
   });
 
   it("is only the header when nothing was found", () => {

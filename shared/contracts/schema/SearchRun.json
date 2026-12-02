@@ -299,6 +299,30 @@
           "default": null,
           "description": "When the claim's source was fetched (build rule 4). None before 1.11.0",
           "title": "Retrieved At"
+        },
+        "promotional": {
+          "default": false,
+          "description": "True when the comment quoted may be promotional (US-36). It still counts, for less",
+          "title": "Promotional",
+          "type": "boolean"
+        },
+        "promotional_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "links",
+                "repeated_text",
+                "promotional_wording"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why it may be promotional, set exactly when promotional is true",
+          "title": "Promotional Reason"
         }
       },
       "required": [
@@ -310,7 +334,9 @@
         "score",
         "polarity",
         "claim_type",
-        "retrieved_at"
+        "retrieved_at",
+        "promotional",
+        "promotional_reason"
       ],
       "title": "Citation",
       "type": "object"
@@ -1589,7 +1615,7 @@
       "description": "Everything the results page needs, including what went wrong. Saved at the end (build rule 10).",
       "properties": {
         "schema_version": {
-          "default": "1.14.0",
+          "default": "1.15.0",
           "title": "Schema Version",
           "type": "string"
         },

@@ -115,7 +115,7 @@ test.describe("share a saved result", () => {
     );
     const rows = text.trimEnd().split("\r\n");
     expect(rows[0]).toBe(
-      '"Rank","Product","Score","Confidence","Criterion","Value","Unit","Verified or estimated","Source address"',
+      '"Rank","Product","Score","Confidence","Criterion","Value","Unit","Verified or estimated","Source address","May be promotional"',
     );
     expect(rows.length).toBeGreaterThan(3);
     // Formula-like cells are covered by the unit tests (src/lib/results/csv.test.ts), with data that has them.

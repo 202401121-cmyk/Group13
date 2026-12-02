@@ -186,6 +186,30 @@
           "default": null,
           "description": "When the claim's source was fetched (build rule 4). None before 1.11.0",
           "title": "Retrieved At"
+        },
+        "promotional": {
+          "default": false,
+          "description": "True when the comment quoted may be promotional (US-36). It still counts, for less",
+          "title": "Promotional",
+          "type": "boolean"
+        },
+        "promotional_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "links",
+                "repeated_text",
+                "promotional_wording"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why it may be promotional, set exactly when promotional is true",
+          "title": "Promotional Reason"
         }
       },
       "required": [
@@ -197,7 +221,9 @@
         "score",
         "polarity",
         "claim_type",
-        "retrieved_at"
+        "retrieved_at",
+        "promotional",
+        "promotional_reason"
       ],
       "title": "Citation",
       "type": "object"
@@ -869,7 +895,7 @@
   "description": "A saved search as its share link shows it, read-only and without signing in (US-37, D-110): the shown products\nwith their values, scores and confidence, the claims behind those values and their sources, the store prices, and\nthe coverage note. Nothing the shopper typed or answered, nothing remembered, no user id and no session.",
   "properties": {
     "schema_version": {
-      "default": "1.14.0",
+      "default": "1.15.0",
       "title": "Schema Version",
       "type": "string"
     },

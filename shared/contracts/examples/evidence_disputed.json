@@ -23,7 +23,9 @@
         "type": "manufacturer",
         "tier": 1,
         "fetched_at": "2026-10-03T10:00:00Z"
-      }
+      },
+      "promotional": false,
+      "promotional_reason": null
     },
     {
       "claim_id": "clm_46feb890769b8225",
@@ -41,7 +43,9 @@
         "type": "reddit",
         "tier": 4,
         "fetched_at": "2026-10-03T10:00:00Z"
-      }
+      },
+      "promotional": false,
+      "promotional_reason": null
     }
   ],
   "quote_withheld_reason": null
