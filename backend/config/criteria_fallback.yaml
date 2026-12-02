@@ -4,7 +4,7 @@
 # Lookup order: the category's own set (in `categories:` below), else its family's set (every category in
 # categories.yaml names its family), else "generic" for a new or unknown category. A category gets its own set
 # when its family set would offer criteria that do not fit it (a standing desk is not a mattress).
-# Each set has 7 or 8 criteria and exactly one value-for-money criterion. Definitions are plain English
+# Each set has 7 to 9 criteria and exactly one value-for-money criterion. Definitions are plain English
 # (about Grade 8, 10-25 words): what the criterion measures and why it matters. They are shown to shoppers
 # and reused by the interview (US-05, US-07, US-39), so keep them short and clear.
 # direction: higher_is_better | lower_is_better.  default_weight: 0-10, how much it usually matters.
@@ -525,6 +525,12 @@ categories:
         direction: higher_is_better
         unit: h
         default_weight: 7
+      - key: battery_capacity
+        label: Battery capacity
+        definition: How much charge the battery can hold; a bigger one usually lets you work longer away from a plug.
+        direction: higher_is_better
+        unit: mAh
+        default_weight: 3
       - key: display_quality
         label: Display quality
         definition: How sharp, bright and easy on the eyes the screen is for long hours, including use near a sunny window.
@@ -561,6 +567,12 @@ categories:
         direction: higher_is_better
         unit: h
         default_weight: 8
+      - key: battery_capacity
+        label: Battery capacity
+        definition: How much charge the battery can hold; a bigger one usually lets the phone last longer between charges.
+        direction: higher_is_better
+        unit: mAh
+        default_weight: 4
       - key: processor_speed
         label: Processor speed
         definition: How smoothly apps, games and many open tabs run without lag, stutter or the phone getting hot.

@@ -107,7 +107,7 @@ def test_cli_skips_every_question_by_default_and_prints_the_rubric(capsys: pytes
     assert main(["best laptop for coding under 70k"]) == 0
     out = capsys.readouterr().out
     assert "Q: Processor speed: how much does it matter to you?" in out
-    assert out.count("A: Skip") == 8  # the laptop set has 8 criteria
+    assert out.count("A: Skip") == 9  # the laptop set has 9 criteria (battery_capacity since S6-18)
     assert "Rubric (what matters to you):" in out
     assert "  - Processor speed: 9/10, " in out and "(skipped)" in out
 

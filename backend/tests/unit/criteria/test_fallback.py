@@ -6,13 +6,15 @@ from pathlib import Path
 
 import pytest
 import yaml  # type: ignore[import-untyped]
+from pydantic import ValidationError
 
-from app.contracts import CriteriaInput, CriteriaSet
+from app.contracts import CriteriaInput, CriteriaSet, Criterion
 from app.contracts.criteria import VAGUE_CRITERIA
 from app.criteria.fallback import (
     DEFAULT_FALLBACK_PATH,
     GENERIC_FAMILY,
     CriteriaConfigError,
+    FamilySet,
     fallback_criteria,
     fallback_set,
     family_for,
@@ -49,7 +51,7 @@ def test_each_family_builds_a_valid_criteria_set(family: str) -> None:
     criteria = load_fallback_sets()[family].criteria
     built = CriteriaSet(category="anything", criteria=criteria, source="fallback")
     assert CriteriaSet.model_validate_json(built.model_dump_json()) == built
-    assert 7 <= len(criteria) <= 8
+    assert 7 <= len(criteria) <= 9
     assert sum(c.is_value_for_money for c in criteria) == 1
     assert not {c.key for c in criteria} & (VAGUE_CRITERIA - {"value"})
 
@@ -151,7 +153,7 @@ def test_each_category_set_builds_a_valid_criteria_set(category: str) -> None:
     assert CriteriaSet.model_validate_json(built.model_dump_json()) == built
     assert built.source == "fallback"
     assert built.criteria == load_category_sets()[category].criteria
-    assert 7 <= len(built.criteria) <= 8
+    assert 7 <= len(built.criteria) <= 9
     assert sum(c.is_value_for_money for c in built.criteria) == 1
 
 
@@ -171,6 +173,7 @@ def test_the_laptop_set_covers_what_a_laptop_buyer_compares() -> None:
         "processor_speed",
         "memory_and_storage",
         "battery_life",
+        "battery_capacity",  # S6-18 (D-108)
         "display_quality",
         "keyboard_comfort",
         "weight",
@@ -206,3 +209,12 @@ def test_a_category_set_without_value_for_money_fails(tmp_path: Path) -> None:
         row["is_value_for_money"] = False
     with pytest.raises(CriteriaConfigError, match="value-for-money"):
         load_fallback_sets(_write(tmp_path, data))
+
+
+def test_a_set_has_at_most_nine_criteria() -> None:
+    """Phones and laptops have nine (S6-18: battery_capacity beside battery_life); ten is still refused."""
+    nine = load_category_sets()["smartphone"].criteria
+    assert len(nine) == 9 and len(load_category_sets()["laptop"].criteria) == 9
+    extra = Criterion(key="charging_speed", label="Charging speed", definition="How quickly the battery charges.")
+    with pytest.raises(ValidationError, match="at most 9"):
+        FamilySet.model_validate({"criteria": [*(c.model_dump() for c in nine), extra.model_dump()]})

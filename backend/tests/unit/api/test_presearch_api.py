@@ -74,7 +74,7 @@ def test_the_full_happy_path(client: TestClient) -> None:
     session_id = first["session_id"]
 
     criteria = CriteriaSet.model_validate(post(client, f"{session_id}/criteria"))
-    assert criteria.category == "laptop" and len(criteria.criteria) == 8
+    assert criteria.category == "laptop" and len(criteria.criteria) == 9  # with battery_capacity (S6-18)
 
     step = InterviewStep.model_validate(post(client, f"{session_id}/interview/start"))
     assert step.kind == "question"

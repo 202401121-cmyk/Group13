@@ -76,10 +76,43 @@ criterion, so it alone ranked the laptop first.
 - **The quality gate's measures are unchanged:** survival 0.9922, 136 claims kept. On the smartphone pages, three
   claims the per-page limit used to cut are kept in place of the three dropped ones.
 
-## Open
+## Battery capacity (S6-18, D-108)
 
-- **Battery capacity:** a phone's battery capacity (mAh) is no longer read as its battery life. A
-  `battery_capacity` criterion, or an mAh row, would be a team decision for decide (Om) and criteria.
+A phone's battery capacity (mAh) is no longer read as its battery life, so S6-18 gives it a criterion of its own.
+
+- **The sets:** the smartphone and laptop sets gain `battery_capacity` beside `battery_life`. It is measured in mAh,
+  higher is better, with a default weight of 4 on a phone and 3 on a laptop. `battery_life` keeps its hours.
+- **Its units** (`config/criterion_units.yaml`): mAh only, from 1,000 to 25,000 on a phone and 1,500 to 20,000 on a
+  laptop. Watt-hours are energy, so "54 Wh" is never read as mAh.
+- **Generated criteria** that mean capacity map to it: `battery_capacity_mah` by its words, and `battery_mah` and
+  `battery_size` by `public_synonyms`. A set without it sends none of them.
+- **Moving a value:** a value can now also move to a criterion whose name starts like the claimed one's. So
+  "7000 mAh | 68W Turbo Power Charging", claimed as `battery_life`, moves to `battery_capacity`, though the quote never
+  says "battery".
+- **Replay:** `python -m evals.units_replay --capacity --write` replays each recording twice. First with its recorded
+  rubric, as S6-16 left it. Then with the criteria its set has gained, at their default weights. Record:
+  `backend/evals/results/s6-18-battery-capacity-replay.json`. Only the smartphone changes:
+
+| Recording | Claimed values, before → after | Values changed | Top picks, before → after |
+|---|---|---|---|
+| Smartphone | 44 → 47 | 3: battery_capacity of Motorola Edge 70 Fusion (7000 mAh), Samsung Galaxy F70 Pro 5G (6000 mAh), vivo T5x (7200 mAh) | Motorola Edge 60 Fusion, OnePlus N6 5G, vivo T4 5G → realme P4 5G, Motorola Edge 60 Fusion, POCO X8 Power 5G |
+
+- **What changed the top three:** the tie-break, not the new values.
+  - Before and after, the first ten are products with no stated values (coverage 0), tied on score: 84.03 before, 78.27
+    after.
+  - Decide orders them by each one's chance of being first, which its simulation draws again once the weights change.
+  - None of the three products that gained a capacity reaches the top three.
+- **The three that gained a capacity:**
+  - vivo T5x: 16th → 8th; score 83.0 → 84.65, the highest shown.
+  - Motorola Edge 70 Fusion: 12th → 15th; 86.11 → 83.89.
+  - Samsung Galaxy F70 Pro 5G: 15th → 16th; 83.0 → 65.82, the smallest of the three capacities.
+- The record lists each side's first ten ranks and these three, with score, coverage, confidence and chance of being
+  first.
+
+**Spec room since this change:**
+- A public prompt still keeps room for the price and one rule. A phone's or laptop's 9-criteria set gives way: its
+  lowest-weight fixed criterion (battery_capacity) is left out.
+- A `battery_mah` rule beside `battery_capacity` isn't asked twice. The rule reads battery_capacity's claims.
 
 ## Records rebuilt from the recordings
 

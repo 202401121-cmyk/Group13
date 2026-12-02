@@ -44,6 +44,9 @@ public_synonyms:
   battery: [battery_life]
   battery_backup: [battery_life]
   battery_performance: [battery_life]
+  # A battery's size is its capacity in mAh, never its hours (S6-18, D-108). A set without battery_capacity sends none.
+  battery_mah: [battery_capacity]
+  battery_size: [battery_capacity]
   display: [display_quality, picture_quality]
   screen_quality: [display_quality, picture_quality]
   keyboard: [keyboard_comfort]

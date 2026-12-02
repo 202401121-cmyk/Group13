@@ -26,7 +26,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from app.contracts import DataClass, ExtractInput, Source, SourceType
+from app.contracts import Criterion, DataClass, ExtractInput, Source, SourceType
 from app.criteria.fallback import fallback_criteria
 from app.decide.directions import stand_in
 from app.decide.features import feature_key, known_feature
@@ -124,6 +124,10 @@ MAX_TITLE_CHARS = 100
 # The most key lines one prompt carries: a rubric's 10 criteria. A capped page beside them just fits Groq whole as the
 # public last resort (tests/unit/llm/test_data_block.py), so spec keys only fill the room the criteria leave.
 MAX_PROMPT_KEYS = 10
+# The spec lines a full prompt still keeps (S6-18 review): the price and one rule. When the criteria leave less room,
+# the search's own fixed criteria with the lowest default weight give way, so a 9-criteria phone or laptop set never
+# costs a budgeted search its rule.
+MIN_SPEC_LINES = 2
 NO_CRITERIA = "No criteria for this source: list the products it names, and leave claims empty."
 FEATURE_DEFINITION = "Whether it has {feature} (yes or no)."
 
@@ -149,6 +153,7 @@ class PromptCriteria:
     first: tuple[str, ...] = ()  # the price and rule keys to give first, as sent; empty for Reddit and plain calls
     room: int = BASE_CLAIMS  # the claims this call may ask for (claim_room)
     system: str = SYSTEM_PROMPT  # the system prompt this call sends
+    copies: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # a sent key -> rule keys reading its claims
 
     def claim_key(self, key: str) -> str:
         """The search's own key for a claim made under `key`."""
@@ -163,6 +168,7 @@ class PublicKeys:
     specs: tuple[str, ...]
     renames: Mapping[str, str]
     definitions: Mapping[str, str] = field(default_factory=dict)  # our own, for each feature key among the specs
+    copies: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # a sent criterion -> rule keys reading it
 
     def line(self, criteria_in_search: int) -> str:
         """For the CLI's --claims: how much of the search reached public prompts."""
@@ -187,6 +193,11 @@ def public_prompt_keys(
     spec keys, the price and the ruled-out features config/exclusions.yaml knows. A generated key with no stand-in in
     this category stays out, as do an unknown rule key and an unknown feature. Spec keys only fill the room the
     criteria leave, up to MAX_PROMPT_KEYS lines in all: the price first, then the rules, then the features.
+
+    S6-18 review: up to MIN_SPEC_LINES of them always fit. When they don't, the search's own fixed criteria (never a
+    generated criterion's stand-in, nor one a rule reads) with the lowest default weight are left out of public prompts.
+    A rule key whose public_synonyms entry names a criterion already sent ("battery_mah" -> battery_capacity) isn't
+    asked again: it reads that criterion's claims (`copies`), so one line asks for the fact and no claim has two homes.
     """
     fixed = {c.key for c in fallback_criteria(category).criteria}
     own = {key for key in criterion_keys if key in fixed}
@@ -203,12 +214,30 @@ def public_prompt_keys(
     known = {*settings.public_spec_keys, PRICE_KEY}
     # The price first, as decide checks the budget before the rules (US-17); then the rules, in their order.
     wanted = [*([PRICE_KEY] if has_budget else []), *attributes]
-    specs = [k for k in dict.fromkeys(wanted) if k in known and k not in criteria]
+    copies: dict[str, tuple[str, ...]] = {}
+    specs: list[str] = []
+    for k in dict.fromkeys(wanted):
+        same = next((t for t in settings.public_synonyms.get(k, ()) if t in criteria), None)
+        if same is not None:
+            copies[same] = (*copies.get(same, ()), k)  # the rule reads the criterion's claims
+        elif k in known and k not in criteria:
+            specs.append(k)
     ours = _feature_definitions(features)
     specs += [k for k in ours if k not in criteria and k not in specs]
+    _give_way(criteria, own, set(copies), min(len(specs), MIN_SPEC_LINES), fallback_criteria(category).criteria)
     room = max(0, MAX_PROMPT_KEYS - len(criteria))  # never more lines than a full rubric: the page must fit whole
     sent = tuple(specs[:room])
-    return PublicKeys(tuple(criteria), sent, renames, {k: text for k, text in ours.items() if k in sent})
+    definitions = {k: text for k, text in ours.items() if k in sent}
+    return PublicKeys(tuple(criteria), sent, renames, definitions, copies)
+
+
+def _give_way(criteria: list[str], own: set[str], kept: set[str], lines: int, fixed: Sequence[Criterion]) -> None:
+    """Leave out the search's own fixed criteria with the lowest default weight (the later first, on a tie) until
+    `lines` spec lines fit beside them. Never a generated criterion's stand-in, nor one in `kept` (a rule reads it)."""
+    weights = {c.key: c.default_weight for c in fixed}
+    order = sorted((k for k in criteria if k in own and k not in kept), key=lambda k: (weights[k], -criteria.index(k)))
+    while order and MAX_PROMPT_KEYS - len(criteria) < lines:
+        criteria.remove(order.pop(0))
 
 
 def _feature_definitions(features: Sequence[str]) -> dict[str, str]:
@@ -241,6 +270,7 @@ def allowed_criteria(
     fixed = {c.key: c.definition for c in fallback_criteria(slug).criteria}
     may_hold_their_words = data_class is not DataClass.PUBLIC
     renames: Mapping[str, str] = {}
+    copies: Mapping[str, tuple[str, ...]] = {}
     first: tuple[str, ...] = ()
     room = BASE_CLAIMS
     if may_hold_their_words:
@@ -254,14 +284,15 @@ def allowed_criteria(
         # The keys to give first are listed first (the system prompt names them by position, not again by name).
         keys = first + tuple(key for key in public.criteria + public.specs if key not in first)
         renames = public.renames
+        copies = public.copies
         ours = {**fixed, **public.definitions, **settings.public_spec_keys, PRICE_KEY: settings.price_definition}
         lines = tuple(_line(key, ours[key], slug) for key in keys)
         room = claim_room(first, answer_tokens if answer_tokens is not None else public_answer_tokens(settings))
     system = system_prompt(room, len(first))
     if slug in lexicon.categories:
-        return PromptCriteria(keys, lines, lexicon.label(slug), renames, first, room, system)
+        return PromptCriteria(keys, lines, lexicon.label(slug), renames, first, room, system, copies)
     label = _words(slug) if may_hold_their_words and slug else None
-    return PromptCriteria(keys, lines, label, renames, first, room, system)
+    return PromptCriteria(keys, lines, label, renames, first, room, system, copies)
 
 
 # The longest a criterion's line may grow with what it measures (S6-16): a full prompt of such lines still fits Groq

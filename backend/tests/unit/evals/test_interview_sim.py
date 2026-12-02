@@ -525,3 +525,17 @@ def test_a_planner_can_be_passed_in_with_its_own_settings() -> None:
     record = sim.simulate("smart", seed=7, shoppers=1, make=AdaptiveInterviewStage)
     assert record["planner"] == "smart" and record["ordering"] == ["information_gain"]
     assert record == sim.simulate("smart", seed=7, shoppers=1)
+
+
+def test_the_simulator_keeps_the_sets_its_records_measured() -> None:
+    """S6-18 added battery_capacity to the phone and laptop sets after these records were made: a re-measure, later."""
+    from app.criteria.fallback import fallback_criteria
+
+    for category in ("smartphone", "laptop"):
+        assert "battery_capacity" in {c.key for c in fallback_criteria(category).criteria}
+        kept = [c.key for c in sim.criteria_for(category).criteria]
+        assert "battery_capacity" not in kept
+        assert kept == [c.key for c in fallback_criteria(category).criteria if c.key != "battery_capacity"]
+    assert [c.key for c in sim.criteria_for("earbuds").criteria] == [
+        c.key for c in fallback_criteria("earbuds").criteria
+    ]

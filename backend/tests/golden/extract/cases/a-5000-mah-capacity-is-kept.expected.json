@@ -1,0 +1,31 @@
+{
+  "kind": "specific",
+  "given": {
+    "text": "The Zephyr Note 9 packs a 5000 mAh battery.",
+    "category": "smartphone",
+    "criteria": [
+      "battery_life",
+      "battery_capacity"
+    ]
+  },
+  "outcome": "canonical",
+  "object": {
+    "mentions": [
+      {
+        "raw_name": "Zephyr Note 9",
+        "is_product": true
+      }
+    ],
+    "claims": [
+      {
+        "product_mention": "Zephyr Note 9",
+        "criterion_key": "battery_capacity",
+        "value": 5000,
+        "unit": "mAh",
+        "quote": "packs a 5000 mAh battery",
+        "claim_type": "experience",
+        "polarity": "positive"
+      }
+    ]
+  }
+}

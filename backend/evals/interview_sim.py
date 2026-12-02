@@ -170,8 +170,17 @@ def label_of(category: str) -> str:
     return category.replace("_", " ").capitalize()
 
 
+# Keys a fixed set gained after this simulator's records were made: S6-18's battery_capacity for phones and laptops
+# (D-108). The simulator keeps the sets it measured, so its committed records and D-69's reference numbers stay
+# comparable. Moving it to the new sets is a re-measure of US-04, not a side effect of a set change.
+ADDED_AFTER_MEASURING = frozenset({"battery_capacity"})
+
+
 def criteria_for(category: str) -> CriteriaSet:
-    return fallback_set(CriteriaInput(category=category, category_label=label_of(category)))
+    """The category's fixed set, as the committed records measured it (without ADDED_AFTER_MEASURING)."""
+    full = fallback_set(CriteriaInput(category=category, category_label=label_of(category)))
+    kept = [c.model_dump() for c in full.criteria if c.key not in ADDED_AFTER_MEASURING]
+    return CriteriaSet.model_validate({**full.model_dump(), "criteria": kept})
 
 
 def state_for(criteria: CriteriaSet) -> InterviewState:
