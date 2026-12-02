@@ -35,6 +35,7 @@ export default function ForgetAllDialog({
       }}
     >
       <AlertDialogContent
+        className="w-[calc(100%-2rem)] rounded-xl border-border bg-card shadow-[var(--shadow-float)] sm:rounded-xl sm:p-7"
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           document.getElementById("keep-memory")?.focus();
@@ -45,13 +46,15 @@ export default function ForgetAllDialog({
         }}
       >
         <AlertDialogHeader>
-          <AlertDialogTitle>Forget everything?</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogTitle className="font-serif text-2xl font-normal">
+            Forget everything?
+          </AlertDialogTitle>
+          <AlertDialogDescription className="leading-relaxed">
             This deletes {count === 1 ? "the 1 thing" : `all ${count} things`} ShopSense remembers
             about you. Your saved searches and your account stay. This can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
+        <AlertDialogFooter className="gap-2 border-t border-border pt-4 sm:space-x-0">
           <AlertDialogCancel id="keep-memory">Keep them</AlertDialogCancel>
           <AlertDialogAction
             className={buttonVariants({ variant: "destructive" })}

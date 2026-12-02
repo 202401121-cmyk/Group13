@@ -9,13 +9,9 @@ export function PillButton({ className, variant, size, ...props }: PillProps) {
   return <button className={cn(pillButton({ variant, size }), className)} {...props} />;
 }
 
+/** The small capital label above a page's heading (the reference's eyebrow). */
 export function Badge({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.14em] text-foreground">
-      <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-      {children}
-    </span>
-  );
+  return <span className="eyebrow inline-flex items-center">{children}</span>;
 }
 
 export function SectionHeading({
@@ -29,14 +25,14 @@ export function SectionHeading({
 }) {
   return (
     <div className="max-w-2xl">
-      {eyebrow && (
-        <p className="mb-3 font-mono text-xs font-medium tracking-[0.14em] text-muted-foreground">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="font-serif text-4xl leading-tight text-foreground md:text-5xl">{title}</h2>
+      {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
+      <h2 className="font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground md:text-[2.5rem] md:leading-[1.2]">
+        {title}
+      </h2>
       {description && (
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+          {description}
+        </p>
       )}
     </div>
   );
@@ -46,7 +42,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={cn(
-        "interactive-card rounded-2xl border border-border bg-card p-7 shadow-soft",
+        "interactive-card rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-lift)]",
         className,
       )}
     >
@@ -58,7 +54,7 @@ export function Card({ className, children }: { className?: string; children: Re
 export function BrandMark({ to = "/" as const }: { to?: "/" }) {
   return (
     <Link to={to} className="flex min-h-11 items-center gap-2.5" aria-label="ShopSense home">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-cta text-cta-foreground">
         <svg
           viewBox="0 0 24 24"
           className="h-4 w-4"
@@ -73,7 +69,9 @@ export function BrandMark({ to = "/" as const }: { to?: "/" }) {
           <circle cx="12" cy="14" r="2" />
         </svg>
       </span>
-      <span className="font-serif text-xl text-foreground">ShopSense</span>
+      <span className="text-[1.375rem] font-semibold tracking-[-0.03em] text-foreground">
+        ShopSense
+      </span>
     </Link>
   );
 }

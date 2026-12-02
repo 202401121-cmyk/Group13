@@ -122,11 +122,24 @@ const TEXT_PAIRS: [text: string, surface: string][] = [
   ["champagne-foreground", "champagne"],
   ["secondary-foreground", "secondary"],
   ["accent-foreground", "accent"],
-  ...(["surface", "primary-soft"] as const).map((s) => ["muted-foreground", s] as [string, string]),
+  ...(
+    ["surface", "primary-soft", "background", "card", "muted", "secondary", "accent"] as const
+  ).map((s) => ["muted-foreground", s] as [string, string]),
   // Links and errors are text in a colour of their own.
   // On a hover's --primary-soft, a text button takes --primary-soft-foreground (tested above).
   ...(["background", "surface", "card"] as const).map((s) => ["primary", s] as [string, string]),
   ...SURFACES.map((s) => ["destructive", s] as [string, string]),
+  // S6-26: the small capital labels, on every surface and on the hero's wash at its darkest; the step states; the
+  // solid action button.
+  ...(["background", "surface", "card", "muted", "secondary", "wash-top"] as const).map(
+    (s) => ["eyebrow", s] as [string, string],
+  ),
+  ...(["wash-top"] as const).map((s) => ["muted-foreground", s] as [string, string]),
+  ...(["wash-top"] as const).map((s) => ["foreground", s] as [string, string]),
+  ["success", "success-soft"],
+  ["success", "card"],
+  ["running-foreground", "running"],
+  ["cta-foreground", "cta"],
 ];
 const CONTROL_PAIRS: [edge: string, surface: string][] = (
   ["input", "ring", "primary", "muted-foreground"] as const

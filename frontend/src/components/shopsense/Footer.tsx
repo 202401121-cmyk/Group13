@@ -57,15 +57,14 @@ export function Footer() {
       links: group.links.filter((link) => link.to !== "/sign-in" || auth !== "signedIn"),
     }));
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-border bg-background">
-      <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-50" aria-hidden />
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-6 pb-10 pt-14 md:grid-cols-[1.1fr_2fr]">
+    <footer className="band-ink dark relative mt-24 border-t border-ink-border">
+      <div className="relative mx-auto grid max-w-[81.25rem] gap-12 px-5 pb-10 pt-16 md:grid-cols-[1.1fr_2fr] md:px-8 lg:px-[4.5rem] lg:pt-[4.5rem]">
         <div className="max-w-xs">
           <BrandMark />
-          <p className="mt-4 font-serif text-2xl leading-snug text-foreground">
-            Research smarter. <span className="text-primary">Choose confidently.</span>
+          <p className="mt-5 font-serif text-2xl leading-snug text-ink-foreground">
+            Research smarter. Choose confidently.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">
             Every fact linked to its source, every price checked, every trade-off stated.
           </p>
         </div>
@@ -75,7 +74,7 @@ export function Footer() {
         >
           {groups.map((group) => (
             <div key={group.label}>
-              <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              <h2 className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-foreground">
                 {group.label}
               </h2>
               <ul className="mt-2">
@@ -84,10 +83,10 @@ export function Footer() {
                     <Link
                       to={link.to}
                       {...(link.hash ? { hash: link.hash } : {})}
-                      className="group inline-flex min-h-11 min-w-11 items-center gap-1.5 text-foreground/80 transition-colors hover:text-primary"
+                      className="group inline-flex min-h-11 min-w-11 items-center gap-1.5 text-ink-muted transition-colors hover:text-ink-foreground"
                     >
                       <span
-                        className="h-px w-0 bg-primary transition-[width] duration-300 group-hover:w-3"
+                        className="h-px w-0 bg-glow transition-[width] duration-300 group-hover:w-3"
                         aria-hidden
                       />
                       {link.label}
@@ -99,11 +98,11 @@ export function Footer() {
           ))}
         </nav>
       </div>
-      <div className="relative mx-auto max-w-6xl px-6">
-        <div className="flex flex-col gap-2 border-t border-border py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative mx-auto max-w-[81.25rem] px-5 md:px-8 lg:px-[4.5rem]">
+        <div className="flex flex-col gap-2 border-t border-ink-border py-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} ShopSense. All rights reserved.</p>
           <p className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />A student project by
+            <span className="h-1.5 w-1.5 rounded-full bg-glow" aria-hidden />A student project by
             IT314 Group 13
           </p>
         </div>

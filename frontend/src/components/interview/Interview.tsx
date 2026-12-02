@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, CheckCircle2, Loader2, Send } from "lucide-react";
+import { Check, ChevronDown, CheckCircle2, Loader2, Send } from "lucide-react";
 import { PillButton } from "@/components/shopsense/ui";
 import { pillButton } from "@/components/shopsense/pill-button";
 import { ExactValue } from "./ExactValue";
@@ -48,24 +48,20 @@ export const FocusCard = forwardRef<
       id="current-question"
       tabIndex={-1}
       aria-labelledby="question-text"
-      className="rounded-2xl border border-border bg-card p-6 shadow-soft outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:p-8"
+      className="rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-lift)] outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:p-8"
     >
       {shown.note && (
         <p
           data-step-note
-          className="mb-5 rounded-2xl bg-primary-soft px-4 py-3 text-sm leading-relaxed text-primary-soft-foreground"
+          className="mb-5 rounded-lg bg-primary-soft px-4 py-3 text-sm leading-relaxed text-primary-soft-foreground"
         >
           {shown.note}
         </p>
       )}
-      {shown.label && (
-        <p className="mb-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-primary">
-          {shown.label}
-        </p>
-      )}
+      {shown.label && <p className="eyebrow mb-3">{shown.label}</p>}
       <h2
         id="question-text"
-        className="font-serif text-2xl leading-snug text-foreground sm:text-3xl"
+        className="font-serif text-[1.75rem] leading-[1.2] tracking-[-0.01em] text-foreground sm:text-[2rem]"
       >
         {shown.heading}
         {shown.question && <span className="sr-only"> ({shown.question})</span>}
@@ -105,19 +101,25 @@ export const FocusCard = forwardRef<
                 aria-pressed={isSel}
                 onClick={() => onReply(r)}
                 className={cn(
-                  "flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-3 text-left font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                  "flex min-h-12 items-center gap-3 rounded-lg border px-4 py-3 text-left font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
                   isSel
-                    ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                    : "border-border bg-surface text-foreground hover:border-primary/50 hover:bg-primary-soft/50",
+                    ? "border-cta bg-cta text-cta-foreground"
+                    : "border-border bg-card text-foreground hover:border-foreground/25 hover:bg-secondary",
                 )}
               >
                 <kbd
-                  className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-border bg-background text-xs text-muted-foreground"
+                  className={cn(
+                    "grid h-6 w-6 shrink-0 place-items-center rounded-md border text-xs",
+                    isSel
+                      ? "border-cta-foreground/40 text-cta-foreground"
+                      : "border-border bg-background text-muted-foreground",
+                  )}
                   aria-hidden
                 >
                   {i + 1}
                 </kbd>
-                <span className="min-w-0 break-words">{r}</span>
+                <span className="min-w-0 flex-1 break-words">{r}</span>
+                {isSel && <Check className="h-4 w-4 shrink-0" aria-hidden />}
               </button>
             );
           })}
@@ -131,7 +133,7 @@ export const FocusCard = forwardRef<
             type="button"
             disabled={busy}
             onClick={() => setExactOpen(true)}
-            className="min-h-11 rounded-full px-3 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 disabled:opacity-60"
+            className="min-h-11 rounded-lg px-3 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 disabled:opacity-60"
           >
             Set an exact value
           </button>
@@ -140,7 +142,7 @@ export const FocusCard = forwardRef<
           type="button"
           disabled={busy}
           onClick={onSkip}
-          className="min-h-11 rounded-full px-3 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
         >
           Skip this question
         </button>
@@ -200,7 +202,7 @@ export function AnswersSoFar({
         disabled={forgetLocked}
         onClick={() => onForget(preferenceId)}
         aria-label={`Forget ${name}`}
-        className="min-h-11 rounded-full px-3 text-sm font-medium text-primary hover:bg-primary-soft hover:text-primary-soft-foreground disabled:opacity-40"
+        className="min-h-11 rounded-lg px-3 text-sm font-medium text-primary hover:bg-primary-soft hover:text-primary-soft-foreground disabled:opacity-40"
       >
         Forget
       </button>
@@ -208,7 +210,7 @@ export function AnswersSoFar({
   return (
     <section
       aria-labelledby="answers-title"
-      className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      className="rounded-xl border border-border bg-card p-5 sm:p-6"
     >
       <button
         type="button"
@@ -265,7 +267,7 @@ export function AnswersSoFar({
                       disabled={locked}
                       onClick={() => onChange(c.id)}
                       aria-label={`${status === "skipped" ? "Answer now:" : "Change"} ${c.title}`}
-                      className="min-h-11 rounded-full px-3 text-sm font-medium text-primary hover:bg-primary-soft hover:text-primary-soft-foreground disabled:opacity-40"
+                      className="min-h-11 rounded-lg px-3 text-sm font-medium text-primary hover:bg-primary-soft hover:text-primary-soft-foreground disabled:opacity-40"
                     >
                       {status === "skipped" ? "Answer now" : "Change"}
                     </button>
@@ -331,7 +333,7 @@ export const Composer = forwardRef<
         e.preventDefault();
         if (canSend) onSend();
       }}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-4 pt-3 pb-safe shadow-soft backdrop-blur lg:static lg:rounded-2xl lg:border lg:p-4"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-4 pt-3 pb-safe shadow-soft backdrop-blur lg:static lg:rounded-xl lg:border lg:p-4"
     >
       <label htmlFor="answer-input" className="sr-only">
         Or type your answer
@@ -350,7 +352,7 @@ export const Composer = forwardRef<
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
           onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ block: "nearest" }), 250)}
-          className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border border-input bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 disabled:opacity-60"
+          className="max-h-40 min-h-11 flex-1 resize-none rounded-xl border border-input bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 disabled:opacity-60"
         />
         <PillButton type="submit" disabled={!canSend} className="h-11 shrink-0" aria-label="Send">
           <Send className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Send</span>
@@ -393,10 +395,13 @@ export function Completion({
       id="current-question"
       tabIndex={-1}
       aria-labelledby="done-title"
-      className="rounded-2xl border border-border bg-card p-8 shadow-soft outline-none"
+      className="rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-lift)] outline-none sm:p-8"
     >
       <CheckCircle2 className="h-10 w-10 text-primary" aria-hidden />
-      <h2 id="done-title" className="mt-4 font-serif text-3xl text-foreground sm:text-4xl">
+      <h2
+        id="done-title"
+        className="mt-4 font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[2.5rem]"
+      >
         Your brief is ready
       </h2>
       {message && <p className="mt-3 text-foreground">{message}</p>}
@@ -408,10 +413,11 @@ export function Completion({
             ["Remembered", counts.remembered],
           ] as const
         ).map(([k, v]) => (
-          <div key={k} className="flex flex-col-reverse rounded-2xl bg-primary-soft/60 p-4">
-            <dt className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              {k}
-            </dt>
+          <div
+            key={k}
+            className="flex flex-col-reverse rounded-lg border border-border bg-background p-4"
+          >
+            <dt className="eyebrow">{k}</dt>
             <dd className="font-serif text-3xl text-foreground">{v}</dd>
           </div>
         ))}
@@ -429,7 +435,7 @@ export function Completion({
                   type="button"
                   onClick={() => onAnswer(c.id)}
                   aria-label={`Answer now: ${c.title}`}
-                  className="min-h-11 rounded-full px-3 text-sm font-medium text-primary hover:bg-primary-soft hover:text-primary-soft-foreground"
+                  className="min-h-11 rounded-lg px-3 text-sm font-medium text-primary hover:bg-primary-soft hover:text-primary-soft-foreground"
                 >
                   Answer now
                 </button>

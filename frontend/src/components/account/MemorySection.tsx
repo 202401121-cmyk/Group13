@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Bookmark } from "lucide-react";
 import { PillButton } from "@/components/shopsense/ui";
+import { pillButton } from "@/components/shopsense/pill-button";
 import { getMemoryService } from "@/lib/account/memoryService";
 import {
   MEMORY_MESSAGES,
@@ -361,11 +362,14 @@ export function MemorySection({ userId }: { userId: string }) {
   }
 
   return (
-    <section aria-labelledby="memory-title" className="surface-raised rounded-3xl p-6 md:p-8">
+    <section
+      aria-labelledby="memory-title"
+      className="rounded-xl border border-border bg-card p-5 sm:p-6 md:p-8"
+    >
       <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div className="max-w-2xl">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary-soft-foreground">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-soft-foreground">
               <Bookmark className="h-5 w-5" aria-hidden />
             </span>
             <h2
@@ -412,7 +416,7 @@ export function MemorySection({ userId }: { userId: string }) {
       {problem && (
         <p
           role="alert"
-          className="mt-2 rounded-2xl border border-destructive/40 bg-card px-4 py-3 text-sm text-foreground"
+          className="mt-2 rounded-lg border border-destructive/40 bg-card px-4 py-3 text-sm text-foreground"
         >
           {problem}
         </p>
@@ -423,7 +427,7 @@ export function MemorySection({ userId }: { userId: string }) {
           {waiting.map((item) => (
             <li
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-secondary px-4 py-2 text-sm text-foreground"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-secondary px-4 py-2 text-sm text-foreground"
             >
               <span>
                 Forgotten: <span className="font-medium">{item.text}</span>
@@ -433,7 +437,10 @@ export function MemorySection({ userId }: { userId: string }) {
                 id={`undo-${item.id}`}
                 onClick={() => undo(item)}
                 aria-label={`Undo: keep "${item.text}"`}
-                className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 font-medium text-foreground hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-ring"
+                className={cn(
+                  pillButton({ variant: "outline", size: "sm" }),
+                  "focus-visible:outline-2 focus-visible:outline-ring",
+                )}
               >
                 Undo
               </button>
@@ -466,12 +473,15 @@ export function MemorySection({ userId }: { userId: string }) {
         </div>
       )}
       {load.phase === "ready" && visible.length === 0 && waiting.length === 0 && (
-        <p className="mt-6 rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="mt-6 rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
           {EMPTY_MEMORY}
         </p>
       )}
       {visible.length > 0 && (
-        <ul aria-labelledby="memory-title" className="mt-6 grid gap-3">
+        <ul
+          aria-labelledby="memory-title"
+          className="mt-4 divide-y divide-border border-y border-border"
+        >
           {visible.map((item) => (
             <MemoryRow
               key={item.id}
@@ -508,9 +518,9 @@ export function MemorySection({ userId }: { userId: string }) {
   );
 }
 
-const chip = "rounded-full px-2.5 py-0.5 font-mono text-[11px] tracking-[0.08em] uppercase";
+const chip = "rounded-md px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.08em] uppercase";
 const action =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring";
 
 function MemoryRow({
   item,
@@ -535,7 +545,7 @@ function MemoryRow({
   onForget: () => void;
 }) {
   return (
-    <li className="rounded-2xl border border-border bg-card p-4">
+    <li className="py-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn(chip, "bg-primary-soft text-primary-soft-foreground")}>
           {KIND_LABELS[item.kind]}
@@ -558,7 +568,7 @@ function MemoryRow({
       {editing ? (
         <WeightForm item={item} busy={busy} onCancel={onCancel} onSave={onSave} />
       ) : (
-        <div className="mt-2 flex flex-wrap gap-1">
+        <div className="-ml-3 mt-2 flex flex-wrap gap-1">
           {item.kind === "weight" && (
             <button
               type="button"
@@ -650,7 +660,8 @@ function WeightForm({
   }
 
   const field =
-    "min-h-11 rounded-2xl border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2";
+    "min-h-11 rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2";
+
   return (
     <form
       noValidate

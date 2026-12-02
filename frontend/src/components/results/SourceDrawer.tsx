@@ -44,7 +44,7 @@ function ClaimItem({ claim }: { claim: ClaimView }) {
   const url = webAddress(claim.source.url);
   const about = [claim.source.typeLabel, claim.source.dateLabel].filter(Boolean).join(" · ");
   return (
-    <li className="rounded-2xl border border-border bg-background p-4">
+    <li className="rounded-xl border border-border bg-background p-4">
       <p className="break-words text-sm font-semibold text-foreground">{claim.source.name}</p>
       {about && <p className="mt-0.5 text-xs text-muted-foreground">{about}</p>}
       {claim.valueText && (
@@ -53,7 +53,7 @@ function ClaimItem({ claim }: { claim: ClaimView }) {
         </p>
       )}
       {claim.quote !== null ? (
-        <blockquote className="mt-3 break-words border-l-2 border-primary pl-3 text-sm text-foreground">
+        <blockquote className="mt-3 break-words border-l-2 border-glow pl-3 text-sm text-foreground">
           “{claim.quote}”
         </blockquote>
       ) : (
@@ -150,14 +150,12 @@ export function SourceDrawer({
       ref={ref}
       aria-labelledby={DRAWER_TITLE_ID}
       onClose={onClose}
-      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-lg overflow-y-auto border-l border-border bg-card p-0 text-foreground shadow-soft backdrop:bg-background/80"
+      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-lg overflow-y-auto border-l border-border bg-card p-0 text-foreground shadow-[var(--shadow-float)] backdrop:bg-foreground/30"
     >
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="break-words font-mono text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              {target.productName}
-            </p>
+            <p className="eyebrow break-words">{target.productName}</p>
             <h2
               id={DRAWER_TITLE_ID}
               className="mt-1 break-words font-serif text-2xl leading-tight text-foreground"

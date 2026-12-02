@@ -40,7 +40,7 @@ function display(b: Brief, k: FieldKey): string | null {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-input bg-surface px-4 py-2.5 text-foreground outline-hidden focus:border-primary focus:ring-4 focus:ring-primary/15 aria-invalid:border-destructive";
+  "w-full rounded-xl border border-input bg-background px-4 py-2.5 text-foreground outline-hidden focus:border-primary focus:ring-4 focus:ring-primary/15 aria-invalid:border-destructive";
 
 function FieldError({ id, msg }: { id: string; msg: string | null }) {
   if (!msg) return null;
@@ -205,14 +205,14 @@ function Editor({
               {excl.map((x) => (
                 <li
                   key={x}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-full bg-accent pl-4 text-sm text-accent-foreground"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-secondary pl-4 text-sm text-foreground"
                 >
                   {x}
                   <button
                     type="button"
                     onClick={() => setExcl(excl.filter((e) => e !== x))}
                     aria-label={`Remove ${x}`}
-                    className="grid h-11 w-11 place-items-center rounded-full hover:bg-primary/10"
+                    className="grid h-11 w-11 place-items-center rounded-lg hover:bg-background"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -280,28 +280,34 @@ export function Understanding(p: Props) {
 
   return (
     <section aria-labelledby="understood-title">
+      <p className="eyebrow">Step 1 of 3</p>
       <h1
         id="understood-title"
         ref={h1}
         tabIndex={-1}
-        className="font-serif text-4xl text-foreground outline-none md:text-5xl"
+        className="mt-5 font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground outline-none md:text-[3.5rem]"
       >
         Here's what we understood
       </h1>
-      <p className="mt-3 text-muted-foreground">Check the details and fix anything we got wrong.</p>
+      <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+        Check the details and fix anything we got wrong.
+      </p>
       {p.brief.source === "fallback" && (
-        <p className="mt-5 flex items-start gap-2 rounded-2xl border border-border bg-secondary px-4 py-3 text-sm text-foreground">
+        <p className="mt-5 flex items-start gap-2 rounded-xl border border-border bg-secondary px-4 py-3 text-sm text-foreground">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
           Our backup reader filled this in. Please check it.
         </p>
       )}
-      <dl className="mt-8 divide-y divide-border rounded-2xl border border-border bg-card px-5 shadow-soft sm:px-7">
+      <dl className="mt-8 divide-y divide-border rounded-xl border border-border bg-card px-5 sm:px-6">
         {FIELDS.map((f) => {
           const v = display(p.brief, f.key);
           const editing = p.editingField === f.key;
           return (
-            <div key={f.key} className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr_auto] sm:gap-4">
-              <dt className="text-sm font-semibold text-muted-foreground">{f.label}</dt>
+            <div
+              key={f.key}
+              className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr_auto] sm:items-baseline sm:gap-4"
+            >
+              <dt className="eyebrow">{f.label}</dt>
               <dd className="min-w-0">
                 {editing ? (
                   <Editor
@@ -330,7 +336,7 @@ export function Understanding(p: Props) {
                     onClick={() => p.onEdit(f.key)}
                     disabled={p.editingField !== null}
                     aria-label={`${v ? "Edit" : "Add"} ${f.name}`}
-                    className="min-h-11 rounded-full px-4 text-sm font-medium text-primary hover:bg-accent disabled:opacity-40"
+                    className="min-h-11 rounded-lg px-4 text-sm font-medium text-primary hover:bg-secondary disabled:opacity-40"
                   >
                     {v ? "Edit" : "Add"}
                   </button>
@@ -344,7 +350,7 @@ export function Understanding(p: Props) {
         <div
           role="alertdialog"
           aria-labelledby="reset-q"
-          className="mt-8 rounded-2xl border border-border bg-surface p-5"
+          className="mt-8 rounded-xl border border-border bg-card p-5"
         >
           <p id="reset-q" className="font-medium text-foreground">
             Discard your edits and start over?

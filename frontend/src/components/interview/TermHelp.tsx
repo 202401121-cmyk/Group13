@@ -41,7 +41,7 @@ function TermToggle({ term, named }: { term: QuestionTerm; named: boolean }) {
         role="region"
         aria-label={`What ${term.term} means`}
         hidden={!open}
-        className="mt-1 max-w-prose rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed text-foreground"
+        className="mt-1 max-w-prose rounded-xl border border-border bg-secondary px-4 py-3 text-sm leading-relaxed text-foreground"
       >
         <p>
           <strong className="font-semibold">{term.term}</strong>: {term.explanation}

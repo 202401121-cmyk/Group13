@@ -5,7 +5,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-serif: "Fraunces", "Fraunces fallback", "Fraunces fallback Android", Georgia, serif;
+  --font-serif: "Newsreader", "Newsreader fallback", "Newsreader fallback Android", Georgia, serif;
   --font-sans: "Geist", "Geist fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "Geist Mono fallback", ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
@@ -51,114 +51,152 @@
   --color-glow: var(--glow);
   --color-glow-clay: var(--glow-clay);
   --color-glow-lime: var(--glow-lime);
+  /* S6-26 redesign: the solid action button, step states, the frame lines and the small capital labels. */
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-running: var(--running);
+  --color-running-foreground: var(--running-foreground);
+  --color-running-border: var(--running-border);
+  --color-frame: var(--frame);
+  --color-eyebrow: var(--eyebrow);
 }
 
+/*
+ * S6-26 (US-33): the palette, spacing and motion follow the reference study in docs/frontend-design.md. Neutral canvas
+ * and near-black text, one blue for links and focus, a cyan accent for lines and meters only, near-black actions, and
+ * green, amber and red step states that always carry a word too. Every pair is checked in src/test/contrast.test.ts.
+ */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.973 0.007 97.4); /* Warm Ivory #F7F6F1 */
-  --foreground: oklch(0.331 0.031 166); /* Deep Forest #263B32 */
-  --surface: oklch(1 0 0); /* White: cards + navbar */
+  --radius: 0.5rem; /* 8 px: buttons and inputs; cards take rounded-xl (12 px) */
+  --background: oklch(0.985 0 0); /* canvas #FAFAFA */
+  --foreground: oklch(0.244 0 0); /* text #202020 */
+  --surface: oklch(1 0 0); /* the header and raised surfaces */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.331 0.031 166);
+  --card-foreground: oklch(0.244 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.331 0.031 166);
-  --primary: oklch(0.531 0.047 160.4); /* Natural Green #547563 */
-  --primary-foreground: oklch(0.978 0.005 95);
-  --primary-soft: oklch(0.895 0.017 133.8); /* Soft Sage #D8DFD4 */
-  --primary-soft-foreground: oklch(0.38 0.045 158);
-  --champagne: oklch(0.935 0.028 62); /* soft terracotta tint (warn states) */
-  --champagne-foreground: oklch(0.47 0.075 50);
-  --terracotta: oklch(0.686 0.086 51.9); /* Muted Clay #C58B68 — use sparingly */
-  --secondary: oklch(0.945 0.008 95);
-  --secondary-foreground: oklch(0.331 0.031 166);
-  --muted: oklch(0.945 0.008 95);
-  /* Secondary text #5E5E59: at least 4.5:1 on background, muted, secondary and accent (test/contrast.test.ts) */
-  --muted-foreground: oklch(0.48 0.008 110);
-  --accent: oklch(0.895 0.017 133.8);
-  --accent-foreground: oklch(0.38 0.045 158);
-  --destructive: oklch(0.52 0.17 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.921 0.011 95.2); /* #E7E5DD */
-  --input: oklch(0.645 0.01 90); /* a field's edge: at least 3:1 on every surface (WCAG 1.4.11, US-33) */
-  --ring: oklch(0.531 0.047 160.4);
-  --shadow-soft:
-    inset 0 1px 0 oklch(1 0 0 / 60%), 0 1px 2px oklch(0.34 0.03 160 / 4%),
-    0 8px 20px -12px oklch(0.34 0.03 160 / 12%);
-  --shadow-lift: 0 1px 3px oklch(0.34 0.03 160 / 4%), 0 14px 30px -16px oklch(0.34 0.03 160 / 14%);
-  --shadow-primary-glow: 0 3px 16px -5px color-mix(in oklab, var(--primary) 30%, transparent);
-  /* Depth: a hairline, a soft body and a long shadow, and a lit top edge on raised surfaces. */
-  --shadow-float:
-    0 1px 1px oklch(0.34 0.03 160 / 4%), 0 10px 24px -14px oklch(0.34 0.03 160 / 18%),
-    0 34px 70px -36px oklch(0.34 0.03 160 / 26%);
-  --highlight: inset 0 1px 0 oklch(1 0 0 / 75%);
-  --ink: oklch(0.262 0.03 162);
-  --ink-foreground: oklch(0.965 0.008 95);
-  --ink-muted: oklch(0.83 0.02 150); /* at least 4.5:1 on --ink */
-  --ink-border: oklch(0.37 0.03 160);
-  --ink-raised: oklch(0.31 0.032 162); /* a card on an ink panel */
-  --ink-well: oklch(0.4 0.05 158); /* an icon's well on an ink panel */
-  --ink-track: oklch(0.38 0.03 160); /* the empty part of a bar */
-  --ink-dot: oklch(0.5 0.03 160);
-  --glow: oklch(0.8 0.09 155); /* luminous sage: lines and dots only, never text */
-  --glow-clay: oklch(0.8 0.08 58);
-  --glow-lime: oklch(0.86 0.07 120); /* the bright end of a bar */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --popover-foreground: oklch(0.244 0 0);
+  --primary: oklch(0.541 0.159 251.8); /* link blue #0670C7 */
+  --primary-foreground: oklch(1 0 0);
+  --primary-soft: oklch(0.959 0.021 223); /* cyan tint #E3F5FC, the stat pills */
+  --primary-soft-foreground: oklch(0.403 0.108 250.4); /* #0A4A80 */
+  --champagne: oklch(0.967 0.026 82.4); /* amber tint #FDF3E1 (warnings) */
+  --champagne-foreground: oklch(0.486 0.111 63.4); /* #8A4F00 */
+  --terracotta: oklch(0.817 0.139 78.2); /* amber line #F4B74D, decoration only */
+  --secondary: oklch(0.961 0.001 286.4); /* #F2F2F3 */
+  --secondary-foreground: oklch(0.244 0 0);
+  --muted: oklch(0.961 0.001 286.4);
+  /* Secondary text #5A5A62: at least 4.5:1 on background, muted, secondary and accent (test/contrast.test.ts) */
+  --muted-foreground: oklch(0.47 0.013 285.9);
+  --accent: oklch(0.98 0.013 214.4); /* #EFFBFE, a hover's wash */
+  --accent-foreground: oklch(0.403 0.108 250.4);
+  --destructive: oklch(0.505 0.19 27.5); /* #B91C1C */
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.929 0.013 255.5); /* #E2E8F0 */
+  /* A field's edge: at least 3:1 on every surface (WCAG 1.4.11, US-33). */
+  --input: oklch(0.635 0.021 273.1);
+  --ring: oklch(0.541 0.159 251.8);
+  --cta: oklch(0.191 0 0); /* the solid action button #141414 */
+  --cta-foreground: oklch(0.985 0 0);
+  --success: oklch(0.519 0.15 134.6); /* done: #3F7A00 on #F5FDE6 */
+  --success-soft: oklch(0.982 0.031 122.6);
+  --success-border: oklch(0.902 0.133 126.5);
+  --running: oklch(0.967 0.027 83.5); /* running: #8A5200 on #FDF3E0 */
+  --running-foreground: oklch(0.492 0.11 66);
+  --running-border: oklch(0.817 0.139 78.2);
+  --frame: oklch(0.929 0.013 255.5); /* the hairlines that frame each section */
+  /* The small capital labels #5A5C6E, also on the hero's wash. */
+  --eyebrow: oklch(0.48 0.029 280.2);
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-lift: 0 8px 8px oklch(0 0 0 / 4%), 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-primary-glow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
+  --shadow-float: 0 1px 2px oklch(0 0 0 / 4%), 0 12px 28px -14px oklch(0 0 0 / 14%);
+  --highlight: 0 0 0 0 transparent;
+  /* The deep bands (the closing call to action, the footer, the evidence picture): near-black in both themes. */
+  --ink: oklch(0.182 0.014 94); /* #14120B */
+  --ink-foreground: oklch(0.967 0.001 286.4);
+  --ink-muted: oklch(0.734 0.011 286.1); /* at least 4.5:1 on --ink */
+  --ink-border: oklch(0.285 0.007 95.3);
+  --ink-raised: oklch(0.231 0.012 91.8); /* a card on an ink panel */
+  --ink-well: oklch(0.285 0.011 91.7); /* an icon's well on an ink panel */
+  --ink-track: oklch(0.317 0.011 91.7); /* the empty part of a bar */
+  --ink-dot: oklch(0.442 0.011 93.7);
+  --glow: oklch(0.7 0.14 230.1); /* brand cyan #00ADE4: lines, dots and meters, never text */
+  --glow-clay: oklch(0.817 0.139 78.2);
+  --glow-lime: oklch(0.831 0.093 220.7); /* the bright end of a bar */
+  --ease-out: cubic-bezier(
+    0.16,
+    1,
+    0.3,
+    1
+  ); /* the reference's one easing: a quick start and a long settle */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --shadow-status-glow: 0 0 9px color-mix(in oklab, var(--primary) 35%, transparent);
-  --gradient-pipeline: linear-gradient(90deg, transparent, var(--primary), transparent);
+  --shadow-status-glow: 0 0 0 4px color-mix(in oklab, var(--glow) 22%, transparent);
+  --gradient-pipeline: linear-gradient(90deg, transparent, var(--glow), transparent);
+  /* The hero's wash: a cool grey-blue at the top (its darkest point) that clears into the canvas. */
+  --wash-top: oklch(0.935 0.012 240);
   --gradient-ambient:
-    radial-gradient(55% 60% at 72% 22%, oklch(0.885 0.018 145 / 55%), transparent 70%),
-    radial-gradient(42% 48% at 12% 82%, oklch(0.935 0.028 62 / 45%), transparent 70%);
+    linear-gradient(180deg, var(--wash-top) 0%, oklch(0.958 0.008 240 / 70%) 45%, transparent 100%),
+    radial-gradient(40% 50% at 80% 10%, oklch(0.9 0.05 225 / 35%), transparent 70%);
 }
 
 .dark {
-  --background: oklch(0.245 0.022 158); /* deep ink green */
-  --foreground: oklch(0.955 0.008 95);
-  --surface: oklch(0.295 0.024 158);
-  --card: oklch(0.295 0.024 158);
-  --card-foreground: oklch(0.955 0.008 95);
-  --popover: oklch(0.295 0.024 158);
-  --popover-foreground: oklch(0.955 0.008 95);
-  --primary: oklch(0.74 0.06 155); /* light sage */
-  --primary-foreground: oklch(0.22 0.03 158);
-  --primary-soft: oklch(0.37 0.03 155);
-  --primary-soft-foreground: oklch(0.9 0.03 150);
-  --champagne: oklch(0.37 0.035 55);
-  --champagne-foreground: oklch(0.88 0.05 65);
-  --terracotta: oklch(0.7 0.08 55);
-  --secondary: oklch(0.32 0.02 155);
-  --secondary-foreground: oklch(0.955 0.008 95);
-  --muted: oklch(0.32 0.02 155);
-  --muted-foreground: oklch(0.75 0.015 140); /* #A9B0A7: at least 4.5:1, as in light mode */
-  --accent: oklch(0.37 0.03 155);
-  --accent-foreground: oklch(0.9 0.03 150);
-  --destructive: oklch(0.72 0.15 25);
-  --destructive-foreground: oklch(0.2 0.02 25);
-  --border: oklch(0.385 0.02 155);
-  --input: oklch(0.565 0.02 155); /* at least 3:1 on every surface, as in light mode */
-  --ring: oklch(0.74 0.06 155);
-  --shadow-soft:
-    inset 0 1px 0 oklch(1 0 0 / 5%), 0 1px 2px oklch(0 0 0 / 18%),
-    0 8px 20px -12px oklch(0 0 0 / 40%);
-  --shadow-lift: 0 1px 3px oklch(0 0 0 / 18%), 0 14px 30px -16px oklch(0 0 0 / 45%);
-  --shadow-float:
-    0 1px 1px oklch(0 0 0 / 20%), 0 10px 24px -14px oklch(0 0 0 / 45%),
-    0 34px 70px -36px oklch(0 0 0 / 55%);
-  --highlight: inset 0 1px 0 oklch(1 0 0 / 6%);
-  --ink: oklch(0.2 0.02 160);
-  --ink-foreground: oklch(0.965 0.008 95);
-  --ink-muted: oklch(0.8 0.02 150);
-  --ink-border: oklch(0.32 0.022 158);
-  --ink-raised: oklch(0.31 0.032 162);
-  --ink-well: oklch(0.4 0.05 158);
-  --ink-track: oklch(0.38 0.03 160);
-  --ink-dot: oklch(0.5 0.03 160);
-  --glow: oklch(0.8 0.09 155);
-  --glow-clay: oklch(0.8 0.08 58);
-  --glow-lime: oklch(0.86 0.07 120);
+  --background: oklch(0.158 0.005 248.2); /* #0B0D0F */
+  --foreground: oklch(0.967 0.001 286.4);
+  --surface: oklch(0.19 0.007 258.4);
+  --card: oklch(0.204 0.009 264.4);
+  --card-foreground: oklch(0.967 0.001 286.4);
+  --popover: oklch(0.204 0.009 264.4);
+  --popover-foreground: oklch(0.967 0.001 286.4);
+  --primary: oklch(0.735 0.128 237.8); /* #4DB4F0 */
+  --primary-foreground: oklch(0.168 0.022 245.5);
+  --primary-soft: oklch(0.273 0.046 239.1);
+  --primary-soft-foreground: oklch(0.866 0.069 230.6);
+  --champagne: oklch(0.261 0.031 74.4);
+  --champagne-foreground: oklch(0.844 0.116 81.5);
+  --terracotta: oklch(0.817 0.139 78.2);
+  --secondary: oklch(0.238 0.009 255.6);
+  --secondary-foreground: oklch(0.967 0.001 286.4);
+  --muted: oklch(0.238 0.009 255.6);
+  --muted-foreground: oklch(0.723 0.013 276); /* #A3A5AE: at least 4.5:1, as in light mode */
+  --accent: oklch(0.253 0.037 236.7);
+  --accent-foreground: oklch(0.866 0.069 230.6);
+  --destructive: oklch(0.723 0.148 21.4);
+  --destructive-foreground: oklch(0.173 0.032 20.8);
+  --border: oklch(0.284 0.012 264.4);
+  --input: oklch(0.551 0.017 264.4); /* at least 3:1 on every surface, as in light mode */
+  --ring: oklch(0.735 0.128 237.8);
+  --cta: oklch(0.967 0.001 286.4);
+  --cta-foreground: oklch(0.158 0.005 248.2);
+  --success: oklch(0.793 0.164 132.1);
+  --success-soft: oklch(0.23 0.04 134);
+  --success-border: oklch(0.429 0.094 132.5);
+  --running: oklch(0.261 0.031 74.4);
+  --running-foreground: oklch(0.844 0.116 81.5);
+  --running-border: oklch(0.49 0.086 79.3);
+  --frame: oklch(0.255 0.01 260.7);
+  --eyebrow: oklch(0.696 0.022 279.8);
+  --wash-top: oklch(0.22 0.02 245);
+  --shadow-soft: 0 1px 2px oklch(0 0 0 / 30%);
+  --shadow-lift: 0 8px 8px oklch(0 0 0 / 30%), 0 1px 2px oklch(0 0 0 / 30%);
+  --shadow-float: 0 1px 2px oklch(0 0 0 / 30%), 0 12px 28px -14px oklch(0 0 0 / 60%);
+  --highlight: 0 0 0 0 transparent;
+  --ink: oklch(0.19 0.007 258.4);
+  --ink-foreground: oklch(0.967 0.001 286.4);
+  --ink-muted: oklch(0.734 0.011 286.1);
+  --ink-border: oklch(0.3 0.012 258.4);
+  --ink-raised: oklch(0.229 0.009 255.6);
+  --ink-well: oklch(0.275 0.011 254);
+  --ink-track: oklch(0.308 0.012 258.4);
+  --ink-dot: oklch(0.426 0.015 259.8);
+  --glow: oklch(0.765 0.134 224.4);
+  --glow-clay: oklch(0.817 0.139 78.2);
+  --glow-lime: oklch(0.831 0.093 220.7);
   --gradient-ambient:
-    radial-gradient(55% 60% at 72% 22%, oklch(0.37 0.03 155 / 45%), transparent 70%),
-    radial-gradient(42% 48% at 12% 82%, oklch(0.35 0.03 55 / 30%), transparent 70%);
+    linear-gradient(180deg, var(--wash-top) 0%, oklch(0.18 0.012 248 / 70%) 45%, transparent 100%),
+    radial-gradient(40% 50% at 80% 10%, oklch(0.35 0.07 230 / 30%), transparent 70%);
 }
 
 @layer base {
@@ -228,11 +266,6 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
-/* Kept for compatibility; same subtle wash as bg-ambient. */
-@utility bg-glow {
-  background-image: var(--gradient-ambient);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -298,13 +331,11 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .interactive-card:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+    border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
     box-shadow: var(--shadow-lift);
   }
   .primary-button:hover {
-    box-shadow: var(--shadow-primary-glow);
-    transform: translateY(-1px);
+    filter: brightness(1.18);
   }
   .primary-button:active {
     transform: scale(0.98);
@@ -319,11 +350,11 @@
   translate: 0 10px;
 }
 [data-reveal] {
-  transition: translate 550ms ease;
+  transition: translate 500ms var(--ease-out);
 }
 [data-reveal].interactive-card {
   transition:
-    translate 550ms ease,
+    translate 500ms var(--ease-out),
     transform 250ms ease,
     border-color 250ms ease,
     box-shadow 250ms ease;
@@ -419,8 +450,8 @@
   }
   5%,
   15% {
-    background: var(--primary-soft);
-    border-color: var(--primary);
+    background: var(--accent);
+    border-color: var(--glow);
   }
 }
 @keyframes pipeline-status {
@@ -492,17 +523,9 @@
 /* A faint drafting grid that fades out towards the edges. */
 @utility bg-blueprint {
   background-image:
-    linear-gradient(
-      to right,
-      color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 44px 44px;
+    linear-gradient(to right, oklch(0.7 0.06 250 / 16%) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.7 0.06 250 / 16%) 1px, transparent 1px);
+  background-size: 48px 48px;
   mask-image: radial-gradient(70% 60% at 50% 40%, black, transparent);
   -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, black, transparent);
 }
@@ -511,8 +534,8 @@
 @utility bg-ink-glow {
   background-color: var(--ink);
   background-image:
-    radial-gradient(60% 70% at 85% 0%, oklch(0.45 0.07 158 / 55%), transparent 70%),
-    radial-gradient(50% 60% at 0% 100%, oklch(0.42 0.06 60 / 35%), transparent 70%);
+    radial-gradient(60% 70% at 85% 0%, oklch(0.45 0.09 230 / 28%), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, oklch(0.4 0.03 250 / 20%), transparent 70%);
 }
 
 /*
@@ -694,18 +717,16 @@
 @utility bg-bar-glow {
   background-image: linear-gradient(90deg, var(--glow), var(--glow-lime));
 }
-/* The same greens in both themes, dark enough for white initials at well over 4.5:1. */
+/* The same blues in both themes, dark enough for white initials at well over 4.5:1. */
 @utility avatar-disc {
   background-image: radial-gradient(
     120% 120% at 25% 15%,
-    oklch(0.52 0.06 158) 0%,
-    oklch(0.42 0.05 160) 50%,
-    oklch(0.3 0.035 162) 100%
+    oklch(0.5 0.14 245) 0%,
+    oklch(0.42 0.12 250) 50%,
+    oklch(0.3 0.08 255) 100%
   );
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 35%),
-    0 6px 16px -8px oklch(0.3 0.04 160 / 60%);
-  text-shadow: 0 1px 1px oklch(0.2 0.03 160 / 55%);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 25%);
+  text-shadow: 0 1px 1px oklch(0.2 0.05 250 / 55%);
 }
 
 .evidence-graph {
@@ -783,6 +804,193 @@
   }
 }
 
+/* --- S6-26 redesign: the reference's layout patterns, rebuilt in our own code ----------------------------------- */
+
+/* The small capital label above a heading: mono, tracked out, in its own quiet colour. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--eyebrow);
+}
+
+/*
+ * The frame: each band of a page sits between two thin vertical rules at the edge of the content, with a rule across
+ * its top, so the page reads as one drawing. Below the large breakpoint the side rules go, as they would crowd a phone.
+ */
+@utility section-frame {
+  position: relative;
+  margin-inline: auto;
+  max-width: 86.875rem;
+  border-top: 1px solid var(--frame);
+  @media (min-width: 64rem) {
+    border-inline: 1px solid var(--frame);
+    margin-inline: 1.125rem;
+  }
+  @media (min-width: 88.75rem) {
+    margin-inline: auto;
+  }
+}
+
+/* The page's content width: 1300 px at most, with the reference's side margins (20, 32 and 72 px). */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 81.25rem;
+  padding-inline: 1.25rem;
+  @media (min-width: 48rem) {
+    padding-inline: 2rem;
+  }
+  @media (min-width: 64rem) {
+    padding-inline: 4.5rem;
+  }
+}
+
+/*
+ * Where a page ends in a dark band, the dark footer follows it with no gap; where it ends in a framed band, the
+ * frame's side rules run on down to the footer.
+ */
+main:has(#start) + div > footer {
+  margin-top: 0;
+}
+main:has(> div > .section-frame:last-child, > .section-frame:last-child) + div > footer {
+  margin-top: 0;
+}
+
+/* A small figure in its pill: the stat strip's values. */
+@utility stat-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.375rem;
+  background-color: var(--primary-soft);
+  color: var(--primary-soft-foreground);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/*
+ * A step card in a live panel. data-state is the row's real state: waiting cards are quiet, the running card gets a
+ * warm edge and a light running along its top, a finished card a green edge. The words are always there too.
+ */
+.step-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 8px oklch(0 0 0 / 3%);
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.step-card[data-state="waiting"] {
+  background-color: color-mix(in oklab, var(--card) 55%, var(--background));
+  box-shadow: none;
+}
+.step-card[data-state="running"] {
+  border-color: var(--running-border);
+}
+.step-card[data-state="done"] {
+  border-color: var(--success-border);
+}
+.step-card[data-state="skipped"] {
+  border-color: var(--running-border);
+  border-style: dashed;
+}
+.step-card[data-state="failed"] {
+  border-color: color-mix(in oklab, var(--destructive) 55%, var(--border));
+}
+/* The light along the running card's top edge: a short band that crosses and crosses again. */
+.step-card[data-state="running"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--glow-clay), transparent);
+  transform: translateX(-100%);
+  animation: step-sweep 1.8s linear infinite;
+}
+@keyframes step-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+
+/* In a decorative loop, the running light and the turning icons move only while the loop is on screen. */
+[data-motion-loop]:not(.motion-visible) .step-card::before,
+[data-motion-loop]:not(.motion-visible) .animate-spin {
+  animation-play-state: paused;
+}
+
+/* The thread across the gap to the next step card, under the step's marker. */
+.step-thread {
+  position: absolute;
+  left: 1.6875rem;
+  bottom: 0;
+  height: 0.75rem;
+  width: 1px;
+  background: var(--border);
+}
+.step-thread::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--glow);
+  transform-origin: top;
+  transform: scaleY(var(--thread-fill, 0));
+  transition: transform 500ms var(--ease-out);
+}
+
+/* A new line in a live panel slides up into place (never fades: F-13). */
+@keyframes step-in {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: none;
+  }
+}
+.animate-step-in {
+  animation: step-in 450ms var(--ease-out) backwards;
+}
+
+/*
+ * A meter fills from the left once, when its result arrives. The fill holds only until it ends (backwards, never
+ * both): a finished animation left attached keeps its own layer, and a page of 50 cards then repaints them all.
+ */
+.meter-fill {
+  transform-origin: left;
+  animation: grow-x 900ms var(--ease-out) backwards;
+  animation-delay: var(--bar-delay, 0s);
+}
+/* A result group slides up into place as it arrives. */
+.animate-tier-in {
+  animation: rise-in 600ms var(--ease-out) backwards;
+  animation-delay: var(--tier-delay, 0s);
+}
+
+/* A count that ticks up: the figures are tabular, so the line never shifts as they change. */
+.tick-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The closing band and the footer: near-black, with the same frame rules in a lighter ink. */
+@utility band-ink {
+  background-color: var(--ink);
+  color: var(--ink-foreground);
+}
+
 @media (min-width: 640px) {
   .pipeline-connector {
     top: 24px;
@@ -803,9 +1011,18 @@
   .pipeline-connector::after {
     display: none;
   }
+  .step-card[data-state="running"]::before,
+  .animate-step-in,
+  .meter-fill,
+  .animate-tier-in {
+    animation: none;
+  }
+  .step-thread::after {
+    transition: none;
+  }
   .interactive-card:hover,
   .shopsense-button:hover,
-  .shopsense-button:active {
+  .shopsense-button:active:not(:disabled) {
     transform: none;
   }
 }

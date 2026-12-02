@@ -22,7 +22,7 @@ export function PillCheckbox({
   return (
     <label
       className={cn(
-        "group relative inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-foreground",
+        "group relative inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium text-foreground",
         className,
       )}
     >
@@ -31,7 +31,7 @@ export function PillCheckbox({
         checked={checked}
         aria-label={label}
         onChange={(e) => onChange(e.target.checked)}
-        className="absolute -inset-px cursor-pointer appearance-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="absolute -inset-px cursor-pointer appearance-none rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
       <span
         aria-hidden

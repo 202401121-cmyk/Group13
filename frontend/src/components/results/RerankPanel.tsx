@@ -18,7 +18,7 @@ const NOT_AN_AMOUNT = "Enter an amount in rupees, such as 70000.";
 const LOW_ABOVE_HIGH = "The lowest amount must be below the highest.";
 
 const box =
-  "min-h-11 w-24 rounded-2xl border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2";
+  "min-h-11 w-24 rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2";
 
 function weightOf(text: string): number | null {
   const n = Number(text.trim());
@@ -89,7 +89,7 @@ export default function RerankPanel({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="mt-4 rounded-2xl border border-border bg-card px-4 py-5 sm:px-6"
+      className="mt-4 rounded-xl border border-border bg-card px-4 py-5 shadow-[var(--shadow-lift)] sm:px-6"
     >
       <h2 id={`${id}-title`} className="font-serif text-2xl text-foreground">
         Change what matters

@@ -16,19 +16,24 @@ import { pillButton } from "@/components/shopsense/pill-button";
 import { searchWaitText, useSearchWait } from "@/lib/results/searchWait";
 import type { Confidence, ValueState } from "@/lib/results/types";
 
-/** Horizontal weight meter. The percentage is always shown as text too. */
+/**
+ * Horizontal meter (the reference's tile meter). The percentage is always shown as text too. It fills once, from the
+ * left, when it first appears; with reduced motion it is simply full.
+ */
 export function Meter({ percent, label }: { percent: number; label: string }) {
   return (
     <div className="flex items-center gap-3">
       <div
-        className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+        className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary"
         role="meter"
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
       >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+        <div className="h-full" style={{ width: `${percent}%` }}>
+          <div className="meter-fill h-full w-full rounded-full bg-primary" />
+        </div>
       </div>
       <span className="w-10 shrink-0 text-right text-sm font-semibold tabular-nums text-foreground">
         {percent}%
@@ -49,17 +54,18 @@ export type BadgeVariant =
   | "neutral"
   | "good";
 
+const WARN = "border-running-border bg-champagne text-champagne-foreground";
 const BADGE: Record<BadgeVariant, { cls: string; icon: typeof Info }> = {
-  disputed: { cls: "bg-champagne text-champagne-foreground", icon: AlertTriangle },
-  unknown: { cls: "border border-dashed border-border text-muted-foreground", icon: CircleHelp },
-  estimated: { cls: "bg-secondary text-secondary-foreground", icon: Calculator },
-  stale: { cls: "bg-champagne text-champagne-foreground", icon: Clock },
-  "over-budget": { cls: "bg-champagne text-champagne-foreground", icon: Wallet },
-  "no-offer": { cls: "bg-muted text-muted-foreground", icon: Ban },
-  "no-value": { cls: "bg-muted text-muted-foreground", icon: Calculator },
-  tie: { cls: "bg-primary-soft text-primary-soft-foreground", icon: Tag },
-  neutral: { cls: "bg-muted text-muted-foreground", icon: Info },
-  good: { cls: "bg-primary-soft text-primary-soft-foreground", icon: Check },
+  disputed: { cls: WARN, icon: AlertTriangle },
+  unknown: { cls: "border-dashed border-input bg-card text-muted-foreground", icon: CircleHelp },
+  estimated: { cls: "border-border bg-secondary text-secondary-foreground", icon: Calculator },
+  stale: { cls: WARN, icon: Clock },
+  "over-budget": { cls: WARN, icon: Wallet },
+  "no-offer": { cls: "border-border bg-muted text-muted-foreground", icon: Ban },
+  "no-value": { cls: "border-border bg-muted text-muted-foreground", icon: Calculator },
+  tie: { cls: "border-primary/25 bg-primary-soft text-primary-soft-foreground", icon: Tag },
+  neutral: { cls: "border-border bg-muted text-muted-foreground", icon: Info },
+  good: { cls: "border-success-border bg-success-soft text-success", icon: Check },
 };
 
 /** Status label with an icon, so state is never shown by colour alone. */
@@ -68,7 +74,7 @@ export function StatusBadge({ variant, children }: { variant: BadgeVariant; chil
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-wide",
+        "inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-medium leading-5",
         cls,
       )}
     >
@@ -106,7 +112,10 @@ export function ConfidenceIndicator({ level }: { level: Confidence }) {
         {[1, 2, 3].map((i) => (
           <span
             key={i}
-            className={cn("h-3 w-1.5 rounded-full", i <= n ? "bg-primary" : "bg-muted")}
+            className={cn(
+              "h-3 w-1.5 rounded-[2px]",
+              i <= n ? "bg-primary" : "border border-input bg-transparent",
+            )}
           />
         ))}
       </span>
@@ -129,10 +138,10 @@ export function Disclosure({
 }) {
   return (
     <details
-      className={cn("group rounded-2xl border border-border bg-card", className)}
+      className={cn("group rounded-xl border border-border bg-card", className)}
       open={defaultOpen}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">{summary}</span>
         <ChevronDown
           className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
@@ -190,10 +199,10 @@ export function Notice({
     <div
       role={tone === "error" ? "alert" : undefined}
       className={cn(
-        "flex flex-wrap items-start justify-between gap-3 rounded-2xl px-4 py-3 text-sm",
-        tone === "info" && "bg-primary-soft text-primary-soft-foreground",
-        tone === "warn" && "bg-champagne text-champagne-foreground",
-        tone === "error" && "border border-destructive/40 bg-card text-foreground",
+        "flex flex-wrap items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm",
+        tone === "info" && "border-primary/20 bg-primary-soft text-primary-soft-foreground",
+        tone === "warn" && "border-running-border bg-champagne text-champagne-foreground",
+        tone === "error" && "border-destructive/40 bg-card text-foreground",
       )}
     >
       <p className="flex min-w-0 flex-1 items-start gap-2">

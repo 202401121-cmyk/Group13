@@ -195,13 +195,11 @@ function BriefReview() {
     <PageShell>
       <div className="relative">
         <section className="relative mx-auto max-w-[760px] px-5 pb-20 pt-14 sm:px-6 md:pt-20">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-primary">
-            Step 3 of 3
-          </p>
-          <h1 className="mt-3 break-words font-serif text-4xl leading-tight text-foreground md:text-5xl">
+          <p className="eyebrow">Step 3 of 3</p>
+          <h1 className="mt-5 break-words font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]">
             Your brief for a {category}
           </h1>
-          <p className="mt-3 text-muted-foreground md:text-lg">
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Check this before we start. Research takes up to 2½ minutes.
           </p>
 
@@ -223,7 +221,7 @@ function BriefReview() {
                 {editable && typeof editable === "object" && "failed" in editable && (
                   <p
                     role="alert"
-                    className="mb-6 rounded-2xl bg-destructive/10 px-4 py-3 text-foreground"
+                    className="mb-6 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-foreground"
                   >
                     We couldn't open your brief for editing. {editable.failed}
                   </p>
@@ -234,14 +232,17 @@ function BriefReview() {
           </div>
 
           {!rubric && (
-            <p role="status" className="mt-8 rounded-2xl bg-secondary px-4 py-3 text-foreground">
+            <p
+              role="status"
+              className="mt-8 rounded-xl border border-border bg-secondary px-4 py-3 text-foreground"
+            >
               Finish the questions first. Then you'll see how much each one counts, and you can
               start the research.
             </p>
           )}
 
           {info.isMock && (
-            <div className="mt-10 rounded-2xl border border-dashed border-border bg-card/60 p-4">
+            <div className="mt-10 rounded-xl border border-dashed border-input bg-card p-5">
               <label htmlFor="scenario" className="text-sm font-semibold text-foreground">
                 Preview scenario{" "}
                 <span className="font-normal text-muted-foreground">
@@ -252,7 +253,7 @@ function BriefReview() {
                 id="scenario"
                 value={scenario}
                 onChange={(e) => setScenario(e.target.value)}
-                className="mt-2 block min-h-11 w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="mt-2 block min-h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {MOCK_SCENARIOS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -269,11 +270,11 @@ function BriefReview() {
 
           <SearchWaitNote seconds={wait} />
 
-          <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
+          <div className="mt-10 flex flex-col-reverse gap-3 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
             <Link
               to="/s/$sessionId/questions"
               params={{ sessionId }}
-              className={`${pillButton({ variant: "outline" })} min-h-11`}
+              className={`${pillButton({ variant: "outline", size: "lg" })} min-h-11`}
             >
               Back to the questions
             </Link>
@@ -281,6 +282,7 @@ function BriefReview() {
               onClick={() => void start()}
               disabled={starting || !rubric || wait > 0}
               aria-busy={starting}
+              size="lg"
               className="min-h-11"
             >
               {starting ? (

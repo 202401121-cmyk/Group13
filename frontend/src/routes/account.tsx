@@ -23,7 +23,6 @@ import { savedAt } from "@/lib/account/format";
 import { getAuthService, useAuth } from "@/lib/auth/service";
 import type { AuthUser } from "@/lib/auth/types";
 import { keyInWords } from "@/lib/text";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -42,13 +41,20 @@ function Account() {
   const state = useAuth();
   return (
     <PageShell>
-      <div className="relative overflow-hidden">
-        <div className="relative mx-auto max-w-5xl px-6 pb-8 pt-20 md:pt-24">
+      <div className="relative">
+        <div
+          className="bg-ambient pointer-events-none absolute inset-x-0 top-0 h-full max-h-[30rem] [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
+          aria-hidden
+        />
+        <div className="page-container relative pb-16 pt-16 md:pb-20 md:pt-20">
           {state.status === "signedIn" ? (
             <Profile user={state.user} />
           ) : (
             <section aria-labelledby="account-title" className="max-w-2xl">
-              <h1 id="account-title" className="font-serif text-5xl text-foreground">
+              <h1
+                id="account-title"
+                className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]"
+              >
                 Your profile
               </h1>
               <SignInPrompt state={state} returnTo="/account" />
@@ -69,32 +75,30 @@ function Profile({ user }: { user: AuthUser }) {
   const motion = useVisualMotion<HTMLSpanElement>();
   return (
     <>
-      <header className="animate-rise flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+      <header className="animate-rise flex flex-col items-start gap-6 border-b border-border pb-10 sm:flex-row sm:items-center">
         <span ref={motion} data-motion-loop className="relative grid place-items-center">
           <span
             aria-hidden
-            className="animate-orbit absolute -inset-3 rounded-full border border-dashed border-primary/40"
+            className="animate-orbit absolute -inset-3 rounded-full border border-dashed border-border"
           />
           <Avatar user={user} size="xl" />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
-            Your profile
-          </p>
-          <h1 className="mt-1 break-words font-serif text-4xl leading-tight text-foreground md:text-5xl">
+          <p className="eyebrow">Your profile</p>
+          <h1 className="mt-3 break-words font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]">
             {name}
           </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
             {user.email && (
-              <span className="rounded-full border border-border bg-card px-3 py-1 text-foreground">
+              <span className="rounded-md border border-border bg-card px-2.5 py-1 text-foreground">
                 {user.email}
               </span>
             )}
-            <span className="rounded-full bg-primary-soft px-3 py-1 text-primary-soft-foreground">
+            <span className="rounded-md bg-primary-soft px-2.5 py-1 font-medium text-primary-soft-foreground">
               Signed in with Google
             </span>
             {user.since && (
-              <span className="rounded-full border border-border bg-card px-3 py-1 text-muted-foreground">
+              <span className="rounded-md border border-border bg-card px-2.5 py-1 text-muted-foreground">
                 Member since {monthYear(user.since)}
               </span>
             )}
@@ -102,19 +106,22 @@ function Profile({ user }: { user: AuthUser }) {
         </div>
       </header>
 
-      <div className="mt-12 grid gap-5 md:grid-cols-[1.25fr_1fr]">
+      <div className="mt-10 grid gap-6 md:grid-cols-[1.25fr_1fr]">
         <SearchesCard userId={user.id} />
-        <div className="grid gap-5">
-          <section aria-labelledby="privacy-title" className="surface-raised rounded-3xl p-6">
+        <div className="grid gap-6">
+          <section
+            aria-labelledby="privacy-title"
+            className="rounded-xl border border-border bg-card p-5 sm:p-6"
+          >
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary-soft text-primary-soft-foreground">
+              <span className="grid h-10 w-10 place-items-center rounded-lg bg-primary-soft text-primary-soft-foreground">
                 <ShieldCheck className="h-5 w-5" aria-hidden />
               </span>
               <h2 id="privacy-title" className="font-serif text-2xl text-foreground">
                 Your data
               </h2>
             </div>
-            <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted-foreground">
+            <ul className="mt-4 divide-y divide-border border-y border-border text-sm leading-relaxed text-muted-foreground [&>li]:py-2.5">
               <li>Your searches are saved with your account's ID, never your name or email.</li>
               <li>
                 Only you can see them, and a search you began as a guest is never linked to you.
@@ -123,14 +130,17 @@ function Profile({ user }: { user: AuthUser }) {
             </ul>
             <Link
               to="/privacy"
-              className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+              className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               What we keep, in full <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </section>
-          <section aria-labelledby="session-title" className="surface-raised rounded-3xl p-6">
+          <section
+            aria-labelledby="session-title"
+            className="rounded-xl border border-border bg-card p-5 sm:p-6"
+          >
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-foreground">
+              <span className="grid h-10 w-10 place-items-center rounded-lg bg-secondary text-foreground">
                 <Laptop className="h-5 w-5" aria-hidden />
               </span>
               <h2 id="session-title" className="font-serif text-2xl text-foreground">
@@ -160,7 +170,7 @@ function Profile({ user }: { user: AuthUser }) {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-5">
+      <div className="mt-6 grid gap-6">
         <MemorySection userId={user.id} />
         <DeleteAccount />
       </div>
@@ -176,10 +186,10 @@ function DeleteAccount() {
   return (
     <section
       aria-labelledby="delete-title"
-      className="rounded-3xl border border-destructive/40 bg-card p-6 md:p-8"
+      className="rounded-xl border border-destructive/40 bg-card p-5 sm:p-6 md:p-8"
     >
       <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-foreground">
+        <span className="grid h-10 w-10 place-items-center rounded-lg bg-secondary text-destructive">
           <TriangleAlert className="h-5 w-5" aria-hidden />
         </span>
         <h2 id="delete-title" className="font-serif text-2xl text-foreground">
@@ -258,65 +268,69 @@ function SearchesCard({ userId }: { userId: string }) {
   return (
     <section
       aria-labelledby="searches-title"
-      className="bg-ink-glow relative overflow-hidden rounded-3xl p-7 text-ink-foreground shadow-float"
+      className="relative overflow-hidden rounded-xl border border-border bg-card p-5 text-foreground shadow-[var(--shadow-lift)] sm:p-7"
     >
-      <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-40" aria-hidden />
       <div className="relative">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-ink-well text-glow">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-primary-soft text-primary-soft-foreground">
             <Search className="h-5 w-5" aria-hidden />
           </span>
-          <h2 id="searches-title" className="font-serif text-2xl text-ink-foreground">
+          <h2 id="searches-title" className="font-serif text-2xl text-foreground">
             Your searches
           </h2>
         </div>
         <p className="mt-6 flex items-baseline gap-3">
-          <span className="font-serif text-7xl leading-none text-ink-foreground" aria-live="polite">
+          <span
+            className="tick-figure font-serif text-7xl leading-none tracking-[-0.02em] text-foreground"
+            aria-live="polite"
+          >
             {count}
           </span>
-          <span className="text-ink-muted">saved {count === "1" ? "search" : "searches"}</span>
+          <span className="text-muted-foreground">
+            saved {count === "1" ? "search" : "searches"}
+          </span>
         </p>
         {load.phase === "error" && (
           <div
             role="alert"
-            className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink-muted"
+            className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
           >
             {load.message}
             <button
               type="button"
               onClick={() => setAttempt((n) => n + 1)}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink-border px-4 font-medium text-ink-foreground transition-colors hover:border-ink-muted"
+              className={pillButton({ variant: "outline", size: "sm" })}
             >
               Try again
             </button>
           </div>
         )}
         {latest && (
-          <div className="mt-6 rounded-2xl border border-ink-border bg-ink-raised/80 p-4">
-            <p className="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
+          <div className="mt-6 border-t border-border pt-5">
+            <p className="eyebrow flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden /> Latest
             </p>
-            <p className="mt-1.5 line-clamp-2 text-ink-foreground">{latest.request}</p>
-            <p className="mt-1 text-sm text-ink-muted">Saved {savedAt(latest.createdAt)}</p>
+            <p className="mt-2 line-clamp-2 text-foreground">{latest.request}</p>
+            <p className="mt-1 text-sm text-muted-foreground">Saved {savedAt(latest.createdAt)}</p>
           </div>
         )}
         {load.phase === "ready" && load.page.items.length > 1 && (
-          <div className="mt-6">
-            <p className="font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
+          <div className="mt-6 border-t border-border pt-5">
+            <p className="eyebrow">
               {load.page.nextCursor
                 ? `Most searched, in your latest ${load.page.items.length}`
                 : "What you research most"}
             </p>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-4 space-y-3">
               {topCategories(load.page.items).map(({ label, share, count }) => (
                 <li key={label} className="text-sm">
-                  <div className="flex justify-between text-ink-muted">
-                    <span className="text-ink-foreground">{label}</span>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span className="text-foreground">{label}</span>
                     <span className="font-mono">{count}</span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-track">
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
                     <div
-                      className="h-full rounded-full bg-bar-glow"
+                      className="h-full rounded-full bg-primary"
                       style={{ width: `${Math.round(share * 100)}%` }}
                     />
                   </div>
@@ -325,20 +339,11 @@ function SearchesCard({ userId }: { userId: string }) {
             </ul>
           </div>
         )}
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            to="/my-searches"
-            className={cn(
-              pillButton({ size: "md" }),
-              "sheen bg-ink-foreground text-ink hover:brightness-95",
-            )}
-          >
+        <div className="mt-7 flex flex-wrap gap-3 border-t border-border pt-6">
+          <Link to="/my-searches" className={pillButton({ size: "md" })}>
             Open My searches <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
-          <Link
-            to="/research"
-            className="inline-flex min-h-11 items-center rounded-full border border-ink-border px-5 text-sm font-medium text-ink-foreground transition-colors hover:border-ink-muted"
-          >
+          <Link to="/research" className={pillButton({ variant: "outline", size: "md" })}>
             Start a search
           </Link>
         </div>

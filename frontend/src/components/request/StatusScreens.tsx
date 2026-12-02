@@ -6,10 +6,8 @@ import { ExampleChips } from "./ExampleChips";
 
 function Echo({ text }: { text: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
-      <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-        You asked
-      </p>
+    <div className="rounded-xl border border-border bg-background p-4">
+      <p className="eyebrow">You asked</p>
       <p className="mt-1 break-words text-foreground">"{text}"</p>
     </div>
   );
@@ -17,7 +15,7 @@ function Echo({ text }: { text: string }) {
 
 export function Submitting({ text }: { text: string }) {
   return (
-    <Card className="space-y-5">
+    <Card className="space-y-5 sm:p-8">
       <Echo text={text} />
       <p role="status" className="flex items-center gap-3 text-muted-foreground">
         <Loader2
@@ -42,11 +40,11 @@ export function ErrorState({
   onEdit: () => void;
 }) {
   return (
-    <Card className="space-y-5">
+    <Card className="space-y-5 sm:p-8">
       <Echo text={text} />
       <div
         role="alert"
-        className="flex gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4"
+        className="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4"
       >
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden />
         <div>
@@ -85,13 +83,13 @@ export function Clarification({
   useEffect(() => headingRef.current?.focus(), []);
 
   return (
-    <Card className="space-y-6">
+    <Card className="space-y-6 sm:p-8">
       <Echo text={text} />
       <div>
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="font-serif text-3xl text-foreground outline-none"
+          className="font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground outline-none"
         >
           {followUp.question}
         </h2>
@@ -103,7 +101,7 @@ export function Clarification({
             key={o}
             type="button"
             onClick={() => onAnswer(o)}
-            className="rounded-2xl border border-border bg-surface px-4 py-3 text-left font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+            className="min-h-11 rounded-lg border border-border bg-card px-4 py-3 text-left font-medium text-foreground transition-colors hover:border-foreground/25 hover:bg-secondary"
           >
             {o}
           </button>
@@ -112,7 +110,7 @@ export function Clarification({
           type="button"
           aria-expanded={other}
           onClick={() => setOther(true)}
-          className="rounded-2xl border border-dashed border-border px-4 py-3 text-left font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+          className="min-h-11 rounded-lg border border-dashed border-input px-4 py-3 text-left font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
         >
           Something else
         </button>
@@ -126,7 +124,7 @@ export function Clarification({
           }}
           className="space-y-3"
         >
-          <label htmlFor="custom-kind" className="text-sm font-semibold text-foreground">
+          <label htmlFor="custom-kind" className="text-sm font-medium text-foreground">
             Type the kind of product
           </label>
           <input
@@ -136,7 +134,7 @@ export function Clarification({
             onChange={(e) => setCustom(e.target.value)}
             aria-invalid={!!error}
             aria-describedby={error ? "custom-error" : undefined}
-            className="w-full rounded-full border border-input bg-surface px-5 py-3 text-foreground outline-hidden focus:border-primary focus:ring-4 focus:ring-primary/15"
+            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-foreground outline-hidden focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
           {error && (
             <p id="custom-error" role="alert" className="text-sm font-medium text-destructive">
@@ -164,12 +162,12 @@ export function ExamplesState({ onPick }: { onPick: (text: string) => void }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
   return (
-    <Card className="space-y-6">
+    <Card className="space-y-6 sm:p-8">
       <div>
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="font-serif text-3xl text-foreground outline-none"
+          className="font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground outline-none"
         >
           We couldn't tell what kind of product you mean
         </h2>

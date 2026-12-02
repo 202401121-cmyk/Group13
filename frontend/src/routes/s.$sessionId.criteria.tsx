@@ -55,18 +55,16 @@ function CriteriaPage() {
       <div className="relative">
         <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-14 sm:px-6 md:pt-20 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-primary">
-              Step 2 of 3
-            </p>
-            <h1 className="mt-3 font-serif text-4xl leading-tight text-foreground md:text-5xl">
+            <p className="eyebrow">Step 2 of 3</p>
+            <h1 className="mt-5 font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]">
               What matters for a {category}
             </h1>
-            <p className="mt-3 max-w-xl text-muted-foreground md:text-lg">
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
               You'll answer up to 10 short questions about these. You can skip any of them.
             </p>
 
             {state.fallback && !loading && !failed && (
-              <p className="mt-6 flex items-start gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-foreground">
+              <p className="mt-6 flex items-start gap-2 rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-foreground">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 We're using a standard list for this kind of product.
               </p>
@@ -76,7 +74,7 @@ function CriteriaPage() {
               {loading && (
                 <ul
                   aria-label="Loading criteria"
-                  className="divide-y divide-border border-y border-border"
+                  className="divide-y divide-border rounded-xl border border-border bg-card px-5 sm:px-6"
                 >
                   {Array.from({ length: 6 }, (_, i) => (
                     <li key={i} className="space-y-2 py-5">
@@ -93,7 +91,7 @@ function CriteriaPage() {
                 />
               )}
               {!loading && !failed && (
-                <ul className="divide-y divide-border border-y border-border">
+                <ul className="divide-y divide-border rounded-xl border border-border bg-card px-5 sm:px-6">
                   {state.criteria.map((c) => (
                     <li
                       key={c.id}
@@ -103,7 +101,7 @@ function CriteriaPage() {
                         <h2 className="flex flex-wrap items-center gap-2 font-medium text-foreground">
                           {c.title}
                           {c.valueForMoney && (
-                            <span className="rounded-full bg-champagne px-2.5 py-0.5 text-[11px] font-semibold text-champagne-foreground">
+                            <span className="rounded-md bg-champagne px-2 py-0.5 text-[11px] font-semibold text-champagne-foreground">
                               Value for money
                             </span>
                           )}
@@ -124,7 +122,7 @@ function CriteriaPage() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <PillButton
                 size="lg"
-                className="min-h-11"
+                className="min-h-11 w-full sm:w-auto"
                 disabled={loading || failed}
                 onClick={() => navigate({ to: "/s/$sessionId/questions", params: { sessionId } })}
               >

@@ -169,7 +169,11 @@ function ResearchPage() {
   return (
     <PageShell>
       <div className="relative">
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-10 pt-14 sm:px-6 md:pt-20 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div
+          className="bg-ambient pointer-events-none absolute inset-x-0 top-0 h-[30rem] [mask-image:linear-gradient(to_bottom,black_45%,transparent)]"
+          aria-hidden
+        />
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-14 sm:px-6 md:pt-20 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0">
             {understoodView && state.brief ? (
               <Understanding
@@ -186,10 +190,11 @@ function ResearchPage() {
               />
             ) : (
               <>
-                <h1 className="font-serif text-4xl leading-tight text-foreground md:text-6xl">
+                <p className="eyebrow">Step 1 of 3</p>
+                <h1 className="mt-5 font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]">
                   What are you shopping for?
                 </h1>
-                <p className="mt-3 max-w-xl text-muted-foreground md:text-lg">
+                <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
                   Describe it in your own words: what it's for, your budget, anything you don't
                   want.
                 </p>

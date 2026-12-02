@@ -75,7 +75,7 @@ export function SharePanel({
     <section
       data-print="hide"
       aria-labelledby="share-title"
-      className="mt-5 rounded-2xl border border-border bg-card p-4"
+      className="mt-5 rounded-xl border border-border bg-card p-4 sm:p-5"
     >
       <h2 id="share-title" className="font-serif text-xl text-foreground">
         Share these results
@@ -97,7 +97,7 @@ export function SharePanel({
             readOnly
             value={state.link.url}
             onFocus={(e) => e.currentTarget.select()}
-            className="min-h-11 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground"
+            className="min-h-11 w-full rounded-lg border border-border bg-background px-3 font-mono text-sm text-foreground"
           />
           <p className="text-sm text-muted-foreground">
             Copy it now: we only keep a code for it, so we can't show it again.

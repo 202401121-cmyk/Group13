@@ -74,155 +74,163 @@ function SignIn() {
   };
 
   return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      {/* The story: what signing in gives you, drawn. */}
-      <aside
-        className="bg-ink-glow relative hidden overflow-hidden lg:block"
-        aria-label="Why sign in"
-      >
-        <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-        <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
-          <div className="text-ink-foreground [&_a]:text-ink-foreground [&_span.font-serif]:text-ink-foreground">
-            <BrandMark />
-          </div>
-          <EvidenceGraph className="my-10" />
-          <div>
-            <p className="max-w-md font-serif text-4xl leading-tight text-ink-foreground xl:text-5xl">
-              Your research, <em className="text-glow">kept.</em>
-            </p>
-            <ul className="mt-6 space-y-3">
-              {PROMISES.map((p) => (
-                <li key={p} className="flex items-start gap-3 text-ink-muted">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink-well text-glow">
-                    <Check className="h-3 w-3" aria-hidden />
-                  </span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </aside>
-
-      {/* The form. */}
-      <main className="relative flex min-h-screen flex-col">
-        <div
-          className="bg-ambient pointer-events-none absolute inset-0 opacity-70 lg:hidden"
-          aria-hidden
-        />
-        <div className="relative flex items-center justify-between px-6 py-5">
-          <Link to="/" className={cn(pillButton({ variant: "ghost", size: "sm" }), "-ml-3")}>
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            Home
-          </Link>
-          <ThemeToggle />
-        </div>
-        <div className="relative flex flex-1 items-center justify-center px-6 pb-16">
-          <div className="animate-rise w-full max-w-sm">
-            <div className="lg:hidden">
-              <BrandMark />
-            </div>
-            {state.status === "signedIn" ? (
-              <>
-                <h1 className="mt-8 font-serif text-4xl leading-tight text-foreground lg:mt-0">
-                  You're signed in
-                </h1>
-                <p className="mt-3 text-muted-foreground">
-                  As {name}
-                  {state.user.email ? ` (${state.user.email})` : ""}. Your finished searches are
-                  kept in My searches.
+    <div className="relative min-h-screen overflow-hidden bg-background">
+      <div className="bg-ambient pointer-events-none absolute inset-0" aria-hidden />
+      {/* The card: the story beside the form on a wide screen, the form alone on a narrow one. */}
+      <div className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
+        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-lift)] lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+          {/* The story: what signing in gives you, drawn. */}
+          <aside
+            className="relative hidden overflow-hidden border-r border-border bg-background lg:block"
+            aria-label="Why sign in"
+          >
+            <div className="relative flex h-full flex-col justify-between gap-8 p-10">
+              <div>
+                <BrandMark />
+              </div>
+              <EvidenceGraph />
+              <div>
+                <p className="max-w-md font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground">
+                  Your research, <em>kept.</em>
                 </p>
-                <div className="mt-8 flex flex-col gap-3">
-                  {next === "/my-searches" ? (
-                    <Link
-                      to="/my-searches"
-                      className={cn(pillButton({ size: "lg" }), "sheen w-full")}
+                <ul className="mt-6 border-t border-border">
+                  {PROMISES.map((p) => (
+                    <li
+                      key={p}
+                      className="flex items-start gap-3 border-b border-border py-3 text-muted-foreground"
                     >
-                      Go to My searches <ArrowRight className="h-4 w-4" aria-hidden />
-                    </Link>
-                  ) : (
-                    // The page the shopper came from: checked to be a path on this site (returnPath).
-                    <a href={next} className={cn(pillButton({ size: "lg" }), "sheen w-full")}>
-                      Continue <ArrowRight className="h-4 w-4" aria-hidden />
-                    </a>
-                  )}
-                  <Link
-                    to="/research"
-                    className={cn(pillButton({ variant: "outline", size: "lg" }), "w-full")}
-                  >
-                    Start a search
-                  </Link>
+                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-success-border bg-success-soft text-success">
+                        <Check className="h-3 w-3" aria-hidden />
+                      </span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </aside>
+
+          {/* The form. */}
+          <main className="relative flex flex-col">
+            <div className="relative flex items-center justify-between px-4 py-3 sm:px-6">
+              <Link to="/" className={cn(pillButton({ variant: "ghost", size: "sm" }), "-ml-3")}>
+                <ArrowLeft className="h-4 w-4" aria-hidden />
+                Home
+              </Link>
+              <ThemeToggle />
+            </div>
+            <div className="relative flex flex-1 items-center justify-center px-6 pb-12 pt-4 sm:px-10 lg:pb-16">
+              <div className="animate-rise w-full max-w-sm">
+                <div className="lg:hidden">
+                  <BrandMark />
                 </div>
-              </>
-            ) : (
-              <>
-                <h1 className="mt-8 font-serif text-4xl leading-tight text-foreground lg:mt-0">
-                  Sign in to ShopSense
-                </h1>
-                <p className="mt-3 text-muted-foreground">
-                  Keep every search you finish, with its sources, and open it again on any device.
-                </p>
-                {state.status === "guest" && state.error && (
-                  <div
-                    role="alert"
-                    className="mt-6 flex items-start gap-2.5 rounded-2xl border border-destructive/40 bg-card px-4 py-3 text-sm text-foreground"
-                  >
-                    <AlertTriangle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-destructive"
-                      aria-hidden
-                    />
-                    {state.error}
-                  </div>
-                )}
-                {state.status === "unavailable" ? (
-                  <p className="mt-8 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-                    Sign-in isn't available on this site. You can still search as a guest.
-                  </p>
+                {state.status === "signedIn" ? (
+                  <>
+                    <h1 className="mt-8 font-serif text-[2.25rem] leading-[1.1] tracking-[-0.02em] text-foreground lg:mt-0">
+                      You're signed in
+                    </h1>
+                    <p className="mt-3 text-muted-foreground">
+                      As {name}
+                      {state.user.email ? ` (${state.user.email})` : ""}. Your finished searches are
+                      kept in My searches.
+                    </p>
+                    <div className="mt-8 flex flex-col gap-3">
+                      {next === "/my-searches" ? (
+                        <Link
+                          to="/my-searches"
+                          className={cn(pillButton({ size: "lg" }), "w-full")}
+                        >
+                          Go to My searches <ArrowRight className="h-4 w-4" aria-hidden />
+                        </Link>
+                      ) : (
+                        // The page the shopper came from: checked to be a path on this site (returnPath).
+                        <a href={next} className={cn(pillButton({ size: "lg" }), "w-full")}>
+                          Continue <ArrowRight className="h-4 w-4" aria-hidden />
+                        </a>
+                      )}
+                      <Link
+                        to="/research"
+                        className={cn(pillButton({ variant: "outline", size: "lg" }), "w-full")}
+                      >
+                        Start a search
+                      </Link>
+                    </div>
+                  </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={start}
-                    disabled={busy || state.status === "loading"}
-                    className="surface-raised group mt-8 flex h-13 w-full items-center justify-center gap-3 rounded-full px-6 text-[15px] font-medium text-foreground transition-[transform,box-shadow] duration-200 hover:-translate-y-px active:scale-[0.99] disabled:opacity-60"
-                  >
-                    {busy ? (
-                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-                    ) : (
-                      <GoogleMark />
+                  <>
+                    <h1 className="mt-8 font-serif text-[2.25rem] leading-[1.1] tracking-[-0.02em] text-foreground lg:mt-0">
+                      Sign in to ShopSense
+                    </h1>
+                    <p className="mt-3 text-muted-foreground">
+                      Keep every search you finish, with its sources, and open it again on any
+                      device.
+                    </p>
+                    {state.status === "guest" && state.error && (
+                      <div
+                        role="alert"
+                        className="mt-6 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-card px-4 py-3 text-sm text-foreground"
+                      >
+                        <AlertTriangle
+                          className="mt-0.5 h-4 w-4 shrink-0 text-destructive"
+                          aria-hidden
+                        />
+                        {state.error}
+                      </div>
                     )}
-                    Continue with Google
-                  </button>
+                    {state.status === "unavailable" ? (
+                      <p className="mt-8 rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground">
+                        Sign-in isn't available on this site. You can still search as a guest.
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={start}
+                        disabled={busy || state.status === "loading"}
+                        className="group mt-8 flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-border bg-card px-6 text-[15px] font-medium text-foreground shadow-soft transition-[transform,border-color,background-color] duration-200 hover:border-foreground/25 hover:bg-secondary/60 active:scale-[0.99] disabled:opacity-60"
+                      >
+                        {busy ? (
+                          <Loader2
+                            className="h-5 w-5 animate-spin motion-reduce:animate-none"
+                            aria-hidden
+                          />
+                        ) : (
+                          <GoogleMark />
+                        )}
+                        Continue with Google
+                      </button>
+                    )}
+                    <div
+                      className="my-6 flex items-center gap-4 text-xs text-muted-foreground"
+                      aria-hidden
+                    >
+                      <span className="h-px flex-1 bg-border" />
+                      or
+                      <span className="h-px flex-1 bg-border" />
+                    </div>
+                    <Link
+                      to="/research"
+                      className={cn(pillButton({ variant: "outline", size: "lg" }), "w-full")}
+                    >
+                      Search as a guest
+                    </Link>
+                    <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
+                      Signing in starts a new search, so one you began as a guest stays a guest's.
+                      What we keep, and who can read it:{" "}
+                      <Link
+                        to="/privacy"
+                        className="font-medium text-foreground underline underline-offset-4"
+                      >
+                        Privacy
+                      </Link>
+                      .
+                    </p>
+                  </>
                 )}
-                <div
-                  className="my-6 flex items-center gap-4 text-xs text-muted-foreground"
-                  aria-hidden
-                >
-                  <span className="h-px flex-1 bg-border" />
-                  or
-                  <span className="h-px flex-1 bg-border" />
-                </div>
-                <Link
-                  to="/research"
-                  className={cn(pillButton({ variant: "outline", size: "lg" }), "w-full")}
-                >
-                  Search as a guest
-                </Link>
-                <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
-                  Signing in starts a new search, so one you began as a guest stays a guest's. What
-                  we keep, and who can read it:{" "}
-                  <Link
-                    to="/privacy"
-                    className="font-medium text-foreground underline underline-offset-4"
-                  >
-                    Privacy
-                  </Link>
-                  .
-                </p>
-              </>
-            )}
-          </div>
+              </div>
+            </div>
+          </main>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

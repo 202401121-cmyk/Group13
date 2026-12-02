@@ -70,10 +70,10 @@ export function AccountControls({
 
   // The small-screen menu: who is signed in, then their places, then Sign out, as full-width rows.
   const row =
-    "flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-[15px] text-foreground transition-colors hover:bg-secondary";
+    "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] text-foreground transition-colors hover:bg-secondary";
   return (
     <div className="flex w-full flex-col">
-      <div className="flex items-center gap-3 rounded-2xl bg-secondary/70 p-3">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/60 p-3">
         <Avatar user={state.user} size="md" />
         <div className="min-w-0">
           <p className="truncate font-medium text-foreground">{name}</p>
@@ -108,7 +108,7 @@ export function SignInError() {
   return (
     <div
       role="alert"
-      className="mx-auto mt-2 flex max-w-5xl items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-card py-1 pl-4 pr-1 text-sm text-foreground shadow-soft"
+      className="mx-auto my-2 flex max-w-[78rem] items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-card py-1 pl-4 pr-1 text-sm text-foreground shadow-soft"
     >
       <p className="flex min-w-0 items-start gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
@@ -116,7 +116,7 @@ export function SignInError() {
       </p>
       <button
         type="button"
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-secondary"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-secondary"
         aria-label="Close this message"
         onClick={() => setClosed(true)}
       >
