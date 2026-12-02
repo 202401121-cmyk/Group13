@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "SourceTier": {
+      "description": "DR-03: lower number = more authoritative for factual specs.",
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "title": "SourceTier",
+      "type": "integer"
+    },
+    "SourceType": {
+      "enum": [
+        "reddit",
+        "youtube",
+        "web_search",
+        "review_site",
+        "manufacturer",
+        "lab",
+        "retailer"
+      ],
+      "title": "SourceType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Where evidence came from, as a shared page shows it: its address, kind, name and dates. Never its text.",
+  "properties": {
+    "id": {
+      "pattern": "^src_[a-f0-9]{8,64}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "type": {
+      "$ref": "#/$defs/SourceType"
+    },
+    "tier": {
+      "$ref": "#/$defs/SourceTier"
+    },
+    "title": {
+      "description": "The page's title. A Reddit thread's is the marker (D-53)",
+      "maxLength": 300,
+      "title": "Title",
+      "type": "string"
+    },
+    "site": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Site"
+    },
+    "community": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Community"
+    },
+    "fetched_at": {
+      "format": "date-time",
+      "title": "Fetched At",
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At"
+    }
+  },
+  "required": [
+    "id",
+    "url",
+    "type",
+    "tier",
+    "title",
+    "site",
+    "community",
+    "fetched_at",
+    "published_at"
+  ],
+  "title": "SharedSource",
+  "type": "object"
+}

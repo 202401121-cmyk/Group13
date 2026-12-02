@@ -118,6 +118,10 @@ def test_the_table_has_the_agreed_columns_and_a_plain_index_on_session_id(databa
         ("result", "jsonb", "NO", None),
         ("created_at", "timestamp with time zone", "NO", "now()"),
         ("user_id", "uuid", "YES", None),  # US-30: the signed-in owner; a guest's search leaves it null (D-36)
+        # US-37: a read-only share link, as the token's hash and its two times; all null with no link
+        ("share_token_hash", "text", "YES", None),
+        ("share_created_at", "timestamp with time zone", "YES", None),
+        ("share_expires_at", "timestamp with time zone", "YES", None),
     ]
     [(definition,)] = index
     assert "UNIQUE" not in definition  # one session can run more than one search

@@ -28,7 +28,8 @@ export const Route = createFileRoute("/privacy")({
 // the browser (src/lib/auth/). What is remembered (US-06) and its controls (US-11): supabase/migrations/
 // *_create_preferences.sql, backend/app/memory/ (the embedding model runs on our server, and recall's 90-day half-life
 // with its 0.7 floor drops an item about 46 days after it was last saved), and backend/app/api/account.py (the routes,
-// the export's fields and the account delete with its read-back). Change this page whenever one of those changes, and
+// the export's fields and the account delete with its read-back). Share links (US-37): backend/app/api/share.py and
+// supabase/migrations/*_add_search_shares.sql (only the token's hash is kept; 30 days). Change this page whenever one of those changes, and
 // never promise a deletion period that is not built.
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -110,6 +111,12 @@ function Privacy() {
             Only you can see your saved searches. The backend shows each person only their own, and
             the database refuses to show anyone else's. Signing in or out starts a new search, so a
             search you began as a guest stays a guest's.
+          </p>
+          <p>
+            You can share a saved search with a link. Anyone with the link can see its products,
+            scores and sources for 30 days, without signing in. They never see what you typed, your
+            answers or your account. We keep only a code made from the link, not the link itself,
+            and you can turn it off at any time.
           </p>
           <p>
             When an account is deleted, everything saved with it goes too: its requests, searches

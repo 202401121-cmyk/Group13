@@ -22,6 +22,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AccountDeletedRouteImport } from './routes/account_.deleted'
 import { Route as MySearchesIndexRouteImport } from './routes/my-searches.index'
 import { Route as MySearchesSearchIdRouteImport } from './routes/my-searches.$searchId'
+import { Route as SharedTokenRouteImport } from './routes/shared.$token'
 import { Route as SSessionIdBriefRouteImport } from './routes/s.$sessionId.brief'
 import { Route as SSessionIdCriteriaRouteImport } from './routes/s.$sessionId.criteria'
 import { Route as SSessionIdQuestionsRouteImport } from './routes/s.$sessionId.questions'
@@ -92,6 +93,11 @@ const MySearchesSearchIdRoute = MySearchesSearchIdRouteImport.update({
   path: '/my-searches/$searchId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SharedTokenRoute = SharedTokenRouteImport.update({
+  id: '/shared/$token',
+  path: '/shared/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SSessionIdBriefRoute = SSessionIdBriefRouteImport.update({
   id: '/s/$sessionId/brief',
   path: '/s/$sessionId/brief',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/account/deleted': typeof AccountDeletedRoute
   '/my-searches/$searchId': typeof MySearchesSearchIdRoute
+  '/shared/$token': typeof SharedTokenRoute
   '/my-searches/': typeof MySearchesIndexRoute
   '/s/$sessionId/brief': typeof SSessionIdBriefRoute
   '/s/$sessionId/criteria': typeof SSessionIdCriteriaRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/account/deleted': typeof AccountDeletedRoute
   '/my-searches/$searchId': typeof MySearchesSearchIdRoute
+  '/shared/$token': typeof SharedTokenRoute
   '/my-searches': typeof MySearchesIndexRoute
   '/s/$sessionId/brief': typeof SSessionIdBriefRoute
   '/s/$sessionId/criteria': typeof SSessionIdCriteriaRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/account_/deleted': typeof AccountDeletedRoute
   '/my-searches/$searchId': typeof MySearchesSearchIdRoute
+  '/shared/$token': typeof SharedTokenRoute
   '/my-searches/': typeof MySearchesIndexRoute
   '/s/$sessionId/brief': typeof SSessionIdBriefRoute
   '/s/$sessionId/criteria': typeof SSessionIdCriteriaRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/account/deleted'
     | '/my-searches/$searchId'
+    | '/shared/$token'
     | '/my-searches/'
     | '/s/$sessionId/brief'
     | '/s/$sessionId/criteria'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/account/deleted'
     | '/my-searches/$searchId'
+    | '/shared/$token'
     | '/my-searches'
     | '/s/$sessionId/brief'
     | '/s/$sessionId/criteria'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/account_/deleted'
     | '/my-searches/$searchId'
+    | '/shared/$token'
     | '/my-searches/'
     | '/s/$sessionId/brief'
     | '/s/$sessionId/criteria'
@@ -244,6 +256,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   AccountDeletedRoute: typeof AccountDeletedRoute
   MySearchesSearchIdRoute: typeof MySearchesSearchIdRoute
+  SharedTokenRoute: typeof SharedTokenRoute
   MySearchesIndexRoute: typeof MySearchesIndexRoute
   SSessionIdBriefRoute: typeof SSessionIdBriefRoute
   SSessionIdCriteriaRoute: typeof SSessionIdCriteriaRoute
@@ -344,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MySearchesSearchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shared/$token': {
+      id: '/shared/$token'
+      path: '/shared/$token'
+      fullPath: '/shared/$token'
+      preLoaderRoute: typeof SharedTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$sessionId/brief': {
       id: '/s/$sessionId/brief'
       path: '/s/$sessionId/brief'
@@ -388,6 +408,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   AccountDeletedRoute: AccountDeletedRoute,
   MySearchesSearchIdRoute: MySearchesSearchIdRoute,
+  SharedTokenRoute: SharedTokenRoute,
   MySearchesIndexRoute: MySearchesIndexRoute,
   SSessionIdBriefRoute: SSessionIdBriefRoute,
   SSessionIdCriteriaRoute: SSessionIdCriteriaRoute,

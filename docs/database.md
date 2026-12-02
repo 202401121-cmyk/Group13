@@ -2,9 +2,9 @@
 
 ShopSense saves each shopper request, with its session ID, in a Supabase Postgres database (US-01, #14). It also has
 a table for finished searches (US-52), one for product aliases kept between searches (US-15), a profile for each
-signed-in user (US-30), and what is remembered for a signed-in user (US-06). The database is **optional**: with no
-`DATABASE_URL` everything works and nothing is saved, and when the database is down, slow or paused a search still
-finishes (build rule 10).
+signed-in user (US-30), what is remembered for a signed-in user (US-06), and a read-only share link for a saved search
+(US-37). The database is **optional**: with no `DATABASE_URL` everything works and nothing is saved, and when the
+database is down, slow or paused a search still finishes (build rule 10).
 
 ## What is stored, and why
 
@@ -311,6 +311,38 @@ row level security, and an id that isn't theirs finds nothing.
 - **A new table with a user:** it needs `on delete cascade` to `auth.users`, and a place in the read-back
   (`ACCOUNT_TABLES` in `backend/app/db/accounts.py`). `test_memory_controls_in_postgres.py` fails until both are done.
 
+### Share links (US-37)
+
+The signed-in owner of a saved search can make a **read-only link** to it, which anyone may open without an account
+(D-110). The migration `20261201090000_add_search_shares` adds three columns to `public.searches`:
+
+| Column | What it holds |
+|---|---|
+| `share_token_hash` | The sha256 hash of the link's token, as 64 lower-case hex characters. **Never the token itself** |
+| `share_created_at` | When the link was made |
+| `share_expires_at` | When it stops working: 30 days after it was made |
+
+- All three are empty for a search with no link, or all three are set, with `share_expires_at` after
+  `share_created_at` (the check `searches_share_link_check`); the hash must look like one
+  (`searches_share_token_hash_check`). A unique partial index, `searches_share_token_hash_idx`, finds a search by its
+  hash, and one hash can only ever name one search.
+- **The token** is `secrets.token_urlsafe(16)`: 128 random bits, 22 characters. The backend sends it once, in the
+  answer to `POST /api/me/searches/{id}/share`, as the address `/shared/<token>`. It is never stored, so it can't be
+  shown again. The backend's access log shows `/api/share/<redacted>` (a filter on uvicorn's access log); the
+  frontend host's own request logs still see the page's address, `/shared/<token>`. A new link replaces the old one; `DELETE` sets all three columns back to empty.
+- **Who can set it:** the backend only, through `DATABASE_URL`, and only on the owner's row (`where id = ... and
+  user_id = ...`). These are the backend's only updates, and they never touch `user_id`; `keep_owner_fixed` still
+  guards it. Through the Data API a signed-in owner can read their own rows' hash as before (`searches_select_own`); a
+  hash can't be turned back into a link.
+- **Opening a link** (`GET /api/share/{token}`) hashes the token and reads the row whose hash it is and whose
+  `share_expires_at` is still ahead. Unknown, turned off and expired all answer 404 alike. The answer is a
+  `SharedResult`: the shown products, their values, scores and confidence, the claims behind those values and their
+  sources (address, kind, name and dates, never their text), the store prices and the coverage note. It never holds
+  the request as typed, the answers, the rubric's must-haves or budget, what is remembered, the user id, the session
+  ID or the search ID. A saved row holds no Reddit text (D-53, D-70), and the same strip runs again on the way out.
+- **Deleting the account** deletes its searches, and their links with them (the cascade).
+- **Database off or down (D-28):** every share route answers 503, as the saved-search routes do. Searches still finish.
+
 ## Setting up the project (once, by hand, in the browser)
 
 1. On supabase.com, create a project on the **Free** plan, region **South Asia (Mumbai)**.
@@ -476,6 +508,62 @@ on again afterwards.
 The migration file is still on `main` after this, so the next `db push` would make the table again. The same pull
 request that decides the rollback also decides what happens to the file: remove it, or replace it with a new
 migration. Never leave the history and the files out of step.
+
+### `add_search_shares` (after it merges, once, by hand)
+
+The migration `20261201090000_add_search_shares` (US-37, D-110) is only a file until someone applies it. It needs
+`create_searches`, `add_user_tables` and `keep_owner_fixed` applied first (all are). Until it is applied, making or
+opening a share link fails: the update or the read names columns that don't exist, so those routes answer 503 and the
+failures count on the circuit breaker that every save shares. **Apply it before the code that needs it merges.**
+
+1. Vaishvi applies it from a fresh `main`, in her own terminal, from the repository root, with the backend's virtual
+   environment active. First the dry run: it should list `20261201090000_add_search_shares` only. If it lists more,
+   stop and tell Om.
+
+   Git Bash:
+
+   ```bash
+   git switch main && git pull --ff-only
+   export DATABASE_URL="$(python -c 'from dotenv import dotenv_values; print(dotenv_values(".env")["DATABASE_URL"])')"
+   npx supabase@2.120.0 db push --db-url "$DATABASE_URL" --dry-run
+   npx supabase@2.120.0 db push --db-url "$DATABASE_URL"
+   unset DATABASE_URL
+   ```
+
+   PowerShell:
+
+   ```powershell
+   git switch main; git pull --ff-only
+   $env:DATABASE_URL = python -c "from dotenv import dotenv_values; print(dotenv_values('.env')['DATABASE_URL'])"
+   npx supabase@2.120.0 db push --db-url "$env:DATABASE_URL" --dry-run
+   npx supabase@2.120.0 db push --db-url "$env:DATABASE_URL"
+   Remove-Item Env:DATABASE_URL
+   ```
+
+   She tells Om.
+2. Om checks it read-only through the Supabase connector:
+   - the migration history lists `20261201090000`;
+   - `public.searches` has `share_token_hash` (`text`), `share_created_at` and `share_expires_at`
+     (`timestamp with time zone`), all nullable, with no default;
+   - `pg_constraint` shows `searches_share_token_hash_check` and `searches_share_link_check`;
+   - `pg_indexes` shows `searches_share_token_hash_idx`, unique, `where share_token_hash is not null`;
+   - `pg_policies` and the grants on `public.searches` are as before: `searches_select_own` for `authenticated`, and
+     nothing for `anon`.
+3. The Security Advisor should show nothing new: no table was added. Anything new goes to Vaishvi.
+
+**Rolling it back.** Only if the team decides to: every share link stops working, with no undo; the saved searches stay.
+The down SQL is in `supabase/rollback/`, and `db push` never reads it. From the root with the backend's virtual
+environment active (Git Bash):
+
+```bash
+export DATABASE_URL="$(python -c 'from dotenv import dotenv_values; print(dotenv_values(".env")["DATABASE_URL"])')"
+python -c "import os, pathlib, psycopg; down = pathlib.Path('supabase/rollback/20261201090000_search_shares_down.sql'); c = psycopg.connect(os.environ['DATABASE_URL']); c.execute(down.read_text(encoding='utf-8').encode()); c.commit(); c.close()"
+npx supabase@2.120.0 migration repair 20261201090000 --status reverted --db-url "$DATABASE_URL"
+unset DATABASE_URL
+```
+
+The down SQL drops the index, both checks and the three columns, and is safe to run more than once. As with
+`create_preferences`, the pull request that decides the rollback also decides what happens to the migration file.
 
 ## "off" and "down"
 

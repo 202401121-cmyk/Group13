@@ -22,6 +22,7 @@ const ROUTES = [
   "/account/deleted",
   "/my-searches",
   "/my-searches/00000000-0000-4000-8000-000000000001",
+  "/shared/mockSharedResultsLink1", // US-37: a shared result, opened with no account
   `/s/${MISSING}/criteria`,
   `/s/${MISSING}/questions`,
   `/s/${MISSING}/brief`,

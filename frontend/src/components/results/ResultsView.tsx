@@ -19,6 +19,8 @@ import {
   type ShowSources,
 } from "@/components/results/ResultCard";
 import { SourceDrawer, type SourceTarget } from "@/components/results/SourceDrawer";
+import { ExportBar } from "@/components/results/ExportBar";
+import { PrintEvidence } from "@/components/results/PrintEvidence";
 import {
   formatCheckTime,
   gapBehind,
@@ -135,6 +137,7 @@ export function ResultsView({
   stopCameTooLate = false,
   onRetry,
   before,
+  fileName = null,
 }: {
   result: ResearchResult;
   /** The page's h1, such as "Results for your laptop". */
@@ -146,6 +149,8 @@ export function ResultsView({
   onRetry?: (() => void) | undefined;
   /** Shown just under the heading, such as when a saved search was made. */
   before?: ReactNode;
+  /** The kind of product, for the CSV file's name (US-37); never anything the shopper typed. */
+  fileName?: string | null;
 }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const [announce, setAnnounce] = useState("");
@@ -181,6 +186,9 @@ export function ResultsView({
   const firstTie = ties.find((t) => t.products[0] === best);
   const leaders = firstTie?.products ?? (best ? [best] : []);
   const others = checked.filter((p) => !leaders.includes(p));
+  // What the page shows, in its order: the best match, the others, any a change let back in, then the tier. The
+  // CSV and the printout's evidence follow it (US-37).
+  const onScreen = [...leaders, ...others, ...(view?.letIn ?? []), ...tier];
   const everyCard = [...result.products, ...(result.rerank?.others ?? [])];
   const pick = (p: ProductResult) => ({
     checked: picked.includes(p.id),
@@ -420,8 +428,11 @@ export function ResultsView({
         )}
       </div>
 
+      {/* US-37: the results as they stand, to save or print. Not for a search that couldn't finish. */}
+      {result.products.length > 0 && <ExportBar products={onScreen} fileName={fileName} />}
+
       {result.rerank && (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div data-print="hide" className="mt-6 flex flex-wrap items-center gap-3">
           <button
             ref={changeButton}
             type="button"
@@ -575,6 +586,9 @@ export function ResultsView({
           Prices checked {pricesTime}. Prices can change. Check the store before you buy.
         </p>
       )}
+
+      {/* The printout's evidence (US-37): what the order on screen shows, each value's quotes with their sources. */}
+      <PrintEvidence products={onScreen} />
 
       {drawer && (
         <SourceDrawer target={drawer.target} evidence={drawer.evidence} onClose={closeSources} />

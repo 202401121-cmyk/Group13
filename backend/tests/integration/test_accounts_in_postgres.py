@@ -119,10 +119,15 @@ def test_signing_in_later_adds_new_rows_and_never_links_the_guests(
     assert _owners(database_url, "searches", session) == [None, a]
 
 
-def test_the_store_never_updates_a_row() -> None:
-    """user_id is set only by an insert (S4-27 also refuses any change of it in the database)."""
+def test_the_store_never_updates_a_rows_owner() -> None:
+    """user_id is set only by an insert (S4-27 also refuses any change of it in the database). The only updates are a
+    share link's own columns (US-37), on the owner's row: they name user_id to find it, and never set it."""
     statements = [value for name, value in vars(pg).items() if name.isupper() and isinstance(value, str)]
-    assert statements and not any("update" in text.casefold() for text in statements)
+    updates = [text for text in statements if "update" in text.casefold()]
+    assert statements and updates == [pg.SHARE_SEARCH, pg.UNSHARE_SEARCH]
+    for text in updates:
+        assigned = text.casefold().split(" set ", 1)[1].split(" where ", 1)[0]
+        assert "user_id" not in assigned and assigned.count("share_") == 3
 
 
 def test_a_deleted_accounts_saves_are_refused_without_opening_the_breaker(

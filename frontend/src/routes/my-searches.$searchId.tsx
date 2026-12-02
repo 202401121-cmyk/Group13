@@ -7,6 +7,7 @@ import { pillButton } from "@/components/shopsense/pill-button";
 import { Notice } from "@/components/results/primitives";
 import { ResultsView } from "@/components/results/ResultsView";
 import { SignInPrompt } from "@/components/account/SignInPrompt";
+import { SharePanel } from "@/components/account/SharePanel";
 import { savedAt } from "@/lib/account/format";
 import { getAccountService } from "@/lib/account/service";
 import { AccountError, ACCOUNT_MESSAGES, type SavedSearch } from "@/lib/account/types";
@@ -31,6 +32,7 @@ function SavedSearchRoute() {
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-20">
         <Link
           to="/my-searches"
+          data-print="hide"
           className={`${pillButton({ variant: "ghost", size: "sm" })} -ml-4 min-h-11`}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -136,15 +138,23 @@ function Saved({ searchId }: { searchId: string }) {
         result={saved.result}
         heading={`Results for your ${inSentence(keyInWords(saved.category))}`}
         sessionId={null}
+        fileName={saved.category}
         before={
-          <div className="surface-raised mt-5 flex items-start gap-3 rounded-2xl p-4">
-            <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-soft-foreground">
-              <Bookmark className="h-4 w-4" aria-hidden />
-            </span>
-            <p className="break-words text-muted-foreground">
-              Saved {savedAt(saved.finishedAt)}. You asked: “{saved.request}”
-            </p>
-          </div>
+          <>
+            <div className="surface-raised mt-5 flex items-start gap-3 rounded-2xl p-4">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-soft-foreground">
+                <Bookmark className="h-4 w-4" aria-hidden />
+              </span>
+              <p className="break-words text-muted-foreground">
+                Saved {savedAt(saved.finishedAt)}. You asked: “{saved.request}”
+              </p>
+            </div>
+            {/* US-37: a read-only link for someone else, without what was asked */}
+            <SharePanel
+              searchId={saved.id}
+              onSignedOut={() => void getAuthService().dropSession()}
+            />
+          </>
         }
       />
     </div>

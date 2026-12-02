@@ -205,3 +205,19 @@ def test_a_request_whose_rule_number_json_cant_hold_keeps_its_text_but_not_its_i
         "request saved without its intent: it holds a number JSON cannot hold (NaN or Infinity)"
     ]
     assert request_row("sess_abc123def456", ex.QUERY, ex.intent()).intent == ex.intent()  # a finite one is kept
+
+
+def test_with_no_database_no_share_link_can_be_made_turned_off_or_opened() -> None:
+    """US-37 (D-28): the share calls are unavailable with no database, as every account read is."""
+    import uuid
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 12, 1, tzinfo=UTC)
+    store = NullAccountStore()
+    for call in (
+        lambda: store.share_search(uuid.uuid4(), uuid.uuid4(), "a" * 64, now, now),
+        lambda: store.unshare_search(uuid.uuid4(), uuid.uuid4()),
+        lambda: store.shared_search("a" * 64, now),
+    ):
+        with pytest.raises(AccountsUnavailable):
+            call()

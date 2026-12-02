@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "Contribution": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion_key": {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "title": "Criterion Key",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "normalized_weight": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Normalized Weight",
+          "type": "number"
+        },
+        "contribution": {
+          "description": "score x weight, the share of the final score",
+          "minimum": 0,
+          "title": "Contribution",
+          "type": "number"
+        },
+        "state": {
+          "$ref": "#/$defs/ValueState"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "opinion",
+                "compared",
+                "estimated"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the score was made: a source's opinion, a stated value compared with the other shown products' (P-20), or the peers' average (DR-09). Decide leaves it None where it made no score; None on a result from before 1.9.0",
+          "title": "Basis"
+        }
+      },
+      "required": [
+        "criterion_key",
+        "score",
+        "normalized_weight",
+        "contribution",
+        "state",
+        "basis"
+      ],
+      "title": "Contribution",
+      "type": "object"
+    },
+    "ValueState": {
+      "enum": [
+        "known",
+        "disputed",
+        "unknown",
+        "estimated"
+      ],
+      "title": "ValueState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One shown product's place, score and confidence. Never a note that quotes the shopper's own must-haves.",
+  "properties": {
+    "product_id": {
+      "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+      "title": "Product Id",
+      "type": "string"
+    },
+    "rank": {
+      "minimum": 1,
+      "title": "Rank",
+      "type": "integer"
+    },
+    "score": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "0 to 100. None when nothing could be scored",
+      "title": "Score"
+    },
+    "contributions": {
+      "items": {
+        "$ref": "#/$defs/Contribution"
+      },
+      "minItems": 1,
+      "title": "Contributions",
+      "type": "array"
+    },
+    "coverage": {
+      "description": "Share of the score backed by real evidence, not estimates",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Coverage",
+      "type": "number"
+    },
+    "chance_first": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chance First"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "label": {
+      "anyOf": [
+        {
+          "enum": [
+            "best_match",
+            "runner_up"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Label"
+    },
+    "gap_to_leader": {
+      "minimum": 0,
+      "title": "Gap To Leader",
+      "type": "number"
+    },
+    "tied_with": {
+      "items": {
+        "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+        "type": "string"
+      },
+      "title": "Tied With",
+      "type": "array"
+    },
+    "separating_criterion": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Separating Criterion"
+    },
+    "unchecked": {
+      "description": "What couldn't be checked for it (US-31): its tier",
+      "items": {
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Unchecked",
+      "type": "array"
+    },
+    "unchecked_reasons": {
+      "description": "The same, in plain words that name no must-have, such as 'We couldn't find its price'",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Unchecked Reasons",
+      "type": "array"
+    }
+  },
+  "required": [
+    "product_id",
+    "rank",
+    "score",
+    "contributions",
+    "coverage",
+    "chance_first",
+    "confidence",
+    "label",
+    "gap_to_leader",
+    "tied_with",
+    "separating_criterion",
+    "unchecked",
+    "unchecked_reasons"
+  ],
+  "title": "SharedRankedProduct",
+  "type": "object"
+}

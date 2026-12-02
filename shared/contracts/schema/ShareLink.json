@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "description": "What making a link answers: the page's address on the ShopSense site, and how long it works.",
+  "properties": {
+    "path": {
+      "description": "The shared page's address on the ShopSense site, such as '/shared/<token>'. Shown once: only a hash of the token is kept, so it can't be read back. Making a new link turns the old one off",
+      "pattern": "^/shared/[A-Za-z0-9_-]{22}$",
+      "title": "Path",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "expires_at": {
+      "description": "When the link stops working: 30 days after it was made",
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "path",
+    "created_at",
+    "expires_at"
+  ],
+  "title": "ShareLink",
+  "type": "object"
+}

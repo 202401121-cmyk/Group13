@@ -41,10 +41,15 @@ SPLIT = comparison("split", view("r/runners", "positive"), view("r/gym", "negati
 CONSISTENT = comparison("consistent", view("r/runners"), view("r/gym", mentions=1), key="comfort")
 
 
-def test_the_schema_is_1_13_0_everywhere() -> None:
-    assert C.SCHEMA_VERSION == "1.13.0"
-    assert ex.search_result().schema_version == "1.13.0"
-    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == "1.13.0"
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.split("."))
+
+
+def test_the_schema_is_1_13_0_or_later_everywhere() -> None:
+    """US-37 moved it on to 1.14.0 (tests/contract/test_share_contracts.py); the community fields stay from 1.13.0."""
+    assert _version(C.SCHEMA_VERSION) >= (1, 13, 0)
+    assert ex.search_result().schema_version == C.SCHEMA_VERSION
+    assert _version((SHARED / "VERSION").read_text(encoding="utf-8").strip()) >= (1, 13, 0)
 
 
 def test_a_signal_saved_before_1_13_0_still_reads_with_no_criteria() -> None:

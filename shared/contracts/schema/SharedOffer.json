@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "Money": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "minimum": 0,
+          "title": "Amount",
+          "type": "number"
+        },
+        "currency": {
+          "default": "INR",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "title": "Money",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A store's price for a shown product, when it was checked. Nothing about the shopper's budget.",
+  "properties": {
+    "product_id": {
+      "pattern": "^prd_[A-Za-z0-9_-]{3,64}$",
+      "title": "Product Id",
+      "type": "string"
+    },
+    "store": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Store",
+      "type": "string"
+    },
+    "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "price": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Money"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "availability": {
+      "default": "unknown",
+      "enum": [
+        "in_stock",
+        "out_of_stock",
+        "unknown"
+      ],
+      "title": "Availability",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date-time",
+      "title": "As Of",
+      "type": "string"
+    }
+  },
+  "required": [
+    "product_id",
+    "store",
+    "url",
+    "price",
+    "availability",
+    "as_of"
+  ],
+  "title": "SharedOffer",
+  "type": "object"
+}

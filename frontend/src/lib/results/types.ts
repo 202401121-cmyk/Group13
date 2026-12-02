@@ -73,6 +73,8 @@ export interface CriterionValue {
   label: string;
   state: ValueState;
   value: string | null;
+  /** The value's unit, such as "kg", when the claims it rests on give one (the CSV export's Unit column, US-37). */
+  unit?: string | null;
   /** For disputed values: what each source said. */
   sources?: { source: string; value: string }[];
   /** The claims this value rests on, supporting first. Missing or empty when no source gave it. */
