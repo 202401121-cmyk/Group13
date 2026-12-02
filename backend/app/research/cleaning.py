@@ -133,7 +133,7 @@ class _OpenTags:
 
     def close(self, tag: str) -> None:
         """Close this tag, and any left open inside it."""
-        while self.tags:
+        while self.tags:  # pragma: no branch - unreachable: callers check the tag is open, so the stack never empties
             last = self.tags.pop()
             self._counts[last] -= 1
             if last == tag:

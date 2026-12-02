@@ -372,6 +372,7 @@ def test_a_firecrawl_search_with_no_room_sends_nothing_and_goes_to_serper(tmp_pa
     assert _named(found) == [NAMES[2]] and found.searches == 1
 
 
+@pytest.mark.timing
 def test_a_slow_path_starts_the_other_past_its_share_and_the_first_page_wins(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

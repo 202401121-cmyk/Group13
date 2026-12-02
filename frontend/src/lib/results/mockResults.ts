@@ -65,7 +65,13 @@ function mockClaim(
     side,
     quote,
     quoteWithheld:
-      quote === null ? (source.typeLabel === "Reddit" ? WITHHELD.reddit : WITHHELD.other) : null,
+      quote === null
+        ? source.typeLabel === "Reddit"
+          ? WITHHELD.reddit
+          : /* v8 ignore start -- unreachable: the mock result always carries the quote these fall back for */
+            WITHHELD.other
+        : /* v8 ignore stop */
+          null,
     source: {
       id: `src_mock_${source.key}`,
       name: source.name,
@@ -121,11 +127,16 @@ function values(rubric: RubricItem[], seed: number, name: string, now: number): 
 
 /** The three criteria that added the most points, with each one's state and claims, as live results give them. */
 function reasonsOf(p: ProductResult): ReasonView[] {
-  return [...(p.contributions ?? [])]
+  return [
+    /* v8 ignore start -- unreachable: the mock result always carries the contributions these fall back for */
+    ...(p.contributions ?? []),
+    /* v8 ignore stop */
+  ]
     .sort((x, y) => y.points - x.points)
     .slice(0, 3)
     .flatMap((c) => {
       const row = p.criteria.find((r) => r.criterionId === c.criterionId);
+      /* v8 ignore if -- unreachable: the mock result always carries the claims these fall back for */
       if (!row) return [];
       return [
         {
@@ -134,6 +145,7 @@ function reasonsOf(p: ProductResult): ReasonView[] {
           state: row.state,
           // An unknown value is never shown as 0 points.
           points: row.state === "unknown" ? null : c.points,
+          /* v8 ignore next -- unreachable: the mock result always carries the claims these fall back for */
           claims: row.claims ?? [],
         },
       ];
@@ -309,6 +321,7 @@ export function buildMockResult(
       for (const p of products) {
         const last = p.criteria.at(-1);
         if (last) Object.assign(last, { state: "unknown", value: null, claims: [] });
+        /* v8 ignore else -- unreachable: the mock result always carries the coverage this falls back for */
         if (p.coverage) p.coverage = { ...p.coverage, checked: p.coverage.total - 1 };
       }
       break;
@@ -528,7 +541,9 @@ export function buildMockResult(
       const row = a.criteria[0];
       if (row) {
         row.claims = [
+          /* v8 ignore start -- unreachable: the mock result always carries the claims these fall back for */
           ...(row.claims ?? []),
+          /* v8 ignore stop */
           mockClaim(
             `${slug(a.name)}_${slug(row.criterionId)}_reddit`,
             "supporting",
@@ -557,6 +572,7 @@ export function buildMockResult(
       ...reason,
       basis: i === 1 ? "compared" : "opinion",
     }));
+    /* v8 ignore next -- unreachable: the mock result always carries the contributions these fall back for */
     const weakest = [...(p.contributions ?? [])].sort((x, y) => x.points - y.points)[0];
     p.tradeOff = weakest ? `The weakest of what you weighted is ${weakest.label}.` : null;
     p.unverified = p.criteria.filter((c) => c.state === "unknown").map((c) => c.label);
@@ -564,7 +580,9 @@ export function buildMockResult(
     // The sample explanation rests on the same claims as the product's top reason.
     p.explanationParts = p.explanation
       ? [{ text: p.explanation, claims: p.reasons[0]?.claims ?? [] }]
-      : [];
+      : /* v8 ignore start -- unreachable: the mock result always carries the explanation this falls back for */
+        [];
+    /* v8 ignore stop */
     // Unscored products have no label, as decide gives none.
     p.label =
       p.score == null ? null : p.rank === 1 ? "best_match" : p.rank === 2 ? "runner_up" : null;

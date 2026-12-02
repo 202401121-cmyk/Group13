@@ -1,9 +1,9 @@
-"""Check the per-module coverage gates (US-32): 70% on each core module and 80% on app/decide/.
+"""Check the per-module coverage gates (US-32, D-106): 100% on each core module and on app/decide/.
 
     pytest -m "not live" --cov
     python -m scripts.check_coverage
 
-pyproject.toml's fail_under = 70 only sees the overall figure, where a large well-tested module can hide a poor one.
+pyproject.toml's fail_under = 100 only sees the overall figure, where a large well-tested module can hide a poor one.
 This reads the same coverage data module by module and fails below either gate. A core module with no data fails too,
 so a rename can't drop one quietly, and so does a module on no list, so a new one can't sit outside every gate.
 app/api/, app/cli.py and app/main.py are entry points: only the overall gate covers them.
@@ -19,8 +19,8 @@ from pathlib import Path
 import coverage
 from coverage.exceptions import NoDataError
 
-CORE_GATE = 70
-DECIDE_GATE = 80
+CORE_GATE = 100
+DECIDE_GATE = 100
 DECIDE_MODULE = "app/decide"
 CORE_MODULES = (
     "app/auth",  # sign-in (US-30)
@@ -71,7 +71,8 @@ def check(totals: Totals) -> tuple[list[str], list[str]]:
         percent = 100.0 if statements == 0 else covered * 100 / statements
         lines.append(f"{module:<20} {percent:5.1f}%   ({covered} of {statements} statements, gate {gate}%)")
         if covered * 100 < gate * statements:
-            failures.append(f"{module}: {percent:.1f}% is below the {gate}% gate")
+            missed = statements - covered
+            failures.append(f"{module}: {percent:.1f}% is below the {gate}% gate ({missed} of {statements} not run)")
     for module in sorted(set(totals) - {module for module, _ in gates} - set(ENTRY_POINTS)):
         lines.append(f"{module:<20} on no list")
         failures.append(f"{module}: on no list. Add it to CORE_MODULES or ENTRY_POINTS in scripts/check_coverage.py")

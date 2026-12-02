@@ -44,6 +44,7 @@ class _SlowResearch:
         return C.ResearchResult(queries=["best laptop"], sources=[])
 
 
+@pytest.mark.timing
 def test_a_slow_stage_times_out_and_its_fallback_is_used() -> None:
     stages = default_search_stages()
     stages.verify = _SlowVerify()
@@ -61,6 +62,22 @@ def test_a_slow_stage_times_out_and_its_fallback_is_used() -> None:
     fallback_values = {(v.product_id, v.criterion_key) for v in _SlowVerify.fallback_output.values}
     used_values = {(v.product_id, v.criterion_key) for p in result.products for v in p.values}
     assert used_values == fallback_values
+    assert result.stage_reports[-1].stage is C.StageName.COMMERCE
+    assert not result.partial
+    assert result.coverage_note is not None
+    assert "Verify took too long, so a simpler fallback was used." in result.coverage_note
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_a_stage_past_its_limit_is_reported_as_a_timeout_and_its_fallback_used() -> None:
+    stages = default_search_stages()
+    stages.verify = _SlowVerify()
+    result = PipelineRunner(stages, InMemoryResultStore(), time_limits={C.StageName.VERIFY: 0.05}).run(_request())
+    verify = next(r for r in result.stage_reports if r.stage is C.StageName.VERIFY)
+    assert verify.status is C.StageStatus.TIMEOUT
+    assert verify.fallback_reason == "took too long"
+    fallback_values = {(v.product_id, v.criterion_key) for v in _SlowVerify.fallback_output.values}
+    assert {(v.product_id, v.criterion_key) for p in result.products for v in p.values} == fallback_values
     assert result.stage_reports[-1].stage is C.StageName.COMMERCE
     assert not result.partial
     assert result.coverage_note is not None

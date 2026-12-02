@@ -231,6 +231,7 @@ export function createMockMemoryService(latency = 150): MemoryService {
       const next: MockRow = { ...current, updatedAt: Date.now() };
       if (edit.weight !== undefined) {
         next.weight = Math.round(Math.min(10, Math.max(0, edit.weight)) * 100) / 100;
+        /* v8 ignore next -- unreachable: every seeded weight row has a label, and edits never change labels */
         const label = current.label ?? "";
         if (text === undefined && ownWords(label, current.text))
           next.text = `${label}: ${weightWords(next.weight)}`;
@@ -270,6 +271,7 @@ export function createMockMemoryService(latency = 150): MemoryService {
                 ...r.rule,
                 source_text: r.text.replace(/^Must have: /, ""),
                 id: `${r.rule.attribute}_${r.id.slice(-6)}`,
+                /* v8 ignore next -- unreachable: both rule rows are seeded with a boolean active, and edits set booleans */
                 active: r.active ?? true,
               }
             : null,

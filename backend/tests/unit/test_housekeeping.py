@@ -184,6 +184,7 @@ def test_the_apps_timer_works_on_the_apps_own_run_store_and_cache() -> None:
     assert keeper.every_s == SWEEP_EVERY_S
 
 
+@pytest.mark.timing
 def test_shutdown_does_not_wait_for_a_stuck_sweep() -> None:
     """A sweep stuck on a slow disk is left to finish alone; the runs were dropped before it started."""
     started, release = threading.Event(), threading.Event()

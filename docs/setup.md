@@ -184,16 +184,25 @@ curl -s http://localhost:8000/api/health        # in a second terminal: "databas
 ## 9. Test without the internet
 
 **A plain `pytest` is the fast run.** From `backend/`, it leaves out the tests marked `live` and the ones marked `slow`,
-which really wait for a timeout or a breaker. CI runs the slow ones too, because it passes its own `-m "not live"`.
+which really wait for a timeout or a breaker. CI runs the slow ones too, because it passes its own
+`-m "not live and not timing"` to the run with coverage, then runs `-m "timing and not live"` in a step of its own.
 
 ```bash
 pytest                                                      # the fast run: under 60 seconds
 pytest -m slow                                              # only the tests that really wait
-pytest -m "not live" --cov && python -m scripts.check_coverage   # everything, then the coverage gates
+pytest -m "not live and not timing" --cov && python -m scripts.check_coverage   # everything, then the gates
+pytest -m "timing and not live"                             # the tests that time themselves, without coverage
 ```
 
-The gates need 70% on each core module and 80% on `app/decide/`. `app/api/`, `app/cli.py` and `app/main.py` are entry
-points, so only the overall 70% covers them.
+The 100% needs the database tests too: give the coverage run a throwaway Postgres (the `pgvector/pgvector:0.8.2-pg17`
+image CI uses) with `TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres REQUIRE_DB_TESTS=1`.
+Without it those tests skip, and the lines only they reach count as missed.
+
+The gates need 100% of lines and branches overall (app, evals and scripts) and on each core module and `app/decide/`.
+`app/api/`, `app/cli.py` and `app/main.py` are entry points, so only the overall 100% covers them. A line no input can
+reach is marked `# pragma: no cover - unreachable: <reason>` (`no branch` for a branch never taken), and
+`python -m scripts.coverage_exclusions` lists every one in `docs/testing/coverage-exclusions.md`. Tests that assert a
+wall-clock duration are marked `timing`: coverage's tracing slows them, so CI runs them in a step of their own.
 
 **The network is blocked in tests.** A connection, DNS lookup or UDP send to anything but this machine fails at once
 with "Tests may not use the network", and fails the test even if the code caught the error. Only tests marked `live` are

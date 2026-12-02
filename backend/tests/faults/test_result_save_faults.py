@@ -63,6 +63,7 @@ def down_database() -> Iterator[PostgresRequestStore]:
 # --- the database is down, stuck or skipped ------------------------------------------------------
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_a_closed_port_gives_saved_false_within_the_saves_own_limit(
     down_database: PostgresRequestStore, monkeypatch: pytest.MonkeyPatch
@@ -75,6 +76,7 @@ def test_a_closed_port_gives_saved_false_within_the_saves_own_limit(
     assert result.decision is not None and result.decision.ranked
 
 
+@pytest.mark.timing
 def test_the_breaker_open_gives_saved_false_at_once(down_database: PostgresRequestStore) -> None:
     for _ in range(3):
         down_database.breaker.record_failure()
@@ -85,6 +87,7 @@ def test_the_breaker_open_gives_saved_false_at_once(down_database: PostgresReque
     assert down_database._pool is None  # nothing was even opened
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_a_database_that_never_answers_gives_saved_false_in_time() -> None:
     server = SilentServer()
@@ -189,6 +192,7 @@ def stuck_database() -> Iterator[_StuckDatabase]:
     database.release.set()  # let the background thread finish
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_a_save_that_hangs_holds_the_run_no_longer_than_its_own_limit(
     stuck_database: _StuckDatabase, caplog: pytest.LogCaptureFixture
@@ -206,12 +210,28 @@ def test_a_save_that_hangs_holds_the_run_no_longer_than_its_own_limit(
     assert "ran past the time limit" in caplog.text
 
 
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+@pytest.mark.slow
+def test_a_save_that_hangs_is_given_up_and_the_result_says_not_saved(
+    stuck_database: _StuckDatabase, caplog: pytest.LogCaptureFixture
+) -> None:
+    runner = PipelineRunner(
+        default_search_stages(), DatabaseResultStore(stuck_database, time_limit_s=0.2), search_time_limit_s=1.0
+    )
+    with caplog.at_level(logging.WARNING):
+        result = runner.run(request())
+    assert result.saved is False
+    assert result.decision is not None
+    assert "ran past the time limit" in caplog.text
+
+
 class _SlowResearch(ResearchStage):
     def run(self, inp: C.ResearchInput, ctx: C.StageContext) -> C.ResearchResult:
         time.sleep(1.2)  # in a background thread: the test only waits for the small limits below
         return super().run(inp, ctx)
 
 
+@pytest.mark.timing
 def test_a_search_that_runs_out_of_time_still_gets_its_save() -> None:
     database = InMemoryRequestStore()
     stages = default_search_stages()
@@ -292,6 +312,7 @@ class _SlowStore:
         return True
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_a_save_that_takes_10_seconds_gives_saved_true() -> None:
     start = time.monotonic()
@@ -300,6 +321,7 @@ def test_a_save_that_takes_10_seconds_gives_saved_true() -> None:
     assert 10.0 <= time.monotonic() - start < 10.0 + SLACK_S
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_a_save_that_takes_20_seconds_gives_saved_false_and_the_run_ends_at_its_limit(
     caplog: pytest.LogCaptureFixture,

@@ -90,7 +90,7 @@ def fit(user_text: str, system_text: str, budget: int, chunkable: bool) -> FitRe
                 chunks.append(BLOCK_SEPARATOR.join(current))
                 current = []
             current.append(piece)
-    if current:
+    if current:  # pragma: no branch - unreachable: _blocks never returns an empty list
         chunks.append(BLOCK_SEPARATOR.join(current))
     return FitResult("chunked", tuple(chunks))
 

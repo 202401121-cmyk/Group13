@@ -203,6 +203,7 @@ def test_the_wrong_sha256_through_the_service_gives_an_empty_list(
     assert "sha256" in one_warning(caplog)
 
 
+@pytest.mark.timing
 def test_recall_past_its_share_gives_an_empty_list_at_once(caplog: pytest.LogCaptureFixture) -> None:
     release = threading.Event()
     caplog.set_level(logging.WARNING, logger="app.memory")
@@ -212,6 +213,18 @@ def test_recall_past_its_share_gives_an_empty_list_at_once(caplog: pytest.LogCap
     finally:
         release.set()
     assert found == [] and time.monotonic() - started < 1.0
+    assert "0.2 s share" in one_warning(caplog)
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_recall_past_its_share_gives_an_empty_list_and_says_why(caplog: pytest.LogCaptureFixture) -> None:
+    release = threading.Event()
+    caplog.set_level(logging.WARNING, logger="app.memory")
+    try:
+        found = service(SlowStore(release), settings=MemorySettings(time_share_s=0.2)).recall(A, state_for())
+    finally:
+        release.set()
+    assert found == []
     assert "0.2 s share" in one_warning(caplog)
 
 

@@ -17,7 +17,8 @@ No test may ever reach the internet, a real LLM provider or a developer's saved 
   pace in backend/.cache/ and one test's 429 never pauses the next;
 - the module-level app's rate limits (US-47) start empty for every test, so the order of tests never matters;
 - no model is downloaded: not the matcher's, the citation check's or memory's. Each loads in a thread of its own,
-  which can outlive the test that started it, so a blocker stays in place for the whole session too.
+  which can outlive the test that started it, so a blocker stays in place for the whole session too, and a test that
+  leaves a load running fails at its own teardown (US-32, S6-5);
 Tests that need LLM answers build a stage with their own FakeLLMClient; tests that need a database build their
 own store.
 """
@@ -284,6 +285,51 @@ def _no_real_memory_model(request: pytest.FixtureRequest, monkeypatch: pytest.Mo
     guard.finish()
     memory.default_memory.cache_clear()
     embedder.clear_shared_embedders()
+
+
+LOAD_THREAD_JOIN_S = 0.5
+
+
+def _loads_still_running(threads: list[threading.Thread]) -> list[str]:
+    """The names of the model-load threads among `threads` still running after a short wait for each."""
+    left: list[str] = []
+    for thread in threads:
+        thread.join(timeout=LOAD_THREAD_JOIN_S)
+        if thread.is_alive():
+            left.append(thread.name)
+    return sorted(left)
+
+
+def _load_threads() -> list[threading.Thread]:
+    return [thread for thread in threading.enumerate() if thread.name.endswith("-load")]
+
+
+def pytest_collection_finish(session: pytest.Session) -> None:
+    """A stage built while test modules are imported (a module-level case list) runs before every guard here and sees
+    the real settings, so it may begin loading a real model with the real download (S6-5: test_stage_stubs.py's
+    ExplainStage did, and reached huggingface.co during a later test). Stop the run before any test instead."""
+    left = _loads_still_running(_load_threads())
+    if left:
+        raise pytest.UsageError(
+            f"a model load began while the tests were collected ({', '.join(left)}): build that stage inside a test, "
+            "or give it settings with the model off"
+        )
+
+
+@pytest.fixture(autouse=True)
+def _no_model_load_thread_left() -> Iterator[None]:
+    """US-32 (S6-5): a model load (a thread named "...-load") still running after the test that started it fails that
+    test. Left running, it reaches its download during a later test, whose network guard then fails with "something
+    swallowed the error: huggingface.co" (the Windows flake). A test that starts a load waits for it to end, or gives
+    the holder a fake loader that ends at once."""
+    earlier = set(_load_threads())
+    yield
+    left = _loads_still_running([thread for thread in _load_threads() if thread not in earlier])
+    if left:
+        pytest.fail(
+            f"this test left a model load running ({', '.join(sorted(left))}): wait for it, or fake the loader",
+            pytrace=False,
+        )
 
 
 @pytest.fixture(autouse=True)

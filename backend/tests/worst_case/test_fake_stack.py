@@ -53,6 +53,7 @@ def test_the_launcher_turns_off_what_could_leave_the_machine_and_serves_the_app(
     assert app_main.default_search_stages is fake_stack.stub_stages  # nor does the plain search route
 
 
+@pytest.mark.timing
 def test_stage_seconds_slow_every_stage_so_a_browser_test_can_cut_a_running_stream() -> None:
     """US-53: with --stage-seconds each stage waits first, and the search still ends with its result."""
     assert fake_stack.slowed(fake_stack.stub_stages, 0) is fake_stack.stub_stages

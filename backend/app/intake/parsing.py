@@ -147,7 +147,7 @@ def _grounded_category(name: str | None, text: str, lexicon: Lexicon) -> tuple[s
         return None
     new_slug = re.sub(r"[^a-z0-9]+", "_", phrase_key(name))[:64].strip("_")
     if not re.match(SLUG_PATTERN, new_slug):
-        return None
+        return None  # pragma: no cover - unreachable: the words are [a-z0-9]+ joined by _, which always matches
     label = name[:MAX_LABEL].strip()
     capitalised = label[:1].upper() + label[1:]  # a capital can be two letters: "ß" is "SS"
     return new_slug, capitalised[:MAX_LABEL].strip()  # a category the lexicon does not know yet (US-03 handles it)

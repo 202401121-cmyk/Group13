@@ -237,6 +237,7 @@ def test_a_request_waiting_on_a_first_fetch_that_fails_is_refused_with_no_second
     assert refused == ["first"] and fetch.calls == 1
 
 
+@pytest.mark.timing
 def test_the_wait_for_a_fetch_under_way_is_bounded() -> None:
     signer = TestSigner()
     fetch = FakeKeyFetch(jwks(signer))

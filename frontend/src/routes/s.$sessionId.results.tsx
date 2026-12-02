@@ -636,9 +636,11 @@ function Gone({ sessionId, hasBrief }: { sessionId: string; hasBrief: boolean })
           Back to your brief
         </Link>
       ) : (
+        /* v8 ignore start -- unreachable: the page reads session.brief on every render first, and brief is required */
         <Link to="/research" className={`${pillButton()} mt-8 min-h-11`}>
           Start a new search
         </Link>
+        /* v8 ignore stop */
       )}
     </section>
   );

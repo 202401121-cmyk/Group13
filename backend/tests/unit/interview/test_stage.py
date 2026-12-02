@@ -247,6 +247,7 @@ def test_every_step_uses_fixed_order() -> None:
     assert step.ordering == "fixed_order"
 
 
+@pytest.mark.timing
 def test_a_ten_question_interview_is_fast() -> None:
     criteria = CriteriaSet(
         category="laptop",

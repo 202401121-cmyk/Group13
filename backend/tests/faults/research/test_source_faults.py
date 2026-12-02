@@ -331,6 +331,7 @@ def test_one_query_failing_keeps_the_others_results_and_names_the_failure() -> N
     assert _reasons(result)[SourceType.WEB_SEARCH] == "error"
 
 
+@pytest.mark.timing
 def test_the_deadline_returns_what_finished_and_names_what_did_not() -> None:
     release = threading.Event()
     reddit = FakeReddit(wait_for=release)
@@ -364,6 +365,7 @@ def test_the_default_deadline_is_inside_the_stages_40_second_limit() -> None:
     assert settings.deadline_s < STAGE_TIME_LIMITS_S[StageName.RESEARCH]
 
 
+@pytest.mark.timing
 def test_the_stage_stops_early_when_the_whole_search_is_nearly_out_of_time() -> None:
     release = threading.Event()
     stage = _stage(reddit=FakeReddit(wait_for=release))
@@ -558,6 +560,7 @@ def test_the_report_holds_no_query_text_or_url() -> None:
 # --- what the review found --------------------------------------------------------------------------
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_sources_of_1_2_and_3_seconds_through_the_whole_stage_stay_close_to_the_slowest() -> None:
     serper = FakeSerper(default=SerperResult(sources=(web_source(REVIEW),)), delay_s=1.0)

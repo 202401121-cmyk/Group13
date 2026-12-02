@@ -24,7 +24,10 @@ export function initialsOf(user: Pick<AuthUser, "name" | "email">): string {
   const words = source.includes("@") ? [source] : source.split(/\s+/);
   const letters = words.length > 1 ? [words[0]!, words[words.length - 1]!] : [words[0]!];
   return letters
-    .map((word) => [...word][0] ?? "")
+    .map(
+      /* v8 ignore next -- unreachable: the name is trimmed and split on spaces, so no word is empty */
+      (word) => [...word][0] ?? "",
+    )
     .join("")
     .toUpperCase();
 }
@@ -69,6 +72,7 @@ export class SignInNotReady extends Error {
 /** A path on this site to come back to, or "/": never another site, and never a search's own pages (D-80). */
 export function returnPath(full: string): string {
   // Never a fragment: going to "/#how" from "/" would only scroll, and the page must load afresh (D-80).
+  /* v8 ignore next -- unreachable: split always returns at least one part */
   const path = full.split("#")[0] ?? "";
   // A browser drops tabs and line breaks from an address and reads "\\" as "/", so "/<tab>/evil.example" would be
   // "//evil.example": no control characters or backslashes at all, and the path must stay on this site once parsed.

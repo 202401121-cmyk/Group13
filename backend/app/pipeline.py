@@ -1490,7 +1490,7 @@ class _Search:
         known_sources = {source.id for source in sources}
         found = [by_id.get(claim_id) for claim_id in cited]
         if not all(claim is not None and claim.source_id in known_sources for claim in found):
-            if cited:
+            if cited:  # pragma: no branch - unreachable: an empty cited makes all([]) true, so this is never entered
                 log.warning("search %s: citations left out, as a cited claim is not the run's", self.ctx.search_id)
             return []
         # What the claim said and when, too (US-29, 1.11.0): a saved result reopens with the same evidence. And whether

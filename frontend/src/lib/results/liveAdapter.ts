@@ -356,6 +356,7 @@ function cardMaker({
       id: r.product_id,
       name: summary?.product.name ?? r.product_id,
       imageUrl: null,
+      /* v8 ignore next -- unreachable: every ranked product has a display rank */
       rank: shownRank.get(r.product_id) ?? r.rank,
       separatingCriterion: r.separating_criterion ? label(r.separating_criterion) : null,
       // Null when decide had nothing to rank on (S3-10b): the card says "No score", never 0.
@@ -634,7 +635,9 @@ function contributionsOf(r: RankedFields): RerankData["scored"][number]["contrib
 /** What the shopper said for the rule that filtered out the most products; "" when no rule matches. */
 function relaxedRule(result: SearchResult): string {
   const counts = new Map<string, number>();
+  /* v8 ignore start -- unreachable: this is reached only with a hint, which comes from the decision */
   for (const f of result.decision?.filtered ?? []) {
+    /* v8 ignore stop */
     if (f.rule_attribute) counts.set(f.rule_attribute, (counts.get(f.rule_attribute) ?? 0) + 1);
   }
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -924,6 +927,7 @@ export function createLiveResearchService(
     }
 
     function open() {
+      /* v8 ignore if -- unreachable: close() clears the only timer that reopens */
       if (closed) return;
       heard = false;
       // The ID goes in the address, as a new stream (EventSource or fetch) can't be given Last-Event-ID itself.

@@ -68,6 +68,7 @@ markers = [
     "slow: really waits, for a timeout or a breaker; left out of a plain pytest run (pytest -m slow runs them)",
     "live: calls a real external API; never runs in CI (use only in evals/online)",
     "db: needs a Postgres from TEST_DATABASE_URL; skipped without it, failed without it when REQUIRE_DB_TESTS=1",
+    "timing: asserts a wall-clock duration; CI runs these in their own step, without coverage (US-32, D-106)",
 ]
 
 # Mutation testing (S6-6, D-98, P-60): the code that decides and checks, and only the tests for it, so a run ends in
@@ -113,6 +114,12 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # allow the ₹ sign and typographic quotes in text
+# A coverage pragma carries its reason (D-106), which can run past the line length: a line whose comment starts with
+# "pragma" may. No other comment is a task comment here, so TODO lines are held to the length as before.
+task-tags = ["pragma"]
+
+[tool.ruff.lint.pycodestyle]
+ignore-overlong-task-comments = true
 
 [tool.mypy]
 python_version = "3.11"
@@ -127,9 +134,25 @@ disallow_untyped_decorators = false
 module = ["onnxruntime", "onnxruntime.*"]  # it ships no type hints
 ignore_missing_imports = true
 
+# US-32 (D-96, D-106): every line and every branch of the app, the evaluation harnesses and the scripts is measured,
+# and the gate is 100%. scripts/check_coverage.py holds each core module to 100% as well.
 [tool.coverage.run]
-source = ["app"]
+source = ["app", "evals", "scripts"]
+branch = true
 
 [tool.coverage.report]
-fail_under = 70
+fail_under = 100
 show_missing = true
+# The only lines left out (P-59, D-106). exclude_lines replaces coverage's default list, whose first entry takes a
+# bare "pragma: no cover": here only the reasoned form counts, and scripts/coverage_exclusions.py lists each one in
+# docs/testing/coverage-exclusions.md and fails on a marker without a reason. The "..." and TYPE_CHECKING patterns are
+# coverage's own defaults (7.18), copied exactly.
+exclude_lines = [
+    '# pragma: no cover - unreachable: .+',  # a guard no input can reach, with the reason (D-106)
+    '^\s*(((async )?def .*?)?[\])]+(\s*->.*?)?:\s*)?\.\.\.\s*(#|$)',  # a Protocol's or an overload's "..." body
+    '^\s*if (typing\.)?TYPE_CHECKING:',  # imports for the type checker only
+    'if __name__ == .__main__.:',  # a script's entry point, run as a program
+    '@(typing\.)?overload',  # an overload's signature: only the implementation runs
+]
+# A branch never taken, with the reason (D-106). This too replaces coverage's default, which takes a bare "no branch".
+partial_branches = ['# pragma: no branch - unreachable: .+']

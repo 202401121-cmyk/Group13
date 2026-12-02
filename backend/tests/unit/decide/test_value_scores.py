@@ -10,6 +10,8 @@ from __future__ import annotations
 import time
 from typing import Any
 
+import pytest
+
 from app.contracts import Contribution, DecideResult, HardRule, ResolvedValue, StageContext, ValueState
 from app.decide import WeightedDecideStage, decide
 from app.decide.directions import direction_of
@@ -160,6 +162,7 @@ def test_the_same_inputs_give_the_same_output() -> None:
     assert first == again
 
 
+@pytest.mark.timing
 def test_200_products_are_ranked_in_under_2_seconds() -> None:
     pids = [f"prd_item_{n:03d}" for n in range(200)]
     values: list[ResolvedValue] = []

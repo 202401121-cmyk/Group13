@@ -19,6 +19,7 @@ def _pool(size: int = 6) -> ThreadPoolExecutor:
     return ThreadPoolExecutor(max_workers=size)
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_three_sources_of_1_2_and_3_seconds_finish_in_under_3_5_seconds() -> None:
     run = FetchRun(_pool(), deadline_s=30)
@@ -106,6 +107,7 @@ def test_a_callback_can_submit_more_work() -> None:
     assert results == ["page"]
 
 
+@pytest.mark.timing
 def test_the_deadline_returns_what_finished_and_names_what_did_not() -> None:
     release = threading.Event()
     results: list[str] = []
@@ -157,6 +159,7 @@ def test_each_archive_keeps_the_rate_it_asks_for() -> None:
     assert PullPushSource(httpx.Client(), cache=RedditCache(folder=None)).http.limiter is pullpush.SHARED_LIMITER
 
 
+@pytest.mark.timing
 def test_a_timer_runs_in_the_waiting_thread_when_something_is_still_pending() -> None:
     release = threading.Event()
     seen: list[str] = []

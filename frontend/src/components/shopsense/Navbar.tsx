@@ -47,7 +47,9 @@ export function Navbar({
     const stops = (): HTMLElement[] =>
       [
         menuButton.current,
+        /* v8 ignore start -- unreachable: the menu panel is gone only between drawing the closed menu and removing this listener */
         ...(panel.current?.querySelectorAll<HTMLElement>("a, button") ?? []),
+        /* v8 ignore stop */
       ].filter((el) => el !== null);
     stops()[1]?.focus();
 

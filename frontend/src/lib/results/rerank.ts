@@ -151,6 +151,7 @@ export function outcome(data: RerankData, choices: Choices): Outcome {
   const allZero = weights.every((w) => w.weight === 0);
   const sameWeights = data.weights.every((w) => (choices.weights[w.criterionId] ?? 0) === w.weight);
   const original = new Map(decidedOrder.map((id, i) => [id, i]));
+  /* v8 ignore next -- unreachable: every product looked up is in the original list */
   const at = (id: string) => original.get(id) ?? Number.MAX_SAFE_INTEGER;
   // Each product decide scored, checked or not, goes where the filter now puts it: passing, with the checked ones;
   // held only by what it can't check, in the tier; failing, out. Each pool is scored on its own, as decide does.
@@ -213,7 +214,10 @@ export function outcome(data: RerankData, choices: Choices): Outcome {
       .map(({ productId, reasons, attribute }) => ({ productId, reasons, attribute })),
     hint: nothingShown
       ? relaxationHint(
-          everyone.map((id) => filtered.get(id)?.blocked ?? new Set<string>()),
+          everyone.map(
+            /* v8 ignore next -- unreachable: every id has a filter entry */
+            (id) => filtered.get(id)?.blocked ?? new Set<string>(),
+          ),
           budget,
           rules.filter((r) => r.active),
           data.exclusions,

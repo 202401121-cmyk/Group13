@@ -144,6 +144,7 @@ def _large(sources_n: int = 60, claims_n: int = 5000) -> object:
     return verify_input(match(*names), claims, pages, LARGE_KEYS)
 
 
+@pytest.mark.timing
 def test_60_sources_and_5000_claims_take_under_two_seconds() -> None:
     inp = _large()
     sites = {(c.product_mention, c.criterion_key): set() for c in inp.claims}  # type: ignore[attr-defined]

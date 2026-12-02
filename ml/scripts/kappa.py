@@ -184,7 +184,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     kappa = cohen_kappa(comparison.labels, LABELS)
     print()
-    if kappa is None:
+    if kappa is None:  # pragma: no cover - unreachable: no pairs returned earlier, and p_e = 1 forces p_o = 1
         print(f"FAIL: the four-class kappa is undefined, so it cannot reach {minimum:.3f}.")
         return 1
     if kappa < minimum:

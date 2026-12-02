@@ -78,6 +78,7 @@ def database_at_closed_port(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     real_default_request_store.cache_clear()
 
 
+@pytest.mark.timing
 @pytest.mark.usefixtures("database_at_closed_port")
 @pytest.mark.slow
 def test_drill_1_the_cli_finishes_when_the_database_is_down(
@@ -93,6 +94,7 @@ def test_drill_1_the_cli_finishes_when_the_database_is_down(
     assert FAKE_PASSWORD not in out
 
 
+@pytest.mark.timing
 @pytest.mark.usefixtures("database_at_closed_port")
 @pytest.mark.slow
 def test_drill_1_the_api_intake_search_and_health_finish_when_the_database_is_down() -> None:
@@ -127,6 +129,7 @@ def stuck_store() -> Iterator[PostgresRequestStore]:
     server.close()
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_drill_2_each_save_gives_up_in_time_and_the_breaker_then_skips_at_once(
     stuck_store: PostgresRequestStore,
@@ -142,6 +145,7 @@ def test_drill_2_each_save_gives_up_in_time_and_the_breaker_then_skips_at_once(
     assert time.monotonic() - start < 0.1  # skipped, not waited on
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_drill_2_health_gives_up_in_time_too(stuck_store: PostgresRequestStore) -> None:
     start = time.monotonic()

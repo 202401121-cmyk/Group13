@@ -67,6 +67,7 @@ class SlowPages:
         return PageResult(source=fresh)
 
 
+@pytest.mark.timing
 def test_a_slow_page_never_takes_the_whole_window_the_next_link_is_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -203,6 +204,7 @@ def test_a_page_arriving_after_its_own_time_but_inside_the_window_is_used(
     assert [c.criterion_key for c in found.claims] == ["battery_life"]
 
 
+@pytest.mark.timing
 def test_a_slow_first_link_naming_the_product_wins_while_the_second_is_still_coming(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -923,6 +923,7 @@ def test_only_the_newest_finished_runs_are_kept(harness: Harness) -> None:
     assert [r.search_id for r in harness.store.results] == made  # every one was still saved
 
 
+@pytest.mark.timing
 def test_open_streams_hold_no_worker_thread(harness: Harness) -> None:
     """Following a run must not use up the server's shared worker threads, or every other request would wait."""
     gate = harness.gate()

@@ -44,3 +44,38 @@ def test_on_windows_a_failed_read_raises_with_the_systems_error(monkeypatch: pyt
     monkeypatch.setattr(ctypes, "WinDLL", lambda *_, **__: _Kernel())
     with pytest.raises(OSError, match="GetProcessMemoryInfo failed"):
         memory_bytes()
+
+
+class _Reads(_Call):
+    """kernel32's K32GetProcessMemoryInfo that fills in the counters it is given and succeeds."""
+
+    def __call__(self, _process: Any, counters: Any, _size: Any) -> Any:
+        counters._obj.PeakWorkingSetSize = 300 * 1024 * 1024
+        counters._obj.WorkingSetSize = 200 * 1024 * 1024
+        return 1
+
+
+class _ReadingKernel(_Kernel):
+    def __init__(self) -> None:
+        super().__init__()
+        self.K32GetProcessMemoryInfo = _Reads(1)
+
+
+def _as_windows(monkeypatch: pytest.MonkeyPatch, kernel: _Kernel) -> None:
+    """The Windows branch on any platform: sys.platform says win32 and kernel32 is a fake (CI measures on Linux)."""
+    import ctypes
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(ctypes, "WinDLL", lambda *_, **__: kernel, raising=False)
+    monkeypatch.setattr(ctypes, "get_last_error", lambda: 5, raising=False)
+
+
+def test_the_windows_branch_reads_the_peak_and_the_working_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    _as_windows(monkeypatch, _ReadingKernel())
+    assert memory_bytes() == (300 * 1024 * 1024, 200 * 1024 * 1024)
+
+
+def test_the_windows_branch_raises_when_the_read_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    _as_windows(monkeypatch, _Kernel())
+    with pytest.raises(OSError, match="GetProcessMemoryInfo failed"):
+        memory_bytes()

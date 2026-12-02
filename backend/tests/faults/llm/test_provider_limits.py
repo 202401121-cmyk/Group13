@@ -20,6 +20,7 @@ class Claims(BaseModel):
     claims: list[str]
 
 
+@pytest.mark.timing
 def test_dead_and_cooling_providers_are_skipped_quickly_and_the_call_gives_up_cleanly() -> None:
     adapters: dict[Provider, Adapter] = {  # the public/long route: gemini, mistral (openrouter: no key)
         Provider.GEMINI: FakeAdapter(Provider.GEMINI, replies=(RateLimited(Provider.GEMINI, "HTTP 429"),)),

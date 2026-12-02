@@ -710,6 +710,7 @@ def test_a_job_that_did_not_end_in_the_window_leaves_extract_skipped() -> None:
     assert extract.read_by(search.ctx.search_id) == []
 
 
+@pytest.mark.timing
 def test_a_search_cancelled_while_it_waits_for_its_job_stops_the_job_and_reads_nothing() -> None:
     gate = Gate()
     extract = SpecExtract(gate=gate)

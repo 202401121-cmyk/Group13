@@ -230,6 +230,7 @@ function snapshotOf(
   }
   if (script.ending === "failed") return { ...base, status: "failed", result: null };
   const scenario = run.scenario === "stage-failed" ? "partial" : run.scenario;
+  /* v8 ignore if -- unreachable: results are always loaded before they are read */
   if (!results) throw new Error("The mock results are not loaded yet.");
   const result = { ...results.buildMockResult(input, scenario, now), searchId };
   // The evidence answers come from this same result, as the live route answers from the saved run.
@@ -259,6 +260,7 @@ async function mockEvidence(
         ?.criteria.find((c) => c.criterionId === criterionId)
     : undefined;
   if (!row) return { state: null, claims: fallback, withheldReason: null, from: "citations" };
+  /* v8 ignore next -- unreachable: finished rows always have claims */
   const claims = row.claims ?? [];
   return {
     state: row.state,
@@ -343,6 +345,7 @@ export function createMockResearchService(): ResearchService {
       };
       /** Sends what is due, then waits for the next thing the script has. */
       const tick = () => {
+        /* v8 ignore if -- unreachable: close() cancels the next tick */
         if (closed) return;
         const elapsed = Date.now() - run.startedAt;
         const silentFrom = script.silentFrom ?? Infinity;

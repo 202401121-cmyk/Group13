@@ -4,6 +4,7 @@ classifier's 4 s deadline. The real wrapper, with a scripted Groq that answers e
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Mapping
 from typing import Any
@@ -94,6 +95,7 @@ def test_only_the_reply_classifier_hedges_to_gpt_oss_20b_after_1_5_s() -> None:
     assert (hedge[LLMTask.CLASSIFY_REPLY].model, hedge[LLMTask.CLASSIFY_REPLY].after_s) == (SMALL, 1.5)
 
 
+@pytest.mark.timing
 def test_a_quick_first_answer_sends_no_second_request() -> None:
     groq = _Groq({BIG: 0.2, SMALL: 0.2})
     client, log = _client(groq)
@@ -104,6 +106,19 @@ def test_a_quick_first_answer_sends_no_second_request() -> None:
     assert [r.model for r in log.records] == [BIG]
 
 
+def test_a_slow_first_model_hands_over_and_the_second_answer_is_waited_for() -> None:
+    """test_first_slow_second_wins without its clock asserts: the second model is still working when the loop first
+    looks, so the loop waits for it (on every platform), and its answer wins."""
+    groq = _Groq({BIG: 3.0, SMALL: 0.3})
+    client, log = _client(groq)
+    answer, _ = _ask(client, groq=groq)
+    assert answer == SMALL
+    assert groq.models() == [BIG, SMALL]
+    _records_settle(log, 2)
+    assert sorted(r.model for r in log.records) == sorted([BIG, SMALL])
+
+
+@pytest.mark.timing
 def test_first_slow_second_wins() -> None:
     groq = _Groq({BIG: 3.0, SMALL: 0.2})
     client, log = _client(groq)
@@ -117,6 +132,7 @@ def test_first_slow_second_wins() -> None:
     assert sorted(r.model for r in log.records) == sorted([BIG, SMALL])  # both booked and counted
 
 
+@pytest.mark.timing
 def test_first_wins_second_ignored() -> None:
     groq = _Groq({BIG: 2.0, SMALL: 1.8})  # both sent; the first answers at 2.0 s, the second would at 3.3 s
     client, log = _client(groq)
@@ -128,6 +144,7 @@ def test_first_wins_second_ignored() -> None:
     assert {r.model: r.outcome for r in log.records} == {BIG: "ok", SMALL: "ok"}  # answered, and ignored
 
 
+@pytest.mark.timing
 def test_both_slow_ends_inside_the_deadline_with_no_third_model() -> None:
     groq = _Groq({BIG: None, SMALL: None})
     client, _ = _client(groq)
@@ -176,6 +193,7 @@ def test_private_text_never_hedges_to_a_provider_that_trains_on_it() -> None:
     assert not adapters[Provider.GEMINI].calls
 
 
+@pytest.mark.timing
 def test_a_first_model_that_fails_fast_hands_over_at_once() -> None:
     """A 5xx at 0.2 s: the second request goes out then, not at 1.5 s, and wins."""
     from app.llm.errors import ServerError
@@ -197,6 +215,7 @@ def test_an_invalid_first_answer_lets_a_valid_second_win_with_no_retry() -> None
     assert [r.outcome for r in log.records] == ["invalid_output", "ok"]
 
 
+@pytest.mark.timing
 def test_both_failing_fast_leaves_the_time_to_groqs_other_model() -> None:
     """Quick failures on both hedged models: the rest of the route (qwen, Groq's third) still gets its turn."""
     from app.llm.errors import ServerError
@@ -209,6 +228,7 @@ def test_both_failing_fast_leaves_the_time_to_groqs_other_model() -> None:
     assert took < 4.0
 
 
+@pytest.mark.timing
 def test_an_answer_landing_just_after_the_second_request_is_still_used() -> None:
     """The first model answers at 1.55 s, just after the second went out, and the second hangs: the first answer is
     read and wins, never lost (the race at the hand-over)."""
@@ -239,3 +259,32 @@ def test_a_full_length_timeout_counts_against_the_model_and_a_hedged_short_one_d
         time.sleep(0.05)
     assert BIG in counted
     assert SMALL not in counted
+
+
+class _Hung:
+    """Groq that answers nothing until the test lets it go: both models are still working at the call's deadline."""
+
+    def __init__(self) -> None:
+        self.release = threading.Event()
+
+    def call(self, model: str, *_: Any, **__: Any) -> Any:
+        self.release.wait(10)
+        raise ProviderTimeout(Provider.GROQ, "let go by the test")
+
+
+def test_with_no_time_left_and_no_model_answering_the_call_ends_unanswered() -> None:
+    """Neither model answers before the call's deadline: the call ends unanswered instead of waiting for either."""
+    groq = _Hung()
+    client, _ = _client(groq)  # type: ignore[arg-type]
+    try:
+        with TokenMeter(already_spent_s=4.5).counting(), pytest.raises(LLMUnavailable):
+            client.complete(
+                LLMTask.CLASSIFY_REPLY,
+                "A prompt.",
+                "A made-up reply.",
+                Answer,
+                data_class=DataClass.PRIVATE,
+                difficulty=Difficulty.SHORT,
+            )
+    finally:
+        groq.release.set()

@@ -30,6 +30,7 @@ def _fails() -> None:
     raise ConnectionError("down")
 
 
+@pytest.mark.timing
 def test_a_slow_read_answers_unavailable_within_the_time_limit(store: PostgresRequestStore) -> None:
     started = time.monotonic()
     with pytest.raises(AccountsUnavailable):
@@ -37,6 +38,7 @@ def test_a_slow_read_answers_unavailable_within_the_time_limit(store: PostgresRe
     assert time.monotonic() - started < 1.5
 
 
+@pytest.mark.timing
 def test_three_failed_reads_skip_the_database_for_saves_too(store: PostgresRequestStore) -> None:
     for _ in range(3):
         with pytest.raises(AccountsUnavailable):
@@ -48,6 +50,7 @@ def test_three_failed_reads_skip_the_database_for_saves_too(store: PostgresReque
     assert time.monotonic() - started < 0.2  # skipped at once, not tried
 
 
+@pytest.mark.timing
 def test_three_failed_saves_make_the_reads_unavailable_at_once(store: PostgresRequestStore) -> None:
     for _ in range(3):
         assert store._guarded("search save", _fails) is False
@@ -55,6 +58,14 @@ def test_three_failed_saves_make_the_reads_unavailable_at_once(store: PostgresRe
     with pytest.raises(AccountsUnavailable):
         store.ensure_profile(uuid.uuid4())
     assert time.monotonic() - started < 0.2
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_three_failed_saves_make_the_reads_unavailable(store: PostgresRequestStore) -> None:
+    for _ in range(3):
+        assert store._guarded("search save", _fails) is False
+    with pytest.raises(AccountsUnavailable, match="circuit breaker is open"):
+        store.ensure_profile(uuid.uuid4())
 
 
 def test_a_deleted_account_is_not_a_database_failure(store: PostgresRequestStore) -> None:

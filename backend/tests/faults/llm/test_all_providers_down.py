@@ -28,6 +28,7 @@ class Claims(BaseModel):
     claims: list[str]
 
 
+@pytest.mark.timing
 def test_all_providers_down_raises_llm_unavailable_and_logs_every_attempt() -> None:
     adapters: dict[Provider, Adapter] = {
         Provider.GROQ: FakeAdapter(Provider.GROQ, replies=(RateLimited(Provider.GROQ, "HTTP 429"),)),

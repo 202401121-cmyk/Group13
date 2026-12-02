@@ -198,28 +198,31 @@ browser tests, which you run by hand. The tests CI runs never call a live API.
 ```bash
 # backend (from backend/)
 ruff check . && ruff format --check .
-mypy app
-pytest -q -m "not live" --cov          # coverage must stay at 70% or more
-python -m scripts.check_coverage       # 70% on each core module and 80% on app/decide/
+mypy app evals scripts
+pytest -q -m "not live and not timing" --cov   # 100% of lines and branches
+pytest -q -m "timing and not live"             # the tests that time themselves, without coverage
+python -m scripts.check_coverage               # 100% on each core module and on app/decide/
+python -m scripts.coverage_exclusions --check  # every line left out has its reason (docs/testing/coverage-exclusions.md)
 python -m scripts.export_contracts && git diff --exit-code -- ../shared/contracts
 
 # frontend (from frontend/)
-npm ci && npm run lint && npm run typecheck && npm test
+npm ci && npm run lint && npm run typecheck && npm test -- --coverage
 npm run build
 npx playwright install chromium        # once
 npm run test:e2e                       # the whole flow in mock mode, with an accessibility check on every page
 
 # ml (from the root)
-pip install -e "backend[dev]" -r ml/requirements.txt && python -m pytest ml/tests -q
+pip install -e "backend[dev]" -r ml/requirements.txt
+python -m pytest ml/tests -q --cov=ml/scripts --cov-branch --cov-config=backend/pyproject.toml --cov-fail-under=100
 ```
 
 | CI job | Runs on | Checks |
 | --- | --- | --- |
-| `backend` | Ubuntu, Python 3.11, with a throwaway Postgres 17 | Lint and format, strict types, tests (including the database tests) with coverage, the coverage gates, contracts up to date |
+| `backend` | Ubuntu, Python 3.11, with a throwaway Postgres 17 | Lint and format, strict types, tests (including the database tests) with 100% coverage, then the timing tests, the coverage gates and the exclusions list, contracts up to date |
 | `backend-windows` | Windows, Python 3.13 | Tests, contracts up to date |
-| `ml` | Ubuntu, Python 3.11 | Lint, strict types, tests, the labelling and agreement scripts, no raw data or model files tracked |
+| `ml` | Ubuntu, Python 3.11 | Lint, strict types, tests with 100% coverage, the labelling and agreement scripts, no raw data or model files tracked |
 | `secrets` | Ubuntu | TruffleHog scan of each push's and pull request's commits for leaked keys |
-| `frontend` | Ubuntu, Node 24 | Install, lint, type check and tests |
+| `frontend` | Ubuntu, Node 24 | Install, lint, type check and tests with coverage thresholds |
 
 The badge at the top shows whether `main` is green. The measured minimum scores are checked by hand, from `backend/`:
 `python -m evals.thresholds --check`.

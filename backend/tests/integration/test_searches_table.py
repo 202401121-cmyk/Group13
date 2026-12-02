@@ -293,6 +293,7 @@ def test_a_failed_insert_answers_false_with_one_clean_line(
         assert secret not in logged
 
 
+@pytest.mark.timing
 def test_with_the_breaker_open_nothing_reaches_the_database(
     store: PostgresRequestStore, database_url: str, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -333,6 +334,7 @@ def test_a_save_works_again_once_a_quick_trial_call_closes_the_breaker(
     assert (count_rows(database_url, skipped), count_rows(database_url, session)) == (0, 1)
 
 
+@pytest.mark.timing
 def test_a_locked_table_answers_false_in_time_and_no_row_lands_later(
     database_url: str, caplog: pytest.LogCaptureFixture
 ) -> None:

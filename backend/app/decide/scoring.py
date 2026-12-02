@@ -179,7 +179,7 @@ def compared_keys(keys: Sequence[str], scores: Scores) -> list[str]:
 def _weights(rubric: Rubric, present: Sequence[str]) -> dict[str, float]:
     """The rubric's shares over the criteria some shown product has, renormalised to add up to 1."""
     if not present:
-        return {}
+        return {}  # pragma: no cover - unreachable: both callers return or raise first when nothing is present
     total = sum(rubric.weight_of(key) for key in present)
     if total <= 0:
         return {key: 1 / len(present) for key in present}
@@ -291,7 +291,7 @@ def rank_with_notes(
         key=lambda s: (-s.score, -s.coverage, s.product.id),
     )
     if not scored:
-        return [], []
+        return [], []  # pragma: no cover - unreachable: something present means a product exists
     leader = scored[0].score
     ranked: list[RankedProduct] = []
     for n, item in enumerate(scored[:MAX_RANKED]):

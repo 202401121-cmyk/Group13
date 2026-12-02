@@ -36,6 +36,7 @@ export function detectProduct(text: string): string | null {
 }
 
 function toAmount(num: string | undefined, unit?: string): number {
+  /* v8 ignore next -- unreachable: the regex group always exists when the pattern matches */
   const n = parseFloat((num ?? "").replace(/,/g, ""));
   const u = unit?.toLowerCase();
   if (u === "k") return Math.round(n * 1000);
@@ -69,12 +70,16 @@ export function parseRequest(text: string, productHint?: string): Brief | null {
 
   let usedFor: string | null = null;
   const recipient = RECIPIENT_RE.exec(text);
-  if (recipient) usedFor = `Gift for ${(recipient[1] ?? "").toLowerCase()}`;
-  else {
+  if (recipient) {
+    /* v8 ignore next -- unreachable: the regex group always exists when the pattern matches */
+    const who = recipient[1] ?? "";
+    usedFor = `Gift for ${who.toLowerCase()}`;
+  } else {
     const m = new RegExp(String.raw`\bfor (?:a |an |the |my )?([a-z][a-z ]*?)${TERM}`, "i").exec(
       text,
     );
-    if (m && !/^\d/.test(m[1] ?? "")) usedFor = cap((m[1] ?? "").trim());
+    const what = m?.[1]; // the group always exists when the pattern matches
+    if (what !== undefined && !/^\d/.test(what)) usedFor = cap(what.trim());
   }
 
   const mustHaves = Array.from(
@@ -85,12 +90,18 @@ export function parseRequest(text: string, productHint?: string): Brief | null {
       ),
     ),
   )
-    .map((m) => (m[1] ?? "").replace(/^(with|must have)\s+/i, "").trim())
+    .map(
+      /* v8 ignore next -- unreachable: the regex group always exists when the pattern matches */
+      (m) => (m[1] ?? "").replace(/^(with|must have)\s+/i, "").trim(),
+    )
     .filter(Boolean);
 
   const exclusions = Array.from(
     text.matchAll(/\b(?:no|without|avoid|don't want|do not want)\s+([^,;.]+?)(?=,|;|\.| and |$)/gi),
-  ).map((m) => (m[1] ?? "").trim());
+  ).map(
+    /* v8 ignore next -- unreachable: the regex group always exists when the pattern matches */
+    (m) => (m[1] ?? "").trim(),
+  );
 
   const budget = parseBudget(text);
   const region = /₹|\brs\b|inr|\d\s?k\b|lakh/i.test(text) ? "India" : null;

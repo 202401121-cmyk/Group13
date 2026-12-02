@@ -218,6 +218,7 @@ def test_a_comparison_in_plain_text_stays() -> None:
     assert clean_text("i5<i7 for coding. Price = 70k") == "i5<i7 for coding. Price = 70k"
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_pages_built_to_be_slow_are_cleaned_in_good_time() -> None:
     """Sized so a quadratic pattern would take many minutes, while coverage's slowdown stays well inside this."""
@@ -237,6 +238,24 @@ def test_pages_built_to_be_slow_are_cleaned_in_good_time() -> None:
     assert clean_text("text\n\n" + '{"a":1}\n' * n) == "text"
     assert clean_text("<p>text</p>" + "<b>" * n + "</i>" * n) == "text"
     assert time.monotonic() - started < 120
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_pages_built_to_be_slow_are_cleaned_the_same_way_when_small() -> None:
+    n = 50
+    assert clean_text("<p>" + "word. " * n + "</p>")
+    assert clean_text("{" + ' "' * n)
+    assert clean_text("text " + "<" * n) == "text " + "<" * n
+    assert clean_text("text " + "<a " * n).startswith("text")
+    assert clean_text("text\n" + "#" * n).startswith("text")
+    assert clean_text("text\n" + "<|" * n).startswith("text")
+    assert clean_text("text\n" + "ignore " * n)
+    assert clean_text("text\n\n" + '{"a":[1,\n\n' * n) == "text"
+    assert clean_text("<p>text</p><i><div>" + "<b>" * n + "</i>" * n).startswith("text")
+    assert clean_text("text\n" + "Rank a\nfirst\n" * n).startswith("text")
+    assert clean_text("text\n\n" + '{"a":' * n) == "text"
+    assert clean_text("text\n\n" + '{"a":1}\n' * n) == "text"
+    assert clean_text("<p>text</p>" + "<b>" * n + "</i>" * n) == "text"
 
 
 # --- one function, used by every adapter ----------------------------------------------------------

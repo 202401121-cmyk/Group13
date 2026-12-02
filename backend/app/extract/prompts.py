@@ -73,8 +73,15 @@ CLAIM_TOKENS = 70  # about what one claim takes in an answer (config/extract.yam
 MENTIONS_TOKENS = 600  # 60 bare names at about 10 tokens (15 full objects took 566 in a live reply, US-49)
 GROQ_PUBLIC_ANSWER = 1200  # config/models.yaml pool.public_output_tokens, if that file can't be read
 _CLAIMS_PHRASE = "- claims: at most 10, the most useful ones."
-if _CLAIMS_PHRASE not in SYSTEM_PROMPT:  # pragma: no cover - a guard on our own text
-    raise RuntimeError("SYSTEM_PROMPT changed: update the price-first variant in app/extract/prompts.py")
+
+
+def _check_claims_phrase(prompt: str) -> None:
+    """A guard on our own text: the price-first variant replaces this phrase, so the prompt must hold it."""
+    if _CLAIMS_PHRASE not in prompt:
+        raise RuntimeError("SYSTEM_PROMPT changed: update the price-first variant in app/extract/prompts.py")
+
+
+_check_claims_phrase(SYSTEM_PROMPT)
 
 
 def claim_room(first: Sequence[str], output_tokens: int) -> int:

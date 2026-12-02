@@ -470,7 +470,7 @@ def _same_side(kind: Kind, head: _SiteClaim, other: _SiteClaim, tolerance: Toler
     if kind == "score":
         return abs((other.score or 0.0) - (head.score or 0.0)) <= score_tol + 1e-9
     if other.form != head.form:
-        return False
+        return False  # pragma: no cover - unreachable: every disagreeing value claim has the pick's form
     if head.form == _TEXT:
         return other.text == head.text
     return tolerance.allows(other.number or 0.0, head.number or 0.0)
@@ -494,7 +494,7 @@ def _alternatives(
         ids = tuple(sorted({m.claim_id for c in side for m in c.members} & disagreeing))
         head = side[0]
         if not ids:
-            continue
+            continue  # pragma: no cover - unreachable: a site's value is one of its own members
         if group.kind == "score":
             weights = [weigh(c) for c in side]
             if sum(weights) <= 0:

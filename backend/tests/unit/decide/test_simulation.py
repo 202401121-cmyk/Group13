@@ -429,6 +429,7 @@ def _timed(inp: DecideInput) -> tuple[DecideResult, float]:
     return result, time.perf_counter() - started
 
 
+@pytest.mark.timing
 def test_200_products_with_10_criteria_take_under_2_seconds() -> None:
     keys = [f"criterion_{i:02d}" for i in range(10)]
     pids = [f"prd_item_{n:03d}" for n in range(200)]
@@ -440,6 +441,7 @@ def test_200_products_with_10_criteria_take_under_2_seconds() -> None:
     assert elapsed < 2.0, f"{elapsed:.2f} s"
 
 
+@pytest.mark.timing
 def test_200_products_with_disputed_stated_values_take_under_2_seconds() -> None:
     # the costliest case: every product's battery life and weight are stated and disputed, so each simulation's
     # comparison is scored again, alongside 8 criteria with opinion scores

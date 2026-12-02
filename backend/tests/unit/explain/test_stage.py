@@ -359,6 +359,7 @@ def test_with_too_little_of_the_search_left_no_call_is_made() -> None:
     assert out == TemplateExplainStage().run(_input(), _ctx())
 
 
+@pytest.mark.timing
 def test_a_call_that_runs_past_its_time_leaves_that_product_codes_sentences() -> None:
     def slow(payload: dict[str, Any]) -> RawEvidence:
         time.sleep(2.5)
@@ -369,6 +370,23 @@ def test_a_call_that_runs_past_its_time_leaves_that_product_codes_sentences() ->
         _input(), StageContext(search_id="srch_explain03", time_limit_s=2.0)
     )
     assert time.monotonic() - started < 2.0  # the stage didn't wait for it
+    assert [e.method for e in out.explanations] == ["llm_unchecked", "llm_unchecked", "template", "template"]
+
+
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_an_evidence_call_past_the_stage_time_leaves_code_sentences_for_that_product() -> None:
+    release = threading.Event()
+
+    def slow(payload: dict[str, Any]) -> RawEvidence:
+        release.wait(5)
+        return quoting(payload)
+
+    try:
+        out = ExplainStage(ByProduct({ORION: slow}), settings=OFF).run(
+            _input(), StageContext(search_id="srch_explain03", time_limit_s=2.0)
+        )
+    finally:
+        release.set()
     assert [e.method for e in out.explanations] == ["llm_unchecked", "llm_unchecked", "template", "template"]
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from time import monotonic
 
 import httpx
+import pytest
 
 from app.db.breaker import CircuitBreaker
 from app.research.reddit import ArchiveRedditSource, IntervalLimiter, PullPushSource, RequestBudget
@@ -24,6 +25,7 @@ def _arctic(archive: Archive, clock: Clock) -> ArcticShiftSource:
     )
 
 
+@pytest.mark.timing
 def test_arctic_shift_down_gives_a_clean_failure_then_stops_asking() -> None:
     clock = Clock()
     archive = Archive().on("/api/posts/search", httpx.ConnectError("refused"))
@@ -45,6 +47,25 @@ def test_arctic_shift_down_gives_a_clean_failure_then_stops_asking() -> None:
     assert budget.used == 6
 
 
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_arctic_shift_down_fails_each_call_cleanly_and_then_pauses() -> None:
+    clock = Clock()
+    archive = Archive().on("/api/posts/search", httpx.ConnectError("refused"))
+    archive.on("/api/comments/search", httpx.Response(502))
+    source = _arctic(archive, clock)
+    budget = RequestBudget(10)
+    threads = source.search_threads("laptop for coding", ["SuggestALaptop", "laptops", "IndiaTech"], budget=budget)
+    comments = source.get_comments("1qx7aaa", budget=budget)
+    later = source.search_threads("laptop", ["Monitors"], budget=budget)
+    assert threads.sources == ()
+    assert threads.failure is not None and threads.failure.reason == "error"
+    assert comments.failure is not None
+    assert later.failure is not None and "paused" in later.failure.detail
+    assert len(archive.requests) == 6
+    assert budget.used == 6
+
+
+@pytest.mark.timing
 def test_both_archives_down_the_search_still_finishes_with_no_reddit_evidence() -> None:
     clock = Clock()
     arctic = Archive().on("/api/posts/search", httpx.Response(503))

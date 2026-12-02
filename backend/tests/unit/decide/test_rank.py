@@ -291,6 +291,7 @@ def test_more_than_fifty_shown_keeps_the_top_fifty() -> None:
     assert shown(result)[0] == pids[-1]
 
 
+@pytest.mark.timing
 def test_two_hundred_products_take_under_two_seconds() -> None:
     weights = tuple((f"criterion_{i}", float(i + 1)) for i in range(10))
     rules = [

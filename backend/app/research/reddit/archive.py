@@ -395,7 +395,7 @@ class ArchiveRedditSource:
             caps = [f for f in (*failures, *partial) if f.reason == "quota_exhausted"]
             return dataclasses.replace(answered, partial=worth_naming([*before, *caps]))
         if not failures:
-            return RedditResult()
+            return RedditResult()  # pragma: no cover - unreachable: every archive answers, fails or returned above
         detail = "; ".join(f.detail for f in failures)
         return RedditResult(
             failure=failure(failures[0].reason, detail), partial=worth_naming([*failures[1:], *partial])

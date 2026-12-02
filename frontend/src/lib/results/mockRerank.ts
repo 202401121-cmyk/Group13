@@ -173,7 +173,15 @@ export function mockRefilter(
     checked: Object.fromEntries([
       ...products.map(
         (p, i) =>
-          [p.id, reads(checkedPrice(p), i === 2 ? 32 : 16, touch.get(p.id) ?? true)] as const,
+          [
+            p.id,
+            reads(
+              checkedPrice(p),
+              i === 2 ? 32 : 16,
+              /* v8 ignore next -- unreachable: the map is built from the same product list */
+              touch.get(p.id) ?? true,
+            ),
+          ] as const,
       ),
       ...held.map((h) => [h.product.id, reads(h.price, h.ram, true)] as const),
     ]),

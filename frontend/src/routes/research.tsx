@@ -149,6 +149,7 @@ function ResearchPage() {
   }
 
   function confirm() {
+    /* v8 ignore if -- unreachable: confirm is passed only to the panel drawn when state.brief is set */
     if (!state.brief) return;
     sessionStorage.setItem(CONFIRMED_KEY, JSON.stringify(state.brief));
     // Live mode keeps the backend's session; mock mode makes one in the same format.

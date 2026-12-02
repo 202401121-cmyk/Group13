@@ -309,6 +309,7 @@ def _timed(names: list[str]) -> tuple[float, MatchResult]:
     return time.perf_counter() - started, result
 
 
+@pytest.mark.timing
 def test_1000_mentions_match_in_under_5_seconds() -> None:
     rng = random.Random(7)
     brands = ["Sony", "Samsung", "Apple", "Dell", "Asus", "Lenovo", "HP", "Acer", "Bose", "JBL"]
@@ -322,6 +323,22 @@ def test_1000_mentions_match_in_under_5_seconds() -> None:
     assert len(result.products) <= 200
 
 
+# The behaviour of the timing test above, without its clock: the coverage step runs this one (S6-5).
+def test_1000_mentions_keep_at_most_200_products_and_say_so(caplog: pytest.LogCaptureFixture) -> None:
+    rng = random.Random(7)
+    brands = ["Sony", "Samsung", "Apple", "Dell", "Asus", "Lenovo", "HP", "Acer", "Bose", "JBL"]
+    names = [
+        f"{rng.choice(brands)} {rng.choice(['Nova', 'Orion', 'Vela', 'Aurora'])} "
+        f"{rng.choice('ABCGXZ')}{rng.randint(1, 400)} {rng.choice(['', '8GB', '16GB 512GB', 'Black'])}".strip()
+        for _ in range(1000)
+    ]
+    with caplog.at_level(logging.INFO, logger="app.entities"):
+        result = _match(*names)
+    assert len(result.products) == 200
+    assert "match: kept the 200 products with the most mentions of" in caplog.text
+
+
+@pytest.mark.timing
 def test_1000_different_names_sharing_one_word_match_in_under_5_seconds() -> None:
     """The worst case for blocking: every name shares a word, has no code, and needs the scorer."""
     rng = random.Random(11)

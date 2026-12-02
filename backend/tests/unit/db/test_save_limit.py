@@ -61,6 +61,7 @@ def _save(store: PostgresRequestStore, within_s: float | None = None) -> bool:
     return store.save_search(SESSION, rubric, result, within_s=within_s)
 
 
+@pytest.mark.timing
 def test_a_search_save_waits_for_its_own_limit_not_the_other_calls() -> None:
     with _store(timeout_s=0.3, save_timeout_s=2.0) as store:
         store._insert_search = _slow(0.8)  # type: ignore[method-assign]  # longer than 0.3, shorter than 2
@@ -70,6 +71,7 @@ def test_a_search_save_waits_for_its_own_limit_not_the_other_calls() -> None:
         assert store.breaker.state == "closed"
 
 
+@pytest.mark.timing
 def test_a_request_save_still_gives_up_at_its_own_limit() -> None:
     with _store(timeout_s=0.3, save_timeout_s=15.0) as store:
         store._insert = _slow(1.0)  # type: ignore[method-assign]
@@ -78,6 +80,7 @@ def test_a_request_save_still_gives_up_at_its_own_limit() -> None:
         assert time.monotonic() - started < 0.8
 
 
+@pytest.mark.timing
 @pytest.mark.slow
 def test_a_request_save_still_gives_up_at_2_seconds_with_the_defaults() -> None:
     settings = DatabaseSettings(url=_url())
@@ -107,6 +110,7 @@ def test_a_save_that_times_out_counts_once_against_the_breaker() -> None:
         assert breaker.state == "open"
 
 
+@pytest.mark.timing
 def test_an_open_breaker_answers_false_at_once_and_sends_nothing() -> None:
     breaker = CircuitBreaker(max_failures=1)
     breaker.record_failure()
@@ -209,6 +213,7 @@ def test_a_row_whose_time_runs_out_during_its_insert_is_rolled_back_never_commit
     assert pool.conn.ended == ["rolled back"]
 
 
+@pytest.mark.timing
 def test_a_save_takes_no_longer_than_the_time_its_caller_has_left() -> None:
     with _store(timeout_s=0.3, save_timeout_s=15.0) as store:
         store._insert_search = _slow(3.0)  # type: ignore[method-assign]
@@ -217,6 +222,7 @@ def test_a_save_takes_no_longer_than_the_time_its_caller_has_left() -> None:
         assert 0.4 < time.monotonic() - started < 1.0
 
 
+@pytest.mark.timing
 def test_a_caller_with_more_time_than_the_limit_still_gets_only_the_limit() -> None:
     with _store(timeout_s=0.3, save_timeout_s=0.5) as store:
         store._insert_search = _slow(3.0)  # type: ignore[method-assign]
@@ -225,6 +231,7 @@ def test_a_caller_with_more_time_than_the_limit_still_gets_only_the_limit() -> N
         assert time.monotonic() - started < 1.0
 
 
+@pytest.mark.timing
 def test_a_half_open_breaker_keeps_its_one_trial_for_a_quick_call() -> None:
     """A save would hold the trial for up to 15 s: it answers False at once, and the trial is still there."""
     now = [0.0]

@@ -31,6 +31,7 @@ export default function ForgetAllDialog({
     <AlertDialog
       open
       onOpenChange={(open) => {
+        /* v8 ignore else -- unreachable: Radix calls onOpenChange(true) only from a Trigger, and this dialog has none */
         if (!open) onKeep();
       }}
     >

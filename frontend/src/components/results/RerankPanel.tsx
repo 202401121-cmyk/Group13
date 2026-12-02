@@ -77,7 +77,14 @@ export default function RerankPanel({
       [`budget-${side}`]: n === null ? NOT_AN_AMOUNT : crossed ? LOW_ABOVE_HIGH : "",
     }));
     if (n !== null && !crossed)
-      setChoices((c) => (c.budget ? { ...c, budget: { ...c.budget, [side]: n } } : c));
+      setChoices(
+        (c) =>
+          c.budget
+            ? { ...c, budget: { ...c.budget, [side]: n } }
+            : /* v8 ignore start -- unreachable: the budget boxes show only while both budgets are set */
+              c,
+        /* v8 ignore stop */
+      );
   };
 
   const weights = data.weights.map((w) => choices.weights[w.criterionId] ?? 0);

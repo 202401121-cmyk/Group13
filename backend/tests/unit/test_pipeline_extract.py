@@ -289,6 +289,7 @@ def test_the_partial_sentence_outlasts_a_long_extract_note() -> None:
     assert len(note) <= 400
 
 
+@pytest.mark.timing
 def test_the_report_gives_elapsed_time() -> None:
     """Summing three parallel reads of 0.3 s would say about 900 ms."""
     result, _ = _search(ClaimsPerSource(lambda _: time.sleep(0.3)), _web("a"), _web("b"), _web("c"))

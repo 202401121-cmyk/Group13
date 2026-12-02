@@ -866,7 +866,7 @@ def _as_given(raw: object) -> float | bool | str:
         return raw
     if isinstance(raw, int | float):
         return float(raw)
-    return str(raw)
+    return str(raw)  # pragma: no cover - unreachable: every raw value is a float, bool or str
 
 
 def _checked_rule(group: Sequence[HardRule], product: Product, value: ResolvedValue | None) -> CheckedValue:

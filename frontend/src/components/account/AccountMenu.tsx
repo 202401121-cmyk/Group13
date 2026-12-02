@@ -39,7 +39,11 @@ export function AccountMenu({
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
 
-  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+  const items = () => {
+    const found = menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    /* v8 ignore next -- unreachable: the menu ref exists exactly while the menu is open, which is when this runs */
+    return [...(found ?? [])];
+  };
 
   const close = useCallback((focusButton: boolean) => {
     setOpen(false);
