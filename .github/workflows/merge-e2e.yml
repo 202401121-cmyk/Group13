@@ -1,6 +1,7 @@
 # US-50: a real browser goes from a typed request through the interview to results on every merge to main, against
-# the real backend with fake LLM providers and the database off (backend/tests/worst_case/fake_stack.py). No key and no
-# network call to our APIs. It aims to end within 5 minutes.
+# the real backend with fake LLM providers and a database in its memory (backend/tests/worst_case/fake_stack.py), and
+# takes the final journeys (e2e/merge/final-journeys.spec.ts): sharing, export, remembered answers and the database
+# going down. No key and no network call to our APIs. It aims to end within 5 minutes.
 #
 # Its own workflow, so every merge is tested: ci.yml cancels a run still going when the next push starts one, and that
 # would skip this check for a merge followed closely by another. Here each commit has its own group, never cancelled.
@@ -44,7 +45,7 @@ jobs:
       - name: Install Chromium for Playwright
         working-directory: frontend
         run: npx playwright install --with-deps chromium
-      - name: Request, interview and results in a browser
+      - name: Request to results, and the final journeys, in a browser
         working-directory: frontend
         run: npx playwright test -c e2e/merge/playwright.merge.config.ts
         env:

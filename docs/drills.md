@@ -128,7 +128,10 @@ Where the app falls short of the plan's words, the test checks what the app does
 - **Nothing found at all:** no "not enough evidence" sentence exists yet. The note says why nothing was read, and no
   product is invented.
 
-**In a browser:** `frontend/e2e/merge/request-to-results.spec.ts` goes from a typed request through the interview to
-results, against the real backend with fake LLM providers and the database off
-(`backend/tests/worst_case/fake_stack.py`). Its own workflow, `.github/workflows/merge-e2e.yml`, runs it on every push
-to main. Each commit has its own run, never cancelled by the next push, so every merge is tested.
+**In a browser:** every spec in `frontend/e2e/merge/` runs against the real backend with fake LLM providers
+(`backend/tests/worst_case/fake_stack.py`, started with `--accounts`: an in-memory database, memory and a test
+sign-in). `request-to-results.spec.ts` goes from a typed request through the interview to results;
+`reconnect.spec.ts` drops the progress stream mid-search; `final-journeys.spec.ts` (US-50) runs the four final
+journeys: a guest search to the "May be promotional" label, CSV export and a share link opened signed out then
+revoked, sign-in with remembered answers and a memory delete, and the database-down page. Its own workflow,
+`.github/workflows/merge-e2e.yml`, runs them on every push to main. Each commit has its own run, never cancelled by the next push, so every merge is tested.

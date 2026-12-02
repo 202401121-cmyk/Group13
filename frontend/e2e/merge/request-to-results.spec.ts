@@ -1,6 +1,6 @@
 /**
  * US-50: on every merge to main, a shopper goes from a typed request through the interview to results, in a real
- * browser, against the real backend with fake LLM providers and the database off (backend/tests/worst_case/
+ * browser, against the real backend with fake LLM providers and a database in its memory (backend/tests/worst_case/
  * fake_stack.py). The providers never answer, so intake keeps to its rules and the interview to its fixed questions,
  * and the search's stub stages give a sample result. It types a made-up request only.
  *
