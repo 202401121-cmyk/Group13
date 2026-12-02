@@ -14,7 +14,7 @@ import type { AuthUser } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
 
 const itemCls =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-foreground outline-none transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring";
+  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-foreground outline-none transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring";
 
 export function AccountMenu({
   user,
@@ -102,7 +102,7 @@ export function AccountMenu({
         }}
         onKeyDown={onButtonKey}
         className={cn(
-          "group flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-colors hover:bg-secondary",
+          "group flex min-h-11 items-center gap-2 rounded-lg py-1 pl-1.5 pr-2.5 transition-colors hover:bg-secondary",
           open && "bg-secondary",
         )}
       >
@@ -129,9 +129,9 @@ export function AccountMenu({
           onMouseDown={(e) => {
             if (!(e.target as Element).closest('[role="menuitem"]')) e.preventDefault();
           }}
-          className="animate-menu absolute right-0 top-full z-50 mt-3 w-72 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-[var(--highlight),var(--shadow-float)]"
+          className="animate-menu absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-float)]"
         >
-          <div className="flex items-center gap-3 rounded-xl px-3 pb-3 pt-2">
+          <div className="flex items-center gap-3 rounded-lg px-3 pb-3 pt-2.5">
             <Avatar user={user} size="md" />
             <div className="min-w-0">
               <p className="truncate font-medium text-foreground">{name}</p>

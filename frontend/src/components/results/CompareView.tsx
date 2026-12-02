@@ -26,7 +26,7 @@ export default function CompareView({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="mt-6 rounded-2xl border border-border bg-card px-4 py-5 sm:px-6"
+      className="mt-6 rounded-xl border border-border bg-card px-4 py-5 shadow-[var(--shadow-lift)] sm:px-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
@@ -40,7 +40,7 @@ export default function CompareView({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 rounded-full border border-border px-4 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="min-h-11 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           Close comparison
         </button>

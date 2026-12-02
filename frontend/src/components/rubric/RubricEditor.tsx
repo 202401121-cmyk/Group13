@@ -56,7 +56,7 @@ function alwaysNotKept(edits: RubricEditView[], rubric: EditableRubric): string[
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-border pt-6">
+    <section className="rounded-xl border border-border bg-card px-3.5 py-5 sm:p-6">
       <h2 className="font-serif text-2xl text-foreground">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -276,12 +276,15 @@ export function RubricEditor({
   const ruleOutSaid = `${id}-rule-out-said`;
   // The input fills its 44 px pill, so the whole pill is the target (D-45); the dot or tick is drawn beside it.
   const fillPill =
-    "absolute -inset-px cursor-pointer appearance-none rounded-full focus-visible:outline-none";
+    "absolute -inset-px cursor-pointer appearance-none rounded-lg focus-visible:outline-none";
 
   return (
     <div className="space-y-8">
       {error && (
-        <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-foreground">
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-foreground"
+        >
           {error}
         </p>
       )}
@@ -293,10 +296,13 @@ export function RubricEditor({
             <p className="mb-4 text-sm text-muted-foreground">
               A must-have rules out every product without it. A preference never rules anything out.
             </p>
-            <div className="space-y-4">
+            <div className="divide-y divide-border border-t border-border">
               {shown.rules.map((rule) => (
-                <fieldset key={rule.id} className="min-w-0">
-                  <legend className="break-words font-medium text-foreground">{rule.words}</legend>
+                <fieldset key={rule.id} className="min-w-0 pb-4 last:pb-0">
+                  {/* A legend sits above its fieldset's padding, so the row's top space is the legend's own. */}
+                  <legend className="break-words pt-4 font-medium text-foreground">
+                    {rule.words}
+                  </legend>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(
                       [
@@ -306,7 +312,7 @@ export function RubricEditor({
                     ).map(([label, active]) => (
                       <label
                         key={label}
-                        className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-sm text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+                        className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 text-sm text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:text-primary-soft-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
                       >
                         <input
                           type="radio"
@@ -349,14 +355,14 @@ export function RubricEditor({
           >
             {note ?? ""}
           </p>
-          <ul className="mt-4 space-y-6">
+          <ul className="mt-4 divide-y divide-border border-t border-border">
             {shown.weights.map((w, i) => {
               const box = `${id}-weight-${w.key}`;
               const slider = `${box}-slider`;
               const err = `${box}-error`;
               const raw = drafts[w.key] ?? String(w.weight);
               return (
-                <li key={w.key}>
+                <li key={w.key} className="py-4 last:pb-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <span className="font-medium text-foreground">{w.title}</span>
                     <span className="flex items-center gap-3">
@@ -369,7 +375,7 @@ export function RubricEditor({
                         <button
                           type="button"
                           onClick={() => onChangeAnswer(w.key)}
-                          className="min-h-11 rounded-full px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                          className="min-h-11 rounded-lg px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                           aria-label={`Change ${w.title}`}
                         >
                           Change
@@ -396,7 +402,7 @@ export function RubricEditor({
                       onKeyDown={(e) => {
                         if (e.key === "Enter") commitWeight(w);
                       }}
-                      className="min-h-11 w-20 rounded-2xl border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2"
+                      className="min-h-11 w-20 rounded-xl border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2"
                     />
                     <label htmlFor={slider} className="sr-only">
                       {w.title}, slide from {MIN_EXACT} to {MAX_EXACT}
@@ -412,7 +418,7 @@ export function RubricEditor({
                       onPointerUp={() => commitWeight(w)}
                       onKeyUp={() => commitWeight(w)}
                       onBlur={() => commitWeight(w)}
-                      className="h-11 w-full min-w-0 cursor-pointer rounded-full accent-primary focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="h-11 w-full min-w-11 cursor-pointer rounded-full accent-primary focus-visible:outline-2 focus-visible:outline-offset-2"
                     />
                     <span className="w-24 text-right text-sm tabular-nums text-foreground">
                       <span data-share={w.key} className="font-semibold">
@@ -442,14 +448,14 @@ export function RubricEditor({
                 <li
                   key={`${e.kind}:${e.value.toLowerCase()}`}
                   data-exclusion={e.value}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-border bg-card py-1 pl-4 pr-1"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-background py-1 pl-4 pr-1"
                 >
                   <span className="min-w-0 break-words font-medium text-foreground">{e.value}</span>
                   <span className="text-xs text-muted-foreground">{kindLabel(e.kind)}</span>
                   <span className="ml-auto flex items-center">
                     <label
                       htmlFor={check}
-                      className="group relative inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+                      className="group relative inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
                     >
                       <input
                         id={check}
@@ -472,7 +478,7 @@ export function RubricEditor({
                       type="button"
                       onClick={() => remove(e, i)}
                       aria-label={`Remove ${e.value}`}
-                      className="grid h-11 w-11 place-items-center rounded-full text-foreground hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-ring"
+                      className="grid h-11 w-11 place-items-center rounded-lg text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       <X className="h-4 w-4" aria-hidden />
                     </button>
@@ -500,7 +506,7 @@ export function RubricEditor({
               placeholder="e.g. no Xiaomi, not touchscreen"
               onChange={(e) => setWords(e.target.value)}
               aria-describedby={`${ruleOutHelp} ${ruleOutSaid}`}
-              className="min-h-11 w-full min-w-0 rounded-2xl border border-input bg-background px-4 py-2 text-base text-foreground focus-visible:outline-2"
+              className="min-h-11 w-full min-w-0 rounded-xl border border-input bg-background px-4 py-2 text-base text-foreground focus-visible:outline-2"
             />
             <PillButton type="submit" variant="outline" disabled={reading} aria-busy={reading}>
               Add

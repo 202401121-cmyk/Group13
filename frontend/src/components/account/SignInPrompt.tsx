@@ -24,10 +24,10 @@ export function SignInPrompt({ state, returnTo }: { state: AuthState; returnTo: 
     );
   }
   return (
-    <div className="surface-raised animate-rise mt-8 overflow-hidden rounded-3xl">
-      <div className="flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between">
+    <div className="animate-rise mt-8 overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-lift)]">
+      <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary-soft-foreground">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-background text-muted-foreground">
             <Lock className="h-5 w-5" aria-hidden />
           </span>
           <div>
@@ -40,7 +40,7 @@ export function SignInPrompt({ state, returnTo }: { state: AuthState; returnTo: 
         <Link
           to="/sign-in"
           search={{ next: returnPath(returnTo) }}
-          className={cn(pillButton(), "sheen shrink-0")}
+          className={cn(pillButton(), "shrink-0")}
         >
           Sign in <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>

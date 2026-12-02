@@ -15,9 +15,9 @@ import { SHELL_FONTS } from "@/lib/fonts";
 import { LostPage } from "@/components/shopsense/LostPage";
 
 const primary =
-  "shopsense-button primary-button sheen inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-transparent bg-primary px-6 text-sm font-medium text-primary-foreground shadow-soft";
+  "shopsense-button primary-button inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-transparent bg-cta px-5 text-sm font-medium text-cta-foreground shadow-soft";
 const secondary =
-  "shopsense-button inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-medium text-foreground hover:border-primary/50";
+  "shopsense-button inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground shadow-soft hover:border-foreground/25 hover:bg-secondary/60";
 
 function NotFoundComponent() {
   return (

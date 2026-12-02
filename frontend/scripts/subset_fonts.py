@@ -1,7 +1,7 @@
 """Make the small font files that the first screen downloads (F-16).
 
 The packaged fonts hold every weight and every Latin letter, 219 KB on the home page, and on a slow phone those bytes
-compete with the page's own code. Almost all our text needs a fraction of that: Fraunces is only ever drawn at weight
+compete with the page's own code. Almost all our text needs a fraction of that: Newsreader is only ever drawn at weight
 400, the italic is only "with evidence.", and the rupee sign sits alone in a file of accented letters. The files this
 writes hold just that, with the same outlines. src/fonts.css keeps the packaged files as a fallback, so a rare letter
 or a heavier weight still gets the real font.
@@ -51,12 +51,15 @@ class Job:
     source: str
     characters: set[int]
     weights: int | tuple[int, int]
+    # Newsreader's optical size is kept only from 18 up: the serif is never set smaller, and the full axis would
+    # make its file half as big again.
+    opsz: tuple[int, int] | None = None
 
 
 JOBS = (
-    Job("fraunces-core.woff2", "fraunces/files/fraunces-latin-opsz-normal.woff2", CORE, 400),
-    Job("fraunces-rupee.woff2", "fraunces/files/fraunces-latin-ext-opsz-normal.woff2", RUPEE, 400),
-    Job("fraunces-hero-italic.woff2", "fraunces/files/fraunces-latin-opsz-italic.woff2", HERO_ITALIC, 400),
+    Job("newsreader-core.woff2", "newsreader/files/newsreader-latin-opsz-normal.woff2", CORE, 400, (18, 72)),
+    Job("newsreader-rupee.woff2", "newsreader/files/newsreader-latin-ext-opsz-normal.woff2", RUPEE, 400, (18, 72)),
+    Job("newsreader-hero-italic.woff2", "newsreader/files/newsreader-latin-opsz-italic.woff2", HERO_ITALIC, 400, (18, 72)),
     Job("geist-core.woff2", "geist/files/geist-latin-wght-normal.woff2", CORE, (400, 600)),
     Job("geist-rupee.woff2", "geist/files/geist-latin-ext-wght-normal.woff2", RUPEE, (400, 600)),
     Job("geist-mono-core.woff2", "geist-mono/files/geist-mono-latin-wght-normal.woff2", CORE, (400, 500)),
@@ -64,7 +67,7 @@ JOBS = (
 
 
 def make(job: Job) -> int:
-    """Cut one file down and return its size. The optical size axis stays, so headings keep their shape at any size."""
+    """Cut one file down and return its size. The optical size axis stays (from 18 up), so headings keep their shape."""
     font = TTFont(PACKAGES / job.source, recalcTimestamp=False)
     options = subset.Options()
     options.notdef_outline = True
@@ -73,7 +76,10 @@ def make(job: Job) -> int:
     subsetter = subset.Subsetter(options)
     subsetter.populate(unicodes=sorted(job.characters))
     subsetter.subset(font)
-    font = instancer.instantiateVariableFont(font, {"wght": job.weights})
+    limits: dict[str, int | tuple[int, int]] = {"wght": job.weights}
+    if job.opsz is not None:
+        limits["opsz"] = job.opsz
+    font = instancer.instantiateVariableFont(font, limits)
     font.flavor = "woff2"
     path = OUTPUT / job.output
     font.save(path)

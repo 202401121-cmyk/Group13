@@ -4,11 +4,11 @@
  *
  * Drawn on a fixed 480 x 480 stage and scaled to its container in steps (container queries and zoom, in styles.css),
  * so the composition is the same at every width. Decorative and labelled as such: the words in it are an
- * illustration, not data. Motion: the threads draw in once, a short dash of light runs along each, the chips float
+ * illustration, not data, and it shows no figures (S6-26: no number on a page that a real result didn't give). Motion: the threads draw in once, a short dash of light runs along each, the chips float
  * and the criteria bars grow. All of it is stroke and transform, never a fade of anything with text (F-13); it starts
  * after the page has loaded, pauses off screen and stays still for reduced motion (data-motion-loop).
  */
-import { BadgeCheck, FileText, MessagesSquare, PlayCircle, Store } from "lucide-react";
+import { BadgeCheck, Check, FileText, MessagesSquare, PlayCircle, Store } from "lucide-react";
 import type { ComponentType } from "react";
 import { useVisualMotion } from "@/hooks/useVisualMotion";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ const SOURCES: Source[] = [
   {
     icon: MessagesSquare,
     label: "Reddit thread",
-    note: "18 owners agree",
+    note: "owners agree",
     left: 0,
     top: 8,
     d: "M84 60 C 92 104, 128 112, 156 138",
@@ -48,7 +48,7 @@ const SOURCES: Source[] = [
   {
     icon: Store,
     label: "Store listing",
-    note: "₹68,990 today",
+    note: "price checked",
     right: 0,
     top: 420,
     d: "M386 420 C 380 384, 352 368, 328 350",
@@ -65,27 +65,12 @@ const SOURCES: Source[] = [
   },
 ];
 
+/** The criteria the example was weighed on; each bar's length is only a picture. */
 const CRITERIA = [
   { label: "Battery life", value: 92 },
   { label: "Performance", value: 84 },
   { label: "Weight", value: 71 },
 ];
-
-/**
- * Geist Mono has no small rupee file, so in mono text the ₹ sign is set in Geist: the home page then downloads only
- * its small font files (e2e/quality/fonts.spec.ts).
- */
-function MonoMoney({ text }: { text: string }) {
-  const at = text.indexOf("₹");
-  if (at < 0) return text;
-  return (
-    <>
-      {text.slice(0, at)}
-      <span className="font-sans">₹</span>
-      {text.slice(at + 1)}
-    </>
-  );
-}
 
 export function EvidenceGraph({ className }: { className?: string }) {
   const motion = useVisualMotion<HTMLDivElement>();
@@ -140,37 +125,35 @@ export function EvidenceGraph({ className }: { className?: string }) {
           <div
             key={s.label}
             aria-hidden
-            className="animate-float absolute flex w-max max-w-[200px] items-center gap-2.5 rounded-2xl border border-ink-border bg-ink-raised/95 py-2 pl-2 pr-3 shadow-ink-chip"
+            className="animate-float absolute flex w-max max-w-[200px] items-center gap-2.5 rounded-xl border border-border bg-card py-2 pl-2 pr-3 shadow-[var(--shadow-lift)]"
             style={{ left: s.left, right: s.right, top: s.top, animationDelay: `${-i * 1.4}s` }}
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ink-well text-ink-foreground">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-secondary text-foreground">
               <s.icon className="h-4 w-4" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block text-[13px] font-medium text-ink-foreground">{s.label}</span>
-              <span className="block font-mono text-[11px] text-ink-muted">
-                <MonoMoney text={s.note} />
-              </span>
+              <span className="block text-[13px] font-medium text-foreground">{s.label}</span>
+              <span className="block font-mono text-[11px] text-muted-foreground">{s.note}</span>
             </span>
           </div>
         ))}
 
         <div
           aria-hidden
-          className="absolute left-[104px] top-[138px] w-[272px] rounded-3xl border border-ink-border bg-ink-raised p-5 shadow-ink-card"
+          className="absolute left-[104px] top-[138px] w-[272px] rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-float)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
-                <BadgeCheck className="h-3.5 w-3.5 text-glow" /> Best match
+              <p className="eyebrow flex items-center gap-1.5">
+                <BadgeCheck className="h-3.5 w-3.5 text-success" /> Best match
               </p>
-              <p className="mt-1.5 font-serif text-[26px] leading-tight text-ink-foreground">
-                Nova Book 14
+              <p className="mt-1.5 font-serif text-[26px] leading-tight text-foreground">
+                Example laptop
               </p>
             </div>
             <span className="relative grid h-12 w-12 shrink-0 place-items-center">
               <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" fill="none">
-                <circle cx="24" cy="24" r="20" stroke="var(--ink-border)" strokeWidth="4" />
+                <circle cx="24" cy="24" r="20" stroke="var(--border)" strokeWidth="4" />
                 <circle
                   cx="24"
                   cy="24"
@@ -182,17 +165,14 @@ export function EvidenceGraph({ className }: { className?: string }) {
                   strokeDasharray="86 100"
                 />
               </svg>
-              <span className="font-mono text-sm font-medium text-ink-foreground">86</span>
+              <Check className="h-4 w-4 text-foreground" />
             </span>
           </div>
           <ul className="mt-4 space-y-2.5">
             {CRITERIA.map((c, i) => (
               <li key={c.label}>
-                <div className="flex justify-between text-[12px] text-ink-muted">
-                  <span>{c.label}</span>
-                  <span className="font-mono text-ink-foreground">{c.value}</span>
-                </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-track">
+                <div className="text-[12px] text-muted-foreground">{c.label}</div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary">
                   <div
                     className="bar-fill h-full rounded-full bg-bar-glow"
                     style={{
@@ -204,7 +184,7 @@ export function EvidenceGraph({ className }: { className?: string }) {
               </li>
             ))}
           </ul>
-          <p className="mt-4 flex items-center gap-2 text-[12px] text-ink-muted">
+          <p className="mt-4 flex items-center gap-2 text-[12px] text-muted-foreground">
             <span className="relative flex h-2 w-2">
               <span className="animate-ring absolute inset-0 rounded-full bg-glow/50" />
               <span className="relative h-2 w-2 rounded-full bg-glow" />

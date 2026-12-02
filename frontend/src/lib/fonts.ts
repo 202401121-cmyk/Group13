@@ -4,8 +4,8 @@
  * route, so a file the screen does not show would only slow it down. These are the small files from
  * scripts/subset_fonts.py, never the packaged ones: on a slow connection a big preload holds up the page's own code.
  */
-import frauncesItalic from "@/assets/fonts/fraunces-hero-italic.woff2?url";
-import fraunces from "@/assets/fonts/fraunces-core.woff2?url";
+import newsreaderItalic from "@/assets/fonts/newsreader-hero-italic.woff2?url";
+import newsreader from "@/assets/fonts/newsreader-core.woff2?url";
 import geistMono from "@/assets/fonts/geist-mono-core.woff2?url";
 import geistRupee from "@/assets/fonts/geist-rupee.woff2?url";
 import geist from "@/assets/fonts/geist-core.woff2?url";
@@ -20,10 +20,10 @@ const preload = (href: string) => ({
 });
 
 /** Every page: the header and body text, the serif heading and the small labels. */
-export const SHELL_FONTS = [geist, fraunces, geistMono].map(preload);
+export const SHELL_FONTS = [geist, newsreader, geistMono].map(preload);
 
 /** Pages with the request box, whose example text shows ₹. */
 export const RUPEE_FONTS = [geistRupee].map(preload);
 
 /** The home page heading ends in italic: "with evidence." */
-export const HERO_FONTS = [frauncesItalic].map(preload);
+export const HERO_FONTS = [newsreaderItalic].map(preload);

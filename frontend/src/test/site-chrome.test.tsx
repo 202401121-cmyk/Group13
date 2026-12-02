@@ -461,7 +461,7 @@ describe("the shared page pieces", () => {
     expect(host.querySelector("span")?.textContent).toBe("NEW");
     const card = [...host.querySelectorAll("div")].find((d) => d.textContent === "Inside")!;
     expect(card.className).toContain("wide");
-    expect(card.className).toContain("rounded-2xl");
+    expect(card.className).toContain("rounded-xl");
   });
 
   it("the brand mark links home with its name", async () => {
@@ -501,19 +501,17 @@ describe("the shared page pieces", () => {
     ]);
   });
 
-  it("the evidence picture is one labelled image, with the rupee sign set apart in its mono text", async () => {
+  it("the evidence picture is one labelled image, and shows no figures a real result didn't give", async () => {
     await render(<EvidenceGraph className="hero-graph" />);
     const picture = host.querySelector('[role="img"]')!;
     expect(picture.getAttribute("aria-label")).toBe(
       "An illustration: four sources linked to the product they made the best match",
     );
     expect(picture.className).toContain("hero-graph");
-    expect(picture.textContent).toContain("Reddit thread18 owners agree");
-    expect(picture.textContent).toContain("Store listing₹68,990 today");
-    const rupee = [...picture.querySelectorAll("span.font-sans")];
-    expect(rupee.map((s) => s.textContent)).toEqual(["₹"]);
-    expect(rupee[0]!.parentElement?.textContent).toBe("₹68,990 today");
-    expect(picture.textContent).toContain("Nova Book 14");
+    expect(picture.textContent).toContain("Reddit threadowners agree");
+    expect(picture.textContent).toContain("Store listingprice checked");
+    expect(picture.textContent).not.toMatch(/\d|₹/);
+    expect(picture.textContent).toContain("Example laptop");
     expect(picture.textContent).toContain("Every value linked to its source");
     expect(picture.querySelectorAll(".bar-fill")).toHaveLength(3);
   });
@@ -534,7 +532,7 @@ describe("the shared page pieces", () => {
     expect(ref.current).toBe(plain);
     expect(plain.textContent).toBe("Save");
     expect(plain.className).toContain("mine");
-    expect(plain.className).toContain("bg-primary");
+    expect(plain.className).toContain("bg-cta");
     const child = host.querySelector("a")!;
     expect(host.querySelectorAll("button")).toHaveLength(1);
     expect(child.getAttribute("href")).toBe("/faq");

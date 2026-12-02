@@ -29,7 +29,7 @@ function SavedSearchRoute() {
   const state = useAuth();
   return (
     <PageShell>
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-20">
+      <div className="mx-auto max-w-4xl px-5 pb-16 pt-12 md:px-8 md:pb-20 md:pt-16">
         <Link
           to="/my-searches"
           data-print="hide"
@@ -42,7 +42,10 @@ function SavedSearchRoute() {
           <Saved key={`${state.user.id}:${searchId}`} searchId={searchId} />
         ) : (
           <section className="mt-6" aria-labelledby="saved-title">
-            <h1 id="saved-title" className="font-serif text-5xl text-foreground">
+            <h1
+              id="saved-title"
+              className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]"
+            >
               Saved search
             </h1>
             <SignInPrompt state={state} returnTo={`/my-searches/${encodeURIComponent(searchId)}`} />
@@ -96,7 +99,10 @@ function Saved({ searchId }: { searchId: string }) {
     // Someone else's search, or one that doesn't exist, look the same: the backend never confirms an id (S4-10).
     return (
       <section className="mt-6" aria-labelledby="saved-title">
-        <h1 id="saved-title" className="font-serif text-4xl text-foreground md:text-5xl">
+        <h1
+          id="saved-title"
+          className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]"
+        >
           {ACCOUNT_MESSAGES.notFound}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
@@ -112,7 +118,10 @@ function Saved({ searchId }: { searchId: string }) {
   if (load.phase === "error") {
     return (
       <section className="mt-6" aria-labelledby="saved-title">
-        <h1 id="saved-title" className="font-serif text-5xl text-foreground">
+        <h1
+          id="saved-title"
+          className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]"
+        >
           Saved search
         </h1>
         <div className="mt-6">
@@ -141,8 +150,8 @@ function Saved({ searchId }: { searchId: string }) {
         fileName={saved.category}
         before={
           <>
-            <div className="surface-raised mt-5 flex items-start gap-3 rounded-2xl p-4">
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-soft-foreground">
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-border bg-card p-4 sm:p-5">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-soft-foreground">
                 <Bookmark className="h-4 w-4" aria-hidden />
               </span>
               <p className="break-words text-muted-foreground">

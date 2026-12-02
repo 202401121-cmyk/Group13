@@ -102,7 +102,7 @@ test("the whole search, up to the results, stays on the app's own address", asyn
 
 test("all three fonts load, and each one covers the rupee sign", async ({ page }) => {
   await page.goto("/");
-  for (const family of ["Fraunces", "Geist", "Geist Mono"]) {
+  for (const family of ["Newsreader", "Geist", "Geist Mono"]) {
     const result = await page.evaluate(async (name) => {
       const font = `16px "${name}"`;
       const faces = await document.fonts.load(font, "₹");
@@ -116,7 +116,7 @@ test("all three fonts load, and each one covers the rupee sign", async ({ page }
   }
 });
 
-test("a price is drawn in Fraunces and a budget in Geist, ₹ included", async ({ page }) => {
+test("a price is drawn in Newsreader and a budget in Geist, ₹ included", async ({ page }) => {
   await page.clock.install();
   await reachUnderstood(page);
   await page.evaluate(() => document.fonts.ready);
@@ -130,7 +130,7 @@ test("a price is drawn in Fraunces and a budget in Geist, ₹ included", async (
   await expect(page.getByRole("heading", { level: 1, name: /Results for your/ })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const price = await fontsDrawing(page, await markText(page, "^₹[\\d,]+$"));
-  expect(price.map((f) => f.familyName)).toEqual(["Fraunces"]);
+  expect(price.map((f) => f.familyName)).toEqual([expect.stringMatching(/^Newsreader\b/)]);
   expect(price.every((f) => f.isCustomFont)).toBe(true);
 });
 
@@ -165,7 +165,7 @@ test("a letter outside the small files still gets the app's font", async ({ page
   });
   await expect
     .poll(async () => (await fontsDrawing(page, "#accent-probe")).map((f) => f.familyName))
-    .toEqual(["Fraunces"]);
+    .toEqual([expect.stringMatching(/^Newsreader\b/)]);
 });
 
 test("the page still shows its text if the fonts never arrive", async ({ page }) => {

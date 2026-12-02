@@ -35,7 +35,7 @@ function SearchingLens() {
         {/* a thread that leads nowhere */}
         <path
           d="M30 160 C 90 150, 120 172, 170 158 S 250 150, 262 164"
-          stroke="var(--primary)"
+          stroke="var(--glow)"
           strokeOpacity="0.45"
           strokeWidth="1.5"
           strokeDasharray="2 7"
@@ -49,13 +49,18 @@ function SearchingLens() {
             cy="26"
             r="17"
             fill="var(--card)"
-            stroke="var(--primary)"
+            stroke="var(--foreground)"
             strokeWidth="4"
           />
-          <path d="M39 39 L56 56" stroke="var(--primary)" strokeWidth="6" strokeLinecap="round" />
+          <path
+            d="M39 39 L56 56"
+            stroke="var(--foreground)"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
           <path
             d="M18 22 a9 9 0 0 1 8 -6"
-            stroke="var(--primary)"
+            stroke="var(--foreground)"
             strokeOpacity="0.5"
             strokeWidth="3"
             strokeLinecap="round"
@@ -77,15 +82,16 @@ export function LostPage({
 }) {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      <div className="bg-ambient pointer-events-none absolute inset-0 opacity-80" aria-hidden />
-      <div className="bg-blueprint pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative px-6 pt-6">
-        <BrandMark />
+      <div className="bg-ambient pointer-events-none absolute inset-0" aria-hidden />
+      <div className="relative border-b border-border bg-surface">
+        <div className="mx-auto flex h-[4.25rem] max-w-[81.25rem] items-center px-5 md:px-8 lg:px-10">
+          <BrandMark />
+        </div>
       </div>
       <main className="relative flex flex-1 items-center justify-center px-6 pb-24">
         <div className="animate-rise max-w-lg text-center">
           <SearchingLens />
-          <h1 className="mt-10 font-serif text-4xl leading-tight text-foreground md:text-5xl">
+          <h1 className="mt-10 font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]">
             {title}
           </h1>
           <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">{text}</p>

@@ -183,7 +183,7 @@ function QuestionsPage() {
               </div>
             )}
             <div
-              className="mt-3 h-1 overflow-hidden rounded-full bg-muted"
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary"
               role="progressbar"
               aria-label="Criteria settled"
               aria-valuemin={0}
@@ -202,7 +202,7 @@ function QuestionsPage() {
           {state.laterChanged && state.phase !== "sending" && (
             <p
               role="status"
-              className="flex items-center gap-2 rounded-2xl bg-champagne px-4 py-3 text-sm text-champagne-foreground"
+              className="flex items-center gap-2 rounded-xl bg-champagne px-4 py-3 text-sm text-champagne-foreground"
             >
               <RefreshCw className="h-4 w-4 shrink-0" aria-hidden /> Later questions were updated
             </p>
@@ -211,7 +211,7 @@ function QuestionsPage() {
           {state.notice && (
             <p
               role="status"
-              className="flex items-center gap-2 rounded-2xl bg-champagne px-4 py-3 text-sm text-champagne-foreground"
+              className="flex items-center gap-2 rounded-xl bg-champagne px-4 py-3 text-sm text-champagne-foreground"
             >
               <Info className="h-4 w-4 shrink-0" aria-hidden /> {state.notice}
             </p>
@@ -219,7 +219,7 @@ function QuestionsPage() {
 
           {(state.phase === "loading-criteria" || state.phase === "starting") && !step && (
             <div
-              className="space-y-3 rounded-2xl border border-border bg-card p-8"
+              className="space-y-3 rounded-xl border border-border bg-card p-6 sm:p-8"
               aria-busy="true"
               aria-label="Loading question"
             >
@@ -292,7 +292,7 @@ function QuestionsPage() {
             <>
               <a
                 href="#current-question"
-                className="sr-only focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus:self-start focus:rounded-full focus:bg-card focus:px-4 focus:text-sm focus:text-primary"
+                className="sr-only focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus:self-start focus:rounded-lg focus:border focus:border-border focus:bg-card focus:px-4 focus:text-sm focus:text-primary"
               >
                 Jump to question
               </a>

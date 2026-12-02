@@ -128,17 +128,18 @@ These came with the prototype. They explain why the code is laid out as it is.
 - **Theme** is a `.dark` class on `<html>`, set before the first paint by a small script in `__root.tsx`. Every colour
   comes from the tokens in `src/styles.css`: change the tokens there, never add colours to one component. Secondary
   text keeps at least 4.5:1 contrast on every surface; `src/test/contrast.test.ts` checks it.
-- **Look:** "Warm Editorial Intelligence". Ivory background, white surfaces, deep-ink text, a forest-green primary
-  colour and terracotta only for warnings. Fonts: Fraunces for headings (`font-serif`), Geist for the interface and
+- **Look:** since S6-26, the reference study in `docs/frontend-design.md`: a neutral canvas, white surfaces,
+  near-black text and buttons, one blue for links and focus, a cyan accent for lines and meters, and green, amber and
+  red step states. Fonts: Newsreader for headings (`font-serif`), Geist for the interface and
   body text (`font-sans`), Geist Mono for small upper-case labels (`font-mono`). They come from the pinned
   `@fontsource-variable` packages (SIL Open Font License) and are served from our own `/assets`. `src/fonts.css`
   declares only the Latin and Latin Extended files, because the rupee sign (₹) sits in Latin Extended, plus resized
   stand-ins so nothing moves when a font arrives. `src/lib/fonts.ts` lists what each first screen preloads. Never link
   a font service: it holds up the first paint and shows every shopper's IP address to a third party.
-  A page normally downloads only the small files in `src/assets/fonts/` (53 KB, against 219 KB for the packaged ones),
+  A page normally downloads only the small files in `src/assets/fonts/` (about 50 KB, against 230 KB packaged),
   which hold the characters and weights our text uses. The packaged files stay declared behind them for anything else.
   `scripts/subset_fonts.py` makes the small files: run it after updating a font package, or after changing the home
-  page's italic text (a unit test tells you when). A heavier Fraunces weight would load the bigger packaged file.
+  page's italic text (a unit test tells you when). A heavier Newsreader weight would load the bigger packaged file.
 - **Motion:**
   - Background washes appear only on the home page hero (`bg-ambient` + `animate-ambient`: slow, low contrast and
     off for reduced motion). The research, questions, brief and results pages have no background effects.

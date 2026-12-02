@@ -357,7 +357,7 @@ export function ResultsView({
         id="results-title"
         ref={h1}
         tabIndex={-1}
-        className="break-words font-serif text-4xl leading-tight text-foreground outline-none md:text-5xl"
+        className="break-words font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground outline-none md:text-[3.25rem]"
       >
         {heading}
       </h1>
@@ -485,14 +485,22 @@ export function ResultsView({
 
       {best ? (
         <>
-          <h2 className="mt-10 font-serif text-2xl text-foreground">Best match</h2>
-          <ol className="mt-4 space-y-5" aria-label="Best match">
+          <h2 className="mt-12 font-serif text-[1.75rem] leading-tight tracking-[-0.01em] text-foreground">
+            Best match
+          </h2>
+          <ol className="animate-tier-in mt-5 space-y-5" aria-label="Best match">
             {leaders.map((p, i) => ranked(p, i, true))}
           </ol>
           {(others.length > 0 || (view?.letIn.length ?? 0) > 0) && (
             <>
-              <h2 className="mt-12 font-serif text-2xl text-foreground">Other options</h2>
-              <ol className="mt-4 space-y-5" start={leaders.length + 1} aria-label="Other options">
+              <h2 className="mt-14 font-serif text-[1.75rem] leading-tight tracking-[-0.01em] text-foreground">
+                Other options
+              </h2>
+              <ol
+                className="animate-tier-in mt-5 space-y-5 [--tier-delay:90ms]"
+                start={leaders.length + 1}
+                aria-label="Other options"
+              >
                 {others.map((p, i) => ranked(p, leaders.length + i, false))}
                 {view?.letIn.map((p, i) => unscored(p, leaders.length + others.length + i))}
               </ol>
@@ -501,18 +509,28 @@ export function ResultsView({
         </>
       ) : view && view.letIn.length > 0 ? (
         <>
-          <h2 className="mt-10 font-serif text-2xl text-foreground">Found, not scored</h2>
-          <ul className="mt-4 space-y-5" aria-label="Found, not scored">
+          <h2 className="mt-12 font-serif text-[1.75rem] leading-tight tracking-[-0.01em] text-foreground">
+            Found, not scored
+          </h2>
+          <ul
+            className="animate-tier-in mt-5 space-y-5 [--tier-delay:180ms]"
+            aria-label="Found, not scored"
+          >
             {view.letIn.map((p, i) => unscored(p, i))}
           </ul>
         </>
       ) : tier.length > 0 && checked.length === 0 ? null : checked.length > 0 ? (
         <>
-          <h2 className="mt-10 font-serif text-2xl text-foreground">Found, not ranked</h2>
+          <h2 className="mt-12 font-serif text-[1.75rem] leading-tight tracking-[-0.01em] text-foreground">
+            Found, not ranked
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             We couldn't score these on what matters to you, so they are in no particular order.
           </p>
-          <ul className="mt-4 space-y-5" aria-label="Found, not ranked">
+          <ul
+            className="animate-tier-in mt-5 space-y-5 [--tier-delay:180ms]"
+            aria-label="Found, not ranked"
+          >
             {checked.map((p, i) => (
               <li key={p.id}>
                 <ResultCard
@@ -536,11 +554,18 @@ export function ResultsView({
 
       {tier.length > 0 && (
         <section aria-labelledby="not-checked-title" className="mt-12">
-          <h2 id="not-checked-title" className="font-serif text-2xl text-foreground">
+          <h2
+            id="not-checked-title"
+            className="font-serif text-[1.75rem] leading-tight tracking-[-0.01em] text-foreground"
+          >
             {NOT_CHECKED_TITLE}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{NOT_CHECKED_LINE}</p>
-          <ol className="mt-4 space-y-5" start={checked.length + 1} aria-label={NOT_CHECKED_TITLE}>
+          <ol
+            className="animate-tier-in mt-5 space-y-5 [--tier-delay:180ms]"
+            start={checked.length + 1}
+            aria-label={NOT_CHECKED_TITLE}
+          >
             {tier.map((p, i) => ranked(p, checked.length + i, false))}
           </ol>
         </section>
@@ -549,9 +574,12 @@ export function ResultsView({
       {couldntCheck.length > 0 && (
         <section
           aria-labelledby="couldnt-check-title"
-          className="mt-10 rounded-2xl border border-border bg-card px-4 py-4 sm:px-5"
+          className="mt-12 rounded-xl border border-border bg-card px-4 py-4 sm:px-5"
         >
-          <h2 id="couldnt-check-title" className="font-serif text-2xl text-foreground">
+          <h2
+            id="couldnt-check-title"
+            className="font-serif text-[1.75rem] leading-tight tracking-[-0.01em] text-foreground"
+          >
             Couldn't check ({couldntCheck.length})
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

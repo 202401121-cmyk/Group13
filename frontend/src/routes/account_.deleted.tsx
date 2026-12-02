@@ -31,7 +31,8 @@ function deletedHere(): boolean {
   }
 }
 
-const title = "font-serif text-5xl text-foreground";
+const title =
+  "font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]";
 const lead = "mt-4 text-lg leading-relaxed text-muted-foreground";
 
 function AccountDeleted() {
@@ -44,65 +45,71 @@ function AccountDeleted() {
       <section
         aria-labelledby="deleted-title"
         aria-busy={!known}
-        className="mx-auto max-w-2xl px-6 pb-16 pt-20 md:pt-24"
+        className="relative overflow-hidden border-b border-frame"
       >
-        {!known ? (
-          <h1 id="deleted-title" className="sr-only">
-            Your account
-          </h1>
-        ) : state.status === "signedIn" ? (
-          <>
-            <h1 id="deleted-title" className={title}>
-              Your account is still here
-            </h1>
-            <p className={lead}>
-              This page shows after an account is deleted. You're signed in, so yours hasn't been.
-            </p>
-            <Link to="/account" className={cn(pillButton({ size: "md" }), "mt-8")}>
-              Go to your profile
-            </Link>
-          </>
-        ) : deleted ? (
-          <>
-            <CircleCheck className="h-10 w-10 text-primary" aria-hidden />
-            <h1 id="deleted-title" className={cn(title, "mt-4")}>
-              Your account is deleted
-            </h1>
-            <p className={lead}>
-              We deleted every request and search saved with your account, everything ShopSense
-              remembered about you, your profile and your sign-in. You're signed out.
-            </p>
-            <p className="mt-3 leading-relaxed text-muted-foreground">
-              You can still search as a guest. A guest's search is never linked to anyone.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/research" className={pillButton({ size: "md" })}>
-                Start a search
-              </Link>
-              <Link to="/" className={pillButton({ size: "md", variant: "outline" })}>
-                Go home
-              </Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <h1 id="deleted-title" className={title}>
-              Nothing to confirm here
-            </h1>
-            <p className={lead}>
-              This page confirms that an account was deleted. No account was deleted in this browser
-              tab, and nobody is signed in.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/research" className={pillButton({ size: "md" })}>
-                Start a search
-              </Link>
-              <Link to="/" className={pillButton({ size: "md", variant: "outline" })}>
-                Go home
-              </Link>
-            </div>
-          </>
-        )}
+        <div className="bg-ambient pointer-events-none absolute inset-0" aria-hidden />
+        <div className="page-container relative pb-16 pt-20 md:pb-20 md:pt-24">
+          <div className="max-w-2xl">
+            {!known ? (
+              <h1 id="deleted-title" className="sr-only">
+                Your account
+              </h1>
+            ) : state.status === "signedIn" ? (
+              <>
+                <h1 id="deleted-title" className={title}>
+                  Your account is still here
+                </h1>
+                <p className={lead}>
+                  This page shows after an account is deleted. You're signed in, so yours hasn't
+                  been.
+                </p>
+                <Link to="/account" className={cn(pillButton({ size: "md" }), "mt-8")}>
+                  Go to your profile
+                </Link>
+              </>
+            ) : deleted ? (
+              <>
+                <CircleCheck className="h-10 w-10 text-success" aria-hidden />
+                <h1 id="deleted-title" className={cn(title, "mt-6")}>
+                  Your account is deleted
+                </h1>
+                <p className={lead}>
+                  We deleted every request and search saved with your account, everything ShopSense
+                  remembered about you, your profile and your sign-in. You're signed out.
+                </p>
+                <p className="mt-3 leading-relaxed text-muted-foreground">
+                  You can still search as a guest. A guest's search is never linked to anyone.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link to="/research" className={pillButton({ size: "md" })}>
+                    Start a search
+                  </Link>
+                  <Link to="/" className={pillButton({ size: "md", variant: "outline" })}>
+                    Go home
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <h1 id="deleted-title" className={title}>
+                  Nothing to confirm here
+                </h1>
+                <p className={lead}>
+                  This page confirms that an account was deleted. No account was deleted in this
+                  browser tab, and nobody is signed in.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link to="/research" className={pillButton({ size: "md" })}>
+                    Start a search
+                  </Link>
+                  <Link to="/" className={pillButton({ size: "md", variant: "outline" })}>
+                    Go home
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </section>
     </PageShell>
   );

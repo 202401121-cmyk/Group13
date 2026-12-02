@@ -27,7 +27,7 @@ export const RequestForm = forwardRef<HTMLTextAreaElement, Props>(function Reque
 
   return (
     <div className="space-y-8">
-      <Card className="p-6 sm:p-8">
+      <Card className="rounded-2xl p-6 sm:p-8">
         <form
           noValidate
           onSubmit={(e) => {
@@ -35,7 +35,7 @@ export const RequestForm = forwardRef<HTMLTextAreaElement, Props>(function Reque
             onSubmit();
           }}
         >
-          <label htmlFor="request-text" className="text-sm font-semibold text-foreground">
+          <label htmlFor="request-text" className="text-sm font-medium text-foreground">
             Your request
           </label>
           <textarea
@@ -49,7 +49,7 @@ export const RequestForm = forwardRef<HTMLTextAreaElement, Props>(function Reque
             placeholder="e.g. laptop for coding under 70k, at least 16 GB RAM, not too heavy"
             aria-invalid={!!error}
             aria-describedby={`request-count${error ? " request-error" : ""}`}
-            className="mt-3 w-full resize-y rounded-2xl border border-input bg-surface p-4 text-base leading-relaxed text-foreground outline-hidden transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15 aria-invalid:border-destructive"
+            className="mt-3 w-full resize-y rounded-xl border border-input bg-background p-4 text-base leading-relaxed text-foreground outline-hidden transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15 aria-invalid:border-destructive"
           />
           <div className="mt-2 flex flex-wrap items-start justify-between gap-2 text-sm">
             {error ? (
@@ -67,7 +67,7 @@ export const RequestForm = forwardRef<HTMLTextAreaElement, Props>(function Reque
               {text.length.toLocaleString("en-IN")} of 1,000 characters
             </p>
           </div>
-          <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">
               Enter to continue · Shift + Enter for a new line
             </p>
@@ -79,7 +79,7 @@ export const RequestForm = forwardRef<HTMLTextAreaElement, Props>(function Reque
       </Card>
       <ExampleChips onPick={onPickExample} />
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         ShopSense reads reviews, Reddit and stores, and shows where every fact came from.
       </p>
     </div>

@@ -68,7 +68,7 @@ export function ExactValue({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${HELP_ID} ${ERROR_ID}` : HELP_ID}
           onChange={(e) => change(e.target.value)}
-          className="min-h-11 w-full max-w-40 rounded-2xl border border-input bg-background px-4 py-2.5 text-base text-foreground focus-visible:outline-2"
+          className="min-h-11 w-full max-w-40 rounded-xl border border-input bg-background px-4 py-2.5 text-base text-foreground focus-visible:outline-2"
         />
         {error && (
           <p id={ERROR_ID} role="alert" className="text-sm font-medium text-destructive">
@@ -107,7 +107,7 @@ export function ExactValue({
           type="button"
           disabled={busy}
           onClick={onUseButtons}
-          className="min-h-11 rounded-full px-3 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 disabled:opacity-60"
+          className="min-h-11 rounded-lg px-3 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 disabled:opacity-60"
         >
           Use the buttons instead
         </button>

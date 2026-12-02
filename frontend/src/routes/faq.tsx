@@ -86,20 +86,22 @@ function Faq() {
         title="Questions, answered"
         lead="How ShopSense works, where its facts come from, and what it keeps."
       />
-      <section aria-label="Questions" className="mx-auto max-w-3xl px-6 pb-8">
-        <div className="surface-raised divide-y divide-border overflow-hidden rounded-3xl">
-          {QUESTIONS.map(({ q, a }) => (
-            <details key={q} className="faq-item group">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-left font-medium text-foreground transition-colors hover:bg-secondary/60 [&::-webkit-details-marker]:hidden">
-                {q}
-                <ChevronDown
-                  className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-180"
-                  aria-hidden
-                />
-              </summary>
-              <p className="px-6 pb-5 leading-relaxed text-muted-foreground">{a}</p>
-            </details>
-          ))}
+      <section aria-label="Questions" className="section-frame border-t-0">
+        <div className="page-container py-16 md:py-20">
+          <div className="max-w-3xl border-b border-border">
+            {QUESTIONS.map(({ q, a }) => (
+              <details key={q} className="faq-item group border-t border-border">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-lg font-medium text-foreground transition-colors hover:text-primary md:py-7 [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <ChevronDown
+                    className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <p className="pb-7 pr-11 leading-relaxed text-muted-foreground md:pb-8">{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </PageShell>

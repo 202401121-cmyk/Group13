@@ -84,7 +84,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
         onEscapeKeyDown={(e) => {
           if (busy) e.preventDefault();
         }}
-        className="max-h-[100dvh] overflow-y-auto"
+        className="max-h-[100dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-xl border-border bg-card shadow-[var(--shadow-float)] sm:rounded-xl sm:p-7"
       >
         <form noValidate onSubmit={(e) => void submit(e)} className="grid gap-4">
           <AlertDialogHeader>
@@ -122,7 +122,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
               readOnly={busy}
               aria-invalid={problem === TYPE_DELETE ? true : undefined}
               aria-describedby={problem ? "confirm-delete-problem" : undefined}
-              className="min-h-11 rounded-2xl border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2"
+              className="min-h-11 rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2"
             />
             {problem && (
               <p id="confirm-delete-problem" role="alert" className="text-sm text-foreground">
@@ -135,7 +135,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
               </p>
             )}
           </div>
-          <AlertDialogFooter className="gap-2">
+          <AlertDialogFooter className="gap-2 border-t border-border pt-4 sm:space-x-0">
             <AlertDialogCancel disabled={busy}>Keep my account</AlertDialogCancel>
             <button
               type="submit"

@@ -60,7 +60,7 @@ export function BriefSections({
                       <button
                         type="button"
                         onClick={() => onChange(r.criterionId)}
-                        className="min-h-11 rounded-full px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                        className="min-h-11 rounded-lg px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                         aria-label={`Change ${r.title}`}
                       >
                         Change
@@ -83,7 +83,7 @@ export function BriefSections({
             {brief.exclusions.map((e) => (
               <li
                 key={e}
-                className="rounded-full border border-border bg-card px-3 py-1 text-sm text-foreground"
+                className="rounded-lg border border-border bg-card px-2.5 py-1 text-sm text-foreground"
               >
                 {e}
               </li>

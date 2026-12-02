@@ -40,7 +40,7 @@ export function TooCloseToCall({ tie }: { tie: TieGroup }) {
   return (
     <section
       aria-label="Too close to call"
-      className="mb-5 rounded-2xl bg-primary-soft p-5 text-primary-soft-foreground"
+      className="mb-5 rounded-xl border border-primary/20 bg-primary-soft p-5 text-primary-soft-foreground"
     >
       <h3 className="font-serif text-xl">Too close to call</h3>
       <p className="mt-2 text-sm">
@@ -91,6 +91,24 @@ function SourcesButton({
     >
       Where this comes from
     </button>
+  );
+}
+
+/**
+ * The score as a tile meter that fills once when the card arrives (the score itself is the text beside it, so the
+ * bar is hidden from screen readers). Scores run from 0 to 100.
+ */
+export function ScoreMeter({ score }: { score: number }) {
+  const width = Math.min(100, Math.max(0, score));
+  return (
+    <div
+      aria-hidden
+      className="mt-3 h-1.5 w-full max-w-[16rem] overflow-hidden rounded-full bg-secondary"
+    >
+      <div className="h-full" style={{ width: `${width}%` }}>
+        <div className="meter-fill h-full w-full rounded-full bg-primary" />
+      </div>
+    </div>
   );
 }
 
@@ -453,27 +471,26 @@ export function ResultCard({
       aria-labelledby={headingId}
       aria-describedby={p.uncheckedReasons?.length ? uncheckedId(p.id) : undefined}
       className={cn(
-        "interactive-card min-w-0 rounded-2xl border bg-card shadow-soft",
-        featured ? "border-primary/40 p-6 sm:p-8" : "border-border p-5 sm:p-6",
+        "interactive-card min-w-0 rounded-xl border bg-card shadow-[var(--shadow-lift)]",
+        featured ? "border-foreground/25 p-6 sm:p-8" : "border-border p-5 sm:p-6",
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {ranked && featured && !tied && (
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-primary">
+            <p className="eyebrow flex items-center gap-1.5 text-success">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
               Best match
             </p>
           )}
           {ranked && !featured && !tied && p.label === "runner_up" && (
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              Runner-up
-            </p>
+            <p className="eyebrow">Runner-up</p>
           )}
           <h3
             id={headingId}
             className={cn(
-              "mt-1 break-words font-serif text-foreground",
-              featured ? "text-3xl" : "text-2xl",
+              "mt-2 break-words font-serif tracking-[-0.01em] text-foreground",
+              featured ? "text-[2rem] leading-tight" : "text-2xl",
             )}
           >
             {rank && <span className="sr-only">{tied ? rank : `Rank ${p.rank}`}: </span>}
@@ -502,6 +519,7 @@ export function ResultCard({
               </span>
             )}
           </div>
+          {p.score != null && <ScoreMeter score={p.score} />}
           {note && (
             <p data-unscored className="mt-2 text-sm text-foreground">
               {note}
@@ -513,7 +531,7 @@ export function ResultCard({
             src={img}
             alt=""
             loading="lazy"
-            className="product-float h-20 w-20 shrink-0 rounded-2xl border border-border object-contain"
+            className="product-float h-20 w-20 shrink-0 rounded-xl border border-border object-contain"
           />
         )}
       </div>
@@ -568,18 +586,19 @@ export function CommunityLine({ community: c, name }: { community: CommunityRead
   if (c.label === "consistent") return null;
   return (
     <section data-community className="mt-6" aria-label={`What communities say about ${name}`}>
-      <h4 className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-        What communities say
-      </h4>
+      <h4 className="eyebrow">What communities say</h4>
       {c.label === "single_source" || c.splits.length === 0 ? (
         <p className="mt-2 text-sm text-foreground">
           {c.note ?? (c.label === "single_source" ? SINGLE : SPLIT)}
         </p>
       ) : (
         c.splits.map((split) => (
-          <div key={split.criterion} className="mt-2 text-sm text-foreground">
+          <div
+            key={split.criterion}
+            className="mt-2 rounded-lg border border-border bg-background p-3 text-sm text-foreground"
+          >
             <p className="font-semibold">Communities disagree on {split.criterion}</p>
-            <ul className="mt-1 space-y-1">
+            <ul className="mt-1.5 space-y-1">
               {split.sides.map((side) => (
                 <li key={side.community}>
                   <span className="font-medium">{side.community}</span>: {LEANS[side.stance]}
@@ -660,9 +679,7 @@ const CardBody = memo(
             className="mt-6"
             aria-label={ranked ? `Why ${p.name} ranks here` : `What we found about ${p.name}`}
           >
-            <h4 className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              {ranked ? "Why it ranks here" : "What we found"}
-            </h4>
+            <h4 className="eyebrow">{ranked ? "Why it ranks here" : "What we found"}</h4>
             {p.explanationParts && p.explanationParts.length > 0 ? (
               <Explanation
                 parts={p.explanationParts}
@@ -746,9 +763,7 @@ const CardBody = memo(
         {p.community && <CommunityLine community={p.community} name={p.name} />}
 
         <section className="mt-6" aria-label={`Store offers for ${p.name}`}>
-          <h4 className="font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            Store offers
-          </h4>
+          <h4 className="eyebrow">Store offers</h4>
           {/* The unchecked tier (US-31, D-103): what we couldn't check, next to the price, never "within budget". */}
           {p.uncheckedReasons && p.uncheckedReasons.length > 0 && (
             <p

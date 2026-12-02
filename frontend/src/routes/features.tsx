@@ -16,6 +16,7 @@ import { PageShell } from "@/components/shopsense/PageShell";
 import { PageHero } from "@/components/shopsense/PageHero";
 import { EvidenceGraph } from "@/components/shopsense/EvidenceGraph";
 import { pillButton } from "@/components/shopsense/pill-button";
+import { FramedSection } from "@/components/shopsense/sections";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/features")({
@@ -47,12 +48,15 @@ function Feature({
   className?: string;
 }) {
   return (
-    <article className={cn("interactive-card surface-raised rounded-3xl p-7", className)}>
-      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-soft text-primary-soft-foreground">
-        <Icon className="h-5 w-5" aria-hidden />
-      </span>
-      <h3 className="mt-6 font-serif text-2xl text-foreground">{title}</h3>
-      <div className="mt-3 leading-relaxed text-muted-foreground">{children}</div>
+    <article
+      className={cn(
+        "border-b border-r border-border p-7 transition-colors hover:bg-card lg:p-8",
+        className,
+      )}
+    >
+      <Icon className="h-5 w-5 text-muted-foreground" aria-hidden />
+      <h3 className="mt-6 text-lg font-medium text-foreground">{title}</h3>
+      <div className="mt-2 leading-relaxed text-muted-foreground">{children}</div>
     </article>
   );
 }
@@ -64,17 +68,20 @@ function Features() {
         eyebrow="Features"
         title={
           <>
-            From a vague need to a decision <em className="text-primary">you can defend.</em>
+            From a vague need to a decision <em>you can defend.</em>
           </>
         }
         lead="ShopSense reads what people and reviewers say, weighs it against what matters to you, and shows where every fact came from."
       />
 
-      <section aria-labelledby="ask-title" className="mx-auto max-w-6xl px-6 py-16">
-        <h2 id="ask-title" className="font-serif text-4xl text-foreground md:text-5xl">
+      <FramedSection aria-labelledby="ask-title" className="border-t-0">
+        <h2
+          id="ask-title"
+          className="font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground md:text-[2.5rem]"
+        >
           You say what you need
         </h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-12 grid border-l border-t border-border md:grid-cols-3">
           <Feature icon={MessageSquareText} title="Plain-English requests">
             Type it as you'd say it: “a laptop for coding under ₹70,000, at least 16 GB RAM”. We
             work out the product, the budget, your region and your must-haves.
@@ -88,34 +95,34 @@ function Features() {
             set how much each thing counts before the research starts.
           </Feature>
         </div>
-      </section>
+      </FramedSection>
 
-      <section aria-labelledby="research-title" className="bg-ink-glow relative overflow-hidden">
-        <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-40" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2">
+      <FramedSection aria-labelledby="research-title" inner="md:py-24">
+        <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <div>
-            <p className="font-mono text-xs tracking-[0.14em] text-ink-muted uppercase">
-              Live research
-            </p>
+            <p className="eyebrow">Live research</p>
             <h2
               id="research-title"
-              className="mt-3 font-serif text-4xl text-ink-foreground md:text-5xl"
+              className="mt-4 font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground md:text-[2.5rem]"
             >
               We read the sources, so you don't have to
             </h2>
-            <p className="mt-5 max-w-lg leading-relaxed text-ink-muted">
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
               Reddit threads, expert reviews, video reviews and store listings, read in parallel
               while you watch the progress. Every value we keep comes with its exact quote and where
               it was found.
             </p>
-            <ul className="mt-8 space-y-4">
+            <ul className="mt-10 border-t border-border">
               {[
                 { icon: Radio, text: "Progress as it happens, source by source" },
                 { icon: Quote, text: "An exact quote behind every value" },
                 { icon: Gauge, text: "Disputed values show both sides, never a guess" },
               ].map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-3 text-ink-foreground">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink-well text-glow">
+                <li
+                  key={text}
+                  className="flex items-center gap-4 border-b border-border py-4 text-foreground"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground">
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
                   {text}
@@ -123,15 +130,24 @@ function Features() {
               ))}
             </ul>
           </div>
-          <EvidenceGraph />
+          <div className="relative rounded-2xl border border-border bg-background/60 p-4 sm:p-6">
+            <div
+              className="bg-blueprint pointer-events-none absolute inset-0 rounded-2xl"
+              aria-hidden
+            />
+            <EvidenceGraph className="relative" />
+          </div>
         </div>
-      </section>
+      </FramedSection>
 
-      <section aria-labelledby="decide-title" className="mx-auto max-w-6xl px-6 py-24">
-        <h2 id="decide-title" className="font-serif text-4xl text-foreground md:text-5xl">
+      <FramedSection aria-labelledby="decide-title" inner="md:py-24">
+        <h2
+          id="decide-title"
+          className="font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground md:text-[2.5rem]"
+        >
           You get an answer, and the reasons
         </h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-6">
+        <div className="mt-12 grid border-l border-t border-border md:grid-cols-6">
           <Feature
             icon={Calculator}
             title="Ranked by rules, not by a guess"
@@ -154,14 +170,14 @@ function Features() {
           </Feature>
         </div>
         <div className="mt-14 flex flex-wrap gap-3">
-          <Link to="/research" className={cn(pillButton({ size: "lg" }), "sheen")}>
+          <Link to="/research" className={pillButton({ size: "lg" })}>
             Start a search <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
           <Link to="/faq" className={pillButton({ variant: "outline", size: "lg" })}>
             Read the FAQ
           </Link>
         </div>
-      </section>
+      </FramedSection>
     </PageShell>
   );
 }

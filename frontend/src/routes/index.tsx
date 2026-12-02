@@ -1,25 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
+  BadgeCheck,
+  CircleHelp,
+  EyeOff,
   Link2,
   MessageSquareText,
   Quote,
   Scale,
   ShieldCheck,
   Split,
-  Tag,
+  Timer,
 } from "lucide-react";
 import { PageShell } from "@/components/shopsense/PageShell";
-import { Badge, SectionHeading } from "@/components/shopsense/ui";
+import { Badge } from "@/components/shopsense/ui";
 import { pillButton } from "@/components/shopsense/pill-button";
 import { Typewriter } from "@/components/shopsense/Typewriter";
 import { useState } from "react";
 import { ResearchInput } from "@/components/shopsense/ResearchInput";
 import { ResearchPipeline } from "@/components/shopsense/ResearchPipeline";
 import { EvidenceGraph } from "@/components/shopsense/EvidenceGraph";
+import { StepDemo } from "@/components/shopsense/StepDemo";
+import {
+  BadgeRow,
+  ChipRow,
+  FeatureList,
+  FramedSection,
+  PromiseGrid,
+  StatStrip,
+} from "@/components/shopsense/sections";
 import { useVisualMotion } from "@/hooks/useVisualMotion";
 import { HERO_FONTS, RUPEE_FONTS } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
+import { STAGES } from "@/lib/results/progress";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,16 +55,24 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/** What every search keeps to, in figures the app itself sets (the stage list, the Reddit and training rules). */
+const PROMISES_IN_FIGURES = [
+  { label: "Stages you can watch live", value: STAGES.length },
+  { label: "Reddit text kept", value: "24 h at most" },
+  { label: "Your words used to train AI", value: "Never" },
+  { label: "Products without a source", value: "None" },
+];
+
 const steps = [
   {
     icon: MessageSquareText,
     title: "Tell us what matters",
-    text: "Describe what you need, your budget and the features you care about — in your own words.",
+    text: "Describe what you need, your budget and the features you care about, in your own words.",
   },
   {
     icon: Scale,
     title: "Research and compare",
-    text: "We read reviews, Reddit and stores, then compare the real trade-offs against your criteria.",
+    text: "We read reviews, Reddit and stores, then compare the real trade-offs against your needs.",
   },
   {
     icon: ShieldCheck,
@@ -61,10 +81,22 @@ const steps = [
   },
 ];
 
-const assurances = [
-  { icon: Link2, value: "Every fact", label: "linked to its source" },
-  { icon: Tag, value: "Prices", label: "checked before you buy" },
-  { icon: Split, value: "Trade-offs", label: "stated, not hidden" },
+const receipts = [
+  {
+    icon: Quote,
+    title: "The words behind each value",
+    text: "Click any value on a result to see the exact quote and the page it came from.",
+  },
+  {
+    icon: Split,
+    title: "Both sides when sources disagree",
+    text: "If two sources give different values, you see both, each with its own source.",
+  },
+  {
+    icon: CircleHelp,
+    title: "Unknown is never zero",
+    text: "When we can't find a value, we say so, and it never counts against a product.",
+  },
 ];
 
 /** What ShopSense reads: the kinds of source, and the review sites it reads directly (config/research.yaml). */
@@ -82,20 +114,37 @@ const SOURCES = [
   "Smartprix",
 ];
 
-function SourceList() {
-  return (
-    <ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-2.5 px-6">
-      {SOURCES.map((s) => (
-        <li
-          key={s}
-          className="rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground shadow-[var(--highlight)] transition-colors hover:border-primary/50"
-        >
-          {s}
-        </li>
-      ))}
-    </ul>
-  );
-}
+const promises = [
+  {
+    icon: Link2,
+    title: "Every claim has a quote",
+    text: "Each value keeps its source: the link, the exact words and when we read them.",
+  },
+  {
+    icon: EyeOff,
+    title: "Your answers never train AI",
+    text: "What you type only goes to AI services that don't learn from what they are sent.",
+  },
+  {
+    icon: Timer,
+    title: "Reddit data goes within 24 h",
+    text: "Text read from Reddit is kept for a day at most, and usernames only as a scrambled code.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Code ranks, not the AI",
+    text: "The AI reads the sources. Plain code scores and ranks, so the same facts give the same order.",
+  },
+];
+
+const KEPT = [
+  "Fonts served by us",
+  "Guest searches never linked",
+  "Prices checked before you buy",
+  "Download your data",
+  "Delete your account",
+  "Every step has a time limit",
+];
 
 /** A result's value with its receipt: the claim, the exact quote and where it came from (an illustration). */
 function Receipt() {
@@ -106,32 +155,33 @@ function Receipt() {
       data-motion-loop
       className="relative mx-auto w-full max-w-md"
     >
-      <div aria-hidden className="surface-raised rounded-3xl p-6">
-        <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-          Nova Book 14 · Battery life
-        </p>
+      <div
+        aria-hidden
+        className="rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-lift)]"
+      >
+        <p className="eyebrow">Example · Battery life</p>
         <div className="mt-3 flex items-end justify-between">
           <p className="font-serif text-4xl text-foreground">11 h 40 m</p>
-          <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary-soft-foreground">
-            3 sources agree
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-success-border bg-success-soft px-2 text-[12.5px] font-medium text-success">
+            Sources agree
           </span>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full w-[88%] rounded-full bg-primary" />
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-secondary">
+          <div className="bar-fill h-full w-[88%] rounded-full bg-bar-glow" />
         </div>
       </div>
       <div
         aria-hidden
-        className="animate-float surface-raised relative -mt-3 ml-8 mr-[-1rem] rounded-3xl border-l-4 border-l-primary p-6 sm:ml-14"
+        className="animate-float relative -mt-3 ml-8 mr-[-1rem] rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-float)] sm:ml-14"
       >
-        <Quote className="h-5 w-5 text-primary" />
+        <Quote className="h-5 w-5 text-glow" />
         <p className="mt-3 font-serif text-lg leading-snug text-foreground">
           “On our standard browsing test it lasted eleven hours and forty minutes, well past a full
           workday.”
         </p>
         <div className="mt-4 flex items-center justify-between gap-3 text-sm">
           <span className="text-muted-foreground">Expert review · checked today</span>
-          <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground">
+          <span className="rounded-md border border-border bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
             Source kept
           </span>
         </div>
@@ -143,37 +193,31 @@ function Receipt() {
 function Index() {
   const motionRef = useVisualMotion<HTMLDivElement>();
   const [heroDone, setHeroDone] = useState(false);
-  const [howDone, setHowDone] = useState(false);
   return (
     <PageShell>
       <div ref={motionRef}>
-        <section className="relative overflow-hidden">
+        <section className="relative overflow-hidden border-b border-frame">
           <div
             className="pointer-events-none absolute inset-0 bg-ambient animate-ambient"
             data-motion-loop
             aria-hidden
           />
-          <div className="bg-blueprint pointer-events-none absolute inset-0" aria-hidden />
-          <div
-            className="pointer-events-none absolute inset-0 bg-grain opacity-[0.04]"
-            aria-hidden
-          />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-16 pt-20 md:pt-28 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
-            <div className="max-w-2xl">
-              <Badge>AI-POWERED SHOPPING RESEARCH</Badge>
+          <div className="page-container relative grid items-center gap-14 pb-20 pt-16 md:pt-24 lg:grid-cols-[1.25fr_1fr] lg:gap-10 lg:pb-24">
+            <div className="max-w-[46rem]">
+              <Badge>Shopping research, with evidence</Badge>
               <Typewriter
                 as="h1"
-                className="mt-8 font-serif text-5xl leading-[1.03] tracking-[-0.02em] text-foreground sm:text-6xl md:text-7xl"
+                className="mt-7 font-serif text-[2.75rem] leading-[1.08] tracking-[-0.026em] text-foreground sm:text-[3.25rem] md:text-[3.75rem] md:leading-[1.1] xl:text-[4rem]"
                 speed={55}
                 onDone={() => setHeroDone(true)}
                 segments={[
                   "Find the right product,",
                   { br: true },
-                  { text: "with evidence.", as: "em", className: "text-primary" },
+                  { text: "with evidence.", as: "em", className: "text-foreground" },
                 ]}
               />
               <Typewriter
-                className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground"
+                className="mt-7 max-w-[38rem] text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-[1.65]"
                 speed={14}
                 start={heroDone}
                 segments={[
@@ -181,163 +225,126 @@ function Index() {
                 ]}
               />
               <div className="mt-10 flex flex-wrap items-center gap-3">
-                <a href="#start" className={cn(pillButton({ size: "lg" }), "sheen")}>
-                  Start researching <ArrowRight className="h-4 w-4" />
+                <a href="#how" className={pillButton({ variant: "outline", size: "lg" })}>
+                  See how it works
                 </a>
-                <a href="#how" className={pillButton({ variant: "link", size: "lg" })}>
-                  See how it works <ArrowRight className="h-4 w-4" />
+                <a href="#start" className={pillButton({ size: "lg" })}>
+                  Start researching <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
             </div>
             <div className="relative">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(60%_60%_at_50%_45%,color-mix(in_oklab,var(--primary)_22%,transparent),transparent_70%)] blur-2xl"
-              />
-              <div className="bg-ink-glow relative overflow-hidden rounded-[2rem] border border-ink-border p-5 shadow-float sm:p-7">
+              <div className="relative rounded-2xl border border-border bg-background/60 p-4 sm:p-6">
                 <div
-                  className="bg-blueprint pointer-events-none absolute inset-0 opacity-40"
+                  className="bg-blueprint pointer-events-none absolute inset-0 rounded-2xl"
                   aria-hidden
                 />
-                <div className="relative mb-2 flex flex-wrap items-center gap-1.5" aria-hidden>
-                  <span className="h-2.5 w-2.5 rounded-full bg-ink-dot" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-ink-dot" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-ink-dot" />
-                  <span className="ml-3 min-w-0 font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
-                    {/* The ₹ in Geist: Geist Mono has no small rupee file (fonts.spec.ts). */}
-                    Laptop for coding · <span className="font-sans">₹</span>70,000
-                  </span>
-                </div>
+                <p className="eyebrow relative">Example result</p>
                 <EvidenceGraph className="relative" />
               </div>
             </div>
           </div>
-          <div className="relative mx-auto max-w-6xl px-6 pb-16">
-            <dl className="grid gap-4 sm:grid-cols-3">
-              {assurances.map((a) => (
-                <div
-                  key={a.value}
-                  data-reveal
-                  className="interactive-card surface-raised grid grid-cols-[2.5rem_1fr] items-center gap-x-4 gap-y-1 rounded-2xl p-6"
-                >
-                  {/* A div in a <dl> may hold only <dt> then <dd>: the grid shows the value first. */}
-                  <dt className="col-start-2 row-start-2 font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                    {a.label}
-                  </dt>
-                  <dd className="col-span-2 row-start-1 flex items-center gap-4">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-foreground">
-                      <a.icon className="h-4 w-4" aria-hidden />
-                    </span>
-                    <Typewriter
-                      as="span"
-                      className="font-serif text-2xl text-foreground"
-                      speed={60}
-                      segments={[a.value]}
-                    />
-                  </dd>
-                </div>
-              ))}
-            </dl>
+        </section>
+
+        <section aria-labelledby="figures-title" className="section-frame border-t-0">
+          <div className="page-container py-12">
+            <StatStrip
+              title="Built on evidence"
+              titleId="figures-title"
+              items={PROMISES_IN_FIGURES}
+            />
           </div>
         </section>
 
-        <section aria-labelledby="reads-title" className="py-14">
-          <div className="mx-auto max-w-6xl px-6">
-            <h2
-              id="reads-title"
-              className="text-center font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase"
-            >
-              What ShopSense reads for you
-            </h2>
-          </div>
-          <div className="mt-6">
-            <SourceList />
-          </div>
-        </section>
-
-        <section id="how" className="border-y border-border bg-secondary/60">
-          <div className="mx-auto max-w-6xl px-6 py-24">
-            <div data-reveal className="grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-end">
-              <SectionHeading
-                eyebrow="HOW IT WORKS"
-                title={
-                  <Typewriter
-                    as="span"
-                    speed={45}
-                    onDone={() => setHowDone(true)}
-                    segments={["Better research. Clearer decisions."]}
-                  />
-                }
-              />
-              <Typewriter
-                className="max-w-md border-l-2 border-primary pl-5 leading-relaxed text-muted-foreground"
-                speed={20}
-                start={howDone}
-                segments={[
-                  "Three steps from a vague need to a decision you can defend — with the evidence one click away.",
-                ]}
-              />
-            </div>
-            <ol className="relative mt-14 grid gap-5 md:grid-cols-3">
-              <div
-                className="pointer-events-none absolute left-[16%] right-[16%] top-[2.6rem] hidden border-t border-dashed border-primary/40 md:block"
-                aria-hidden
-              />
-              {steps.map((s, i) => (
-                <li
-                  key={s.title}
-                  data-reveal
-                  className="interactive-card surface-raised group relative flex flex-col rounded-2xl p-7"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="grid h-11 w-11 place-items-center rounded-full border border-border bg-primary-soft text-primary-soft-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      <s.icon className="h-4 w-4" aria-hidden />
-                    </span>
-                    <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">
-                      STEP 0{i + 1}
-                    </span>
-                  </div>
-                  <Typewriter
-                    as="h3"
-                    className="mt-8 font-serif text-2xl text-foreground"
-                    speed={40}
-                    start={howDone}
-                    segments={[s.title]}
-                  />
-                  <p className="mt-3 leading-relaxed text-muted-foreground">{s.text}</p>
-                </li>
-              ))}
-            </ol>
-            <ResearchPipeline />
-          </div>
-        </section>
-
-        <section aria-labelledby="receipts-title" className="mx-auto max-w-6xl px-6 py-24">
-          <div className="grid items-center gap-14 lg:grid-cols-2">
+        <FramedSection id="how" aria-labelledby="how-title" inner="md:py-24">
+          <div className="grid gap-14 lg:grid-cols-[1fr_1fr] lg:gap-20">
             <div data-reveal>
-              <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
-                Evidence, not adjectives
+              <p className="eyebrow">How it works</p>
+              <h2
+                id="how-title"
+                className="mt-4 font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground md:text-[2.5rem] md:leading-[1.2]"
+              >
+                Better research. Clearer decisions.
+              </h2>
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
+                Three steps from a vague need to a decision you can defend, with the evidence one
+                click away.
               </p>
+              <div className="mt-10">
+                <FeatureList items={steps.map((s, i) => ({ ...s, label: `STEP 0${i + 1}` }))} />
+              </div>
+            </div>
+            <div data-reveal className="lg:pt-10">
+              <StepDemo />
+            </div>
+          </div>
+          <ResearchPipeline />
+        </FramedSection>
+
+        <FramedSection aria-labelledby="receipts-title" inner="md:py-24">
+          <div className="grid items-center gap-14 lg:grid-cols-[1fr_1fr] lg:gap-20">
+            <div data-reveal className="lg:order-2">
+              <p className="eyebrow">Evidence, not adjectives</p>
               <h2
                 id="receipts-title"
-                className="mt-3 font-serif text-4xl leading-tight text-foreground md:text-5xl"
+                className="mt-4 font-serif text-[2rem] leading-[1.15] tracking-[-0.01em] text-foreground md:text-[2.5rem] md:leading-[1.2]"
               >
                 Every fact comes with its receipt
               </h2>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
-                Click any value on a result to see the exact words behind it and the page they came
-                from. When sources disagree, you see both sides. When we can't find a value, we say
-                so.
+                Sources disagree, pages go stale and some values can't be found. ShopSense shows you
+                all of it.
               </p>
+              <div className="mt-10">
+                <FeatureList items={receipts} />
+              </div>
+              <h2 id="reads-title" className="eyebrow mt-10">
+                What ShopSense reads for you
+              </h2>
+              <div className="mt-4">
+                <ChipRow items={SOURCES} label="What ShopSense reads for you" />
+              </div>
             </div>
-            <div data-reveal>
+            <div data-reveal className="lg:order-1">
               <Receipt />
             </div>
           </div>
-        </section>
+        </FramedSection>
 
-        <section id="start" data-reveal className="mx-auto max-w-4xl px-6 pb-20 pt-4">
-          <ResearchInput />
+        <FramedSection aria-labelledby="trust-title" inner="md:py-24">
+          <div data-reveal className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Privacy and trust</p>
+            <h2
+              id="trust-title"
+              className="mt-4 font-serif text-[2.25rem] leading-[1.12] tracking-[-0.02em] text-foreground md:text-[3.5rem]"
+            >
+              Research you can check
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              Rules that hold on every search, whoever you are.
+            </p>
+          </div>
+          <div className="mt-12">
+            <PromiseGrid items={promises} />
+          </div>
+          <div className="mt-6">
+            <BadgeRow items={KEPT} label="What ShopSense keeps to" />
+          </div>
+        </FramedSection>
+
+        <section
+          id="start"
+          data-reveal
+          aria-label="Start your research"
+          className="band-ink dark relative overflow-hidden"
+        >
+          <div className="bg-ink-glow pointer-events-none absolute inset-0" aria-hidden />
+          <div className="page-container relative py-20 md:py-24">
+            <p className="eyebrow mb-6 text-center text-ink-muted">Get started</p>
+            <div className="mx-auto max-w-4xl">
+              <ResearchInput />
+            </div>
+          </div>
         </section>
       </div>
     </PageShell>

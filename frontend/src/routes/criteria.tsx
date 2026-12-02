@@ -40,18 +40,23 @@ function LegacyCriteria() {
   }, [navigate]);
   return (
     <PageShell>
-      <section className="mx-auto max-w-3xl px-6 py-28">
-        {missing && (
-          <>
-            <h1 className="font-serif text-5xl text-foreground">No brief yet</h1>
-            <p className="mt-4 text-lg text-muted-foreground">
-              Tell us what you're shopping for first.
-            </p>
-            <Link to="/research" className={`${pillButton()} mt-8`}>
-              Describe what you need
-            </Link>
-          </>
-        )}
+      <section className="relative min-h-[50vh] overflow-hidden border-b border-frame">
+        <div className="bg-ambient pointer-events-none absolute inset-0" aria-hidden />
+        <div className="page-container relative pb-16 pt-20 md:pb-20 md:pt-24">
+          {missing && (
+            <>
+              <h1 className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]">
+                No brief yet
+              </h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+                Tell us what you're shopping for first.
+              </p>
+              <Link to="/research" className={`${pillButton()} mt-8`}>
+                Describe what you need
+              </Link>
+            </>
+          )}
+        </div>
       </section>
     </PageShell>
   );

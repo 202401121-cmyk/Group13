@@ -23,7 +23,7 @@ export function StatusChip({ status }: { status: CriterionStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-wide",
+        "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 font-mono text-[11px] font-medium tracking-wide",
         STATUS_CLS[status],
       )}
     >
@@ -36,7 +36,7 @@ export function InlineError({ message, onRetry }: { message: string; onRetry: ()
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-card px-4 py-3"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-card px-4 py-3"
     >
       <p className="text-sm text-destructive">{message}</p>
       <button
@@ -53,7 +53,7 @@ export function InlineError({ message, onRetry }: { message: string; onRetry: ()
 export function MissingSession() {
   return (
     <section className="mx-auto max-w-2xl px-6 py-28">
-      <h1 className="font-serif text-4xl text-foreground md:text-5xl">
+      <h1 className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.5rem]">
         We couldn't find this search
       </h1>
       <p className="mt-4 text-lg text-muted-foreground">

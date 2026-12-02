@@ -254,7 +254,7 @@ function ResultsPage({ sessionId }: { sessionId: string }) {
 
   return (
     <PageShell>
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-20 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,760px)_20rem] lg:justify-between">
+      <div className="page-container grid gap-10 pb-20 pt-10 md:pt-14 lg:grid-cols-[minmax(0,800px)_20rem] lg:justify-between">
         {/*
           At least one screen tall, so the brief summary and footer start below the fold while research runs
           and do not jump when the results replace the progress list (CLS was 0.31 on a phone).
@@ -358,7 +358,7 @@ function ResultsPage({ sessionId }: { sessionId: string }) {
 
 function BriefSummary({ session, rows }: { session: Session; rows: WeightRow[] }) {
   return (
-    <aside aria-label="Your brief" className="lg:sticky lg:top-28">
+    <aside aria-label="Your brief" className="lg:sticky lg:top-24">
       <Disclosure
         summary={<span className="font-serif text-xl font-normal">Your brief</span>}
         className="bg-surface shadow-soft"
@@ -389,7 +389,7 @@ function ResearchHeading({ category }: { category: string }) {
     <h1
       id="research-title"
       tabIndex={-1}
-      className="break-words font-serif text-4xl leading-tight text-foreground md:text-5xl"
+      className="break-words font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.25rem]"
     >
       Researching {category}s for you
     </h1>
@@ -492,25 +492,31 @@ function Waiting({
         </div>
       )}
 
-      <div className="mt-8 rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
+      <div className="relative mt-8 rounded-2xl border border-border bg-background p-5 sm:p-7">
+        <div
+          className="bg-blueprint pointer-events-none absolute inset-0 rounded-2xl"
+          aria-hidden
+        />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif text-2xl text-foreground">What ShopSense is doing</h2>
-          <p className="font-mono text-xs tabular-nums text-muted-foreground">
+          <p className="stat-pill font-mono text-xs">
             <span className="sr-only">Elapsed time: </span>
             {formatElapsed(now - startedAt)}
           </p>
         </div>
-        <ResearchProgress events={events} />
+        <div className="relative">
+          <ResearchProgress events={events} />
+        </div>
         <p className="sr-only" aria-live="polite">
           {said}
         </p>
         {stopping ? (
-          <p className="mt-8 flex min-h-11 items-center gap-2 text-foreground">
+          <p className="relative mt-8 flex min-h-11 items-center gap-2 text-foreground">
             <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
             {stoppingWords}
           </p>
         ) : stopNote === "tooLate" ? null : (
-          <PillButton variant="outline" className="mt-8 min-h-11" onClick={onStop}>
+          <PillButton variant="outline" className="relative mt-8 min-h-11" onClick={onStop}>
             Stop research
           </PillButton>
         )}
@@ -535,7 +541,7 @@ function Stopped({ sessionId }: { sessionId: string }) {
       <h1
         ref={heading}
         tabIndex={-1}
-        className="font-serif text-4xl text-foreground outline-none md:text-5xl"
+        className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground outline-none md:text-[3.25rem]"
       >
         Search stopped
       </h1>
@@ -560,7 +566,7 @@ function CantFind({ sessionId }: { sessionId: string }) {
       <h1
         ref={heading}
         tabIndex={-1}
-        className="font-serif text-4xl text-foreground outline-none md:text-5xl"
+        className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground outline-none md:text-[3.25rem]"
       >
         We can't find that search
       </h1>
@@ -614,7 +620,7 @@ function Failure({
 function Gone({ sessionId, hasBrief }: { sessionId: string; hasBrief: boolean }) {
   return (
     <section className="py-10">
-      <h1 className="font-serif text-4xl text-foreground md:text-5xl">
+      <h1 className="font-serif text-[2.5rem] leading-[1.1] tracking-[-0.02em] text-foreground md:text-[3.25rem]">
         These results aren't here any more
       </h1>
       <p className="mt-4 text-lg text-muted-foreground">

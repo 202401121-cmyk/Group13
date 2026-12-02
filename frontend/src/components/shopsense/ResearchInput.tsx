@@ -25,13 +25,9 @@ export function ResearchInput() {
 
   return (
     <div className="relative">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -inset-px rounded-[2rem] bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_55%,transparent),transparent_40%,transparent_60%,color-mix(in_oklab,var(--terracotta)_45%,transparent))]"
-      />
-      <div className="surface-raised relative rounded-[2rem] p-8 md:p-12">
+      <div className="relative rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-float)] sm:p-8 md:p-12">
         <form onSubmit={onSubmit} noValidate>
-          <h2 className="font-serif text-4xl text-foreground md:text-5xl">
+          <h2 className="font-serif text-[2.25rem] leading-tight tracking-[-0.02em] text-foreground md:text-[3rem]">
             What are you looking for?
           </h2>
           <p className="mt-3 text-muted-foreground">
@@ -48,7 +44,7 @@ export function ResearchInput() {
             placeholder="e.g. A lightweight laptop for coding under ₹70,000…"
             aria-invalid={!!error}
             aria-describedby="research-help research-error"
-            className="mt-6 w-full resize-none rounded-2xl border border-input bg-card p-5 text-base text-foreground shadow-soft outline-hidden transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="mt-6 w-full resize-none rounded-xl border border-input bg-background p-5 text-base text-foreground outline-hidden transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
           {error && (
             <p id="research-error" role="alert" className="mt-2 text-sm text-destructive">
@@ -59,7 +55,7 @@ export function ResearchInput() {
             <p id="research-help" className="text-sm text-muted-foreground">
               You'll be able to refine your criteria in the next step.
             </p>
-            <PillButton type="submit" size="lg" className="sheen">
+            <PillButton type="submit" size="lg">
               Start my research <ArrowRight className="h-4 w-4" />
             </PillButton>
           </div>

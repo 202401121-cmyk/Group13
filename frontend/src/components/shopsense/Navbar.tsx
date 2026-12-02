@@ -17,8 +17,10 @@ const links = [
 const myLink = { to: "/my-searches", label: "My searches" } as const;
 
 const linkCls =
-  "inline-flex min-h-11 items-center rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-foreground";
-const activeCls = "bg-accent text-accent-foreground font-medium";
+  "inline-flex min-h-11 items-center rounded-lg px-2.5 text-[13.5px] font-medium transition-colors hover:text-foreground";
+/** The page open now is dark on a grey pill, and the others grey: never shown by colour alone. */
+const activeCls = "bg-secondary text-foreground";
+const inactiveCls = "text-muted-foreground";
 
 export function Navbar({
   open,
@@ -71,37 +73,38 @@ export function Navbar({
   }, [open, close, onOpenChange]);
 
   return (
-    <header className="sticky top-4 z-50 px-4">
+    <header className="sticky top-0 z-50 border-b border-border bg-surface">
       <nav
-        className="surface-glass mx-auto flex max-w-5xl items-center justify-between rounded-full border border-border/80 py-2 pl-5 pr-2 shadow-[var(--highlight),var(--shadow-soft)]"
+        className="mx-auto flex h-[4.25rem] max-w-[81.25rem] items-center justify-between gap-6 px-5 md:px-8 lg:px-10"
         aria-label="Main"
       >
-        <div inert={open}>
+        <div inert={open} className="flex items-center gap-8">
           <BrandMark />
         </div>
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden flex-1 items-center gap-1 md:flex">
           {shown.map((l) => (
             <li key={l.to}>
               <Link
                 to={l.to}
                 className={linkCls}
                 activeProps={{ className: activeCls }}
+                inactiveProps={{ className: inactiveCls }}
                 activeOptions={{ exact: true }}
               >
                 {l.label}
               </Link>
             </li>
           ))}
-          {/* Sign-in sits with the links, so the buttons on the right keep their place (US-30). */}
+          {/* Sign-in sits with the links, pushed to the right, so the buttons keep their place (US-30). */}
           {auth !== "unavailable" && (
-            <li>
+            <li className="ml-auto">
               <AccountControls layout="bar" />
             </li>
           )}
         </ul>
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           <ThemeToggle />
-          <Link to="/research" className={cn(pillButton({ size: "sm" }), "sheen")}>
+          <Link to="/research" className={pillButton({ size: "sm" })}>
             Get started
           </Link>
         </div>
@@ -111,7 +114,7 @@ export function Navbar({
           </div>
           <button
             ref={menuButton}
-            className="grid h-11 w-11 place-items-center rounded-full hover:bg-secondary md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-lg hover:bg-secondary md:hidden"
             onClick={() => (open ? close() : onOpenChange(true))}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -123,21 +126,22 @@ export function Navbar({
       {open && (
         <div
           ref={panel}
-          className="animate-menu mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-5xl overflow-y-auto rounded-3xl border border-border bg-popover p-3 shadow-[var(--highlight),var(--shadow-float)] md:hidden"
+          className="animate-menu max-h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-border bg-popover px-5 pb-5 pt-2 shadow-[var(--shadow-float)] md:hidden"
         >
           {links.map((l) => (
             <Link
               key={l.to}
               to={l.to}
               onClick={close}
-              className={cn(linkCls, "flex")}
+              className={cn(linkCls, "flex min-h-12 border-b border-border text-[15px]")}
               activeProps={{ className: activeCls }}
+              inactiveProps={{ className: inactiveCls }}
               activeOptions={{ exact: true }}
             >
               {l.label}
             </Link>
           ))}
-          <div className="mt-2 flex flex-wrap gap-2 border-t border-border pt-3">
+          <div className="mt-4 flex flex-wrap gap-2">
             <AccountControls layout="panel" onNavigate={close} />
             <Link
               to="/research"

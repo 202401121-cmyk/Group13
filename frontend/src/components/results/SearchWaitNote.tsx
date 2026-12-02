@@ -7,7 +7,10 @@ import { searchWaitText } from "@/lib/results/searchWait";
 export function SearchWaitNote({ seconds }: { seconds: number }) {
   if (seconds <= 0) return null;
   return (
-    <p role="timer" className="mt-4 text-sm font-medium text-foreground">
+    <p
+      role="timer"
+      className="mt-4 w-fit rounded-lg border border-running-border bg-running px-3 py-2 text-sm font-medium text-running-foreground"
+    >
       {searchWaitText(seconds)}
     </p>
   );

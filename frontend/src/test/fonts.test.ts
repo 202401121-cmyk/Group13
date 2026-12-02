@@ -62,7 +62,7 @@ describe("fonts", () => {
   });
 
   it("the small files come after the packaged ones, so they win for the characters they hold", () => {
-    for (const family of ["Fraunces", "Geist", "Geist Mono"]) {
+    for (const family of ["Newsreader", "Geist", "Geist Mono"]) {
       const upright = uprightOf(family);
       const firstSmall = upright.findIndex(isSmall);
       expect(firstSmall, family).toBeGreaterThan(0);
@@ -72,7 +72,7 @@ describe("fonts", () => {
 
   it("the packaged files stay declared, so a rare letter or a heavier weight gets the real font", () => {
     const E_ACUTE = 0xe9;
-    for (const family of ["Fraunces", "Geist", "Geist Mono"]) {
+    for (const family of ["Newsreader", "Geist", "Geist Mono"]) {
       const upright = uprightOf(family);
       const holding = upright.filter((face) => covers(face, E_ACUTE));
       expect(holding.length, family).toBeGreaterThan(0);
@@ -96,7 +96,7 @@ describe("fonts", () => {
   });
 
   it("each family has an upright file that holds the rupee sign", () => {
-    for (const family of ["Fraunces", "Geist", "Geist Mono"]) {
+    for (const family of ["Newsreader", "Geist", "Geist Mono"]) {
       const holding = uprightOf(family).filter((face) => covers(face, RUPEE));
       expect(holding.length, family).toBeGreaterThan(0);
       const expected = family === "Geist Mono" ? /latin-ext/ : /rupee/;
