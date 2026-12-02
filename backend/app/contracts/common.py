@@ -12,11 +12,11 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import IntEnum, StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "1.14.0"
+SCHEMA_VERSION = "1.15.0"
 
 
 class Contract(BaseModel):
@@ -68,6 +68,19 @@ StrictScore10 = Annotated[float, Field(strict=True, ge=0.0, le=10.0)]
 
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 """A value between 0 and 1, such as confidence or coverage."""
+
+PromotionalReason = Literal["links", "repeated_text", "promotional_wording"]
+"""Why a community comment may be promotional (US-36, 1.15.0): its first reason, as app/promo/risk.py finds them."""
+
+PROMOTIONAL_DESCRIPTION = "True when the comment quoted may be promotional (US-36). It still counts, for less"
+PROMOTIONAL_REASON_DESCRIPTION = "Why it may be promotional, set exactly when promotional is true"
+
+
+def check_promotional(promotional: bool, reason: str | None) -> None:
+    """A promotional label always gives its reason, and a reason is only ever a label's (1.15.0)."""
+    if promotional != (reason is not None):
+        raise ValueError("promotional_reason is set exactly when promotional is true")
+
 
 # Identifiers are plain strings so they serialise cleanly. The prefix tells you the kind.
 SearchId = Annotated[str, Field(pattern=r"^srch_[A-Za-z0-9]{6,40}$")]

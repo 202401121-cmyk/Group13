@@ -1083,6 +1083,8 @@ class _Search:
     def verify(self) -> StageReport:
         research = _require(self.research_out, "research")
         self.claims = self._promo_weighted(self.claims, research.sources)
+        labelled = [claim for claim in self.claims if claim.promotional]  # so the source drawer shows the label (S6-25)
+        _hook("keep_claims", getattr(self.stages.extract, "keep_claims", None), labelled)
         inp = self._verify_input(self.claims, research.sources)
         try:
             self.verify_out, report = self._run(self.stages.verify, inp)
@@ -1491,7 +1493,8 @@ class _Search:
             if cited:
                 log.warning("search %s: citations left out, as a cited claim is not the run's", self.ctx.search_id)
             return []
-        # What the claim said and when, too (US-29, 1.11.0): a saved result reopens with the same evidence.
+        # What the claim said and when, too (US-29, 1.11.0): a saved result reopens with the same evidence. And whether
+        # the comment it quotes may be promotional (US-36, 1.15.0), which a saved row keeps even without the quote.
         return [
             Citation(
                 claim_id=c.id,
@@ -1503,6 +1506,8 @@ class _Search:
                 polarity=c.polarity,
                 claim_type=c.claim_type,
                 retrieved_at=c.retrieved_at,
+                promotional=c.promotional,
+                promotional_reason=c.promotional_reason,
             )
             for c in found
             if c is not None

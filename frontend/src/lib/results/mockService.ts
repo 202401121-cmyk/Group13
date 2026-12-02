@@ -43,6 +43,7 @@ export const MOCK_SCENARIOS = [
   { id: "partial", label: "Partial results" },
   { id: "relaxation", label: "Relaxation hint" },
   { id: "withheld-quote", label: "A Reddit quote not kept" },
+  { id: "promotional", label: "A comment that may be promotional" },
   { id: "refilter", label: "Budget and must-haves" },
   { id: "many", label: "Fifty products" },
   { id: "empty", label: "No results" },

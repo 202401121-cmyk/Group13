@@ -7,6 +7,9 @@ Reddit's words are never kept past 24 hours (D-53), so a saved citation from Red
 Since 1.11.0 (US-29) a citation also keeps what the claim said and when, so a saved result reopens with the same
 evidence: its value (or the marker, for a text value from Reddit or a video's comments) or its score, unit, polarity,
 type and retrieval time. A citation saved before 1.11.0 has none of these; the saved evidence route says so.
+
+Since 1.15.0 (US-36) a citation and a claim's evidence also say whether the community comment quoted may be
+promotional, and why. The label stays even where the quote is not kept, and one saved before 1.15.0 reads as not.
 """
 
 from __future__ import annotations
@@ -17,10 +20,13 @@ from pydantic import Field, HttpUrl, model_validator
 
 from .claims import ClaimValue
 from .common import (
+    PROMOTIONAL_DESCRIPTION,
+    PROMOTIONAL_REASON_DESCRIPTION,
     ClaimId,
     ClaimType,
     Contract,
     ProductId,
+    PromotionalReason,
     SearchId,
     Slug,
     SourceId,
@@ -28,6 +34,7 @@ from .common import (
     SourceType,
     StrictScore10,
     UtcDatetime,
+    check_promotional,
 )
 from .verify import ValueState
 
@@ -57,11 +64,14 @@ class Citation(Contract):
     retrieved_at: UtcDatetime | None = Field(
         default=None, description="When the claim's source was fetched (build rule 4). None before 1.11.0"
     )
+    promotional: bool = Field(default=False, description=PROMOTIONAL_DESCRIPTION)
+    promotional_reason: PromotionalReason | None = Field(default=None, description=PROMOTIONAL_REASON_DESCRIPTION)
 
     @model_validator(mode="after")
     def _one_reading(self) -> Citation:
         if self.value is not None and self.score is not None:
             raise ValueError("a citation keeps a claim's value or its score, never both")
+        check_promotional(self.promotional, self.promotional_reason)
         return self
 
 
@@ -93,11 +103,14 @@ class ClaimEvidence(Contract):
     claim_type: ClaimType
     retrieved_at: UtcDatetime = Field(description="When the source was fetched (build rule 4)")
     source: EvidenceSource
+    promotional: bool = Field(default=False, description=PROMOTIONAL_DESCRIPTION)
+    promotional_reason: PromotionalReason | None = Field(default=None, description=PROMOTIONAL_REASON_DESCRIPTION)
 
     @model_validator(mode="after")
     def _check(self) -> ClaimEvidence:
         if (self.value is None) == (self.score is None):
             raise ValueError("a claim has exactly one of a value and a score")
+        check_promotional(self.promotional, self.promotional_reason)
         return self
 
 

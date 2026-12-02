@@ -720,7 +720,8 @@ back to the result's own citations.
 ### Share links (US-37)
 
 The owner of a saved search can share it with a read-only link that anyone may open without an account (D-110).
-Contracts `ShareLink` and `SharedResult`, schema 1.14.0 (additive: nothing an earlier route sends changed).
+Contracts `ShareLink` and `SharedResult`, schema 1.14.0 (additive: nothing an earlier route sends changed). Since
+1.15.0 each shared citation also carries its promotional label (see "Promotional label" below).
 
 - **`POST /api/me/searches/{id}/share`**, with the owner's token and no body: 201 and a `ShareLink`,
   `{"path": "/shared/<token>", "created_at": "...", "expires_at": "..."}`. The token is 22 URL-safe characters (128
@@ -894,6 +895,28 @@ The frontend doesn't receive these two yet. They are listed so the shapes aren't
   `experience` or `spec`. Example: `product_type_claim.json`.
 - **`RecommenderCount`** has `product_mention`, `distinct_recommenders` and `threads`, and is listed in
   `ResearchResult.recommender_counts`. Code counts these, never an LLM. Example: `recommender_counts.json`.
+
+## Promotional label (1.15.0, US-36, S6-25)
+
+A community comment (a Reddit post or comment, or a video's viewer comment) that may be promotional already counts for
+less (S6-17). Now the shopper sees the label too; the claim itself is never hidden or deleted. Three contracts gain the
+same two additive fields:
+
+- **`promotional`** (boolean, default `false`) and **`promotional_reason`** (`"links"`, `"repeated_text"`,
+  `"promotional_wording"` or `null`) on `Citation` (the result's `citations`, saved and shared results too),
+  `ClaimEvidence` (both evidence routes) and `Claim` (internal). The reason is set exactly when `promotional` is true.
+  It is the comment's first reason: a link, then the same words repeated in several comments, then sales words or
+  wording that reads like an advert.
+- **Saved and shared results** keep the label and reason even where the quote is withheld or a text value is the marker
+  (D-53, D-70).
+- **On the page:** beside each quote of a flagged claim, the source drawer shows a badge "May be promotional" and the
+  reason in plain words ("contains links", "repeated in several comments", "reads like an advert"). The printout says
+  "May be promotional: <reason>" next to the quote, and the CSV has a column "May be promotional" ("Yes: <reason>" when
+  any claim behind that value is flagged, else empty).
+- **Older results:** a result saved before 1.15.0 has neither field, though the generated types say they are there;
+  read a missing field as not flagged.
+
+The change is US-36 (S6-25, D-112). Contract 1.15.0 signed off by Yashkumar Patel and Manu Pardhan, 2 Dec 2026 (D-23).
 
 ## Community splits (1.13.0, US-42, S6-20)
 

@@ -37,7 +37,7 @@
     }
   ],
   "result": {
-    "schema_version": "1.14.0",
+    "schema_version": "1.15.0",
     "search_id": "srch_5f2c9a1e7b3d4860a1c2e3f4",
     "request": {
       "session_id": "sess_demo0001",
@@ -1106,7 +1106,9 @@
         "score": 7.5,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_bf7c2488fe2eda5f",
@@ -1117,7 +1119,9 @@
         "score": 8.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_5807c6297c20c05e",
@@ -1128,7 +1132,9 @@
         "score": 9.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_568a82e200569f1d",
@@ -1139,7 +1145,9 @@
         "score": 7.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_ae3839c409ab71bf",
@@ -1150,7 +1158,9 @@
         "score": 7.5,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_3ac2323f12a5c8d6",
@@ -1161,7 +1171,9 @@
         "score": 7.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_d37a81d013da4914",
@@ -1172,7 +1184,9 @@
         "score": 8.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_dc147cd38e1e6839",
@@ -1183,7 +1197,9 @@
         "score": 8.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_c6d748e9c7945937",
@@ -1194,7 +1210,9 @@
         "score": 7.5,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_e32836d2e2257930",
@@ -1205,7 +1223,9 @@
         "score": 7.5,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_8fe73a640ab049ef",
@@ -1216,7 +1236,9 @@
         "score": 8.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_9e9b1d688e0274e6",
@@ -1227,7 +1249,9 @@
         "score": 7.5,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_92a4c00d3f53f206",
@@ -1238,7 +1262,9 @@
         "score": 7.5,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_e13d8f66bd7c5e47",
@@ -1249,7 +1275,9 @@
         "score": 9.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_8f6737d75a7a0501",
@@ -1260,7 +1288,9 @@
         "score": 5.0,
         "polarity": "negative",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_1cf7047e908108a3",
@@ -1271,7 +1301,9 @@
         "score": 6.5,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_21fa900998d83915",
@@ -1282,7 +1314,9 @@
         "score": 8.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_e1c5552273f9da7e",
@@ -1293,7 +1327,9 @@
         "score": 4.0,
         "polarity": "negative",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_5139615e2d353cc9",
@@ -1304,7 +1340,9 @@
         "score": 7.0,
         "polarity": "positive",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_2c31271c5c981d18",
@@ -1315,7 +1353,9 @@
         "score": null,
         "polarity": "neutral",
         "claim_type": "spec",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_46feb890769b8225",
@@ -1326,7 +1366,9 @@
         "score": null,
         "polarity": "neutral",
         "claim_type": "experience",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_3bed19288173fb0e",
@@ -1337,7 +1379,9 @@
         "score": null,
         "polarity": "neutral",
         "claim_type": "spec",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_762fc11b7a21cdde",
@@ -1348,7 +1392,9 @@
         "score": null,
         "polarity": "neutral",
         "claim_type": "spec",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       },
       {
         "claim_id": "clm_2f93718e8d47a941",
@@ -1359,7 +1405,9 @@
         "score": null,
         "polarity": "neutral",
         "claim_type": "spec",
-        "retrieved_at": "2026-10-03T10:00:00Z"
+        "retrieved_at": "2026-10-03T10:00:00Z",
+        "promotional": false,
+        "promotional_reason": null
       }
     ],
     "stage_reports": [

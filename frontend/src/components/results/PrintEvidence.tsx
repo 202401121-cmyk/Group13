@@ -5,6 +5,7 @@
  * date and address). Hidden on screen, where the cards and the drawer already show all of it, so it uses plain blocks:
  * no heading, list or article for a screen reader or a page's own outline to count twice.
  */
+import { PROMOTIONAL_LABEL, promotionalWords } from "@/lib/results/promotional";
 import type { ClaimView, ProductResult, ValueState } from "@/lib/results/types";
 
 const STATE_WORDS: Record<ValueState, string> = {
@@ -18,9 +19,15 @@ const CONFIDENCE_WORDS = { high: "High", medium: "Medium", low: "Low" } as const
 
 function ClaimLine({ claim }: { claim: ClaimView }) {
   const s = claim.source;
+  const promotional = promotionalWords(claim);
   return (
     <div data-print-claim className="mt-1">
       {claim.quote ? <q>{claim.quote}</q> : <span>{claim.quoteWithheld}</span>}{" "}
+      {promotional && (
+        <span data-print-promotional>
+          ({PROMOTIONAL_LABEL}: {promotional}){" "}
+        </span>
+      )}
       <span>
         — {s.name} ({s.typeLabel}
         {s.dateLabel ? `, ${s.dateLabel}` : ""}), <span className="break-all">{s.url}</span>

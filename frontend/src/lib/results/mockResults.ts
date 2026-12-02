@@ -499,6 +499,30 @@ export function buildMockResult(
         product(String(i + 1).padStart(2, "0"), cat, i + 1, 75 - i / 2, r, now),
       );
       break;
+    case "promotional": {
+      // US-36: a made-up Reddit comment that may be promotional backs A's top value beside the review sites. It is
+      // labelled, never hidden, and still counts, for less.
+      const row = a.criteria[0];
+      row?.claims?.push({
+        ...mockClaim(
+          `${slug(a.name)}_${slug(row.criterionId)}_promo`,
+          "supporting",
+          {
+            key: "reddit-sample-deals",
+            name: "r/SampleDeals",
+            typeLabel: "Reddit",
+            url: "https://www.reddit.com/r/SampleDeals/comments/sample2/",
+            publishedDaysAgo: 3,
+          },
+          "Best one I have tried, grab it with my sample discount code before the sale ends.",
+          null,
+          now,
+        ),
+        promotional: true,
+        promotionalReason: "promotional_wording",
+      });
+      break;
+    }
     case "withheld-quote": {
       // A Reddit thread backs A's top value too, but Reddit's words aren't kept in saved results (D-53).
       const row = a.criteria[0];

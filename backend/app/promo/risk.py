@@ -6,7 +6,7 @@ A claim quoted from it keeps its weight times
 
     max(min_weight, (1 - 0.5 p') / sqrt(n))
 
-and no comment ever drops to nothing. Nothing is deleted, and no contract changes: Claim.weight already carries it to
+and no comment ever drops to nothing. Nothing is deleted, and Claim.weight carries the weight to
 verify. Verify counts one site once: it takes a site's values by their (unweighted) median and multiplies the site's
 weight by the mean of its claims' weights. So within one subreddit, pasted copies don't add votes; their lower weights
 only lower that site's factor (ml/MODELS.md card 7 has a note for verify's owner).
@@ -15,7 +15,8 @@ p comes from the model in config/promo_risk_model.json when the ship gate let it
 calibration's prevalence (about half the YouTube comments it was fitted on were promotional) to weight_prior
 (config/promo.yaml, 5%), and 0 for a comment longer than the model's training range (S6-17 review H1). The label keeps
 p and the threshold: a comment at the threshold or above is labelled "may be promotional", with its reason, on its
-Verdict (in memory only: the contracts have no field for it yet, so it is not shown).
+Verdict. Since 1.15.0 (S6-25) a claim quoted from it carries the label and its first reason as a key (Claim.promotional
+and promotional_reason: "links", "repeated_text" or "promotional_wording"), so the result and the evidence show it.
 
 When the file is missing or broken, the model needs the sentence embeddings and the memory embedder isn't loaded,
 scoring fails, or the time share runs out, the US-13 rules give p instead: 1 for a comment with a link, a near-copy or
@@ -39,7 +40,7 @@ from typing import Literal, Protocol
 
 from rapidfuzz import fuzz
 
-from app.contracts import Claim, DataClass, Source, SourceType
+from app.contracts import Claim, DataClass, PromotionalReason, Source, SourceType
 from app.research.dedupe import split_merged
 from app.research.youtube import COMMENT_SEPARATOR, COMMENTS_HEADING
 
@@ -111,18 +112,35 @@ def as_read(text: str, youtube: bool) -> str:
     return RATING.sub(r"\1 out of \2", text)
 
 
+LINK_REASON = "it has a link"
+COPIES_REASON = "the same words appear {} times in this search"
+
+
 def _reasons(text: str, copies: int, phrases: Sequence[str], method: Method) -> tuple[str, ...]:
     """Plain words for why a comment is flagged. The model's own reason comes last, when nothing simpler explains it."""
     found = []
     if link_count(text):
-        found.append("it has a link")
+        found.append(LINK_REASON)
     if copies > 1:
-        found.append(f"the same words appear {copies} times in this search")
+        found.append(COPIES_REASON.format(copies))
     if phrase_count(text, phrases):
         found.append("it uses sales words")
     if not found and method == "model":
         found.append("its wording reads like an ad")
     return tuple(found)
+
+
+def promotional_reason(verdict: Verdict) -> PromotionalReason | None:
+    """The contract's key for a flagged comment's first reason, in _reasons' order: a link, then near-copies, then
+    sales words or the model's ad wording. None when it isn't flagged."""
+    if not verdict.flagged:
+        return None
+    first = verdict.reasons[0] if verdict.reasons else ""
+    if first == LINK_REASON:
+        return "links"
+    if first.startswith(COPIES_REASON.partition("{")[0]):
+        return "repeated_text"
+    return "promotional_wording"
 
 
 def _long_enough(normalised: str, settings: PromoSettings) -> bool:
@@ -300,7 +318,8 @@ def weigh_claims(
     clock: Callable[[], float] = time.monotonic,
     budget_s: float | None = None,
 ) -> list[Claim]:
-    """The claims, each quoted from a community comment with its weight times that comment's (S6-17 DECIDED 8).
+    """The claims, each quoted from a community comment with its weight times that comment's (S6-17 DECIDED 8), and
+    labelled promotional with its reason when that comment is flagged (S6-25), whether or not its weight dropped.
     Every claim stays. Only the comments some claim quotes are scored, once each; their near-copies are counted among
     all the search's community comments. `budget_s` is the time the search can spare (H2): at 0 or less, nothing is
     scored and the claims come back as they were."""
@@ -332,7 +351,7 @@ def weigh_claims(
     )
     verdict_at = dict(zip(places, verdicts, strict=True))
     out = []
-    lowered = 0
+    lowered = labelled = 0
     for claim in claims:
         place = quoted_at[claim.id]
         verdict = verdict_at[place] if place is not None else None
@@ -340,15 +359,22 @@ def weigh_claims(
             out.append(claim)
             continue
         lowered += 1
-        out.append(Claim.model_validate({**claim.model_dump(), "weight": claim.weight * verdict.weight}))
+        changes: dict[str, object] = {"weight": claim.weight * verdict.weight}
+        # Labelled where its weight is lowered and its comment is flagged (D-112): "down-weighted and labelled". A
+        # flagged comment whose weight stays whole (one past the model's training range, H1) is not labelled.
+        if verdict.flagged:
+            labelled += 1
+            changes.update(promotional=True, promotional_reason=promotional_reason(verdict))
+        out.append(Claim.model_validate({**claim.model_dump(), **changes}))
     methods = Counter(v.method for v in verdicts)
     log.info(
-        "promo: %d quoted community comments of %d (%s), %d labelled %r, %d claims down-weighted",
+        "promo: %d quoted community comments of %d (%s), %d labelled %r, %d claims down-weighted, %d of them labelled",
         len(verdicts),
         len(among),
         ", ".join(f"{m} {n}" for m, n in sorted(methods.items())),
         sum(1 for v in verdicts if v.flagged),
         LABEL,
         lowered,
+        labelled,
     )
     return out

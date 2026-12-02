@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from app.promo import LABEL, score_comments, weigh_claims, weight_for
+from app.promo import LABEL, Verdict, score_comments, weigh_claims, weight_for
 from app.promo import risk as risk_module
 from app.promo.model import PromoModel, read_model
-from app.promo.risk import community_parts, current_model, part_of
+from app.promo.risk import community_parts, current_model, part_of, promotional_reason
 from app.promo.settings import PromoSettings, load_promo_settings
 
 from .build import claim, member, model_data, reddit, web, with_checks, write_model, youtube
@@ -320,3 +320,91 @@ def test_an_embedder_given_is_used_as_it_is() -> None:
     thread = reddit("src_aaaaaaaaaaaaab3", "Which laptop?", ["subscribe deal"])
     weigh_claims([claim(thread, "subscribe deal")], [thread], RULES, model=needs, embedder=embedder)
     assert embedder.calls == 1
+
+
+# --- the label a claim carries (S6-25, D-112) ------------------------------------------------------------------------
+
+
+def test_a_flagged_and_an_honest_comment_side_by_side_one_labelled_one_not() -> None:
+    thread = reddit(
+        "src_aaaaaaaaaaaaac1", "Which laptop?", ["Use promo code SAVE at checkout", "Battery lasts all day."]
+    )
+    claims = [claim(thread, "Use promo code SAVE"), claim(thread, "Battery lasts all day")]
+    flagged, honest = weigh_claims(claims, [thread], RULES, model=None)
+    assert (flagged.promotional, flagged.promotional_reason, flagged.weight) == (True, "promotional_wording", 0.5)
+    assert flagged.id == claims[0].id and flagged.quote == claims[0].quote  # labelled, never deleted or changed
+    assert honest == claims[1] and (honest.promotional, honest.promotional_reason) == (False, None)
+
+
+@pytest.mark.parametrize(
+    ("comments", "quote", "reason"),
+    [
+        ([HONEST_LINK], "the battery lasts all day", "links"),
+        ([PASTED, PASTED], "buy it now from my link", "repeated_text"),
+        ([f"{PASTED} https://example.com/x"] * 2, "buy it now from my link", "links"),  # a link comes first
+        (["Use promo code SAVE at checkout"], "Use promo code SAVE", "promotional_wording"),
+    ],
+)
+def test_the_reason_is_the_first_one_found(comments: list[str], quote: str, reason: str) -> None:
+    thread = reddit("src_aaaaaaaaaaaaac2", "Which laptop?", comments)
+    (out,) = weigh_claims([claim(thread, quote)], [thread], RULES, model=None)
+    assert out.promotional and out.promotional_reason == reason
+
+
+def test_the_models_own_ad_wording_is_promotional_wording() -> None:
+    thread = reddit("src_aaaaaaaaaaaaac3", "Which laptop?", ["deal deal deal"])
+    model = _model(phrases=[], threshold=0.05)
+    (out,) = weigh_claims([claim(thread, "deal deal deal")], [thread], PromoSettings(), model=model)
+    assert (out.promotional, out.promotional_reason) == (True, "promotional_wording")
+
+
+def test_a_comment_the_model_down_weights_without_flagging_is_not_labelled() -> None:
+    thread = reddit("src_aaaaaaaaaaaaac4", "Which laptop?", ["subscribe deal"])
+    (out,) = weigh_claims([claim(thread, "subscribe deal")], [thread], RULES, model=_model(threshold=0.999))
+    assert out.weight < 1.0 and (out.promotional, out.promotional_reason) == (False, None)
+
+
+def test_a_flagged_comment_whose_weight_did_not_drop_is_not_labelled(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """D-112: labelled where the weight is lowered. A comment past the model's training range keeps its whole weight
+    (H1), so the shopper is not told it may be promotional."""
+    caplog.set_level(logging.INFO, logger="app.promo.risk")
+    kept = Verdict(0.9, 1, 1.0, True, ("it has a link",), "model", 0.0)  # past the training range: p' is 0 (H1)
+
+    def scored(texts: Sequence[str], *_: object, **__: object) -> list[Verdict]:
+        return [kept for _ in texts]
+
+    monkeypatch.setattr(risk_module, "score_comments", scored)
+    thread = reddit("src_aaaaaaaaaaaaac5", "Which laptop?", ["A long honest comment."])
+    (out,) = weigh_claims([claim(thread, "A long honest comment")], [thread], RULES, model=None)
+    assert (out.weight, out.promotional, out.promotional_reason) == (1.0, False, None)
+    assert "1 labelled 'may be promotional', 0 claims down-weighted, 0 of them labelled" in caplog.text
+
+
+def test_the_reason_key_of_a_verdict() -> None:
+    def verdict(flagged: bool, *reasons: str) -> Verdict:
+        return Verdict(1.0 if flagged else 0.0, 1, 1.0, flagged, reasons, "rules", 0.0)
+
+    assert promotional_reason(verdict(False)) is None
+    assert promotional_reason(verdict(True, "it has a link", "it uses sales words")) == "links"
+    assert promotional_reason(verdict(True, "the same words appear 3 times in this search")) == "repeated_text"
+    assert promotional_reason(verdict(True, "it uses sales words")) == "promotional_wording"
+    assert promotional_reason(verdict(True, "its wording reads like an ad")) == "promotional_wording"
+    assert promotional_reason(verdict(True)) == "promotional_wording"  # a label always has a reason
+
+
+def test_with_the_model_file_missing_the_rules_still_flag_and_give_the_same_reasons(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO, logger="app.promo.risk")
+    settings = PromoSettings(model_file="no_such_promo_model.json", promo_phrases=RULES.promo_phrases)
+    thread = reddit("src_aaaaaaaaaaaaac6", "Which laptop?", [HONEST_LINK, PASTED, PASTED, "Battery is fine."])
+    claims = [claim(thread, "the battery lasts all day"), claim(thread, "buy it now"), claim(thread, "Battery is fine")]
+    out = weigh_claims(claims, [thread], settings)  # the current model: none, so the rules
+    assert "there is no model file" in caplog.text and "(rules " in caplog.text
+    assert [(c.promotional, c.promotional_reason) for c in out] == [
+        (True, "links"),
+        (True, "repeated_text"),
+        (False, None),
+    ]

@@ -6,10 +6,11 @@
 import { useEffect, useRef } from "react";
 import { ExternalLink, Loader2, X } from "lucide-react";
 import { pillButton } from "@/components/shopsense/pill-button";
+import { PROMOTIONAL_LABEL, promotionalWords } from "@/lib/results/promotional";
 import type { ClaimView, CriterionValue, EvidenceView, ValueState } from "@/lib/results/types";
 import { WITHHELD } from "@/lib/results/view";
 import { cn } from "@/lib/utils";
-import { ValueStateBadge } from "./primitives";
+import { StatusBadge, ValueStateBadge } from "./primitives";
 
 /** What the drawer is about: the IDs the evidence route needs, and what the card already knows. */
 export interface SourceTarget {
@@ -40,6 +41,24 @@ function webAddress(url: string) {
   return /^https?:\/\//i.test(url) ? url : null;
 }
 
+/**
+ * Beside a quote from a comment that may be promotional (US-36): a badge and the reason in words, in the claim's own
+ * list item, so a screen reader reads them with the quote. The claim stays and still counts, for less.
+ */
+function PromotionalNote({ claim }: { claim: ClaimView }) {
+  const words = promotionalWords(claim);
+  if (!words) return null;
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <StatusBadge variant="disputed">{PROMOTIONAL_LABEL}</StatusBadge>
+      <span>
+        <span className="sr-only">: </span>
+        {words}
+      </span>
+    </p>
+  );
+}
+
 function ClaimItem({ claim }: { claim: ClaimView }) {
   const url = webAddress(claim.source.url);
   const about = [claim.source.typeLabel, claim.source.dateLabel].filter(Boolean).join(" · ");
@@ -61,6 +80,7 @@ function ClaimItem({ claim }: { claim: ClaimView }) {
           {claim.quoteWithheld ?? WITHHELD.other}
         </p>
       )}
+      <PromotionalNote claim={claim} />
       {url && (
         <a
           href={url}

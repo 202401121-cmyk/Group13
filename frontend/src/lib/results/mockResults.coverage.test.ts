@@ -60,4 +60,17 @@ describe("buildMockResult with a short rubric", () => {
     const claims = res.products.flatMap((p) => p.criteria.flatMap((c) => c.claims ?? []));
     expect(claims).toEqual([]);
   });
+
+  it("a comment that may be promotional is labelled beside the reviews, and needs a value to back (US-36)", () => {
+    const res = buildMockResult(input(ONE), "promotional");
+    const claims = res.products[0]!.criteria[0]!.claims ?? [];
+    expect(claims.map((c) => [c.source.typeLabel, c.promotional ?? false])).toEqual([
+      ...claims.slice(0, -1).map(() => ["Review site", false]),
+      ["Reddit", true],
+    ]);
+    expect(claims.at(-1)).toMatchObject({ promotionalReason: "promotional_wording" });
+    expect(claims.at(-1)!.quote).toBeTruthy(); // a live run shows the quote, labelled, never hidden
+    const none = buildMockResult(input([]), "promotional");
+    expect(none.products.flatMap((p) => p.criteria.flatMap((c) => c.claims ?? []))).toEqual([]);
+  });
 });

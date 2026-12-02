@@ -1,9 +1,9 @@
 /**
  * US-21, US-18 (criterion 6) and US-17 on the real results page in mock mode, by keyboard only: each main reason
  * shows its state and sources, "Where this comes from" opens with Enter and closes with Escape, a disputed value
- * shows both sides, a quote that wasn't kept says why, the left-out, can't-tell and relaxation states read right,
- * and the unchecked tier ranks below the rest with its reasons (D-103). axe at 390 and 1440 px, light and dark. Set
- * SHOTS_DIR to save full-page screenshots of each state.
+ * shows both sides, a quote that wasn't kept says why, a comment that may be promotional says so (US-36), the
+ * left-out, can't-tell and relaxation states read right, and the unchecked tier ranks below the rest with its reasons
+ * (D-103). axe at 390 and 1440 px, light and dark. Set SHOTS_DIR to save full-page screenshots of each state.
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -235,6 +235,23 @@ test.describe("where each result comes from", () => {
     ).toHaveAttribute("href", /^https:\/\/www\.reddit\.com\//);
   });
 
+  test("a comment that may be promotional is labelled beside its quote, never hidden", async ({
+    page,
+  }) => {
+    const id = await reachBrief(page);
+    await showScenario(page, id, "promotional");
+    const first = reasonsOf(productA(page)).getByRole("listitem").first();
+    await pressEnterOn(first.getByRole("button", { name: /Where this comes from/ }));
+    const d = drawer(page);
+    const item = d.getByRole("listitem").filter({ hasText: "r/SampleDeals" });
+    await expect(item.locator("blockquote")).toContainText("sample discount code");
+    await expect(item).toContainText("May be promotional");
+    await expect(item).toContainText("reads like an advert");
+    // Only that comment is labelled; the review sites beside it are not, and every claim is still listed.
+    await expect(d.getByRole("listitem").filter({ hasText: "May be promotional" })).toHaveCount(1);
+    expect(await d.getByRole("listitem").count()).toBeGreaterThan(1);
+  });
+
   test("an estimated value says no source gave it, and quotes nothing", async ({ page }) => {
     const id = await reachBrief(page);
     await showScenario(page, id, "estimated");
@@ -341,6 +358,11 @@ test.describe("where each result comes from", () => {
         [
           "withheld-quote",
           "drawer-withheld",
+          (p) => pressEnterOn(reasonsOf(productA(p)).getByRole("button").first()),
+        ],
+        [
+          "promotional",
+          "drawer-promotional",
           (p) => pressEnterOn(reasonsOf(productA(p)).getByRole("button").first()),
         ],
         [

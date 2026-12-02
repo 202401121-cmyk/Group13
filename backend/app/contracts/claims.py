@@ -6,7 +6,20 @@ from typing import Annotated, Literal
 
 from pydantic import Field, HttpUrl, model_validator
 
-from .common import ClaimId, ClaimType, Contract, Fraction, Slug, SourceId, StrictScore10, UtcDatetime
+from .common import (
+    PROMOTIONAL_DESCRIPTION,
+    PROMOTIONAL_REASON_DESCRIPTION,
+    ClaimId,
+    ClaimType,
+    Contract,
+    Fraction,
+    PromotionalReason,
+    Slug,
+    SourceId,
+    StrictScore10,
+    UtcDatetime,
+    check_promotional,
+)
 from .research import Source
 
 # Text or a real number. Strict, so a boolean is refused instead of becoming 1.0. NaN and infinity are refused
@@ -55,6 +68,8 @@ class Claim(Contract):
     weight: Fraction = Field(default=1.0, description="Lowered by sarcasm, weak complaints (US-42)")
     retrieved_at: UtcDatetime = Field(description="When the source was fetched (build rule 4)")
     extracted_at: UtcDatetime = Field(description="When this claim was read from the source")
+    promotional: bool = Field(default=False, description=PROMOTIONAL_DESCRIPTION)
+    promotional_reason: PromotionalReason | None = Field(default=None, description=PROMOTIONAL_REASON_DESCRIPTION)
 
     @model_validator(mode="after")
     def _check(self) -> Claim:
@@ -62,6 +77,7 @@ class Claim(Contract):
             raise ValueError("a claim has exactly one of a value and a score")
         if self.score is not None and self.criterion_key is None:
             raise ValueError("a scored claim must name its criterion")
+        check_promotional(self.promotional, self.promotional_reason)
         return self
 
 

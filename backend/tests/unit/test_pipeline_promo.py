@@ -11,6 +11,7 @@ import pytest
 
 import app.contracts as C
 import app.pipeline as pipeline_module
+from app.api.evidence import ClaimRecorder, cited_claims, evidence_for
 from app.contracts import examples as ex
 from app.pipeline import InMemoryResultStore, PipelineRunner, default_search_stages
 from app.verify import VerifyStage
@@ -100,3 +101,38 @@ def test_the_real_weighting_lowers_the_community_claims_and_drops_none(caplog: p
     assert weights and all(0.85 <= w <= 1.0 for w in weights) and min(weights) == pytest.approx(0.8502, abs=1e-3)
     assert all(c.weight == 1.0 for c in claims if c.source_id not in reddit)
     assert "community comments" in caplog.text
+
+
+def _labelled(claims: Sequence[C.Claim], sources: Sequence[C.Source], budget_s: float) -> list[C.Claim]:
+    """Every Reddit claim labelled for its links (S6-25), as weigh_claims labels a flagged comment's claims."""
+    reddit = {s.id for s in sources if s.type is C.SourceType.REDDIT}
+    return [
+        C.Claim.model_validate({**c.model_dump(), "promotional": True, "promotional_reason": "links"})
+        if c.source_id in reddit
+        else c
+        for c in claims
+    ]
+
+
+def test_a_labelled_claim_reaches_the_results_citations_and_the_source_drawer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """S6-25: the label travels from the weighted claim to the result's citations (saved and shared from there) and to
+    the claims the evidence route serves while the run is in memory."""
+    monkeypatch.setattr(pipeline_module, "weigh_claims", _labelled)
+    stages = default_search_stages()
+    stages.research = _RealResearch()
+    recorder = ClaimRecorder(stages.extract)
+    stages.extract = recorder
+    request = C.SearchRequest(session_id=ex.SESSION_ID, raw_query=ex.QUERY, rubric=ex.rubric())
+    result = PipelineRunner(stages, InMemoryResultStore()).run(request)
+    reddit = {s.id for s in result.sources if s.type is C.SourceType.REDDIT}
+    labels = {(c.source_id in reddit, c.promotional, c.promotional_reason) for c in result.citations}
+    assert labels == {(True, True, "links"), (False, False, None)}  # a flagged and an honest source side by side
+    claims = cited_claims(result, recorder.claims())
+    product, key = next(
+        (p.product.id, v.criterion_key)
+        for p in result.products
+        for v in p.values
+        if any(claims[i].source_id in reddit for i in v.supporting_claim_ids if i in claims)
+    )
+    shown = evidence_for(result, claims, product, key).claims
+    assert shown and all(c.promotional and c.promotional_reason == "links" for c in shown if c.source.id in reddit)
