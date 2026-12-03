@@ -33,8 +33,8 @@ def test_a_reply_and_its_question_reach_only_providers_that_do_not_train_on_them
     assert step.kind == "answer_then_repeat" and step.answer_source == "llm"
     trains = {p.name for p in load_llm_config().providers if p.trains_on_inputs}
     assert trains
-    assert {p for p, a in adapters.items() if a.calls} == {Provider.GROQ}
-    assert len(adapters[Provider.GROQ].calls) == 2  # the classification, then the answer
+    assert {p for p, a in adapters.items() if a.calls} == {Provider.XAI}
+    assert len(adapters[Provider.XAI].calls) == 2  # the classification, then the answer
 
 
 @pytest.mark.parametrize(

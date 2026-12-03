@@ -24,6 +24,7 @@ from scripts.smoke_apis import SERVICES, TIMEOUT_S, limit_differences, llm_check
 FAKE = "fake-key-DO-NOT-LEAK-123"
 GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 ALL_KEYS = {
+    "XAI_API_KEY": FAKE + "-xai",
     "GROQ_API_KEY": FAKE + "-groq",
     "GEMINI_API_KEY": FAKE + "-gemini",
     "OPENROUTER_API_KEY": FAKE + "-openrouter",

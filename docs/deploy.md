@@ -132,6 +132,7 @@ and the file name the same ones.
 | Variable | Staging value | Secret? |
 |---|---|---|
 | `FRONTEND_ORIGINS` | The Vercel production address, such as `https://<project>.vercel.app`, with no slash at the end. Commas separate more than one. Never `*`. | no |
+| `XAI_API_KEY` | The team's xAI (Grok) key, the paid provider tried first | **yes** |
 | `GROQ_API_KEY` | The team's Groq key | **yes** |
 | `GEMINI_API_KEY` | The team's Gemini key | **yes** |
 | `OPENROUTER_API_KEY` | The team's OpenRouter key | **yes** |

@@ -223,7 +223,7 @@ def test_intake_to_llm() -> None:
     client, log = _wrapper(_answering(json.dumps({"category": "pressure washer", "use_case": "washing a car"})))
     intent = IntakeStage(client).run(IntakeInput(raw_query=pw.QUERY), CTX)
     assert (intent.category, intent.detected_by) == (pw.SLUG, "llm")
-    assert _sent(log) == {(DataClass.PRIVATE, Provider.GROQ)}  # the shopper's words: private, Groq only
+    assert _sent(log) == {(DataClass.PRIVATE, Provider.XAI)}  # the shopper's words: private, never a trainer
 
 
 def test_criteria_to_llm() -> None:
@@ -231,7 +231,7 @@ def test_criteria_to_llm() -> None:
     client, log = _wrapper(_answering(json.dumps({"criteria": pw.CRITERIA})))
     out = make_criteria(pw.presearch(pw.ScriptedLLM()).intent, llm=client, store=InMemoryCriteriaStore())
     assert out.source == "generated" and [c.key for c in out.criteria] == pw.KEYS
-    assert _sent(log) == {(DataClass.PRIVATE, Provider.GROQ)}
+    assert _sent(log) == {(DataClass.PRIVATE, Provider.XAI)}
 
 
 def test_interview_to_llm() -> None:
@@ -246,7 +246,7 @@ def test_interview_to_llm() -> None:
     step = stage.run(InterviewTurn(state=first.state, reply_text=reply), CTX)
     [asked] = [q for q in step.state.history if q.question.id == first.question.id]
     assert asked.status == "answered" and asked.classification is not None
-    assert _sent(log) == {(DataClass.PRIVATE, Provider.GROQ)}
+    assert _sent(log) == {(DataClass.PRIVATE, Provider.XAI)}
     assert any(reply in user for user in _users(client))
 
 
@@ -266,7 +266,7 @@ def test_extract_to_llm(run: Any) -> None:
     public = {p for chain in load_llm_config().routes[DataClass.PUBLIC].values() for p in chain}
     sent = _sent(log)
     assert {c for c, _ in sent} == {DataClass.PUBLIC, DataClass.REDDIT}
-    assert {p for c, p in sent if c is DataClass.REDDIT} == {Provider.GROQ}
+    assert {p for c, p in sent if c is DataClass.REDDIT} == {Provider.XAI}
     assert all(p in public for c, p in sent if c is DataClass.PUBLIC)
 
 

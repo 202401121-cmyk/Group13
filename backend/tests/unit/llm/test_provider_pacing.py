@@ -22,13 +22,13 @@ from app.llm.errors import RateLimited, ServerError
 from app.llm.health import ProviderHealth
 from app.llm.limits import RateLimiter
 from app.llm.pool import ModelPool
-from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route
+from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route, without_lead
 
 
 def load_llm_config() -> LLMConfig:
     """S4-31: these tests predate D-76. They check rules that didn't change, on the public route DeepSeek and
     OpenRouter were on, with the Reddit lane at a whole minute (test_reddit_lane.py and test_routing.py cover D-76)."""
-    return with_lane_share(with_public_route(decided_llm_config()))
+    return without_lead(with_lane_share(with_public_route(decided_llm_config())))
 
 
 REPLY = '{"product": "Nova Book 14"}'
@@ -120,7 +120,8 @@ def test_public_extraction_goes_flash_lite_then_mistral_then_deepseek_then_groq_
 
 
 def test_public_extraction_on_the_decided_route_goes_flash_lite_then_mistral_then_groq() -> None:
-    """D-76: DeepSeek and OpenRouter are on no route, so a page that every provider refuses is asked of these only."""
+    """D-76: DeepSeek and OpenRouter are on no route, so a page that every provider refuses is asked of these only.
+    The paid lead (US-46) is asked first."""
     config = decided_llm_config()
     journal: list[Provider] = []
 
@@ -134,7 +135,7 @@ def test_public_extraction_on_the_decided_route_goes_flash_lite_then_mistral_the
     client = WrapperLLMClient(config, dict(every), InMemoryCallLog(), limiters={}, pool=no_wait)
     with pytest.raises(LLMUnavailable):
         _public(client)
-    in_order = [Provider.GEMINI, Provider.MISTRAL, *[Provider.GROQ] * 3]
+    in_order = [Provider.XAI, Provider.GEMINI, Provider.MISTRAL, *[Provider.GROQ] * 3]
     assert journal == [p for p in in_order for _ in range(2)]  # each 503 is tried once more on its model (US-31)
     assert every[Provider.GEMINI].calls[0].model == "gemini-3.5-flash-lite"
 

@@ -23,13 +23,13 @@ from app.llm.errors import ProviderTimeout, RateLimited
 from app.llm.health import COOLDOWN_MAX_S, COOLDOWN_MIN_S, ProviderHealth
 from app.llm.pool import ModelPool, time_limit_s
 from app.llm.providers import OpenAICompatibleAdapter
-from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route
+from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route, without_lead
 
 
 def load_llm_config() -> LLMConfig:
     """S4-31: these tests predate D-76. They check rules that didn't change, on the public route DeepSeek and
     OpenRouter were on, with the Reddit lane at a whole minute (test_reddit_lane.py and test_routing.py cover D-76)."""
-    return with_lane_share(with_public_route(decided_llm_config()))
+    return without_lead(with_lane_share(with_public_route(decided_llm_config())))
 
 
 OK = '{"product": "Nova Book 14"}'

@@ -53,7 +53,7 @@ def test_dead_and_cooling_providers_are_skipped_quickly_and_the_call_gives_up_cl
 
 def test_intake_falls_back_to_its_rules_when_every_private_budget_is_spent() -> None:
     adapters: dict[Provider, Adapter] = {p: FakeAdapter(p) for p in Provider}
-    budget = DailyTokenBudget({Provider.GROQ: 1})
+    budget = DailyTokenBudget({Provider.XAI: 1, Provider.GROQ: 1})  # both providers on the private route
     log = InMemoryCallLog()
     client = WrapperLLMClient(load_llm_config(), adapters, log, budget=budget, limiters={})
 
@@ -62,5 +62,6 @@ def test_intake_falls_back_to_its_rules_when_every_private_budget_is_spent() -> 
     assert (intent.category, intent.detected_by) == ("laptop", "rules")
     assert all(a.calls == [] for a in adapters.values())  # type: ignore[attr-defined]
     assert {(r.provider, r.outcome, r.data_class) for r in log.records} == {
+        (Provider.XAI, "skipped_budget", DataClass.PRIVATE),
         (Provider.GROQ, "skipped_budget", DataClass.PRIVATE),
     }
