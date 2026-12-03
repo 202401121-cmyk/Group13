@@ -1,0 +1,143 @@
+%% Sprint 3 class diagram, part 2: the contracts the search stages pass on, at tag sprint-3 (backend/app/contracts/,
+%% schema 1.8.0). Main fields only.
+%% names-commit: sprint-3
+%% names: backend/app/contracts/research.py backend/app/contracts/claims.py backend/app/contracts/entities.py
+%% names: backend/app/contracts/verify.py backend/app/contracts/decide.py
+%% names: ResearchResult Source ExtractionResult Claim ProductMention MatchResult Product Variant VerifyResult
+%% names: ResolvedValue AlternativeValue DecideResult RankedProduct FilteredProduct Contribution ValueState
+%% names: queries sources failures recommender_counts id url type tier text fetched_at data_class via mentions claims
+%% names: source_id source_url product_mention criterion_key value score quote claim_type retrieved_at raw_name
+%% names: is_product brand products alias_map unmatched method name aliases variants recommender_count label
+%% names: attributes values dropped_unsourced trust_method product_id state confidence supporting_claim_ids
+%% names: conflicting_claim_ids alternatives claim_ids ranked filtered relaxation_hint rank contributions coverage
+%% names: gap_to_leader tied_with group reasons rule_attribute normalized_weight contribution
+classDiagram
+    direction LR
+    namespace research_and_claims {
+        class ResearchResult {
+            queries: list of str
+            sources: list of Source
+            failures: list of SourceFailure
+            recommender_counts: list of RecommenderCount
+        }
+        class Source {
+            id: SourceId
+            url: HttpUrl
+            type: SourceType
+            tier: SourceTier
+            text: str
+            fetched_at: UtcDatetime
+            data_class
+            via: api, direct, jina, search_snippet or firecrawl
+        }
+        class ExtractionResult {
+            source_id: SourceId
+            mentions: list of ProductMention
+            claims: list of Claim
+        }
+        class ProductMention {
+            raw_name: str
+            is_product: bool
+            brand: str or None
+        }
+        class Claim {
+            id: ClaimId
+            source_id: SourceId
+            source_url: HttpUrl
+            product_mention: str
+            criterion_key: Slug or None
+            value
+            score: StrictScore10 or None
+            quote: str
+            claim_type: ClaimType
+            retrieved_at: UtcDatetime
+        }
+    }
+    namespace entities {
+        class MatchResult {
+            products: list of Product
+            alias_map: name to ProductId
+            unmatched: list of str
+            method: model or fuzzy
+        }
+        class Product {
+            id: ProductId
+            name: str
+            brand: str or None
+            aliases: list of str
+            variants: list of Variant
+            recommender_count: int
+        }
+        class Variant {
+            id: VariantId
+            label: str
+            attributes: dict
+        }
+    }
+    namespace verify {
+        class VerifyResult {
+            values: list of ResolvedValue
+            dropped_unsourced: list of ProductId
+            trust_method: learned or tier_order
+        }
+        class ResolvedValue {
+            product_id: ProductId
+            criterion_key: Slug
+            state: ValueState
+            score: Score10 or None
+            value
+            confidence: Fraction
+            supporting_claim_ids: list of ClaimId
+            conflicting_claim_ids: list of ClaimId
+            alternatives: list of AlternativeValue
+        }
+        class AlternativeValue {
+            value
+            score: Score10 or None
+            claim_ids: list of ClaimId
+        }
+    }
+    namespace decide {
+        class DecideResult {
+            ranked: list of RankedProduct
+            filtered: list of FilteredProduct
+            relaxation_hint: str or None
+            method: monte_carlo or weighted
+        }
+        class RankedProduct {
+            product_id: ProductId
+            rank: int
+            score: float or None
+            contributions: list of Contribution
+            coverage: Fraction
+            label: best_match or runner_up
+            gap_to_leader: float
+            tied_with: list of ProductId
+        }
+        class FilteredProduct {
+            product_id: ProductId
+            group: filtered_out or cant_tell
+            reasons: list of str
+            rule_attribute: Slug or None
+        }
+        class Contribution {
+            criterion_key: Slug
+            score: Score10 or None
+            normalized_weight: Fraction
+            contribution: float
+            state: ValueState
+        }
+    }
+    ResearchResult "1" *-- "0..*" Source
+    ExtractionResult "1" *-- "0..*" ProductMention
+    ExtractionResult "1" *-- "0..*" Claim
+    Claim "0..*" --> "1" Source : source_id
+    MatchResult "1" *-- "0..*" Product
+    Product "1" *-- "0..*" Variant
+    VerifyResult "1" *-- "0..*" ResolvedValue
+    ResolvedValue "1" *-- "0..*" AlternativeValue
+    ResolvedValue "0..*" --> "0..*" Claim : claim IDs
+    ResolvedValue "0..*" --> "1" Product : product_id
+    DecideResult "1" *-- "0..*" RankedProduct
+    DecideResult "1" *-- "0..*" FilteredProduct
+    RankedProduct "1" *-- "1..*" Contribution

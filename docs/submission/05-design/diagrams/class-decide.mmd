@@ -1,0 +1,173 @@
+%% The decide model at tag sprint-6: the contracts decide reads and writes (backend/app/contracts/decide.py, rubric.py,
+%% intake.py, verify.py) and the plain-Python classes and functions that make a decision (backend/app/decide/).
+%% Fields shown are a selection; every one exists on its class.
+%% names: backend/app/decide/stage.py backend/app/decide/decision.py backend/app/decide/rules.py
+%% names: backend/app/decide/scoring.py backend/app/decide/simulation.py
+%% names: DecideInput DecideResult RankedProduct Contribution FilteredProduct CheckedValue ValueState Rubric
+%% names: WeightedCriterion HardRule Exclusion Budget Product ResolvedValue CommunitySignal
+%% names: WeightedDecideStage DecideStage FilterOutcome Check decide_with_notes filter_products rank_with_notes
+%% names: simulate one_step_lower relaxation_hint checked_values rule_notes unknowns shown filtered
+%% names: seed chance_first gap_to_leader tied_with separating_criterion unchecked unchecked_reasons coverage
+%% names: normalized_weight contribution basis group reasons rule_attribute any_version from_names verdict
+%% names: fallback_is_example is_placeholder baseline coverage_note
+classDiagram
+  direction TB
+  class DecideInput {
+    +Rubric rubric
+    +list~Product~ products
+    +list~ResolvedValue~ values
+    +list~CommunitySignal~ community
+    +int seed
+  }
+  class Rubric {
+    +Budget budget
+    +list~HardRule~ hard_rules
+    +list~Exclusion~ exclusions
+    +list~WeightedCriterion~ weights
+  }
+  class WeightedCriterion {
+    +str key
+    +float weight
+    +float normali​zed
+  }
+  class HardRule {
+    +str id
+    +str attribute
+    +Operator operator
+    +value
+    +bool active
+  }
+  class Exclusion {
+    +str kind
+    +str value
+  }
+  class Budget {
+    +Money min
+    +Money max
+  }
+  class ResolvedValue {
+    +str product_id
+    +str criterion_key
+    +ValueState state
+    +float score
+    +value
+  }
+  class ValueState {
+    <<enumeration>>
+    known
+    disputed
+    unknown
+    estimated
+  }
+  class DecideResult {
+    +list~RankedProduct~ ranked
+    +list~FilteredProduct~ filtered
+    +str relaxation_hint
+    +method
+    +list~CheckedValue~ checked_values
+  }
+  class RankedProduct {
+    +str product_id
+    +int rank
+    +float score
+    +list~Contribution~ contributions
+    +float coverage
+    +float chance_first
+    +confidence
+    +label
+    +float gap_to_leader
+    +list~str~ tied_with
+    +str separating_criterion
+    +list~str~ rule_notes
+    +list~str~ unchecked
+    +list~str~ unchecked_reasons
+  }
+  class Contribution {
+    +str criterion_key
+    +float score
+    +float normalized_weight
+    +float contribution
+    +ValueState state
+    +basis
+  }
+  class FilteredProduct {
+    +str product_id
+    +group
+    +list~str~ reasons
+    +str rule_attribute
+  }
+  class CheckedValue {
+    +str product_id
+    +str attribute
+    +ValueState state
+    +list values
+    +str unit
+    +bool any_version
+    +int from_names
+  }
+  class WeightedDecideStage {
+    +StageName name
+    +bool is_placeholder
+    +DecideStage baseline
+    +run(DecideInput, StageContext) DecideResult
+    +fallback(DecideInput, StageContext, Exception) DecideResult
+    +coverage_note(str) str
+  }
+  class DecideStage {
+    +bool is_placeholder
+    +bool fallback_is_example
+    +run(DecideInput, StageContext) DecideResult
+    +fallback(DecideInput, StageContext, Exception) DecideResult
+  }
+  class FilterOutcome {
+    +list~Product~ shown
+    +list~FilteredProduct~ filtered
+    +str relaxation_hint
+    +list~CheckedValue~ checked
+    +dict rule_notes
+    +dict unknowns
+  }
+  class Check {
+    +str rule
+    +Verdict verdict
+    +str reason
+    +str attribute
+  }
+  class decision {
+    <<module>>
+    +decide_with_notes(DecideInput) tuple
+    +one_step_lower(DecideResult, set) DecideResult
+  }
+  class rules {
+    <<module>>
+    +filter_products(products, budget, rules, exclusions, values) FilterOutcome
+  }
+  class scoring {
+    <<module>>
+    +rank_with_notes(products, rubric, values, directions) tuple
+  }
+  class simulation {
+    <<module>>
+    +simulate(products, rubric, values, directions, seed) list
+  }
+  DecideInput *-- Rubric
+  DecideInput *-- ResolvedValue
+  Rubric *-- WeightedCriterion
+  Rubric *-- HardRule
+  Rubric *-- Exclusion
+  Rubric *-- Budget
+  ResolvedValue --> ValueState
+  DecideResult *-- RankedProduct : checked tier, then unchecked tier
+  DecideResult *-- FilteredProduct : filtered_out or cant_tell
+  DecideResult *-- CheckedValue
+  RankedProduct *-- Contribution
+  Contribution --> ValueState
+  WeightedDecideStage o-- DecideStage : baseline
+  WeightedDecideStage ..> decision : calls
+  WeightedDecideStage ..> DecideInput : reads
+  WeightedDecideStage ..> DecideResult : returns
+  decision ..> rules : filter
+  decision ..> scoring : weighted ranking
+  decision ..> simulation : seeded simulations
+  rules ..> FilterOutcome : returns
+  rules ..> Check : one per rule, for each product

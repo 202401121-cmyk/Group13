@@ -1,0 +1,131 @@
+%% The account, memory, evidence and sharing contracts at tag sprint-6 (backend/app/contracts/ account.py, memory.py,
+%% evidence.py, share.py). Every class inherits Contract; fields shown are a selection.
+%% names: MeResponse SavedSearchList SavedSearchSummary PreferenceItem PreferenceList PreferenceEdit PreferenceExport
+%% names: EvidenceResponse ClaimEvidence EvidenceSource ShareLink SharedResult SharedProductSummary SharedRankedProduct
+%% names: SharedOffer SharedSource Citation signed_in display_name next_cursor request_text top_product exported_at
+%% names: winning_claim_ids quote_withheld_reason expires_at created_at path
+classDiagram
+  direction LR
+  class MeResponse {
+    +bool signed_in
+    +UUID user_id
+    +str display_name
+  }
+  class SavedSearchList {
+    +list~SavedSearchSummary~ items
+    +str next_cursor
+  }
+  class SavedSearchSummary {
+    +UUID id
+    +datetime created_at
+    +str request_text
+    +str category
+    +str top_product
+  }
+  class PreferenceList {
+    +list~PreferenceItem~ items
+  }
+  class PreferenceExport {
+    +datetime exported_at
+    +list~PreferenceItem~ items
+  }
+  class PreferenceItem {
+    +UUID id
+    +kind
+    +str category
+    +str criterion_key
+    +str text
+    +float weight
+    +HardRule rule
+    +Exclusion exclusion
+    +bool always
+  }
+  class PreferenceEdit {
+    +str text
+    +float weight
+    +bool active
+    +bool always
+  }
+  class EvidenceResponse {
+    +str search_id
+    +str product_id
+    +str criterion_key
+    +ValueState state
+    +list~str~ winning_claim_ids
+    +list~ClaimEvidence~ claims
+    +str quote_withheld_reason
+  }
+  class ClaimEvidence {
+    +str claim_id
+    +str quote
+    +value
+    +datetime retrieved_at
+    +EvidenceSource source
+    +bool promotional
+  }
+  class EvidenceSource {
+    +str id
+    +HttpUrl url
+    +str name
+    +SourceType type
+    +SourceTier tier
+    +datetime fetched_at
+  }
+  class ShareLink {
+    +str path
+    +datetime created_at
+    +datetime expires_at
+  }
+  class SharedResult {
+    +str category
+    +list~str~ criteria
+    +datetime finished_at
+    +datetime expires_at
+    +bool partial
+    +str coverage_note
+    +list~SharedProductSummary~ products
+    +list~SharedRankedProduct~ ranked
+    +list~SharedOffer~ offers
+    +list~SharedSource~ sources
+    +list~Citation~ citations
+  }
+  class SharedProductSummary {
+    +Product product
+    +list~ResolvedValue~ values
+  }
+  class SharedRankedProduct {
+    +str product_id
+    +int rank
+    +float score
+    +float coverage
+    +confidence
+    +label
+    +list~str~ unchecked
+    +list~str~ unchecked_reasons
+  }
+  class SharedOffer {
+    +str product_id
+    +str store
+    +HttpUrl url
+    +Money price
+    +datetime as_of
+  }
+  class SharedSource {
+    +str id
+    +HttpUrl url
+    +SourceType type
+    +SourceTier tier
+    +str title
+    +datetime fetched_at
+  }
+  SavedSearchList *-- SavedSearchSummary
+  PreferenceList *-- PreferenceItem
+  PreferenceExport *-- PreferenceItem
+  PreferenceEdit ..> PreferenceItem : changes one
+  EvidenceResponse *-- ClaimEvidence
+  ClaimEvidence *-- EvidenceSource
+  SharedResult *-- SharedProductSummary
+  SharedResult *-- SharedRankedProduct
+  SharedResult *-- SharedOffer
+  SharedResult *-- SharedSource
+  ShareLink ..> SharedResult : its path opens

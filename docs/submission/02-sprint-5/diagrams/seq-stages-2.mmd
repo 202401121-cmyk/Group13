@@ -1,0 +1,47 @@
+%% names-commit: sprint-5
+%% names: PipelineRunner, PriceLookupStage, WeightedDecideStage, ExplainStage, NliHolder, RemoteNli, ShoppingCommerceStage
+%% names: LLMClient, EnrichResult, DecideResult, ExplainResult, CommerceResult, Offer, nli_service/
+%% names: backend/app/enrich/, backend/app/decide/, backend/app/explain/, backend/app/commerce/
+sequenceDiagram
+  autonumber
+  participant PR as PipelineRunner
+  participant En as PriceLookupStage<br/>(app/enrich)
+  participant W as Web services<br/>(Serper, Firecrawl, Jina)
+  participant L as LLMClient
+  participant De as WeightedDecideStage<br/>(app/decide)
+  participant Xp as ExplainStage<br/>(app/explain)
+  participant N as NliHolder or RemoteNli<br/>(nli_service)
+  participant Co as ShoppingCommerceStage<br/>(app/commerce)
+  PR->>De: a first ranking, to pick the top 5's gaps
+  PR->>En: enrich (20 s): prices and the top 5's missing facts
+  En->>W: at most 6 searches (shopping listings, fact pages)
+  En->>L: one batched fact call (public text)
+  alt a look-up fails
+    En-->>PR: nothing added, values stay estimated
+  else
+    En-->>PR: EnrichResult (new claims, verified again)
+  end
+  PR->>De: decide (2 s): hard rules, weighted score, simulations
+  alt decide fails
+    De-->>PR: the example ranking, labelled a sample
+  else
+    De-->>PR: DecideResult (ranked and filtered)
+  end
+  PR->>Xp: explain (15 s)
+  Xp->>L: evidence sentences for the top 3, from public quotes only
+  Xp->>N: check each sentence against its quotes
+  alt the model is off, missing, failing or slow
+    Xp->>Xp: keep only sentences that quote their evidence
+  end
+  alt the stage fails
+    Xp-->>PR: code's paragraph alone (the template)
+  else
+    Xp-->>PR: ExplainResult
+  end
+  PR->>Co: commerce (15 s)
+  Co->>W: shopping results and the store's own page
+  alt no price found
+    Co-->>PR: no offers: a store search link for each product
+  else
+    Co-->>PR: CommerceResult with its Offer list (price, store, as-of time)
+  end

@@ -1,0 +1,57 @@
+% The template's body (DOC-00). Every document keeps its content in body.tex so the combined PDF can include it.
+% Paths to the document's own files go through \docinput{...} and \docfile{...}, never a bare relative path.
+% Every \label starts with the document's number (00: here) so labels stay unique in the combined PDF.
+\docinput{generated/values}
+
+\section{About this template}\label{00:sec:about}
+
+This section says what the template shows. It is the smallest document that uses every shared part: the title page,
+the contents, a generated table, a Mermaid figure, the glossary, a citation and the Sources appendix. Copy the
+folder to start a new document, then replace this text.
+
+\section{A generated table}\label{00:sec:table}
+
+This section shows a table written by a generator. Table~\ref{00:tab:stories-by-epic} is written by
+\src{docs/submission/tools/gen_00_template.py} from the backlog and the release check. The backlog holds
+\val{00-story-count} stories worth \val{00-points} points in \val{00-epic-count} EPICs, and the release check calls
+\val{00-met-count} of them met. None of those numbers is typed here: each comes from \src{docs/submission/template/generated/values.tex}.
+
+\docinput{generated/stories-by-epic}
+
+\section{A Mermaid figure}\label{00:sec:figure}
+
+This section shows a diagram drawn from a Mermaid source. Figure~\ref{00:fig:pipeline} shows the order of the
+stages, as \code{backend/app/presearch.py} and \code{backend/app/pipeline.py} run them. The build draws it from
+its \texttt{.mmd} file, and \src{check_names.py} checks every name the file lists.
+
+\mermaidfigure[0.6\linewidth]{diagrams/pipeline}{The stages of a search, in order.}{00:fig:pipeline}
+
+\section{The shared macros}\label{00:sec:macros}
+
+This section shows each shared macro once. A requirement is written \req{FR-01}, a story \story{US-04}, a decision
+\decision{D-53}, a test case \tc{TC-001} and a source path \src{backlog/stories.yaml}. A code name such as
+\code{build_rubric} is checked against the code. A figure the project never measured is written
+\notmeasured{no run recorded it}. Units go through \texttt{siunitx}: \qty{5}{\second}, \qty{512}{\mega\byte}.
+The first use of an acronym spells it out: \gls{srs}, then \gls{srs}. A citation looks like
+this~\cite{peeters2024wdcproducts}. Prices use the rupee sign: \rupee{}80,000.
+
+\begin{ssnote}[Note]
+A callout box holds a note the reader should not miss.
+\end{ssnote}
+
+\begin{lstlisting}[language=Python,caption={A short code listing.},label={00:lst:example}]
+def front(story: Story) -> str:
+    return f"As a {story.role}, I want {story.goal}, so that {story.benefit}."
+\end{lstlisting}
+
+\sourcessection\label{00:sec:sources}
+
+This appendix lists every file and commit the template used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item \src{backlog/stories.yaml}: stories, points and EPICs.
+  \item \src{docs/reviews/sprint-6-check.md}, section 5: each story's final status.
+  \item \src{docs/modules.md}: the stage order in the figure.
+  \item \src{docs/submission/common/references.bib}: the citation.
+\end{sourcelist}

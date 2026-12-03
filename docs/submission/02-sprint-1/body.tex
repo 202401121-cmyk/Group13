@@ -1,0 +1,317 @@
+% names-commit: sprint-1
+% DOC-02, Sprint 1 chapter (owner Manu Pardhan). Every number comes from docs/submission/tools/gen_02_sprint_1.py
+% through generated/values.tex or a generated table; every code name is checked at tag sprint-1.
+% Labels and value names start with 02s1 so the six sprint chapters stay apart in the combined PDF.
+\docinput{generated/values}
+\setlength{\emergencystretch}{3em}
+
+This chapter describes Sprint~1 of \shopsense, the \gls{walkingskeleton}: what was planned, what was built, how it
+was reviewed, and how the code looked at the end of the sprint. The code it describes is tag \texttt{sprint-1}
+(commit \texttt{\val{02s1-tag-commit}}). The review documents it quotes were written later and are read from tag
+\texttt{sprint-6} (commit \texttt{8cb6d25}).
+
+\section{Sprint goal, dates and demo}\label{02s1:sec:goal}
+
+This section gives the sprint's goal, its dates as each source records them, and the demo planned for its review.
+
+\paragraph{Goal.} The sprint plan set this goal: ``\val{02s1-plan-goal}'' The \gls{scrummaster} was
+\val{02s1-scrum-master} and the \gls{productowner} was \val{02s1-product-owner} (\src{docs/sprint-1-kickoff.md}).
+The plan holds \val{02s1-story-count} stories worth \val{02s1-points} \gls{storypoints}.
+
+\paragraph{Dates.} The sources do not agree on the dates, because Sprint~1 ran far past its planned end
+(Table~\ref{02s1:tab:dates}). The kickoff file planned \val{02s1-kick-dates}, with the review on
+\val{02s1-kick-review}. In git, the first commit is dated \val{02s1-first-commit}, the first pull request was merged
+on \val{02s1-first-merge} and the last one before the tag on \val{02s1-last-merge}. The review check ran on
+\val{02s1-check-date}. The team's re-plan moved the review to \val{02s1-v2-review}, and the README now gives the sprint
+as \val{02s1-readme-dates}. The tag \texttt{sprint-1} was made on \val{02s1-tag-date}, on the commit of
+\val{02s1-last-merge}. This chapter takes the sprint's work to be everything merged up to that tag.
+
+\docinput{generated/dates}
+
+\paragraph{The demo.} The sprint plan asked the review for two things: ``\val{02s1-plan-demo}'' and
+``\val{02s1-plan-drill}'' The team wrote a run sheet for it (Table~\ref{02s1:tab:demo}). It walks the
+whole flow live, then runs two \glspl{drill}: one \gls{llm} key off, and the database down. The repository holds the
+run sheet, but no record of the review meeting itself: no notes say when it was held or what the audience saw. The
+team's internal status notes, checked after the merges on \val{02s1-status-date}, list ``\val{02s1-status-item}''
+as ``\val{02s1-status-state}''. What was shown is therefore known only from the run sheet and from the review check's
+own live runs (Section~\ref{02s1:sec:review}).
+
+\docinput{generated/demo}
+
+\section{Planned stories and what merged}\label{02s1:sec:planned}
+
+This section lists the stories, tasks and requirements planned for Sprint~1, and compares them with what merged.
+
+Table~\ref{02s1:tab:stories} lists the \val{02s1-story-count} planned stories. The kickoff file, the sprint plan and
+\src{backlog/stories.yaml} at the tag agree on the stories and on the \val{02s1-points} points. They differ on two
+owners: the sprint plan gives \story{US-01} to two people and splits \story{US-05} between two, while the Sprint~6
+release check names one owner for each. Both are shown. Each story's text, word for word from the backlog, is:
+
+\docinput{generated/story-texts}
+
+\docinput{generated/stories}
+
+The sprint plan split the work into the tasks in Table~\ref{02s1:tab:tasks}. Some tasks belong to no story: the
+frontend set-up, the \gls{ml} workspace, the matching evaluation, the elicitation write-up and the review check.
+
+\docinput{generated/tasks}
+
+The Lab~6 requirements file lists \val{02s1-req-count} requirements for Sprint~1. They are exactly the
+requirements the Sprint~1 stories link to in the backlog (Table~\ref{02s1:tab:requirements}).
+
+\docinput{generated/requirements}
+
+\paragraph{What merged.} Every planned story has at least one merged pull request before the tag. The number for
+each story is in Table~\ref{02s1:tab:story-status} in Section~\ref{02s1:sec:review}, with its result in the Sprint~1
+verification and its final status in the Sprint~6 release check. Some stories planned for a later sprint
+were merged early, during Sprint~1 (\val{02s1-early-count}: \val{02s1-early-stories}; Section~\ref{02s1:sec:work}).
+
+\section{Work merged}\label{02s1:sec:work}
+
+This section lists every pull request merged in Sprint~1, grouped by story.
+
+Up to the tag, \val{02s1-pr-count} pull requests were merged, from \val{02s1-pr-first} to \val{02s1-pr-last}
+(Table~\ref{02s1:tab:prs}). One more, \val{02s1-pr-closed}, was closed without merging. Each pull request is put
+under the story named in its branch name, or else under the ``US-xx:'' prefix of its title (\decision{D-04}). Work
+with no story is grouped by its own prefix from \decision{D-04}: ML-0 for the \gls{ml} workspace, FE-0 for the
+frontend import and FE-4 for the frontend quality gate. Titles that name an AI tool (\val{02s1-withheld-count}) are withheld here
+(\decision{D-10}).
+
+Every pull request was opened on GitHub by \val{02s1-pr-opened-by}. The work itself came from the whole team: the
+\val{02s1-commit-count} commits (not counting merges) up to the tag have \val{02s1-member-count} different authors,
+one for each member. The ``Commit authors'' column names the members whose commits each pull request merged. The
+review found this a problem: exit criterion~7 asks that every member has a merged pull request under their own name
+(Section~\ref{02s1:sec:review}).
+
+{\small\docinput{generated/prs}}
+
+On the day of the review check, after the tag's commit, \val{02s1-after-count} more pull requests were merged
+(\val{02s1-after-first} to \val{02s1-after-last}, Table~\ref{02s1:tab:prs-after}). They are the fixes for the rows
+the review check failed, and the check itself. They are not part of tag \texttt{sprint-1}, so the diagrams below
+do not show them, but the review's re-check counted them (Section~\ref{02s1:sec:review}).
+
+{\small\docinput{generated/prs-after}}
+
+\section{The architecture at the end of Sprint 1}\label{02s1:sec:architecture}
+
+This section describes the code as it stood at tag \texttt{sprint-1}, before the two diagrams.
+
+At the tag, \shopsense was a \gls{walkingskeleton}: a request could travel from the browser or the terminal through
+every stage to a ranked list, but most stages were \glspl{02s1-stub}. The backend is one FastAPI app
+(\code{backend/app/main.py}) with a health check, the search route \code{/api/search} and the pre-search routes in
+\code{backend/app/api/presearch.py}. The \val{02s1-real-count} pre-search stages (intake, criteria and the interview) were real
+and run turn by turn through \code{backend/app/presearch.py}. The \val{02s1-stub-count} search stages run in order in
+the \code{PipelineRunner} (\code{backend/app/pipeline.py}); at the tag all of them were \glspl{02s1-stub} that return the
+example data in \code{backend/app/contracts/examples.py}. Every stage, real or stub, runs through \code{run_stage},
+which gives it a time limit and swaps in its \gls{fallback} when it fails (Table~\ref{02s1:tab:stages}); a whole
+search stops after \val{02s1-search-limit} seconds. Stages talk only through \glspl{02s1-contract} in
+\code{backend/app/contracts/}. Every \gls{llm} call goes through \code{WrapperLLMClient}, which reaches \gls{groq},
+\gls{cerebras}, \gls{mistral}, \gls{gemini} and \gls{openrouter} over one plain \gls{http} adapter and routes each
+call by its \gls{dataclass}: the shopper's own words go only to providers that do not train on inputs. The database
+is optional: with \code{DATABASE_URL} set, each request is saved to \gls{supabase} Postgres through
+\code{PostgresRequestStore}, behind a \gls{circuitbreaker}; without it, \code{NullRequestStore} saves nothing.
+Finished searches are kept only in server memory (\code{InMemoryResultStore}), which the verification later reported
+as failure F-3. The frontend (\code{frontend/src/routes/}) runs in a mock mode with sample data or a live mode that
+calls the backend. Two pieces built early sit beside the flow without being called by it: a Reddit client
+(\code{backend/app/research/reddit/}, \story{US-12}) that the research stub does not use yet, and the \gls{ml}
+workspace in \code{ml/}.
+
+\docinput{generated/stages}
+
+\section{Sequence diagram}\label{02s1:sec:sequence}
+
+This section shows, in three parts, the main flow that worked at the tag: from the shopper's request in the browser
+(live mode) to the ranked list.
+
+Figure~\ref{02s1:fig:sequence-intake} shows the request. The intake stage asks a provider for private text through
+\code{WrapperLLMClient}; when every provider fails, it raises \code{LLMUnavailable} and the stage answers with its
+keyword rules (\code{detect_by_rules}). The request is then saved, or reported as ``off'' or ``failed'', without ever
+stopping the flow. Figure~\ref{02s1:fig:sequence-interview} shows the criteria (saved set, generated set or
+\code{fallback_set}) and the interview, one question per turn, ending in a \code{Rubric}.
+Figure~\ref{02s1:fig:sequence-search} shows the search: the runner runs each of the \val{02s1-stub-count} stub stages in turn, falls
+back when one fails, marks the result partial if a fallback fails too, and saves the result in memory. The alt and opt
+blocks are the fallbacks that existed at the tag.
+
+\mermaidfigure[0.95\linewidth]{diagrams/sequence-intake}{Sequence, part 1: the request and its saving (tag sprint-1).}{02s1:fig:sequence-intake}
+
+\mermaidfigure[0.95\linewidth]{diagrams/sequence-interview}{Sequence, part 2: criteria and the interview (tag sprint-1).}{02s1:fig:sequence-interview}
+
+\mermaidfigure[0.85\linewidth]{diagrams/sequence-search}{Sequence, part 3: the search and the result (tag sprint-1).}{02s1:fig:sequence-search}
+
+\section{Class diagrams}\label{02s1:sec:classes}
+
+This section shows the contracts and the main classes at the tag, with their fields and relations, grouped by module.
+
+The class diagram is split into small parts so that it can be read on the page. Figures~\ref{02s1:fig:runtime-flow}
+and~\ref{02s1:fig:runtime-services} show the main classes that run the flow; they show the main fields and methods
+only. Figures~\ref{02s1:fig:contracts-intake} to~\ref{02s1:fig:contracts-commerce} show every
+\gls{02s1-contract} model in \code{backend/app/contracts/} at the tag, one module at a time, with every field. These
+are written by the chapter's generator straight from the code at the tag, so no field is typed by hand. Field names are shown as
+the code spells them (for example \code{normalized} in \code{WeightedCriterion}). An arrow
+joins a model to another model in the same figure that one of its fields holds; a type named only in the text lives
+in another figure. The enumerations (for example \code{StageName} and \code{StageStatus}) and the \gls{llm} models
+(\code{ModelLimits}, \code{LLMCallRecord}) are left out.
+
+\mermaidfigure[\linewidth]{diagrams/classes-runtime-flow}{Main classes, part 1: the runner, the sessions and the pre-search stages (tag sprint-1).}{02s1:fig:runtime-flow}
+
+\mermaidfigure[\linewidth]{diagrams/classes-runtime-services}{Main classes, part 2: the LLM wrapper and the request store (tag sprint-1).}{02s1:fig:runtime-services}
+
+\mermaidfigure[0.75\linewidth]{generated/contracts-intake}{Contracts: intake (tag sprint-1).}{02s1:fig:contracts-intake}
+
+\mermaidfigure[0.75\linewidth]{generated/contracts-criteria}{Contracts: criteria and the rubric (tag sprint-1).}{02s1:fig:contracts-criteria}
+
+\mermaidfigure[0.7\linewidth]{generated/contracts-interview}{Contracts: the interview (tag sprint-1).}{02s1:fig:contracts-interview}
+
+\mermaidfigure[0.75\linewidth]{generated/contracts-pipeline}{Contracts: the search request and result (tag sprint-1).}{02s1:fig:contracts-pipeline}
+
+\mermaidfigure[0.75\linewidth]{generated/contracts-research}{Contracts: research (tag sprint-1).}{02s1:fig:contracts-research}
+
+\mermaidfigure[0.7\linewidth]{generated/contracts-claims}{Contracts: extraction (tag sprint-1).}{02s1:fig:contracts-claims}
+
+\mermaidfigure[0.65\linewidth]{generated/contracts-entities}{Contracts: matching (tag sprint-1).}{02s1:fig:contracts-entities}
+
+\mermaidfigure[0.7\linewidth]{generated/contracts-verify}{Contracts: verification (tag sprint-1).}{02s1:fig:contracts-verify}
+
+\mermaidfigure[\linewidth]{generated/contracts-enrich-explain}{Contracts: enrichment and explanations (tag sprint-1).}{02s1:fig:contracts-enrich-explain}
+
+\mermaidfigure[0.75\linewidth]{generated/contracts-decide}{Contracts: deciding (tag sprint-1).}{02s1:fig:contracts-decide}
+
+\mermaidfigure[0.6\linewidth]{generated/contracts-commerce}{Contracts: prices (tag sprint-1).}{02s1:fig:contracts-commerce}
+
+\section{Review}\label{02s1:sec:review}
+
+This section gives the review check's verdict, the checks and drills it ran, the failures found by it and by the
+later verification, and what was carried forward.
+
+\subsection{The review check}\label{02s1:sec:review-check}
+
+\val{02s1-checker}, the team's \gls{02s1-qa} engineer, ran the review check on \val{02s1-check-date} against
+\texttt{main} at \texttt{\val{02s1-tag-commit}}, the commit tag \texttt{sprint-1} points at
+(\src{docs/reviews/sprint-1-check.md}). It checked \val{02s1-rows} rows: the \val{02s1-exit-count} exit criteria and the task
+done-lines. At first \val{02s1-rows-first} rows passed; after the fixes and a re-check, \val{02s1-rows-final} passed
+and \val{02s1-rows-open} stayed open.
+
+The checks it ran were: the \gls{ci} commands run locally (lint, types, the backend tests against a throwaway
+Postgres, the contract and fault tests, the contract export, the \gls{ml} job and the frontend lint, types, tests,
+build and end-to-end tests); \gls{ci} on GitHub for the commit; \code{scripts/doctor.py}; the live end-to-end test
+with the database on and off and in each drill; the \gls{cli} with keys on and off; the interview through the
+\gls{api} with every turn timed; a secret scan over the whole history; and the database's security advisor.
+
+\docinput{generated/exit}
+
+\docinput{generated/done-lines}
+
+The check ran the \val{02s1-drill-count} drills in Table~\ref{02s1:tab:drills}. In each one the flow finished.
+
+\docinput{generated/drills}
+
+\paragraph{Failures and fixes.} \val{02s1-rows-fixed} rows failed on the code at first and passed after their fixes: exit criterion~2 (only some stages had a
+failing-stage test), exit criterion~4 and task~5 (generated criteria were cut off by the output limit when a use
+was given), and the set-up row (the contract export rewrote unchanged files). Their fixes are the pull requests in
+Table~\ref{02s1:tab:prs-after}. The re-check ran with those fix branches merged into a local copy: those rows then
+passed, and the backend tests passed with the database tests: \val{02s1-recheck-tests} tests, coverage
+\val{02s1-recheck-coverage}; the frontend had \val{02s1-recheck-fe-tests} tests passing. Table~\ref{02s1:tab:still-open}
+lists the rows still open, which were carried forward.
+
+\docinput{generated/still-open}
+
+\subsection{The Sprint 1 verification}\label{02s1:sec:verification}
+
+After the review check, \val{02s1-checker} ran a fuller verification of every Sprint~1 acceptance criterion
+(\src{docs/reviews/sprint-1-verification.md}). It tested commit \texttt{\val{02s1-v-commit}} (main after
+\val{02s1-v-pr}) on \val{02s1-v-date}. That commit is later than the tag: it includes the fix pull requests of
+Table~\ref{02s1:tab:prs-after}. Its verdict was ``\val{02s1-v-verdict}''. Of its checks, \val{02s1-v-pass} passed,
+\val{02s1-v-fail} failed, \val{02s1-v-blocked} were blocked and \val{02s1-v-na} did not apply
+(Table~\ref{02s1:tab:verification-parts}). Of the \val{02s1-v-criteria} acceptance criteria, \val{02s1-v-crit-pass}
+passed, \val{02s1-v-crit-fail} failed and \val{02s1-v-crit-blocked} was blocked.
+
+\docinput{generated/verification-parts}
+
+Table~\ref{02s1:tab:story-status} gives each story's result. The last two columns come from the Sprint~6 release
+check, which gives each story's final status and how its open criteria were closed later.
+
+{\small\docinput{generated/story-status}}
+
+\subsection{What was carried forward}\label{02s1:sec:carried}
+
+This subsection lists what Sprint~1 left open. The review check left \val{02s1-rows-open} rows open
+(Table~\ref{02s1:tab:still-open}): the home page's speed, the pull-request authorship rule and branch protection, the
+survey and elicitation write-ups, and the poster. The verification found \val{02s1-v-failures} failures
+(Table~\ref{02s1:tab:failures}), each with a suggested owner. The release check's evidence in
+Table~\ref{02s1:tab:story-status} shows which of them were fixed later and by which pull requests.
+
+{\small\docinput{generated/failures}}
+
+\section{Retrospective}\label{02s1:sec:retro}
+
+This section reports what the repository says about the Sprint~1 retrospective.
+
+The repository holds no Sprint~1 retrospective notes. A search of \src{docs/}, \src{README.md} and the review files
+found none: no record of what went well or what to change. The only retrospective in \src{docs/reviews/} is the
+agenda for Sprint~2 in \src{docs/reviews/sprint-2-demo.md}. The team's internal status notes, checked after the
+merges on \val{02s1-status-date}, list ``\val{02s1-status-item}'' as ``\val{02s1-status-state}''. So this chapter cannot say what the
+team found went well or badly in Sprint~1; only the review check's findings above are on record.
+
+\section{Numbers at the end of the sprint}\label{02s1:sec:numbers}
+
+This section gives the test and coverage numbers from the \gls{ci} run on the tag's commit.
+
+\gls{ci} ran once on commit \texttt{\val{02s1-tag-commit}}: run \val{02s1-ci-run} on \val{02s1-ci-date}, with
+\val{02s1-ci-passed} of \val{02s1-ci-jobs} jobs passing (Table~\ref{02s1:tab:ci}). Its logs give these numbers:
+
+\begin{itemize}
+  \item Backend coverage: \val{02s1-ci-backend-coverage} of \val{02s1-ci-backend-statements} statements
+    (\val{02s1-ci-backend-missed} missed), against a gate of \val{02s1-ci-backend-gate}. The database tests ran
+    against Postgres and could not skip.
+  \item Backend tests passed: \notmeasured{the job runs pytest quietly, and its log prints no pass count}. The
+    review's re-check, on the tag plus its fix branches, counted \val{02s1-recheck-tests}; the verification
+    counted \val{02s1-v-a1-tests} at \texttt{\val{02s1-v-commit}} (coverage \val{02s1-v-a1-coverage}). Neither is the
+    tag itself.
+  \item Backend types: no issues in \val{02s1-ci-backend-mypy} source files. The contract export wrote
+    \val{02s1-ci-schemas} schemas and \val{02s1-ci-examples} examples with no change.
+  \item Frontend: \val{02s1-ci-fe-tests} tests passed in \val{02s1-ci-fe-files} files. Frontend coverage:
+    \notmeasured{CI did not run the frontend tests with coverage at this commit}.
+  \item \gls{ml} job: \val{02s1-ci-ml-tests} tests passed; no type issues in \val{02s1-ci-ml-mypy} source files.
+    Coverage: \notmeasured{the ML job did not measure coverage at this commit}.
+\end{itemize}
+
+\docinput{generated/ci}
+
+\section{Coverage of this chapter}\label{02s1:sec:coverage}
+
+This section lists each item in scope and the section that covers it.
+
+\docinput{generated/coverage}
+
+\sourcessection\label{02s1:sec:sources}
+
+This appendix lists every file and commit the chapter used. The code is at tag \texttt{sprint-1} (commit
+\texttt{\val{02s1-tag-commit}}); the review files are read at tag \texttt{sprint-6} (commit \texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item Git history: \texttt{git log --merges --first-parent sprint-1} (the pull requests), \texttt{git log
+    --no-merges} (commit authors), \texttt{git for-each-ref refs/tags/sprint-1} (the tag's date).
+  \item \src{backend/app/} at tag \texttt{sprint-1}: the stages, \src{backend/app/pipeline.py},
+    \src{backend/app/presearch.py}, \src{backend/app/main.py}, \src{backend/app/api/}, \src{backend/app/llm/},
+    \src{backend/app/db/}, and every module in \src{backend/app/contracts/} (the class diagrams).
+  \item \src{frontend/src/} at tag \texttt{sprint-1}: the routes and the live adapters (the sequence diagrams).
+  \item \src{backlog/stories.yaml} at tag \texttt{sprint-1}: stories, points, criteria and requirement links.
+  \item \src{docs/sprint-1-kickoff.md} at tag \texttt{sprint-1}: the planned dates, Scrum Master and Product Owner.
+  \item \src{docs/reviews/sprint-1-check.md}: the review check, drills, fixes and the re-check.
+  \item \src{docs/reviews/sprint-1-verification.md}: the verification, the acceptance criteria and the failures.
+  \item \src{docs/reviews/sprint-1-demo.md}: the demo run sheet.
+  \item \src{docs/reviews/sprint-6-check.md}, section 5: each story's owner and final status.
+  \item \src{README.md}: the project status table.
+  \item \src{docs/submission/02-sprint-1/source/pull-requests.json}: pull-request titles, who opened them and when
+    they merged, saved from \texttt{gh pr list} on 3~Dec~2026 (one title and one branch name withheld,
+    \decision{D-10}).
+  \item \src{docs/submission/02-sprint-1/source/ci-run-41858907269.json} and
+    \src{docs/submission/02-sprint-1/source/ci-log-lines.txt}: the \gls{ci} run on the tag's commit, saved from
+    \texttt{gh run view} on 3~Dec~2026.
+  \item \src{docs/submission/02-sprint-1/source/facts.yaml}: facts from the team's files that are not in the
+    repository: the Sprint Plan (version 1.0, 14~Oct~2026), the Lab~6 requirements file, the internal re-plan and
+    status notes, and the name spellings.
+  \item \src{docs/submission/common/sources/team-roles.md} and \src{docs/submission/common/sources/decision-register.md}:
+    roles, and decisions \decision{D-04} and \decision{D-10}.
+  \item \src{docs/submission/tools/gen_02_sprint_1.py}: the generator of every table, number and contract diagram.
+\end{sourcelist}

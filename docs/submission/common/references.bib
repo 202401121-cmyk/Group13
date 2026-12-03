@@ -1,0 +1,125 @@
+% External sources the submission documents cite (DOC-00): the datasets, pre-trained models and libraries named in
+% ml/DATA.md and ml/MODELS.md at tag sprint-6. Every field comes from those files; nothing is added from memory.
+% Cite with \cite{key}. Add a source only with the file and section that names it in its `note`.
+
+% ---------------------------------------------------------------- datasets
+@inproceedings{peeters2024wdcproducts,
+  author       = {Peeters, R. and Der, R. C. and Bizer, C.},
+  title        = {{WDC} Products: A Multi-Dimensional Entity Matching Benchmark},
+  booktitle    = {EDBT},
+  year         = {2024},
+  eprint       = {2301.09521},
+  url          = {https://arxiv.org/abs/2301.09521},
+  note         = {arXiv:2301.09521. Dataset page: \url{http://webdatacommons.org/largescaleproductcorpus/wdc-products/}.
+                  Cited in ml/DATA.md, section 7}
+}
+
+@article{kopcke2010entityresolution,
+  author       = {K{\"o}pcke, H. and Thor, A. and Rahm, E.},
+  title        = {Evaluation of entity resolution approaches on real-world match problems},
+  journal      = {PVLDB},
+  volume       = {3},
+  number       = {1},
+  year         = {2010},
+  note         = {The credit the Abt-Buy and Amazon-Google benchmark page asks for. Cited in ml/DATA.md, section 7}
+}
+
+@misc{leipzig2019benchmarks,
+  author       = {{Database group of Prof. Erhard Rahm, Leipzig University}},
+  title        = {Benchmark datasets for entity resolution: Abt-Buy and Amazon-Google Products},
+  year         = {2019},
+  url          = {https://dbs.uni-leipzig.de/index.php/research/projects/benchmark-datasets-for-entity-resolution},
+  note         = {CC BY 4.0. Cited in ml/DATA.md, section 7}
+}
+
+@misc{uci380youtubespam,
+  author       = {Alberto and Lochter and Almeida},
+  title        = {{YouTube} Spam Collection},
+  howpublished = {UCI Machine Learning Repository, dataset 380},
+  year         = {2017},
+  url          = {https://archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip},
+  note         = {Donated 25 Mar 2017. CC BY 4.0. Cited in ml/DATA.md, section 10}
+}
+
+@misc{uci228smsspam,
+  title        = {{SMS} Spam Collection},
+  howpublished = {UCI Machine Learning Repository, dataset 228},
+  year         = {2012},
+  url          = {https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip},
+  note         = {v.1, donated 21 Jun 2012. CC BY 4.0. Cited in ml/DATA.md, section 10}
+}
+
+@misc{ando2024wikisqe,
+  author       = {Ando and Sekine and Komachi},
+  title        = {{WikiSQE}},
+  howpublished = {Hugging Face datasets ando55/WikiSQE (revision 9fd47ad1c8e76ae2f1bc1ac0a302f5240bbb51a1) and
+                  ando55/WikiSQE\_experiment (revision e6a3da39b44df3efa2c75706ccba1dc26dd17076)},
+  year         = {2024},
+  note         = {AAAI 2024. CC BY-SA 4.0. Cited in ml/DATA.md, section 10}
+}
+
+@misc{ott-opspam,
+  author       = {Ott and Choi and Cardie and Hancock},
+  title        = {Deceptive Opinion Spam Corpus v1.4},
+  howpublished = {myleott.com/op\_spam\_v1.4.zip},
+  note         = {CC BY-NC-SA 3.0. Stress test only. Cited in ml/DATA.md, section 10}
+}
+
+@misc{kim-pops,
+  author       = {Kim and Lee and Park and Kang},
+  title        = {{POPS} (Paraphrased {OPinion} Spam) v1.0},
+  howpublished = {github.com/jacobis/paraphrased-opinion-spam, commit 909a94e5a09d2f5bc48f236c1a12df0a0ca7f875},
+  note         = {Last pushed 10 Apr 2017. CC BY-NC-SA 3.0. Stress test only. Cited in ml/DATA.md, section 10}
+}
+
+% ---------------------------------------------------------------- pre-trained models
+@misc{hf-msmarco-minilm,
+  title        = {cross-encoder/ms-marco-MiniLM-L6-v2},
+  howpublished = {Hugging Face model},
+  note         = {Apache-2.0. The base of the product matcher. Cited in ml/MODELS.md, card 1}
+}
+
+@misc{hf-all-minilm,
+  title        = {sentence-transformers/all-MiniLM-L6-v2},
+  howpublished = {Hugging Face model, revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41},
+  url          = {https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2},
+  note         = {Apache-2.0. Preference memory embeddings. Cited in ml/MODELS.md, card 5}
+}
+
+@misc{hf-nli-deberta,
+  title        = {cross-encoder/nli-deberta-v3-xsmall},
+  howpublished = {Hugging Face model, revision a150876415327c80daeff35ca6f68f5ed8cf5c24},
+  url          = {https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall},
+  note         = {Apache-2.0. The citation check. Cited in ml/MODELS.md, card 6}
+}
+
+% ---------------------------------------------------------------- libraries (versions as ml/MODELS.md records them)
+@misc{lib-sentencetransformers,
+  title        = {sentence-transformers 6.3.0},
+  note         = {Loads the matcher's CrossEncoder. Cited in ml/MODELS.md, card 1}
+}
+
+@misc{lib-pytorch,
+  title        = {PyTorch 2.15.0},
+  note         = {The matcher's training loop. Cited in ml/MODELS.md, card 1}
+}
+
+@misc{lib-transformers,
+  title        = {transformers 5.22.2},
+  note         = {Cited in ml/MODELS.md, card 1}
+}
+
+@misc{lib-onnxruntime,
+  title        = {onnxruntime 1.31.1},
+  note         = {Runs the ONNX models on the app's own server. Cited in ml/MODELS.md, cards 1, 5 and 6}
+}
+
+@misc{lib-tokenizers,
+  title        = {tokenizers 0.23.3},
+  note         = {Cited in ml/MODELS.md, cards 5 and 6}
+}
+
+@misc{lib-scikitlearn,
+  title        = {scikit-learn 1.9.1},
+  note         = {Trains the promotional-comment classifier. Cited in ml/MODELS.md, card 7}
+}

@@ -1,0 +1,9 @@
+{
+  "zip": "ShopSense_source_sprint-6.zip",
+  "tag": "sprint-6",
+  "commit": "8cb6d2549e944c923befb4c5c8b297cd5ab9ded2",
+  "zip_bytes": 21385127,
+  "zip_sha256": "46590e8a7eb0327d6aa0804e68d9f94acc6a2ba1e35abb68a7591605b0592ee3",
+  "git_version": "git version 2.50.1.windows.1",
+  "forbidden_paths": []
+}

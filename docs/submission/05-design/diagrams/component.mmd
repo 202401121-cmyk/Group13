@@ -1,0 +1,75 @@
+%% The components of ShopSense at tag sprint-6, named as DOC-03's brief names them (browser app, backend API, search
+%% runs, pipeline stages, citation service, database, external services), drawn from the code, render.yaml and
+%% docs/modules.md. Arrows are calls; labels name the interface.
+%% names: frontend/src/routes/ frontend/src/lib/api/client.ts backend/app/main.py backend/app/api/ backend/app/auth/
+%% names: backend/app/api/presearch.py backend/app/api/search_runs.py backend/app/api/account.py backend/app/api/share.py
+%% names: backend/app/api/rate_limits.py backend/app/presearch.py backend/app/pipeline.py backend/app/early_search.py
+%% names: backend/app/llm/ backend/app/memory/ backend/app/db/ backend/app/cache/ nli_service/service.py
+%% names: LLMClient.complete RequestStore PreferenceStore RemoteNli SearchRuns PipelineRunner EarlySearches
+%% names: /api/presearch /api/search/runs /api/me /api/share /api/health /check
+flowchart TB
+  subgraph browser["Browser app: TanStack Start, React"]
+    pages["pages: frontend/src/routes"]
+    client["API client: lib/api/client.ts"]
+    authjs["sign-in: supabase-js"]
+    pages --> client
+    pages --> authjs
+  end
+
+  subgraph api["Backend API: FastAPI, app/main.py"]
+    limits["rate limits: RequestLimit, search_allowed"]
+    authm["auth: token check"]
+    pre["pre-search routes: /api/presearch"]
+    runs["search runs: /api/search/runs, SearchRuns"]
+    acct["account routes: /api/me"]
+    share["share routes: /api/share"]
+    subgraph pipe["pipeline stages"]
+      presearch["intake, criteria, interview: app/presearch.py"]
+      runner["PipelineRunner: research to commerce"]
+      early["EarlySearches"]
+    end
+    llm["LLMClient: app/llm"]
+    mem["memory: app/memory"]
+    dbm["db: app/db, breaker"]
+    cache["result cache: app/cache"]
+  end
+
+  nli["Citation service: nli_service, POST /check"]
+  db[("Supabase Postgres with pgvector")]
+  sauth["Supabase Auth, Google"]
+  provs["LLM providers: Groq, Gemini, Mistral"]
+  ext["Serper, Jina, Firecrawl, YouTube Data API, Arctic Shift, PullPush, Safe Browsing"]
+  hf["Hugging Face Hub: pinned model files"]
+
+  client -- "HTTPS, JSON and Server-Sent Events" --> limits
+  authjs -- "OAuth, PKCE" --> sauth
+  limits --> pre
+  limits --> runs
+  limits --> acct
+  limits --> share
+  authm -. "signing keys" .-> sauth
+  pre --> authm
+  runs --> authm
+  acct --> authm
+  share --> authm
+  pre --> presearch
+  pre --> mem
+  pre --> early
+  runs --> runner
+  runs --> early
+  early --> runner
+  runner --> cache
+  runner --> dbm
+  presearch --> llm
+  runner --> llm
+  runner --> ext
+  runner -- "RemoteNli, X-NLI-Secret" --> nli
+  llm --> provs
+  mem --> dbm
+  acct --> dbm
+  share --> dbm
+  acct --> mem
+  dbm --> db
+  mem -. "embedding model" .-> hf
+  runner -. "matcher model" .-> hf
+  nli -. "model, at build" .-> hf

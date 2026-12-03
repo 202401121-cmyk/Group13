@@ -1,0 +1,1338 @@
+{
+ "config": "backend/pyproject.toml",
+ "files": {
+  "app/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 0
+  },
+  "app/api/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 9
+  },
+  "app/api/account.py": {
+   "branches": 28,
+   "excluded": 0,
+   "statements": 250
+  },
+  "app/api/evidence.py": {
+   "branches": 32,
+   "excluded": 0,
+   "statements": 137
+  },
+  "app/api/exclusions.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 8
+  },
+  "app/api/presearch.py": {
+   "branches": 68,
+   "excluded": 0,
+   "statements": 283
+  },
+  "app/api/rate_limits.py": {
+   "branches": 40,
+   "excluded": 0,
+   "statements": 188
+  },
+  "app/api/search_runs.py": {
+   "branches": 82,
+   "excluded": 0,
+   "statements": 385
+  },
+  "app/api/sessions.py": {
+   "branches": 12,
+   "excluded": 9,
+   "statements": 77
+  },
+  "app/api/share.py": {
+   "branches": 18,
+   "excluded": 0,
+   "statements": 141
+  },
+  "app/auth/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 5
+  },
+  "app/auth/http.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 42
+  },
+  "app/auth/keys.py": {
+   "branches": 28,
+   "excluded": 0,
+   "statements": 107
+  },
+  "app/auth/settings.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 57
+  },
+  "app/auth/verify.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 67
+  },
+  "app/cache/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 2
+  },
+  "app/cache/results.py": {
+   "branches": 36,
+   "excluded": 0,
+   "statements": 181
+  },
+  "app/cli.py": {
+   "branches": 108,
+   "excluded": 2,
+   "statements": 345
+  },
+  "app/commerce/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 4
+  },
+  "app/commerce/links.py": {
+   "branches": 26,
+   "excluded": 3,
+   "statements": 128
+  },
+  "app/commerce/matching.py": {
+   "branches": 20,
+   "excluded": 0,
+   "statements": 92
+  },
+  "app/commerce/safe_browsing.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 51
+  },
+  "app/commerce/stage.py": {
+   "branches": 64,
+   "excluded": 3,
+   "statements": 279
+  },
+  "app/commerce/store_pages.py": {
+   "branches": 128,
+   "excluded": 0,
+   "statements": 309
+  },
+  "app/contracts/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 21
+  },
+  "app/contracts/account.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 25
+  },
+  "app/contracts/claims.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 51
+  },
+  "app/contracts/commerce.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 35
+  },
+  "app/contracts/common.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 95
+  },
+  "app/contracts/criteria.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 41
+  },
+  "app/contracts/decide.py": {
+   "branches": 44,
+   "excluded": 0,
+   "statements": 116
+  },
+  "app/contracts/enrich.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 18
+  },
+  "app/contracts/entities.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 43
+  },
+  "app/contracts/evidence.py": {
+   "branches": 18,
+   "excluded": 0,
+   "statements": 77
+  },
+  "app/contracts/examples.py": {
+   "branches": 30,
+   "excluded": 0,
+   "statements": 227
+  },
+  "app/contracts/explain.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 29
+  },
+  "app/contracts/intake.py": {
+   "branches": 26,
+   "excluded": 0,
+   "statements": 87
+  },
+  "app/contracts/interview.py": {
+   "branches": 36,
+   "excluded": 0,
+   "statements": 160
+  },
+  "app/contracts/llm.py": {
+   "branches": 2,
+   "excluded": 2,
+   "statements": 59
+  },
+  "app/contracts/memory.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 59
+  },
+  "app/contracts/pipeline.py": {
+   "branches": 40,
+   "excluded": 5,
+   "statements": 146
+  },
+  "app/contracts/presearch.py": {
+   "branches": 2,
+   "excluded": 0,
+   "statements": 68
+  },
+  "app/contracts/research.py": {
+   "branches": 24,
+   "excluded": 0,
+   "statements": 104
+  },
+  "app/contracts/rubric.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 48
+  },
+  "app/contracts/share.py": {
+   "branches": 16,
+   "excluded": 0,
+   "statements": 94
+  },
+  "app/contracts/verify.py": {
+   "branches": 36,
+   "excluded": 0,
+   "statements": 118
+  },
+  "app/criteria/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 4
+  },
+  "app/criteria/fallback.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 67
+  },
+  "app/criteria/parsing.py": {
+   "branches": 58,
+   "excluded": 0,
+   "statements": 180
+  },
+  "app/criteria/prompts.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 23
+  },
+  "app/criteria/stage.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 71
+  },
+  "app/criteria/store.py": {
+   "branches": 14,
+   "excluded": 6,
+   "statements": 67
+  },
+  "app/db/__init__.py": {
+   "branches": 2,
+   "excluded": 0,
+   "statements": 18
+  },
+  "app/db/account_admin.py": {
+   "branches": 4,
+   "excluded": 3,
+   "statements": 35
+  },
+  "app/db/accounts.py": {
+   "branches": 12,
+   "excluded": 15,
+   "statements": 69
+  },
+  "app/db/aliases.py": {
+   "branches": 16,
+   "excluded": 7,
+   "statements": 122
+  },
+  "app/db/breaker.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 45
+  },
+  "app/db/postgres.py": {
+   "branches": 38,
+   "excluded": 0,
+   "statements": 232
+  },
+  "app/db/settings.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 67
+  },
+  "app/db/store.py": {
+   "branches": 38,
+   "excluded": 11,
+   "statements": 168
+  },
+  "app/decide/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 4
+  },
+  "app/decide/decision.py": {
+   "branches": 18,
+   "excluded": 0,
+   "statements": 85
+  },
+  "app/decide/directions.py": {
+   "branches": 50,
+   "excluded": 0,
+   "statements": 141
+  },
+  "app/decide/features.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 44
+  },
+  "app/decide/notes.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 35
+  },
+  "app/decide/rules.py": {
+   "branches": 248,
+   "excluded": 1,
+   "statements": 569
+  },
+  "app/decide/scoring.py": {
+   "branches": 56,
+   "excluded": 2,
+   "statements": 161
+  },
+  "app/decide/simulation.py": {
+   "branches": 46,
+   "excluded": 0,
+   "statements": 183
+  },
+  "app/decide/stage.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 43
+  },
+  "app/decide/units.py": {
+   "branches": 94,
+   "excluded": 2,
+   "statements": 293
+  },
+  "app/decide/variants.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 27
+  },
+  "app/early_search.py": {
+   "branches": 44,
+   "excluded": 0,
+   "statements": 190
+  },
+  "app/enrich/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 5
+  },
+  "app/enrich/batch.py": {
+   "branches": 22,
+   "excluded": 0,
+   "statements": 81
+  },
+  "app/enrich/facts.py": {
+   "branches": 156,
+   "excluded": 31,
+   "statements": 598
+  },
+  "app/enrich/parsing.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 19
+  },
+  "app/enrich/passages.py": {
+   "branches": 30,
+   "excluded": 0,
+   "statements": 67
+  },
+  "app/enrich/prompts.py": {
+   "branches": 2,
+   "excluded": 0,
+   "statements": 25
+  },
+  "app/enrich/stage.py": {
+   "branches": 66,
+   "excluded": 3,
+   "statements": 311
+  },
+  "app/enrich/targets.py": {
+   "branches": 24,
+   "excluded": 0,
+   "statements": 106
+  },
+  "app/entities/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 4
+  },
+  "app/entities/clustering.py": {
+   "branches": 104,
+   "excluded": 0,
+   "statements": 274
+  },
+  "app/entities/model.py": {
+   "branches": 22,
+   "excluded": 10,
+   "statements": 165
+  },
+  "app/entities/normalise.py": {
+   "branches": 34,
+   "excluded": 0,
+   "statements": 126
+  },
+  "app/entities/scorer.py": {
+   "branches": 0,
+   "excluded": 4,
+   "statements": 12
+  },
+  "app/entities/settings.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 54
+  },
+  "app/entities/stage.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 85
+  },
+  "app/explain/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 2
+  },
+  "app/explain/check.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 18
+  },
+  "app/explain/codes.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 30
+  },
+  "app/explain/evidence.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 54
+  },
+  "app/explain/facts.py": {
+   "branches": 20,
+   "excluded": 0,
+   "statements": 101
+  },
+  "app/explain/nli.py": {
+   "branches": 42,
+   "excluded": 20,
+   "statements": 225
+  },
+  "app/explain/nli_remote.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 95
+  },
+  "app/explain/nli_settings.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 90
+  },
+  "app/explain/numbers.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 30
+  },
+  "app/explain/paragraph.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 33
+  },
+  "app/explain/parsing.py": {
+   "branches": 22,
+   "excluded": 0,
+   "statements": 67
+  },
+  "app/explain/prompts.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 8
+  },
+  "app/explain/quoted.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 14
+  },
+  "app/explain/readability.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 25
+  },
+  "app/explain/stage.py": {
+   "branches": 34,
+   "excluded": 0,
+   "statements": 147
+  },
+  "app/explain/templates.py": {
+   "branches": 22,
+   "excluded": 0,
+   "statements": 65
+  },
+  "app/extract/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 5
+  },
+  "app/extract/parsing.py": {
+   "branches": 72,
+   "excluded": 0,
+   "statements": 206
+  },
+  "app/extract/prompts.py": {
+   "branches": 34,
+   "excluded": 0,
+   "statements": 171
+  },
+  "app/extract/recorder.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 17
+  },
+  "app/extract/schedule.py": {
+   "branches": 42,
+   "excluded": 4,
+   "statements": 123
+  },
+  "app/extract/settings.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 72
+  },
+  "app/extract/stage.py": {
+   "branches": 56,
+   "excluded": 0,
+   "statements": 236
+  },
+  "app/extract/tiers.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 22
+  },
+  "app/intake/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 5
+  },
+  "app/intake/budget.py": {
+   "branches": 38,
+   "excluded": 0,
+   "statements": 126
+  },
+  "app/intake/exclusions.py": {
+   "branches": 32,
+   "excluded": 0,
+   "statements": 85
+  },
+  "app/intake/lexicon.py": {
+   "branches": 34,
+   "excluded": 0,
+   "statements": 131
+  },
+  "app/intake/parsing.py": {
+   "branches": 44,
+   "excluded": 1,
+   "statements": 158
+  },
+  "app/intake/prompts.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 5
+  },
+  "app/intake/rules.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 26
+  },
+  "app/intake/stage.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 66
+  },
+  "app/interview/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 6
+  },
+  "app/interview/adaptive.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 69
+  },
+  "app/interview/answers.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 47
+  },
+  "app/interview/beliefs.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 52
+  },
+  "app/interview/parsing.py": {
+   "branches": 40,
+   "excluded": 1,
+   "statements": 111
+  },
+  "app/interview/plan.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 91
+  },
+  "app/interview/prompts.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 13
+  },
+  "app/interview/questions.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 39
+  },
+  "app/interview/remembered.py": {
+   "branches": 32,
+   "excluded": 10,
+   "statements": 96
+  },
+  "app/interview/replies.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 66
+  },
+  "app/interview/rubric_builder.py": {
+   "branches": 52,
+   "excluded": 0,
+   "statements": 134
+  },
+  "app/interview/stage.py": {
+   "branches": 50,
+   "excluded": 0,
+   "statements": 180
+  },
+  "app/interview/terms.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 83
+  },
+  "app/interview/why.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 22
+  },
+  "app/llm/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 4
+  },
+  "app/llm/answer_times.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 31
+  },
+  "app/llm/client.py": {
+   "branches": 214,
+   "excluded": 7,
+   "statements": 617
+  },
+  "app/llm/config.py": {
+   "branches": 56,
+   "excluded": 0,
+   "statements": 206
+  },
+  "app/llm/data_block.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 15
+  },
+  "app/llm/errors.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 25
+  },
+  "app/llm/fitting.py": {
+   "branches": 26,
+   "excluded": 0,
+   "statements": 75
+  },
+  "app/llm/health.py": {
+   "branches": 28,
+   "excluded": 0,
+   "statements": 100
+  },
+  "app/llm/limits.py": {
+   "branches": 30,
+   "excluded": 0,
+   "statements": 139
+  },
+  "app/llm/output.py": {
+   "branches": 32,
+   "excluded": 0,
+   "statements": 75
+  },
+  "app/llm/pool.py": {
+   "branches": 30,
+   "excluded": 0,
+   "statements": 130
+  },
+  "app/llm/providers.py": {
+   "branches": 34,
+   "excluded": 11,
+   "statements": 131
+  },
+  "app/llm/retry.py": {
+   "branches": 18,
+   "excluded": 0,
+   "statements": 59
+  },
+  "app/llm/usage.py": {
+   "branches": 2,
+   "excluded": 0,
+   "statements": 25
+  },
+  "app/llm/window.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 13
+  },
+  "app/main.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 105
+  },
+  "app/memory/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 13
+  },
+  "app/memory/embedder.py": {
+   "branches": 28,
+   "excluded": 14,
+   "statements": 190
+  },
+  "app/memory/lasting.py": {
+   "branches": 32,
+   "excluded": 0,
+   "statements": 112
+  },
+  "app/memory/recall.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 44
+  },
+  "app/memory/service.py": {
+   "branches": 48,
+   "excluded": 6,
+   "statements": 179
+  },
+  "app/memory/settings.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 57
+  },
+  "app/memory/store.py": {
+   "branches": 34,
+   "excluded": 16,
+   "statements": 234
+  },
+  "app/memory/text.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 26
+  },
+  "app/pipeline.py": {
+   "branches": 222,
+   "excluded": 9,
+   "statements": 957
+  },
+  "app/presearch.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 38
+  },
+  "app/promo/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 2
+  },
+  "app/promo/features.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 79
+  },
+  "app/promo/model.py": {
+   "branches": 50,
+   "excluded": 0,
+   "statements": 162
+  },
+  "app/promo/risk.py": {
+   "branches": 76,
+   "excluded": 3,
+   "statements": 225
+  },
+  "app/promo/settings.py": {
+   "branches": 2,
+   "excluded": 0,
+   "statements": 34
+  },
+  "app/research/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 4
+  },
+  "app/research/cache.py": {
+   "branches": 36,
+   "excluded": 0,
+   "statements": 126
+  },
+  "app/research/capping.py": {
+   "branches": 18,
+   "excluded": 0,
+   "statements": 47
+  },
+  "app/research/cleaning.py": {
+   "branches": 80,
+   "excluded": 0,
+   "statements": 220
+  },
+  "app/research/client.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 23
+  },
+  "app/research/dedupe.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 42
+  },
+  "app/research/fetching.py": {
+   "branches": 20,
+   "excluded": 0,
+   "statements": 72
+  },
+  "app/research/pages.py": {
+   "branches": 160,
+   "excluded": 0,
+   "statements": 470
+  },
+  "app/research/queries.py": {
+   "branches": 44,
+   "excluded": 0,
+   "statements": 131
+  },
+  "app/research/readers.py": {
+   "branches": 238,
+   "excluded": 0,
+   "statements": 723
+  },
+  "app/research/reddit/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 9
+  },
+  "app/research/reddit/archive.py": {
+   "branches": 80,
+   "excluded": 1,
+   "statements": 217
+  },
+  "app/research/reddit/arctic_shift.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 41
+  },
+  "app/research/reddit/base.py": {
+   "branches": 18,
+   "excluded": 18,
+   "statements": 124
+  },
+  "app/research/reddit/cache.py": {
+   "branches": 24,
+   "excluded": 0,
+   "statements": 106
+  },
+  "app/research/reddit/factory.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 32
+  },
+  "app/research/reddit/http.py": {
+   "branches": 42,
+   "excluded": 0,
+   "statements": 128
+  },
+  "app/research/reddit/official.py": {
+   "branches": 38,
+   "excluded": 0,
+   "statements": 153
+  },
+  "app/research/reddit/parsing.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 43
+  },
+  "app/research/reddit/pullpush.py": {
+   "branches": 2,
+   "excluded": 0,
+   "statements": 36
+  },
+  "app/research/reddit/quality.py": {
+   "branches": 18,
+   "excluded": 3,
+   "statements": 153
+  },
+  "app/research/reddit/recommenders.py": {
+   "branches": 42,
+   "excluded": 0,
+   "statements": 121
+  },
+  "app/research/reddit/settings.py": {
+   "branches": 26,
+   "excluded": 0,
+   "statements": 84
+  },
+  "app/research/reddit/subreddits.py": {
+   "branches": 22,
+   "excluded": 0,
+   "statements": 101
+  },
+  "app/research/retention.py": {
+   "branches": 106,
+   "excluded": 0,
+   "statements": 227
+  },
+  "app/research/retrying.py": {
+   "branches": 12,
+   "excluded": 0,
+   "statements": 36
+  },
+  "app/research/robots.py": {
+   "branches": 30,
+   "excluded": 0,
+   "statements": 89
+  },
+  "app/research/serper.py": {
+   "branches": 40,
+   "excluded": 0,
+   "statements": 160
+  },
+  "app/research/settings.py": {
+   "branches": 14,
+   "excluded": 0,
+   "statements": 96
+  },
+  "app/research/shopping.py": {
+   "branches": 36,
+   "excluded": 0,
+   "statements": 123
+  },
+  "app/research/sites.py": {
+   "branches": 28,
+   "excluded": 0,
+   "statements": 112
+  },
+  "app/research/stage.py": {
+   "branches": 124,
+   "excluded": 12,
+   "statements": 491
+  },
+  "app/research/threads.py": {
+   "branches": 16,
+   "excluded": 0,
+   "statements": 89
+  },
+  "app/research/usage.py": {
+   "branches": 36,
+   "excluded": 0,
+   "statements": 186
+  },
+  "app/research/youtube.py": {
+   "branches": 62,
+   "excluded": 0,
+   "statements": 226
+  },
+  "app/search_run_limits.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 31
+  },
+  "app/verify/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 4
+  },
+  "app/verify/combine.py": {
+   "branches": 98,
+   "excluded": 2,
+   "statements": 342
+  },
+  "app/verify/community.py": {
+   "branches": 58,
+   "excluded": 0,
+   "statements": 164
+  },
+  "app/verify/reading.py": {
+   "branches": 80,
+   "excluded": 0,
+   "statements": 264
+  },
+  "app/verify/resolve.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 54
+  },
+  "app/verify/sourced.py": {
+   "branches": 20,
+   "excluded": 0,
+   "statements": 54
+  },
+  "app/verify/stage.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 72
+  },
+  "app/verify/trust.py": {
+   "branches": 28,
+   "excluded": 0,
+   "statements": 130
+  },
+  "evals/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 0
+  },
+  "evals/checks.py": {
+   "branches": 74,
+   "excluded": 0,
+   "statements": 139
+  },
+  "evals/citation/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 0
+  },
+  "evals/citation/config_file.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 31
+  },
+  "evals/citation/evidence_sheet.py": {
+   "branches": 38,
+   "excluded": 2,
+   "statements": 172
+  },
+  "evals/citation/evidence_sheet_2.py": {
+   "branches": 56,
+   "excluded": 2,
+   "statements": 183
+  },
+  "evals/citation/memory.py": {
+   "branches": 8,
+   "excluded": 2,
+   "statements": 60
+  },
+  "evals/citation/memory_child.py": {
+   "branches": 4,
+   "excluded": 2,
+   "statements": 42
+  },
+  "evals/citation/metrics.py": {
+   "branches": 6,
+   "excluded": 0,
+   "statements": 61
+  },
+  "evals/citation/model_check.py": {
+   "branches": 16,
+   "excluded": 2,
+   "statements": 86
+  },
+  "evals/citation/pairs.py": {
+   "branches": 16,
+   "excluded": 0,
+   "statements": 64
+  },
+  "evals/citation/run.py": {
+   "branches": 16,
+   "excluded": 2,
+   "statements": 111
+  },
+  "evals/citation/service.py": {
+   "branches": 20,
+   "excluded": 2,
+   "statements": 158
+  },
+  "evals/citation/sheet.py": {
+   "branches": 30,
+   "excluded": 2,
+   "statements": 117
+  },
+  "evals/community_data.py": {
+   "branches": 34,
+   "excluded": 2,
+   "statements": 135
+  },
+  "evals/community_reading.py": {
+   "branches": 24,
+   "excluded": 2,
+   "statements": 150
+  },
+  "evals/criteria/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 0
+  },
+  "evals/criteria/run_live.py": {
+   "branches": 22,
+   "excluded": 2,
+   "statements": 67
+  },
+  "evals/enrich_coverage.py": {
+   "branches": 30,
+   "excluded": 2,
+   "statements": 123
+  },
+  "evals/final_report.py": {
+   "branches": 16,
+   "excluded": 2,
+   "statements": 100
+  },
+  "evals/final_study.py": {
+   "branches": 32,
+   "excluded": 2,
+   "statements": 183
+  },
+  "evals/gate.py": {
+   "branches": 56,
+   "excluded": 2,
+   "statements": 270
+  },
+  "evals/intake/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 0
+  },
+  "evals/intake/run_rules_eval.py": {
+   "branches": 16,
+   "excluded": 2,
+   "statements": 66
+  },
+  "evals/interview_sim.py": {
+   "branches": 46,
+   "excluded": 5,
+   "statements": 227
+  },
+  "evals/interview_stop.py": {
+   "branches": 18,
+   "excluded": 2,
+   "statements": 152
+  },
+  "evals/interview_tune.py": {
+   "branches": 10,
+   "excluded": 2,
+   "statements": 76
+  },
+  "evals/labels.py": {
+   "branches": 10,
+   "excluded": 2,
+   "statements": 43
+  },
+  "evals/live_briefs.py": {
+   "branches": 172,
+   "excluded": 2,
+   "statements": 750
+  },
+  "evals/memory_cost.py": {
+   "branches": 2,
+   "excluded": 2,
+   "statements": 63
+  },
+  "evals/memory_model_check.py": {
+   "branches": 16,
+   "excluded": 2,
+   "statements": 92
+  },
+  "evals/memory_probe.py": {
+   "branches": 4,
+   "excluded": 0,
+   "statements": 29
+  },
+  "evals/memory_sim.py": {
+   "branches": 14,
+   "excluded": 2,
+   "statements": 117
+  },
+  "evals/metrics_report.py": {
+   "branches": 56,
+   "excluded": 2,
+   "statements": 205
+  },
+  "evals/pairs.py": {
+   "branches": 22,
+   "excluded": 0,
+   "statements": 66
+  },
+  "evals/promo_risk.py": {
+   "branches": 18,
+   "excluded": 2,
+   "statements": 111
+  },
+  "evals/run_baselines.py": {
+   "branches": 38,
+   "excluded": 2,
+   "statements": 198
+  },
+  "evals/speed.py": {
+   "branches": 86,
+   "excluded": 8,
+   "statements": 357
+  },
+  "evals/stability.py": {
+   "branches": 26,
+   "excluded": 2,
+   "statements": 146
+  },
+  "evals/thresholds.py": {
+   "branches": 116,
+   "excluded": 2,
+   "statements": 280
+  },
+  "evals/unchecked_tier.py": {
+   "branches": 20,
+   "excluded": 2,
+   "statements": 99
+  },
+  "evals/units_replay.py": {
+   "branches": 12,
+   "excluded": 2,
+   "statements": 76
+  },
+  "evals/us51_decide.py": {
+   "branches": 8,
+   "excluded": 0,
+   "statements": 50
+  },
+  "evals/us51_inputs.py": {
+   "branches": 34,
+   "excluded": 0,
+   "statements": 136
+  },
+  "evals/us51_live.py": {
+   "branches": 54,
+   "excluded": 2,
+   "statements": 269
+  },
+  "scripts/__init__.py": {
+   "branches": 0,
+   "excluded": 0,
+   "statements": 0
+  },
+  "scripts/check_coverage.py": {
+   "branches": 16,
+   "excluded": 2,
+   "statements": 66
+  },
+  "scripts/coverage_exclusions.py": {
+   "branches": 38,
+   "excluded": 2,
+   "statements": 105
+  },
+  "scripts/eval_trust.py": {
+   "branches": 38,
+   "excluded": 2,
+   "statements": 208
+  },
+  "scripts/export_contracts.py": {
+   "branches": 10,
+   "excluded": 3,
+   "statements": 33
+  },
+  "scripts/export_parity_cases.py": {
+   "branches": 20,
+   "excluded": 2,
+   "statements": 112
+  },
+  "scripts/find_conflicts.py": {
+   "branches": 128,
+   "excluded": 8,
+   "statements": 502
+  },
+  "scripts/mutation_report.py": {
+   "branches": 68,
+   "excluded": 2,
+   "statements": 196
+  },
+  "scripts/record_run.py": {
+   "branches": 226,
+   "excluded": 2,
+   "statements": 748
+  },
+  "scripts/smoke_apis.py": {
+   "branches": 84,
+   "excluded": 2,
+   "statements": 296
+  },
+  "scripts/smoke_llm.py": {
+   "branches": 24,
+   "excluded": 3,
+   "statements": 91
+  },
+  "scripts/smoke_sources.py": {
+   "branches": 20,
+   "excluded": 2,
+   "statements": 113
+  }
+ },
+ "folders": [
+  "app",
+  "evals",
+  "scripts"
+ ],
+ "python": "3.11.15",
+ "root": "backend",
+ "tool": "coverage.py 7.18.0"
+}

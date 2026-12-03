@@ -1,0 +1,373 @@
+% DOC-06: unit testing (white box). All content; main.tex is the thin wrapper.
+\docinput{generated/values}
+
+\section{About this document}\label{06:sec:about}
+
+This section says what the document covers and where its figures come from. It describes how \shopsense{} was unit
+tested, which white-box methods were used, and the evidence for code coverage. The code is at tag \texttt{sprint-6}
+(commit \texttt{8cb6d25}). Every coverage figure comes from the \gls{ci} run \val{06-ci-run} on that commit, except
+where a table says otherwise. The steps used from that run are saved under
+\src{docs/submission/06-unit-testing/source/}. Test counts come from \gls{pytest}'s collect-only listing,
+\gls{playwright}'s list and the \gls{vitest} report of the same run. No test suite was run again to write this
+document, apart from a coverage run of the small citation service on Windows
+(Section~\ref{06:sec:cov-nli}).
+
+Mutation testing, black-box system testing, interface testing and non-functional testing each have their own
+document.
+
+\section{Strategy}\label{06:sec:strategy}
+
+This section lists the test layers, what each one proves, and the rules they all follow.
+
+\subsection{Test layers}\label{06:sec:layers}
+
+This part names each layer and its folder. Table~\ref{06:tab:layers} counts them. In all,
+\val{06-all-tests} tests are collected or listed across the layers, including the ones run only by hand.
+
+\docinput{generated/layers}
+
+\begin{description}
+  \item[Unit tests] check one function or class on its own. Model providers, the clock and the stores are replaced
+    by fakes, so each test chooses what its code meets.
+  \item[Contract tests] check the shared data models in \src{backend/app/contracts/}, through which the pipeline
+    stages talk (\decision{D-23}). \src{backend/tests/contract/schema_check.py} checks examples against the exported
+    schemas, and the frontend checks the same schema files.
+  \item[Golden tests] (\gls{goldentest}) feed saved, often broken, \gls{llm} output to each parser. Every case must
+    give either the expected shape or a named, clean \gls{fallback}, and no case may crash.
+  \item[Fault tests] make a stage, a provider or the database fail, hang or time out, and check that the search
+    still finishes.
+  \item[Database tests] carry the \texttt{db} marker. They run on a real, throwaway Postgres given by
+    \code{TEST_DATABASE_URL}. \gls{ci} sets \code{REQUIRE_DB_TESTS}, so a broken database set-up fails the job
+    instead of skipping the tests.
+  \item[Worst-case suite] (\gls{worstcase}) has one test for each row of the project's worst-case table, in
+    \src{backend/tests/worst_case/test_worst_case.py}. It runs against a fake stack.
+  \item[Timing tests] carry the \texttt{timing} marker because they assert a time on the clock. \gls{ci} runs them
+    in a step of their own, without coverage, because coverage tracing slows the code (\decision{D-106}).
+  \item[\Gls{e2e} browser tests] drive the built app in a real browser. The mock-mode suite uses sample data and is
+    run by hand. A second, smaller suite runs on every push to \texttt{main} against the real backend with fake
+    model providers (\src{.github/workflows/merge-e2e.yml}). A live suite is run by hand only.
+\end{description}
+
+\subsection{Markers and what CI ran}\label{06:sec:markers}
+
+This part shows how \gls{pytest} markers split the backend tests between \gls{ci} steps.
+Table~\ref{06:tab:markers} gives each selection and its result. The first, \texttt{timing} and
+\texttt{live} rows add up to the total. The \texttt{db} and \texttt{slow} rows pick out tests already counted in
+those, so they are not added again. A second job runs the backend
+tests on Windows with a newer Python and no coverage (\src{.github/workflows/ci.yml}).
+
+\docinput{generated/markers}
+
+The \gls{ml} job collected \val{06-ml-tests} tests: \val{06-ml-passed} passed and
+\val{06-ml-skipped} was skipped. The citation service's step collected \val{06-nli-tests} tests:
+\val{06-nli-passed} passed and \val{06-nli-skipped} was skipped. The merge browser suite passed all of
+its \val{06-merge-passed} tests in run \val{06-e2e-run} on the same commit.
+
+\subsection{No test makes a live call}\label{06:sec:no-live}
+
+This part says how the rule is enforced. A shared fixture in \src{backend/tests/conftest.py} installs
+\code{NetworkGuard} (\src{backend/tests/network_guard.py}) for every test. A connection or name lookup for a host
+outside the machine raises \code{NetworkBlocked} at once. The \gls{llm} wrapper catches every error and falls back,
+so a blocked call could still end in a passing test. The guard therefore remembers each attempt and fails the test
+when it ends. Only tests marked \texttt{live} are let through, and \gls{ci} never runs them. The fixtures also keep
+tests away from real keys, saved caches, the database address in a developer's settings and model downloads.
+
+The guard has limits, written in its own module: it covers only the Python process it runs in, it is installed per
+test rather than at import time, and some ways of connecting, such as a database library's own sockets, pass it by.
+
+\subsection{The testing stories}\label{06:sec:stories}
+
+This part gives the final status of the three backlog stories about testing. Table~\ref{06:tab:stories} copies the
+release check. Two sources disagree on speed: \src{docs/setup.md} calls the plain \texttt{pytest} run the fast run,
+under a minute, while the release check reports a longer time at its last measure, as the table shows.
+
+\docinput{generated/stories}
+
+\section{Tools}\label{06:sec:tools}
+
+This section lists the test tools with their exact versions. Table~\ref{06:tab:tools} reads each version from the
+\gls{ci} log or from the frontend's lock file.
+
+\docinput{generated/tools}
+
+The backend settings are in \src{backend/pyproject.toml}: the markers, strict marker checking, and branch coverage
+(coverage.py measures both lines and branches). The frontend settings are in
+\src{frontend/vitest.config.ts}: tests run in jsdom, and coverage uses the counters that the V8 engine collects.
+The citation service keeps its own settings in \src{nli_service/pyproject.toml}.
+
+\section{White-box methods}\label{06:sec:methods}
+
+This section shows each white-box method on a real piece of code and the test that covers it. A white-box test is
+written with the code in view: it chooses inputs so that chosen lines, branches and paths run.
+
+\subsection{Statement and branch coverage}\label{06:sec:branch}
+
+This part shows how tests are chosen to run every line and both ways of every decision. The database's
+\gls{circuitbreaker}, \code{CircuitBreaker} (Listing~\ref{06:lst:breaker-code}), has decisions for a closed
+breaker, an open one, a trial that is already running and a failed trial. Listing~\ref{06:lst:breaker-test} takes
+each of them. A fake clock moves time by hand, so the tests wait for nothing and land exactly where they choose.
+
+\docinput{generated/lst-breaker-code}
+\docinput{generated/lst-breaker-test}
+
+\subsection{Boundary and condition cases}\label{06:sec:boundary}
+
+This part shows tests placed on the edges of a rule. In Listing~\ref{06:lst:breaker-test}, the clock stops just
+short of the cooldown, where the breaker must still refuse, and then moves just past it, where one trial must be let
+through. The failure count is tested the same way: one failure short of the limit leaves the breaker closed.
+
+A compound condition needs each part to be false on its own. \code{should_retry}
+(Listing~\ref{06:lst:retry-code}) retries only invalid output, and only while retries are left.
+Listing~\ref{06:lst:retry-cond} makes it true once, then false because the retry is used up, then false because the
+failure is of another kind.
+
+\docinput{generated/lst-retry-code}
+\docinput{generated/lst-retry-cond}
+
+\subsection{Path testing}\label{06:sec:paths}
+
+This part shows one test for each way out of a function. \code{cap_text} (Listing~\ref{06:lst:cap-code}) cuts a long
+web page to a token limit. It can return the text unchanged, stop between paragraphs, or cut one long paragraph at a
+sentence, at a word or in the middle of a single long word. Listing~\ref{06:lst:cap-test} covers the cut paths; the
+unchanged path has its own test in the same file. The marker on the loop records a branch no input can take.
+
+\docinput{generated/lst-cap-code}
+\docinput{generated/lst-cap-test}
+
+\subsection{The path through a fallback}\label{06:sec:fallback}
+
+This part shows how a failure path is forced and checked. Listing~\ref{06:lst:stage-code} is the part of
+\code{run_stage} that turns an error or a time-out into the stage's fallback. In
+Listing~\ref{06:lst:stage-test}, a model client that raises an unexpected error drives that path. The test checks
+the report's status, the fixed reason (never the error's own text), the contract of the result and the values the
+keyword rules read from the request.
+
+\docinput{generated/lst-stage-code}
+\docinput{generated/lst-stage-test}
+
+\subsection{Fakes for providers and the clock}\label{06:sec:fakes}
+
+This part shows how outside services are replaced. \code{FakeAdapter} (Listing~\ref{06:lst:fake-adapter}) stands in
+for a model provider. It returns scripted replies or raises scripted failures, and records every call. With it,
+Listing~\ref{06:lst:retry-test} checks, for each kind of failure, how many times the first provider is called before
+the next one answers. Stages that need a whole client use \code{FakeLLMClient}. The clock is replaced in the same
+way, as \code{FakeClock} shows in Listing~\ref{06:lst:breaker-test}.
+
+\docinput{generated/lst-fake-adapter}
+\docinput{generated/lst-retry-test}
+
+\subsection{Golden files}\label{06:sec:golden}
+
+This part shows how broken model output is kept as test data. Each case is a pair of files: the raw reply and what
+must come of it. \src{backend/tests/golden/README.md} lists the kinds of damage a parser's cases must include, such
+as a cut-off reply, wrong types or instructions hidden in the text. Listings~\ref{06:lst:golden-raw}
+and~\ref{06:lst:golden-expected} are one case, and Listing~\ref{06:lst:golden-test} runs them all.
+Table~\ref{06:tab:golden} counts the \val{06-golden-cases} cases of the \val{06-golden-parsers} parsers. The
+layer count for golden tests in Table~\ref{06:tab:layers} is higher, because that folder also tests its registry
+and reply samples.
+
+\docinput{generated/lst-golden-raw}
+\docinput{generated/lst-golden-expected}
+\docinput{generated/lst-golden-test}
+\docinput{generated/golden}
+
+\subsection{Boundaries in the frontend}\label{06:sec:frontend-branch}
+
+This part shows the same methods in TypeScript. \code{holdSearches} (Listing~\ref{06:lst:wait-code}) decides how
+long the search buttons stay off. Listing~\ref{06:lst:wait-test} takes each case on a fake clock: no value or a bad
+one, zero, a value above the upper limit, and a shorter or longer wait on top of one already held. The first test
+also stops just before a second ends, then steps over it.
+
+\docinput{generated/lst-wait-code}
+\docinput{generated/lst-wait-test}
+
+\section{Test counts}\label{06:sec:counts}
+
+This section counts the tests per package and folder. Table~\ref{06:tab:layers} gives the totals per layer. The
+backend has \val{06-backend-tests} tests in \val{06-backend-files} files; Table~\ref{06:tab:unit-packages}
+splits its unit tests into \val{06-unit-packages} folders. The frontend has \val{06-fe-tests} \gls{vitest}
+tests in \val{06-fe-files} files (Table~\ref{06:tab:frontend-tests}). The browser suites list
+\val{06-pw-mock} tests in mock mode, \val{06-pw-merge} on every push to \texttt{main} and \val{06-pw-live} live.
+
+\docinput{generated/unit-packages}
+{\small\docinput{generated/frontend-tests}}
+
+\section{Coverage}\label{06:sec:coverage}
+
+This section gives the coverage evidence and the gates that hold it. The result is
+\textbf{100\,\% of reachable code} in the backend and the \gls{ml} scripts, for lines and branches; and in the
+frontend for lines, statements and branches. Two places fall short of a full 100\,\%, and both are shown below:
+frontend functions, and the citation service as measured on Linux.
+
+\subsection{Backend}\label{06:sec:cov-backend}
+
+This part covers \src{backend/app/}, \src{backend/evals/} and \src{backend/scripts/}. \gls{ci} reports
+\val{06-backend-statements} statements and \val{06-backend-branches} branches in
+\val{06-backend-py-files} files, with none missed. Its report names no fully covered file, so the counts per module
+in Table~\ref{06:tab:backend-coverage} were taken with \gls{pytest}'s coverage tool, reading the same files with the
+same settings but running no test (\src{docs/submission/tools/gen_06_snapshot.py}). The generator stops unless
+their totals equal \gls{ci}'s, and unless each gated module's statement count equals the gate's.
+
+\docinput{generated/backend-coverage}
+
+\subsection{ML scripts}\label{06:sec:cov-ml}
+
+This part covers \src{ml/scripts/}. \gls{ci} ran all \val{06-ml-statements} statements and
+\val{06-ml-branches} branches of the \val{06-ml-py-files} files (Table~\ref{06:tab:ml-coverage}). The per-file
+counts come from the same kind of snapshot as the backend's.
+
+\docinput{generated/ml-coverage}
+
+\subsection{Citation service}\label{06:sec:cov-nli}
+
+This part covers the \gls{nli} citation service. On Linux in \gls{ci} it reached \val{06-nli-linux}, with
+\val{06-nli-linux-missed} of \val{06-nli-statements} statements missed. Table~\ref{06:tab:nli-coverage} shows
+that they are all in \src{nli_service/memory.py}, which reads memory use in a different way on Windows and on other
+systems; its Windows test is skipped on Linux. A run on Windows at the same commit missed
+\val{06-nli-windows-missed} statements. The service's gate is \val{06-gate-nli}, so \gls{ci} does not hold it to
+100\,\%.
+
+\docinput{generated/nli-coverage}
+
+\subsection{Frontend}\label{06:sec:cov-frontend}
+
+This part covers \src{frontend/src/}. Lines, statements and branches are complete. Functions are at
+\val{06-fe-functions}: the settings file records \val{06-fe-functions-run} of
+\val{06-fe-functions-all} functions run, the rest being \val{06-fe-functions-why}. These are not marked as
+unreachable, so they count against the figure. Table~\ref{06:tab:frontend-coverage} gives the folders and
+Table~\ref{06:tab:frontend-below} the \val{06-fe-below} files below 100\,\%.
+
+\docinput{generated/frontend-coverage}
+\docinput{generated/frontend-below}
+
+\subsection{How the gates enforce it}\label{06:sec:gates}
+
+This part says what makes a \gls{ci} job fail. \decision{D-96} asks for full coverage of the whole project, and
+\decision{D-97} defines it as statements and branches in the backend, and all of \gls{vitest}'s counters in the
+frontend. Table~\ref{06:tab:gates} lists the gates as set in the code. The backend job fails when the total drops
+below \val{06-gate-backend}; \src{backend/scripts/check_coverage.py} then holds each of the
+\val{06-core-modules} core modules and \src{backend/app/decide/} to \val{06-gate-core} on its own. The \gls{ml} job
+fails below \val{06-gate-ml}, and \gls{vitest} fails the frontend job below its thresholds. Where the gates differ
+from \decision{D-97} (frontend functions at \val{06-gate-fe-functions}, the citation service at
+\val{06-gate-nli}), the code is what runs.
+
+The \texttt{main} branch is not protected, by team decision, so GitHub does not block a merge when a job fails.
+Members check that the jobs are green before merging.
+
+\docinput{generated/gates}
+
+\section{Exclusions}\label{06:sec:exclusions}
+
+This section lists everything left out of coverage and why. The statement is: \textbf{100\,\% of reachable code;
+\val{06-exclusions} defensive lines or branches excluded, each listed} (\decision{D-106}), subject to the two
+shortfalls in Section~\ref{06:sec:coverage}. A guard is never deleted to reach the figure. It is kept and marked in
+the code with the reason no input can reach it. A script, \src{backend/scripts/coverage_exclusions.py}, collects the
+markers into \src{docs/testing/coverage-exclusions.md}, and \gls{ci} fails on a marker without a reason or a table
+that is out of date. Of the markers, \val{06-exclusions-backend} are in the backend, \val{06-exclusions-frontend} in
+the frontend and \val{06-exclusions-ml} in the \gls{ml} scripts (Table~\ref{06:tab:exclusion-summary}).
+
+Apart from these markers, the coverage settings also leave out some kinds of line that never run, such as imports
+for the type checker only (Listing~\ref{06:lst:exclude-config}). In the frontend, generated files, type
+declarations, tests and test helpers are not counted.
+
+\docinput{generated/lst-exclude-config}
+\docinput{generated/exclusion-summary}
+{\small\docinput{generated/exclusions}}
+
+\section{How to run every layer locally}\label{06:sec:run}
+
+This section gives the commands for each layer. Listing~\ref{06:lst:run-ci} is the full set from the repository's
+read-me file, Listing~\ref{06:lst:run-backend} the backend's shorter runs, and Listing~\ref{06:lst:run-db} the
+database tests, which need Docker.
+
+\docinput{generated/lst-run-ci}
+\docinput{generated/lst-run-backend}
+\docinput{generated/lst-run-db}
+
+Table~\ref{06:tab:run-more} adds the layers those listings do not show.
+
+\begin{table}[htbp]
+\centering
+\caption[Commands for the other layers.]{Commands for the other layers. Sources: \src{.github/workflows/ci.yml},
+\src{.github/workflows/merge-e2e.yml}, \src{backend/tests/live/}.}\label{06:tab:run-more}
+\begin{tabular}{L{0.28\linewidth} L{0.64\linewidth}}
+\toprule
+\textbf{Layer} & \textbf{Command} \\
+\midrule
+One backend folder, for example golden & from \src{backend/}: \texttt{pytest tests/golden} \\
+Citation service & from \src{nli_service/}, in its own virtual environment: \texttt{pip install -r
+requirements-dev.txt}, then \texttt{pytest -q -{}-cov -{}-cov-report=term-missing} \\
+Merge browser suite & from \src{frontend/}: \texttt{npx playwright test -c
+e2e/merge/playwright.merge.config.ts} \\
+Live backend tests & only by hand, with real keys: set \code{RUN_LIVE_TESTS} to 1, then
+\texttt{pytest -m live} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Coverage of this document}\label{06:sec:doc-coverage}
+
+This section lists each item the document set out to cover and where to find it.
+
+\begin{table}[htbp]
+\centering
+\caption[Items in scope and the sections that cover them.]{Items in scope and the sections that cover them. Source:
+the documentation task for this document.}\label{06:tab:doc-coverage}
+\begin{tabular}{L{0.62\linewidth} L{0.3\linewidth}}
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+Test layers and what each proves & Section~\ref{06:sec:layers} \\
+Unit, contract, golden, fault, database, worst-case, timing and browser tests & Section~\ref{06:sec:layers} \\
+No test makes a live call & Section~\ref{06:sec:no-live} \\
+Tools and exact versions & Section~\ref{06:sec:tools} \\
+Statement and branch coverage & Section~\ref{06:sec:branch} \\
+Boundary and condition cases & Section~\ref{06:sec:boundary} \\
+Path testing and the path through a fallback & Sections~\ref{06:sec:paths} and~\ref{06:sec:fallback} \\
+Fakes for providers and the clock & Section~\ref{06:sec:fakes} \\
+Golden files & Section~\ref{06:sec:golden} \\
+Test counts per layer and package & Sections~\ref{06:sec:layers} and~\ref{06:sec:counts} \\
+Coverage: backend, \gls{ml}, citation service, frontend & Sections~\ref{06:sec:cov-backend}
+to~\ref{06:sec:cov-frontend} \\
+How the \gls{ci} gates enforce it (\decision{D-96}, \decision{D-97}) & Section~\ref{06:sec:gates} \\
+Every exclusion with its reason (\decision{D-106}) & Section~\ref{06:sec:exclusions} \\
+How to run every layer & Section~\ref{06:sec:run} \\
+The testing stories \story{US-32}, \story{US-48} and \story{US-50} & Section~\ref{06:sec:stories} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\sourcessection\label{06:sec:sources}
+
+This appendix lists every file, run and commit the document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item \gls{ci} run \val{06-ci-run} and merge browser run \val{06-e2e-run}, both on commit \texttt{8cb6d25}; the
+    lines used are in \src{docs/submission/06-unit-testing/source/}.
+  \item \src{docs/submission/06-unit-testing/source/}: also the collect-only listings, the browser test lists, the
+    two coverage snapshots and the Windows run of the citation service.
+  \item \src{backend/tests/}, \src{ml/tests/}, \src{nli_service/tests/}, \src{frontend/src/}, \src{frontend/e2e/}.
+  \item \src{backend/pyproject.toml}.
+  \item \src{backend/scripts/check_coverage.py}.
+  \item \src{backend/scripts/coverage_exclusions.py}.
+  \item \src{nli_service/pyproject.toml}, \src{nli_service/memory.py}.
+  \item \src{frontend/vitest.config.ts}, \src{frontend/package.json}.
+  \item \src{frontend/package-lock.json}.
+  \item \src{frontend/src/lib/results/searchWait.ts}.
+  \item \src{frontend/src/test/search-wait.test.tsx}.
+  \item \src{backend/app/db/breaker.py}.
+  \item \src{backend/app/research/capping.py}.
+  \item \src{backend/app/pipeline.py}.
+  \item \src{backend/app/llm/client.py}.
+  \item \src{backend/app/contracts/}.
+  \item \src{.github/workflows/ci.yml}.
+  \item \src{.github/workflows/merge-e2e.yml}.
+  \item \src{docs/testing/coverage-exclusions.md}.
+  \item \src{docs/setup.md}.
+  \item \src{docs/database.md}.
+  \item \src{README.md}.
+  \item \src{backlog/stories.yaml} and \src{docs/reviews/sprint-6-check.md}, section 5.
+  \item \src{docs/submission/common/sources/decision-register.md}: \decision{D-23}, \decision{D-96},
+    \decision{D-97}, \decision{D-106}.
+\end{sourcelist}

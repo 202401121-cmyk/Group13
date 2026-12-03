@@ -1,0 +1,29 @@
+%% Where each part runs on staging, at tag sprint-6 (render.yaml, docs/deploy.md).
+%% names: render.yaml, frontend/vercel.json, nli_service, backend/app/main.py, shopsense-backend-staging, shopsense-nli
+flowchart TB
+  USER["Shopper's browser"]
+  subgraph V["Vercel (Hobby)"]
+    FE["Frontend: TanStack Start built with Nitro's vercel preset (frontend/vercel.json)"]
+  end
+  subgraph R["Render (free web services, Singapore)"]
+    BE["shopsense-backend-staging: uvicorn app.main:app (rootDir backend)"]
+    NL["shopsense-nli: uvicorn service:app (rootDir nli_service)"]
+  end
+  subgraph SB["Supabase (Free, Mumbai)"]
+    PG[("Postgres with pgvector: requests, searches, product_aliases, profiles, preferences")]
+    AU["Supabase Auth (Google sign-in)"]
+  end
+  subgraph X["External APIs"]
+    L["LLM providers: Groq, Gemini, Mistral"]
+    W["Serper, Jina Reader, Firecrawl, YouTube Data API, Safe Browsing"]
+    RA["Reddit archives: Arctic Shift, PullPush"]
+  end
+  USER -->|"HTTPS"| FE
+  USER -->|"API calls, VITE_API_BASE_URL"| BE
+  USER -->|"sign-in, publishable key"| AU
+  BE -->|"DATABASE_URL, session pooler"| PG
+  BE -->|"signing keys from SUPABASE_URL"| AU
+  BE -->|"X-NLI-Secret over HTTPS"| NL
+  BE --> L
+  BE --> W
+  BE --> RA

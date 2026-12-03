@@ -1,0 +1,39 @@
+%% Where ShopSense runs on staging at tag sprint-6: render.yaml (two Render web services), frontend/vercel.json,
+%% docs/deploy.md and docs/database.md. Plan, region and runtime come from render.yaml; nothing secret is shown.
+%% names: render.yaml frontend/vercel.json docs/deploy.md docs/database.md nli_service/ backend/
+%% names: shopsense-backend-staging shopsense-nli healthCheckPath autoDeployTrigger checksPass PYTHON_VERSION
+%% names: NLI_URL NLI_SECRET DATABASE_URL SUPABASE_URL FRONTEND_ORIGINS SEARCH_RUN_WORKERS VITE_API_BASE_URL
+%% names: VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY /api/health /health
+flowchart LR
+  user["Shopper's browser"]
+  subgraph vercel["Vercel, Hobby plan"]
+    fe["frontend: TanStack Start app, built with npm ci and the vercel preset"]
+  end
+  subgraph render["Render, free plan, region singapore"]
+    be["web service shopsense-backend-staging: uvicorn app.main:app, rootDir backend, health /api/health"]
+    nl["web service shopsense-nli: uvicorn service:app, rootDir nli_service, health /health"]
+  end
+  subgraph supabase["Supabase, the team's project"]
+    pg[("Postgres with pgvector: requests, searches, product_aliases, profiles, preferences")]
+    au["Auth: Google sign-in, public signing keys"]
+  end
+  subgraph apis["External APIs"]
+    llmp["Groq, Gemini, Mistral"]
+    web["Serper, Jina, Firecrawl, YouTube, Arctic Shift, PullPush, Safe Browsing"]
+    hf["Hugging Face Hub"]
+  end
+  gh["GitHub: main, CI"]
+
+  user -- "HTTPS" --> fe
+  user -- "HTTPS: API calls and progress stream, VITE_API_BASE_URL" --> be
+  user -- "sign-in, VITE_SUPABASE_URL" --> au
+  be -- "HTTPS, NLI_URL and NLI_SECRET" --> nl
+  be -- "Postgres, DATABASE_URL" --> pg
+  be -- "signing keys, SUPABASE_URL" --> au
+  be --> llmp
+  be --> web
+  be -.-> hf
+  nl -. "model at build" .-> hf
+  gh -- "deploys when CI passes: checksPass" --> be
+  gh -- "deploys when CI passes" --> nl
+  gh -- "a push to main goes live at once" --> fe

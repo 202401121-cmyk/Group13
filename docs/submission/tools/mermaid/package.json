@@ -1,0 +1,9 @@
+{
+  "name": "shopsense-docs-mermaid",
+  "private": true,
+  "description": "Pinned Mermaid CLI for the submission documents (DOC-00).",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  }
+}

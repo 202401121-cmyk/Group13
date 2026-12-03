@@ -1,0 +1,1 @@
+{"headRefName":"feature/US-32-coverage-frontend-lib","mergeCommit":{"oid":"3328bf1b68762566aaa7aff1ded643ebc9f59a02"},"mergedAt":"2026-12-01T22:18:28Z","number":201,"title":"US-32: the frontend's src/lib reaches 100% of lines, with every branch left a guard no input can reach (R8)"}

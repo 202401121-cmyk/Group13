@@ -1,0 +1,209 @@
+{
+  "saved": "3 Dec 2026",
+  "command": "gh pr list -R 202401121-cmyk/Group13 --state merged --limit 120 --json number,title,mergedAt,headRefName,mergeCommit (PRs 155 to 183 kept; the author login left out: authors come from git)",
+  "pull_requests": [
+    {
+      "headRefName": "chore/sprint-5-contracts",
+      "mergeCommit": "513c1e24612e19a78e4fcd94c3a19eff1284e49d",
+      "mergedAt": "2026-11-20T20:07:20Z",
+      "number": 155,
+      "title": "S5: contracts 1.10.0 with memory items, the cached marker, what the filter read, the session note and Always apart"
+    },
+    {
+      "headRefName": "feature/US-06-preferences-table",
+      "mergeCommit": "0828cd41ac25d6462ff8024ac5a7b4123bac473c",
+      "mergedAt": "2026-11-21T05:41:33Z",
+      "number": 156,
+      "title": "US-06: preferences table with pgvector, row level security and a fixed owner"
+    },
+    {
+      "headRefName": "feature/US-06-memory",
+      "mergeCommit": "b7a5f59db1aca0eb69d11a23227a9a2332bf5840",
+      "mergedAt": "2026-11-21T06:57:05Z",
+      "number": 157,
+      "title": "US-06: remember a signed-in shopper's lasting preferences and pre-fill them as remembered"
+    },
+    {
+      "headRefName": "feature/US-11-memory-controls",
+      "mergeCommit": "2180019806bc6323c5a377a491adb47f0ad96085",
+      "mergedAt": "2026-11-21T07:43:36Z",
+      "number": 158,
+      "title": "US-11: see, edit, export and delete what the app remembers, and delete the account"
+    },
+    {
+      "headRefName": "feature/US-11-memory-page",
+      "mergeCommit": "7e3d25b175f9796d3777240176ffbe6ce47b42c5",
+      "mergedAt": "2026-11-21T10:10:53Z",
+      "number": 159,
+      "title": "US-11: see, change, download and forget what ShopSense remembers, and delete the account, on the profile"
+    },
+    {
+      "headRefName": "fix/US-11-forget-keepalive",
+      "mergeCommit": "04fdff21fa7de25861a247da3dbfaeab90e00c37",
+      "mergedAt": "2026-11-21T12:35:18Z",
+      "number": 160,
+      "title": "US-11: a forget sent as the page closes always goes by fetch with keepalive and the header, even before the sign-in was read"
+    },
+    {
+      "headRefName": "fix/US-52-save-limit",
+      "mergeCommit": "6135b24bcf44da373bb73a6645373f963f3a930c",
+      "mergedAt": "2026-11-21T16:32:16Z",
+      "number": 161,
+      "title": "US-52: a finished search's save has its own 15-second limit, after the search's 150 seconds"
+    },
+    {
+      "headRefName": "feature/US-22-citation-check",
+      "mergeCommit": "0b0b45cfb90aaa2924865b5c7e88621da5ebbe14",
+      "mergedAt": "2026-11-21T18:02:50Z",
+      "number": 162,
+      "title": "US-22: each written explanation sentence is checked against the quotes it cites by a local NLI model"
+    },
+    {
+      "headRefName": "feature/US-22-evidence-sentences",
+      "mergeCommit": "847369a1bbb751ceb462da336d326ce84bf5a5d7",
+      "mergedAt": "2026-11-23T14:07:08Z",
+      "number": 163,
+      "title": "US-22: code writes each explanation's personal part, and checked evidence sentences come from public quotes only"
+    },
+    {
+      "headRefName": "feature/US-23-compare-rerank",
+      "mergeCommit": "247f71f8d0e732f2cb4ae7d221a620aaedf2de3a",
+      "mergedAt": "2026-11-23T17:49:34Z",
+      "number": 164,
+      "title": "US-23: shoppers re-rank, re-filter and compare a finished result in the browser, with decide's own score and rules"
+    },
+    {
+      "headRefName": "feature/US-33-accessible",
+      "mergeCommit": "857b1ff03558ae43276e0344ed301205206ecbaf",
+      "mergedAt": "2026-11-24T05:08:55Z",
+      "number": 165,
+      "title": "US-33: plain words, keyboard and contrast checks across the app, and remembered answers in the interview"
+    },
+    {
+      "headRefName": "fix/tests-model-downloads",
+      "mergeCommit": "030c92d42d2d15eba939acac4b60ecc550155e7e",
+      "mergedAt": "2026-11-24T05:35:08Z",
+      "number": 166,
+      "title": "fix: no test can download a model, even from a load thread that outlives its test"
+    },
+    {
+      "headRefName": "fix/US-14-cold-ranking",
+      "mergeCommit": "3133d419cf685303395ba4a65d26eec05c2dfcff",
+      "mergedAt": "2026-11-24T05:45:11Z",
+      "number": 167,
+      "title": "US-14: a public answer cut off at its room gets its one retry with twice the room, and live runs measure a cold search step by step"
+    },
+    {
+      "headRefName": "feature/US-29-traceability",
+      "mergeCommit": "57bd63ade453b28f8bb4408f454b2c72d91d0a62",
+      "mergedAt": "2026-11-24T10:14:31Z",
+      "number": 168,
+      "title": "US-29: every cited claim keeps its source, quote and time, and a saved result reopens with the same evidence"
+    },
+    {
+      "headRefName": "feature/US-50-worst-case",
+      "mergeCommit": "3f2894714da49fccf47e5f8273f98989d72490e9",
+      "mergedAt": "2026-11-24T13:46:33Z",
+      "number": 169,
+      "title": "US-50: one test per worst-case row, a browser test on every merge to main, and a drill script"
+    },
+    {
+      "headRefName": "feature/US-04-stop-rule",
+      "mergeCommit": "f1cee7e8d6db72b0bfa5ac6cf1a5a754baed53be",
+      "mergedAt": "2026-11-24T16:05:00Z",
+      "number": 170,
+      "title": "US-04: try the product-aware stop on the simulator; 12% fewer questions, so the target is not met and nothing ships"
+    },
+    {
+      "headRefName": "feature/US-19-stability-ties",
+      "mergeCommit": "dde74461f738edc8e0c398dfaa27c78baa45570d",
+      "mergedAt": "2026-11-24T17:56:28Z",
+      "number": 171,
+      "title": "US-19: report rank stability with each tie group as one position beside today's number, with its own floor"
+    },
+    {
+      "headRefName": "fix/US-52-breaker-timing",
+      "mergeCommit": "4e4ddc7405ef4b71aea0e4bf5055aab40b67d4c7",
+      "mergedAt": "2026-11-24T19:05:57Z",
+      "number": 172,
+      "title": "fix: time only the save in the circuit-breaker tests, not the building of the example search"
+    },
+    {
+      "headRefName": "feature/US-24-any-store",
+      "mergeCommit": "21fefc60d9462cdfefd16161099445557c1953dd",
+      "mergedAt": "2026-11-25T18:09:43Z",
+      "number": 173,
+      "title": "US-24: buy links open the store's own page for any store, once code has checked the page"
+    },
+    {
+      "headRefName": "feature/US-41-missing-facts",
+      "mergeCommit": "8b90ca33f7a313669156f3da12aa555c620c5040",
+      "mergedAt": "2026-11-25T20:23:39Z",
+      "number": 174,
+      "title": "US-41: look up the top products' missing facts inside enrich's window, split by rank, with one fast batched call"
+    },
+    {
+      "headRefName": "feature/US-34-early-research",
+      "mergeCommit": "a66437cdb1054a017ac0357cc7b23612a7417a5f",
+      "mergedAt": "2026-11-27T04:37:25Z",
+      "number": 175,
+      "title": "US-34: begin research and extraction during the interview and hand them to the confirmed search (US-12, US-14)"
+    },
+    {
+      "headRefName": "feature/US-41-wider-facts",
+      "mergeCommit": "4b2b7fcce1aa7ba833f07f2e679bbc10cb061937",
+      "mergedAt": "2026-11-27T08:22:07Z",
+      "number": 176,
+      "title": "US-41: fact look-ups reach the products that failed to rank, and read facts from any checked public page"
+    },
+    {
+      "headRefName": "feature/US-38-firecrawl-reader",
+      "mergeCommit": "d5d7e222c3baeb9124304731c1ea99a6189a464b",
+      "mergedAt": "2026-11-27T11:23:25Z",
+      "number": 177,
+      "title": "US-38: hard pages go through a reader ladder, and Firecrawl's map finds makers' and stores' own pages, every credit counted (D-100)"
+    },
+    {
+      "headRefName": "feature/US-34-cache-speed",
+      "mergeCommit": "3b08c1d47061e215066d0ceb1a8d15cfc2321206",
+      "mergedAt": "2026-11-28T15:56:39Z",
+      "number": 178,
+      "title": "US-34: an exact repeat of a search answers from a 24-hour result cache, and speed is measured on the 20 briefs"
+    },
+    {
+      "headRefName": "chore/US-51-briefs",
+      "mergeCommit": "74b77a3050604833958c2c4359df711c12773c9c",
+      "mergedAt": "2026-11-28T15:45:07Z",
+      "number": 179,
+      "title": "US-51: the team's hand-written paraphrase pairs, personas and twenty briefs (D-55, by-hand job 3)"
+    },
+    {
+      "headRefName": "feature/US-51-metrics",
+      "mergeCommit": "f9afef816115f20888c90874cdc1eabaab34c3e6",
+      "mergedAt": "2026-11-28T20:11:18Z",
+      "number": 180,
+      "title": "US-51: the recommendations are measured for consistency, personalisation and popularity bias, in one generated report"
+    },
+    {
+      "headRefName": "feature/US-35-module-interfaces",
+      "mergeCommit": "57d3af60a15195cae409996cda82152c72505fdd",
+      "mergedAt": "2026-11-29T06:33:44Z",
+      "number": 181,
+      "title": "US-35: a new category runs end to end with no code change, and providers swap in config only"
+    },
+    {
+      "headRefName": "feature/US-22-nli-service",
+      "mergeCommit": "fd5447ae870acdddbb4beeda1fd56c089f703417",
+      "mergedAt": "2026-11-29T16:00:44Z",
+      "number": 182,
+      "title": "US-22: the citation check runs at full quality on a small host through its own service, measured on a second sheet"
+    },
+    {
+      "headRefName": "chore/sprint-5-check",
+      "mergeCommit": "21b1b294a8d7060f480bf45b1b754ae5b6f0075a",
+      "mergedAt": "2026-11-29T20:19:57Z",
+      "number": 183,
+      "title": "S5: Sprint 5 review check, not yet: 10 failures (8 FAIL, 2 BLOCKED)"
+    }
+  ]
+}

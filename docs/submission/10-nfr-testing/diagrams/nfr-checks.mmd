@@ -1,0 +1,23 @@
+%% Where the NFRs are checked, as the workflows at tag sprint-6 run them (.github/workflows/).
+%% names: .github/workflows/ci.yml .github/workflows/merge-e2e.yml .github/workflows/nightly.yml
+%% names: quality-gate backend-windows merge-e2e
+%% names: backend/tests/worst_case/test_worst_case.py backend/evals/speed.py docs/drills.md
+flowchart LR
+  pr["Every pull request<br/>and push to main"] --> ci["ci.yml"]
+  ci --> be["backend (Linux)<br/>tests, fault tests, coverage"]
+  ci --> bw["backend-windows<br/>tests"]
+  ci --> fe["frontend<br/>lint, types, tests"]
+  ci --> mlj["ml<br/>tests"]
+  ci --> qg["quality-gate<br/>replay and floors"]
+  ci --> sec["secrets<br/>key scan"]
+  push["Every push to main"] --> e2e["merge-e2e.yml<br/>browser journeys and axe"]
+  night["Every night"] --> ny["nightly.yml<br/>full evaluation, mutation"]
+  hand["By hand, recorded"] --> rec["speed run, memory records,<br/>drills, review checks"]
+  be --> R["Reliability, security,<br/>testability (NFR-03 to NFR-09, NFR-15)"]
+  bw --> P["Portability"]
+  fe --> A["Accessibility (NFR-11)"]
+  qg --> Q["Quality gate (NFR-17)"]
+  sec --> S["Secrets (NFR-08)"]
+  e2e --> A
+  ny --> Q
+  rec --> F["Speed and memory (NFR-01, NFR-02)"]

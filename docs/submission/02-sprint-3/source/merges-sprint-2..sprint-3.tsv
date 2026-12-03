@@ -1,0 +1,38 @@
+# Merges into main between tag sprint-2 (4d4ba11) and tag sprint-3 (ef2007e), first parent only.
+# Captured 3 Dec 2026 from the repository with:
+#   git log --merges --first-parent --format='%H%x09%cI%x09%s' sprint-2..sprint-3
+#   and, per merge M, the authors of its branch's own commits: git log --no-merges --format=%an M^1..M^2
+# Columns: merge commit, merge time (committer date), pull request number, commit subject, branch commit authors (name:count, most first)
+ef2007e45e04fe2c12c080cfc8a854449e7b5725	2026-11-15T16:51:03+05:30	113	Merge pull request #113 from 202401121-cmyk/chore/sprint-3-check	Palak Patel:1
+ce8090dbcccdd42555b5fb0204d4aa68a15b12b6	2026-11-15T14:58:47+05:30	112	Merge pull request #112 from 202401121-cmyk/fix/US-14-criteria-stand-ins	Jhanvi Barot:1
+13b4570c8f92ae827da399dc162213a8bf68730e	2026-11-15T13:53:16+05:30	110	Merge pull request #110 from 202401121-cmyk/feature/US-18-value-scores	Vaishvi Mehta:1
+32ffd3a9c8d4577b9b18184a99f7b1e33789325c	2026-11-15T13:53:05+05:30	111	Merge pull request #111 from 202401121-cmyk/fix/US-17-price-reading	Vaishvi Mehta:1
+e88ed977d57626ede7f2d77517983a4b75c70a73	2026-11-15T11:37:00+05:30	109	Merge pull request #109 from 202401121-cmyk/fix/US-14-extraction-yield	Jhanvi Barot:1
+f2cdadcd819ee4483a1eb5909ae6c817e9361ad4	2026-11-14T22:56:58+05:30	108	Merge pull request #108 from 202401121-cmyk/chore/sprint-3-baselines	Harsh Kodavala:1
+a6148f0d36b590c0c41840a5d5d2399356201510	2026-11-14T21:59:35+05:30	107	Merge pull request #107 from 202401121-cmyk/chore/DEP-1-frontend	Yash Patel:1
+2664bfdc3311f14f286c4b4c44bec7b9e63a3b75	2026-11-14T21:55:04+05:30	106	Merge pull request #106 from 202401121-cmyk/chore/DEP-1-backend	paljalodara:1
+2dfb015a0d7f8ed35e5c5487acc1c71de483cd00	2026-11-14T17:48:39+05:30	105	Merge pull request #105 from 202401121-cmyk/feature/US-15-matcher-model	Om Pandya:1
+ebe110887a7f957ea9ab18b237320fa61c57fb42	2026-11-14T16:55:49+05:30	104	Merge pull request #104 from 202401121-cmyk/feature/US-16-conflict-finder	Rushiraj Navar:1
+620511f6e34ad7f1b7a32102bcec9a479ccce977	2026-11-14T16:47:14+05:30	103	Merge pull request #103 from 202401121-cmyk/fix/import-cycle-and-cache-ttl	JenishKavad:1
+bd1b869d5c6631b0625b1c3eb9a49f23ca95249e	2026-11-14T14:53:05+05:30	102	Merge pull request #102 from 202401121-cmyk/feature/US-09-rubric-editor	Manu Pardhan:2
+8845a2a3493c07010b587bf7c92291d883ccf6fe	2026-11-14T14:52:52+05:30	101	Merge pull request #101 from 202401121-cmyk/fix/US-12-reddit-sweep	JenishKavad:2
+732c22ac721da118dabdcfe302b4dcbe67917f54	2026-11-14T12:01:43+05:30	100	Merge pull request #100 from 202401121-cmyk/fix/US-12-reddit-24h	JenishKavad:1
+10e2c97788ca8cf8eedac34a294ab0a28fff6a78	2026-11-14T11:14:04+05:30	99	Merge pull request #99 from 202401121-cmyk/feature/US-21-evidence-route	JenishKavad:1
+478cdf6c352346a337da13fff3e25eba262e1fb8	2026-11-14T10:17:49+05:30	98	Merge pull request #98 from 202401121-cmyk/feature/US-40-unsourced	Jhanvi Barot:1
+0725b2e2b77c65196a1a7a11029a2cbc9c17ef26	2026-11-13T23:25:51+05:30	97	Merge pull request #97 from 202401121-cmyk/feature/US-07-term-explanations	Manu Pardhan:1
+63c25710b1a446a2f4dc78eb9368afeaf6633f44	2026-11-13T22:08:51+05:30	96	Merge pull request #96 from 202401121-cmyk/feature/US-17-decide-live	Vaishvi Mehta:1
+cd97025dc85523124a6406238626f919b8a910d1	2026-11-13T19:36:10+05:30	95	Merge pull request #95 from 202401121-cmyk/feature/US-21-results-sources	Yash Patel:1
+24f60e753b3bb2a20e7d4d1a6649c9fb534ebc0f	2026-11-13T17:41:25+05:30	94	Merge pull request #94 from 202401121-cmyk/feature/US-10-exclusions	JenishKavad:1
+0e3488722133cde89aa6ea8870801306cd2a52c7	2026-11-13T16:59:58+05:30	93	Merge pull request #93 from 202401121-cmyk/feature/US-09-rubric	paljalodara:1
+5ba03bed470cc66e7f386381bec5192f9b24d33e	2026-11-13T16:56:07+05:30	92	Merge pull request #92 from 202401121-cmyk/feature/US-38-page-readers	Harsh Kodavala:2
+3f4506b7ac84c5147184ec17d51ad19b8d845f09	2026-11-13T15:43:05+05:30	91	Merge pull request #91 from 202401121-cmyk/feature/US-46-deepseek	Jhanvi Barot:1
+0695af3a6d955a0ad8aed826047c2617bfcff23d	2026-11-13T14:46:18+05:30	90	Merge pull request #90 from 202401121-cmyk/feature/US-15-matcher-revision	Om Pandya:1
+9bf2d31a647168352d186ec0f16c9c861dc56eea	2026-11-11T22:23:07+05:30	89	Merge pull request #89 from 202401121-cmyk/feature/US-15-matcher-training	Om Pandya:1
+f4e54bbfe4873d3a16e924a5a95504287ce50763	2026-11-11T21:38:26+05:30	88	Merge pull request #88 from 202401121-cmyk/feature/US-15-matcher-training	Om Pandya:1
+3cebd05416638ce3524366e5e66a9ec34a7069d1	2026-11-11T19:20:52+05:30	87	Merge pull request #87 from 202401121-cmyk/feature/US-16-source-trust	Rushiraj Navar:1
+ddb1095af1db647eea85f537dde3c154f907039e	2026-11-11T17:53:06+05:30	86	Merge pull request #86 from 202401121-cmyk/feature/US-17-decide-stage	Vaishvi Mehta:1
+1fe4295cf95909c01ece30eeb81556eecf5f597b	2026-11-11T16:34:51+05:30	85	Merge pull request #85 from 202401121-cmyk/feature/ML-1-own-pairs-eval	Rushiraj Navar:1
+d3576391d2fbbf30f1c12471a4780bd54d889062	2026-11-11T16:31:02+05:30	84	Merge pull request #84 from 202401121-cmyk/fix/retention-docstring	Om Pandya:1
+28c4e9d59cb97a540c1d72ba527ba7985e0df7ca	2026-11-11T15:53:56+05:30	83	Merge pull request #83 from 202401121-cmyk/docs/database-product-aliases	Vaishvi Mehta:1
+de967fb7a35cfdf502ea132caf638c5933c899bf	2026-11-11T15:32:20+05:30	82	Merge pull request #82 from 202401121-cmyk/feature/US-15-match-stage	Om Pandya:1
+efa14d0b3d62897c9385062a215a6853dc704844	2026-11-11T15:16:11+05:30	81	Merge pull request #81 from 202401121-cmyk/chore/sprint-3-contracts	paljalodara:1

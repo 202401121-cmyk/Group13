@@ -1,0 +1,42 @@
+# What the team planned for Sprint 3, transcribed on 3 Dec 2026 from three team files that are not in the repository.
+# Each block names its file and section. Nothing here is measured; it is the plan as written.
+#
+# - sprint_plan_v1: "ShopSense Sprint Plan", version 1.0, 14 October 2026, section 6 "Sprint 3: Trustworthy end to end"
+#   (the team's source file ShopSense_Sprint_Plan.txt, pages 11 to 13).
+# - plan_v2: the team's internal "ShopSense Sprint Plan (Plan v2, proposed 3 Nov 2026)", section 2 (calendar) and
+#   section 6 "Sprint 3: trustworthy end to end" (project_docs/08_SPRINT_PLAN.md, git-ignored, read-only).
+# - lab6: "ShopSense Requirements Specification" (Lab 6), section 5 "Requirements by sprint", the Sprint 3 row.
+
+sprint_plan_v1:
+  file: ShopSense Sprint Plan v1.0 (14 Oct 2026), section 6
+  dates: {start: 2026-10-19, end: 2026-11-01, review: 2026-10-31}
+  scrum_master: Vaishvi Mehta
+  points: 40
+  goal: >-
+    Trustworthy ranked results: learned product matching and source trust, hard rules and exclusions, ranking with
+    coverage, and every claim clickable to its source.
+  stories:
+    - {id: US-09, points: 5, owner: "Pal Jalodara, with Manu Pardhan"}
+    - {id: US-10, points: 3, owner: "Jenish Kavad, with Manu Pardhan"}
+    - {id: US-15, points: 8, owner: "Om Pandya, with Rushiraj Navar"}
+    - {id: US-16, points: 8, owner: "Rushiraj Navar, with Om Pandya"}
+    - {id: US-17, points: 3, owner: "Vaishvi Mehta"}
+    - {id: US-18, points: 8, owner: "Vaishvi Mehta"}
+    - {id: US-21, points: 3, owner: "Yashkumar Patel, with Jenish Kavad"}
+    - {id: US-40, points: 2, owner: "Jhanvi Barot"}
+  demo: >-
+    Request to ranked, sourced shortlist; the matcher against fuzzy matching; trust against majority voting; Disputed
+    and Unknown labels; the filtered-out list; a planted invented product dropped.
+  drill: Switch Reddit off; the result arrives with a lower coverage note.
+
+plan_v2:
+  file: Sprint Plan v2 (proposed 3 Nov 2026), sections 2 and 6
+  dates: {start: 2026-11-16, end: 2026-11-22, review: 2026-11-21}
+  points: "40 (+2 pull-in)"
+  pull_ins:
+    - {id: US-07, points: 2, owner: "Manu Pardhan", note: "pull-in from Sprint 6"}
+
+lab6:
+  file: ShopSense Requirements Specification (Lab 6), section 5, Sprint 3 row
+  dates: {start: 2026-10-19, end: 2026-11-01}
+  requirements: [FR-09, FR-10, FR-13, FR-14, FR-15, FR-16, FR-18, FR-25, DR-01, DR-02, DR-03, DR-06, DR-08, DR-09, DR-10]

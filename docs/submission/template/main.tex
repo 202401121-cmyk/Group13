@@ -1,0 +1,22 @@
+% The template (DOC-00): copy this folder to start a document (see docs/submission/README.md).
+% main.tex is a thin wrapper: title page, contents, the body, glossary and references. All content lives in body.tex,
+% which DOC-15's combined PDF includes with \includedoc{<folder>}{<title>}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{template}
+% Terms the shared glossary lacks (keys start with the document's number); see the README, section 7.
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Document template}{0.1}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{Palak Patel}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

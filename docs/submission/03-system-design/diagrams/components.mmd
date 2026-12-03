@@ -1,0 +1,50 @@
+%% The components of ShopSense at tag sprint-6 and how they call each other.
+%% names: frontend/src, backend/app/main.py, backend/app/api/presearch.py, backend/app/api/search_runs.py, backend/app/early_search.py, backend/app/pipeline.py, backend/app/llm/client.py, backend/app/memory, backend/app/auth, backend/app/db, backend/app/cache/results.py, nli_service, SearchRuns, PipelineRunner, LLMClient, DatabaseResultStore, RequestLimit, Housekeeping
+flowchart LR
+  subgraph B["Browser app (frontend/src)"]
+    UI["Pages and screens"]
+    APIC["API client (lib/api/client.ts)"]
+    UI --> APIC
+  end
+  subgraph S["Backend API (backend/app/main.py)"]
+    MW["CORS and RequestLimit"]
+    PRE["Pre-search routes: intake, criteria, interview (sessions in memory)"]
+    RUNS["Search runs: SearchRuns, progress stream"]
+    ACC["Account and share routes"]
+    EARLY["Early research job (early_search.py)"]
+    HK["Housekeeping"]
+    subgraph P["PipelineRunner (pipeline.py)"]
+      ST["research, extract, match, verify, enrich, decide, explain, commerce"]
+    end
+    LLM["LLMClient (app/llm)"]
+    MEM["Memory (app/memory)"]
+    AUTH["Sign-in check (app/auth)"]
+    CACHE["Result and page caches (.cache/)"]
+    STORE["DatabaseResultStore and request store (app/db)"]
+  end
+  NLI["Citation service (nli_service)"]
+  DB[("Supabase Postgres with pgvector")]
+  SAUTH["Supabase Auth"]
+  EXT["External services: Groq, Gemini, Mistral, Serper, Reddit archives, YouTube, Jina, Firecrawl, Safe Browsing"]
+  APIC -->|"HTTPS JSON and SSE"| MW
+  MW --> PRE
+  MW --> RUNS
+  MW --> ACC
+  PRE --> EARLY
+  PRE --> MEM
+  RUNS --> P
+  EARLY --> P
+  P --> LLM
+  PRE --> LLM
+  ST --> CACHE
+  ST --> EXT
+  LLM --> EXT
+  ST -->|"explain"| NLI
+  P --> STORE
+  ACC --> STORE
+  MEM --> DB
+  STORE --> DB
+  AUTH -->|"signing keys"| SAUTH
+  MW --> AUTH
+  UI -->|"sign-in"| SAUTH
+  HK --> CACHE

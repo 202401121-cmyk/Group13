@@ -1,0 +1,122 @@
+%% Sprint 3 class diagram, part 1: the contracts a search request, its result and the evidence route carry, at tag
+%% sprint-3 (backend/app/contracts/, schema 1.8.0). Main fields only.
+%% names-commit: sprint-3
+%% names: backend/app/contracts/rubric.py backend/app/contracts/intake.py backend/app/contracts/pipeline.py
+%% names: backend/app/contracts/evidence.py backend/app/contracts/common.py
+%% names: Rubric WeightedCriterion HardRule Exclusion Budget Money SearchRequest SearchResult ProductSummary
+%% names: StageReport Citation EvidenceResponse ClaimEvidence EvidenceSource SCHEMA_VERSION
+%% names: category use_case region budget hard_rules exclusions weights key weight origin attribute operator
+%% names: value unit source_text active kind always min max session_id raw_query rubric search_id request partial
+%% names: products decision explanations commerce sources citations stage_reports coverage_note saved product values
+%% names: community stage status fallback_reason claim_id source_id quote criterion_key state winning_claim_ids claims
+%% names: quote_withheld_reason polarity retrieved_at url name type tier fetched_at
+classDiagram
+    direction LR
+    namespace rubric_and_intake {
+        class Rubric {
+            category: Slug
+            use_case: str or None
+            region: Region
+            budget: Budget or None
+            hard_rules: list of HardRule
+            exclusions: list of Exclusion
+            weights: list of WeightedCriterion
+        }
+        class WeightedCriterion {
+            key: Slug
+            weight: Score10
+
+            origin: WeightOrigin
+        }
+        class HardRule {
+            id: Slug
+            attribute: Slug
+            operator: Operator
+            value
+            unit: str or None
+            source_text: str
+            active: bool
+        }
+        class Exclusion {
+            kind: brand, model, feature or seller
+            value: str
+            always: bool
+        }
+        class Budget {
+            min: Money or None
+            max: Money or None
+        }
+    }
+    namespace pipeline {
+        class SearchRequest {
+            session_id: SessionId
+            raw_query: str
+            rubric: Rubric
+        }
+        class SearchResult {
+            search_id: SearchId
+            request: SearchRequest
+            partial: bool
+            products: list of ProductSummary
+            decision: DecideResult or None
+            explanations: list of Explanation
+            commerce: CommerceResult or None
+            sources: list of Source
+            citations: list of Citation
+            stage_reports: list of StageReport
+            coverage_note: str or None
+            saved: bool
+        }
+        class ProductSummary {
+            product: Product
+            values: list of ResolvedValue
+            community: CommunitySignal or None
+        }
+        class StageReport {
+            stage: StageName
+            status: StageStatus
+            fallback_reason: str or None
+        }
+    }
+    namespace evidence {
+        class Citation {
+            claim_id: ClaimId
+            source_id: SourceId
+            quote: str or None
+        }
+        class EvidenceResponse {
+            search_id: SearchId
+            product_id: ProductId
+            criterion_key: Slug
+            state: ValueState
+            winning_claim_ids: list of ClaimId
+            claims: list of ClaimEvidence
+            quote_withheld_reason: str or None
+        }
+        class ClaimEvidence {
+            claim_id: ClaimId
+            quote: str or None
+            polarity
+            retrieved_at: UtcDatetime
+            source: EvidenceSource
+        }
+        class EvidenceSource {
+            id: SourceId
+            url: HttpUrl
+            name: str
+            type: SourceType
+            tier: SourceTier
+            fetched_at: UtcDatetime
+        }
+    }
+    Rubric "1" *-- "1..10" WeightedCriterion
+    Rubric "1" *-- "0..*" HardRule
+    Rubric "1" *-- "0..*" Exclusion
+    Rubric "1" *-- "0..1" Budget
+    SearchRequest "1" *-- "1" Rubric
+    SearchResult "1" *-- "1" SearchRequest
+    SearchResult "1" *-- "0..*" ProductSummary
+    SearchResult "1" *-- "0..*" StageReport
+    SearchResult "1" *-- "0..*" Citation
+    EvidenceResponse "1" *-- "0..*" ClaimEvidence
+    ClaimEvidence "1" *-- "1" EvidenceSource

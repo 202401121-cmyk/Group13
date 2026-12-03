@@ -1,0 +1,21 @@
+%% Wireframe of the finished results view, from frontend/src/components/results/ResultsView.tsx and ResultCard.tsx, and docs/design/ui/results-*.webp.
+block-beta
+  columns 12
+  nav["Navigation bar"]:12
+  h1["Serif heading: Results for your laptop"]:8 brief["Your brief (folds open)"]:4
+  notice["Notice: whether the result is kept, and for how long"]:8 space:4
+  exp["Save as PDF · Download CSV"]:8 space:4
+  tools["Change what matters · Compare · how many to pick"]:8 space:4
+  best["Section heading: Best match"]:8 space:4
+  c1["Result card: label, serif name, rank, score and its meter"]:8 space:4
+  c2["Confidence · chance of ranking first · criteria checked · data coverage · value badge · Compare box"]:8 space:4
+  c3["Why it ranks here, each sentence with its sources; one trade-off"]:8 space:4
+  c4["Main reasons: state badge and points, source chips, Where this comes from"]:8 space:4
+  c5["Store offers: store, price, as-of time, link to the store"]:8 space:4
+  c6["Show all criteria (accordion)"]:8 space:4
+  other["Other options: the same cards; then the Couldn't check and Left out groups"]:8 space:4
+  footer["Footer on ink"]:12
+  classDef chrome fill:#e4e4e4,stroke:#666
+  classDef card fill:#ffffff,stroke:#999
+  class nav,footer chrome
+  class c1,c2,c3,c4,c5,c6 card

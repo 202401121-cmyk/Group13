@@ -1,0 +1,1004 @@
+# The Lab 6 requirements of ShopSense, as structured data (DOC-01).
+#
+# Source 1: ShopSense_Requirements_Specification.pdf, "Requirements Specification", version 1.0, dated
+#   14 October 2026, IT314 Group 13 (5 pages). The PDF is the team's Lab 6 file; it is not in the repository.
+#   id, type, statement, priority, sprints and stories are copied from it row by row; every statement is word for word
+#   (quote marks as printed). category is the NFR "Category" column. summary and by_sprint are its summary table
+#   and its section 5 table, as printed.
+# Source 2: the team's product document (shopsense-product-document.html, section 07 "Requirements"), which adds two
+#   columns the PDF does not have: stakeholders (ST-01 to ST-15, defined in stakeholders.yaml) and epics.
+# See lab6-source-note.md for how each row was checked.
+document:
+  title: Requirements Specification
+  version: '1.0'
+  date: '2026-10-14'
+  file: ShopSense_Requirements_Specification.pdf
+  pages: 5
+summary:
+  FR:
+    count: 28
+    must: 20
+    should: 8
+  NFR:
+    count: 17
+    must: 14
+    should: 3
+  DR:
+    count: 10
+    must: 10
+    should: 0
+  total:
+    count: 55
+    must: 44
+    should: 11
+by_sprint:
+- sprint: 1
+  dates: 21 Sep – 4 Oct 2026
+  requirements:
+  - FR-01
+  - FR-02
+  - FR-03
+  - FR-05
+  - NFR-04
+  - NFR-05
+  - NFR-08
+  - NFR-12
+  - DR-07
+- sprint: 2
+  dates: 5 – 18 Oct 2026
+  requirements:
+  - FR-08
+  - FR-11
+  - FR-12
+  - FR-23
+  - NFR-02
+  - NFR-04
+  - NFR-05
+  - NFR-09
+  - NFR-15
+  - DR-05
+- sprint: 3
+  dates: 19 Oct – 1 Nov 2026
+  requirements:
+  - FR-09
+  - FR-10
+  - FR-13
+  - FR-14
+  - FR-15
+  - FR-16
+  - FR-18
+  - FR-25
+  - DR-01
+  - DR-02
+  - DR-03
+  - DR-06
+  - DR-08
+  - DR-09
+  - DR-10
+- sprint: 4
+  dates: 2 – 15 Nov 2026
+  requirements:
+  - FR-04
+  - FR-16
+  - FR-17
+  - FR-26
+  - NFR-03
+  - NFR-06
+  - NFR-07
+  - NFR-17
+- sprint: 5
+  dates: 16 – 29 Nov 2026
+  requirements:
+  - FR-06
+  - FR-11
+  - FR-19
+  - FR-20
+  - FR-21
+  - FR-24
+  - FR-27
+  - DR-01
+  - DR-04
+- sprint: 6
+  dates: 30 Nov – 13 Dec 2026
+  requirements:
+  - FR-07
+  - FR-19
+  - FR-22
+  - FR-23
+  - FR-28
+  - NFR-01
+  - NFR-03
+  - NFR-10
+  - NFR-11
+  - NFR-12
+  - NFR-13
+  - NFR-14
+  - NFR-16
+  - NFR-17
+  - DR-10
+requirements:
+- id: FR-01
+  type: FR
+  statement: The system shall allow a user to enter a shopping request using natural language.
+  priority: Must
+  sprints:
+  - 1
+  stories:
+  - US-01
+  stakeholders:
+  - ST-01
+  - ST-02
+  epics:
+  - 1
+- id: FR-02
+  type: FR
+  statement: The system shall identify the product category, intended use, budget, and explicit constraints from
+    the user's request when present.
+  priority: Must
+  sprints:
+  - 1
+  stories:
+  - US-02
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-03
+  epics:
+  - 1
+- id: FR-03
+  type: FR
+  statement: The system shall determine the evaluation criteria relevant to the detected product category.
+  priority: Must
+  sprints:
+  - 1
+  stories:
+  - US-03
+  stakeholders:
+  - ST-03
+  - ST-04
+  epics:
+  - 1
+- id: FR-04
+  type: FR
+  statement: The system shall generate an adaptive set of interview questions based on the category and information
+    already known about the user.
+  priority: Should
+  sprints:
+  - 4
+  stories:
+  - US-04
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-06
+  epics:
+  - 1
+- id: FR-05
+  type: FR
+  statement: The system shall ask interview questions sequentially and adapt later questions according to previous
+    answers.
+  priority: Must
+  sprints:
+  - 1
+  stories:
+  - US-05
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-06
+  - ST-15
+  epics:
+  - 1
+- id: FR-06
+  type: FR
+  statement: The system shall reuse relevant information from previous research sessions to avoid unnecessary or
+    repetitive questions.
+  priority: Should
+  sprints:
+  - 5
+  stories:
+  - US-06
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-14
+  epics:
+  - 1
+- id: FR-07
+  type: FR
+  statement: The system shall explain unfamiliar technical terms when the user requests clarification during the
+    interview.
+  priority: Should
+  sprints:
+  - 6
+  stories:
+  - US-07
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-15
+  epics:
+  - 1
+- id: FR-08
+  type: FR
+  statement: The system shall interpret qualitative responses such as “low,” “medium,” “high,” or “good enough”
+    into appropriate preference values or categories.
+  priority: Must
+  sprints:
+  - 2
+  stories:
+  - US-08
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-06
+  epics:
+  - 1
+- id: FR-09
+  type: FR
+  statement: The system shall distinguish mandatory requirements from optional preferences and construct a personalized
+    evaluation rubric.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-09
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-04
+  - ST-06
+  epics:
+  - 1
+- id: FR-10
+  type: FR
+  statement: The system shall allow users to specify unwanted brands, products, features, or other exclusion criteria.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-10
+  stakeholders:
+  - ST-01
+  - ST-02
+  epics:
+  - 1
+- id: FR-11
+  type: FR
+  statement: The system shall generate research queries and retrieve relevant information from configured sources
+    such as Reddit, expert reviews, YouTube, search services, and product information sources.
+  priority: Must
+  sprints:
+  - 2
+  - 5
+  stories:
+  - US-12
+  - US-38
+  stakeholders:
+  - ST-04
+  - ST-06
+  - ST-08
+  - ST-09
+  - ST-10
+  - ST-11
+  - ST-13
+  epics:
+  - 2
+- id: FR-12
+  type: FR
+  statement: The system shall extract relevant product mentions, claims, opinions, and supporting evidence from
+    retrieved research material.
+  priority: Must
+  sprints:
+  - 2
+  stories:
+  - US-14
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-06
+  epics:
+  - 3
+- id: FR-13
+  type: FR
+  statement: The system shall normalize product names, aliases, model numbers, and variants into identifiable product entities.  # codespell:ignore normalize
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-15
+  stakeholders:
+  - ST-04
+  - ST-06
+  - ST-07
+  - ST-12
+  - ST-13
+  epics:
+  - 3
+- id: FR-14
+  type: FR
+  statement: The system shall verify important product specifications and identify conflicting or insufficient information
+    across relevant sources.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-16
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-07
+  - ST-13
+  epics:
+  - 3
+- id: FR-15
+  type: FR
+  statement: The system shall filter candidate products that violate mandatory user constraints before personalized
+    ranking.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-17
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-04
+  - ST-06
+  epics:
+  - 4
+- id: FR-16
+  type: FR
+  statement: The system shall calculate and rank personalized scores for eligible products and provide a confidence
+    value reflecting evidence quality and coverage.
+  priority: Must
+  sprints:
+  - 3
+  - 4
+  stories:
+  - US-18
+  - US-19
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-04
+  - ST-06
+  epics:
+  - 4
+- id: FR-17
+  type: FR
+  statement: The system shall provide an explanation showing how user priorities, product characteristics, and evidence
+    contributed to the recommendation.
+  priority: Must
+  sprints:
+  - 4
+  stories:
+  - US-20
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-03
+  - ST-15
+  epics:
+  - 4
+- id: FR-18
+  type: FR
+  statement: The system shall provide citations and source references for important factual claims and recommendation
+    evidence.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-21
+  stakeholders:
+  - ST-01
+  - ST-04
+  - ST-07
+  - ST-13
+  epics:
+  - 4
+- id: FR-19
+  type: FR
+  statement: The system shall allow users to compare shortlisted products and dynamically rerank them when preference
+    weights or constraints are changed.
+  priority: Must
+  sprints:
+  - 5
+  - 6
+  stories:
+  - US-23
+  - US-37
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-15
+  epics:
+  - 4
+- id: FR-20
+  type: FR
+  statement: The system shall retrieve available price, availability, and purchase-link information and associate
+    it with the corresponding recommended product or variant.
+  priority: Must
+  sprints:
+  - 5
+  stories:
+  - US-24
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-12
+  - ST-13
+  epics:
+  - 5
+- id: FR-21
+  type: FR
+  statement: The system shall check each sentence of a generated explanation against the evidence it cites, and
+    remove or flag unsupported sentences.
+  priority: Should
+  sprints:
+  - 5
+  stories:
+  - US-22
+  stakeholders:
+  - ST-01
+  - ST-04
+  - ST-06
+  epics:
+  - 4
+- id: FR-22
+  type: FR
+  statement: The system shall let a user view, edit, export and delete their stored preferences.
+  priority: Should
+  sprints:
+  - 6
+  stories:
+  - US-11
+  stakeholders:
+  - ST-01
+  - ST-14
+  epics:
+  - 1
+- id: FR-23
+  type: FR
+  statement: The system shall evaluate the quality of Reddit threads and comments before using them as evidence.
+  priority: Should
+  sprints:
+  - 2
+  - 6
+  stories:
+  - US-13
+  - US-36
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-08
+  epics:
+  - 2
+- id: FR-24
+  type: FR
+  statement: The system shall look up missing high-importance facts for the top-ranked products before estimating
+    them.
+  priority: Must
+  sprints:
+  - 5
+  stories:
+  - US-41
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-04
+  epics:
+  - 4
+- id: FR-25
+  type: FR
+  statement: The system shall recommend only products supported by at least one retrieved source.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-40
+  stakeholders:
+  - ST-01
+  - ST-04
+  - ST-06
+  epics:
+  - 3
+- id: FR-26
+  type: FR
+  statement: The system shall recognise interview replies that are questions, skips, corrections or unclear, and
+    respond to each appropriately.
+  priority: Must
+  sprints:
+  - 4
+  stories:
+  - US-39
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-15
+  epics:
+  - 1
+- id: FR-27
+  type: FR
+  statement: The system shall account for negation, sarcasm, complaint strength and disagreement between communities
+    when reading community posts.
+  priority: Should
+  sprints:
+  - 5
+  stories:
+  - US-42
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-08
+  epics:
+  - 2
+- id: FR-28
+  type: FR
+  statement: The system shall reuse a recent result when a new search has the same request, category and priorities.
+  priority: Should
+  sprints:
+  - 6
+  stories:
+  - US-34
+  stakeholders:
+  - ST-01
+  - ST-05
+  - ST-07
+  epics:
+  - 6
+- id: NFR-01
+  type: NFR
+  statement: The system shall provide responses to normal user interactions within an acceptable response time under
+    expected operating conditions.
+  priority: Should
+  sprints:
+  - 6
+  stories:
+  - US-34
+  category: Performance
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-07
+  epics:
+  - 6
+- id: NFR-02
+  type: NFR
+  statement: Independent research operations should be capable of executing concurrently where appropriate to reduce
+    overall research time.
+  priority: Must
+  sprints:
+  - 2
+  stories:
+  - US-27
+  category: Performance
+  stakeholders:
+  - ST-06
+  - ST-07
+  - ST-09
+  - ST-10
+  epics:
+  - 6
+- id: NFR-03
+  type: NFR
+  statement: The system shall gracefully handle external API failures, timeouts, invalid responses, and temporary
+    service unavailability.
+  priority: Must
+  sprints:
+  - 4
+  - 6
+  stories:
+  - US-31
+  - US-50
+  - US-53
+  - US-54
+  category: Reliability
+  stakeholders:
+  - ST-05
+  - ST-06
+  - ST-07
+  - ST-09
+  - ST-10
+  - ST-11
+  - ST-12
+  epics:
+  - 6
+- id: NFR-04
+  type: NFR
+  statement: The system shall support fallback to an alternative configured LLM or service when the primary service
+    is unavailable.
+  priority: Must
+  sprints:
+  - 1
+  - 2
+  stories:
+  - US-26
+  - US-46
+  category: Reliability
+  stakeholders:
+  - ST-05
+  - ST-06
+  - ST-07
+  - ST-10
+  epics:
+  - 6
+- id: NFR-05
+  type: NFR
+  statement: The system shall validate structured responses received from external LLMs before using them in subsequent
+    processing.
+  priority: Must
+  sprints:
+  - 1
+  - 2
+  stories:
+  - US-26
+  - US-48
+  category: Reliability
+  stakeholders:
+  - ST-06
+  - ST-07
+  - ST-10
+  epics:
+  - 6
+- id: NFR-06
+  type: NFR
+  statement: The system shall authenticate users before providing access to protected preferences and research history.
+  priority: Must
+  sprints:
+  - 4
+  stories:
+  - US-30
+  category: Security
+  stakeholders:
+  - ST-01
+  - ST-05
+  - ST-14
+  epics:
+  - 6
+- id: NFR-07
+  type: NFR
+  statement: The system shall prevent unauthorized users from accessing another user's personal preferences or research
+    sessions.
+  priority: Must
+  sprints:
+  - 4
+  stories:
+  - US-30
+  category: Security
+  stakeholders:
+  - ST-01
+  - ST-05
+  - ST-14
+  epics:
+  - 6
+- id: NFR-08
+  type: NFR
+  statement: API keys, authentication credentials, and other sensitive configuration values shall not be exposed
+    in application source code.
+  priority: Must
+  sprints:
+  - 1
+  stories:
+  - US-25
+  category: Security
+  stakeholders:
+  - ST-05
+  - ST-07
+  - ST-09
+  - ST-10
+  - ST-14
+  epics:
+  - 6
+- id: NFR-09
+  type: NFR
+  statement: Content retrieved from external sources shall be treated as untrusted data and shall not be allowed
+    to override system instructions or security controls.
+  priority: Must
+  sprints:
+  - 2
+  stories:
+  - US-28
+  category: Security
+  stakeholders:
+  - ST-06
+  - ST-07
+  - ST-08
+  - ST-09
+  - ST-10
+  - ST-11
+  - ST-14
+  epics:
+  - 6
+- id: NFR-10
+  type: NFR
+  statement: The system shall present interview questions, explanations, and recommendation results in language
+    understandable to non-technical users.
+  priority: Must
+  sprints:
+  - 6
+  stories:
+  - US-33
+  category: Usability
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-15
+  epics:
+  - 6
+- id: NFR-11
+  type: NFR
+  statement: The interface shall provide accessible controls for interview questions, preference sliders, recommendation
+    cards, and product comparisons.
+  priority: Must
+  sprints:
+  - 6
+  stories:
+  - US-33
+  category: Accessibility
+  stakeholders:
+  - ST-01
+  - ST-15
+  epics:
+  - 6
+- id: NFR-12
+  type: NFR
+  statement: The system shall use modular components with clearly defined interfaces so that agents, retrieval methods,
+    and external integrations can be modified independently.
+  priority: Must
+  sprints:
+  - 1
+  - 6
+  stories:
+  - US-35
+  - US-52
+  category: Maintainability
+  stakeholders:
+  - ST-05
+  - ST-06
+  - ST-07
+  epics:
+  - 6
+- id: NFR-13
+  type: NFR
+  statement: The architecture shall allow additional product categories, research sources, and service providers
+    to be added without major modification to the core recommendation engine.
+  priority: Should
+  sprints:
+  - 6
+  stories:
+  - US-35
+  category: Extensibility
+  stakeholders:
+  - ST-06
+  - ST-07
+  epics:
+  - 6
+- id: NFR-14
+  type: NFR
+  statement: Important factual claims and recommendation decisions shall be traceable to their supporting evidence
+    and sources.
+  priority: Must
+  sprints:
+  - 6
+  stories:
+  - US-29
+  category: Traceability
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-04
+  - ST-06
+  - ST-07
+  - ST-13
+  epics:
+  - 6
+- id: NFR-15
+  type: NFR
+  statement: Core components such as preference processing, constraint filtering, scoring, and ranking shall be
+    independently testable without requiring live external LLM or research API calls.
+  priority: Must
+  sprints:
+  - 2
+  stories:
+  - US-32
+  category: Testability
+  stakeholders:
+  - ST-05
+  - ST-06
+  - ST-07
+  epics:
+  - 6
+- id: NFR-16
+  type: NFR
+  statement: The system shall limit request rates per user and per network address.
+  priority: Should
+  sprints:
+  - 6
+  stories:
+  - US-47
+  category: Security
+  stakeholders:
+  - ST-05
+  - ST-14
+  epics:
+  - 6
+- id: NFR-17
+  type: NFR
+  statement: Every change shall pass automated quality checks, including tests on recorded real outputs and evaluation
+    thresholds, before it is merged.
+  priority: Must
+  sprints:
+  - 4
+  - 6
+  stories:
+  - US-49
+  - US-51
+  category: Quality
+  stakeholders:
+  - ST-05
+  - ST-06
+  - ST-07
+  epics:
+  - 6
+- id: DR-01
+  type: DR
+  statement: The system shall consider the user's stated budget when filtering and ranking products.
+  priority: Must
+  sprints:
+  - 3
+  - 5
+  stories:
+  - US-17
+  - US-24
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-03
+  - ST-12
+  epics:
+  - 4
+  - 5
+- id: DR-02
+  type: DR
+  statement: Different product variants shall be distinguished when their price, specifications, configuration,
+    or other relevant characteristics differ.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-15
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-12
+  - ST-13
+  epics:
+  - 3
+- id: DR-03
+  type: DR
+  statement: Official product specifications should be verified using manufacturer or other authoritative technical
+    sources whenever possible.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-16
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-13
+  epics:
+  - 3
+- id: DR-04
+  type: DR
+  statement: Product price and availability information shall be associated with its retrieval time because such
+    information can change over time.
+  priority: Must
+  sprints:
+  - 5
+  stories:
+  - US-24
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-12
+  - ST-13
+  epics:
+  - 5
+- id: DR-05
+  type: DR
+  statement: Information obtained from community discussions shall be treated as user experience or opinion unless
+    independently verified as a factual claim.
+  priority: Must
+  sprints:
+  - 2
+  stories:
+  - US-14
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-08
+  epics:
+  - 3
+- id: DR-06
+  type: DR
+  statement: Different names, abbreviations, and model identifiers referring to the same product shall be resolved
+    into a common product entity where appropriate.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-15
+  stakeholders:
+  - ST-04
+  - ST-06
+  - ST-12
+  - ST-13
+  epics:
+  - 3
+- id: DR-07
+  type: DR
+  statement: Product evaluation criteria shall vary according to the product category and the user's intended use.
+  priority: Must
+  sprints:
+  - 1
+  stories:
+  - US-03
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-04
+  epics:
+  - 1
+- id: DR-08
+  type: DR
+  statement: Mandatory product requirements shall be treated as hard constraints, while optional preferences shall
+    influence the relative ranking of eligible products.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-09
+  stakeholders:
+  - ST-01
+  - ST-03
+  - ST-04
+  - ST-06
+  epics:
+  - 1
+- id: DR-09
+  type: DR
+  statement: Missing product information shall not automatically be interpreted as negative evidence against a product.
+  priority: Must
+  sprints:
+  - 3
+  stories:
+  - US-16
+  - US-18
+  stakeholders:
+  - ST-03
+  - ST-04
+  - ST-06
+  epics:
+  - 3
+  - 4
+- id: DR-10
+  type: DR
+  statement: Product recommendations shall consider the individual user's intended use, priorities, and constraints
+    rather than relying solely on general popularity or generic best-product lists.
+  priority: Must
+  sprints:
+  - 3
+  - 6
+  stories:
+  - US-18
+  - US-51
+  stakeholders:
+  - ST-01
+  - ST-02
+  - ST-03
+  - ST-04
+  epics:
+  - 4
+  - 6

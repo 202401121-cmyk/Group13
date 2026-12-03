@@ -1,0 +1,292 @@
+{
+  "_about": "Pull requests #114 to #154 of 202401121-cmyk/Group13, from: gh pr list -R 202401121-cmyk/Group13 --state all --limit 200 --json number,title,state,mergedAt,headRefName (read 3 Dec 2026), kept to #114..#154. mergedAt is UTC.",
+  "pull_requests": [
+    {
+      "number": 114,
+      "title": "S4: contracts 1.9.0 with only the fields Sprint 4's stories lack (D-23)",
+      "state": "MERGED",
+      "mergedAt": "2026-11-15T13:17:52Z",
+      "headRefName": "chore/sprint-4-contracts"
+    },
+    {
+      "number": 115,
+      "title": "US-14: a public page asked for the price or a rule key lists it first and starts with it, for each product it prices",
+      "state": "MERGED",
+      "mergedAt": "2026-11-15T13:59:46Z",
+      "headRefName": "fix/US-14-price-first"
+    },
+    {
+      "number": 116,
+      "title": "Test: PR tool, opened with Jhanvi's own token (please close, don't merge)",
+      "state": "CLOSED",
+      "mergedAt": null,
+      "headRefName": "JhanviBarot-patch-1"
+    },
+    {
+      "number": 117,
+      "title": "US-15: a name that is only a brand and generic words is no product: the parser drops it and its claims, counted as brand_only",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T10:01:37Z",
+      "headRefName": "fix/US-15-brand-only-names"
+    },
+    {
+      "number": 118,
+      "title": "ML-1: an interview simulator runs seeded shoppers through the fixed question order, and its accuracy has a floor",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T12:14:57Z",
+      "headRefName": "chore/interview-simulator"
+    },
+    {
+      "number": 119,
+      "title": "US-31: every outside call gets one retry, sites that keep failing are skipped for 24 hours, and an LLM outage is said plainly",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T12:18:02Z",
+      "headRefName": "feature/US-31-graceful-failures"
+    },
+    {
+      "number": 120,
+      "title": "US-24: the top 3 products get current prices and buy links from Serper shopping, for the exact model only",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T12:34:13Z",
+      "headRefName": "feature/US-24-offers"
+    },
+    {
+      "number": 121,
+      "title": "FE-0: the frontend reads each public VITE_ key by name, from one allow-list, so a build puts no other VITE_ value in the browser",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T12:43:11Z",
+      "headRefName": "fix/FE-vite-keys"
+    },
+    {
+      "number": 122,
+      "title": "US-09: a RAM or storage must-have passes when any known version of a product meets it, and fails only when every one fails",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T12:49:21Z",
+      "headRefName": "fix/US-09-variant-rules"
+    },
+    {
+      "number": 123,
+      "title": "US-10: ruling out a brand rules out its sub-brands, so \"no Xiaomi\" now leaves out POCO, Redmi and Mi, saying why",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T13:06:47Z",
+      "headRefName": "fix/US-10-brand-families"
+    },
+    {
+      "number": 124,
+      "title": "US-30: requests and searches gain an optional owner, users get profiles, and row level security shows each user only their own rows",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T13:20:14Z",
+      "headRefName": "feature/US-30-user-tables"
+    },
+    {
+      "number": 125,
+      "title": "US-19: products are ranked by 1,000 seeded simulations, each with its chance of being first, an honest confidence and its ties",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T15:51:14Z",
+      "headRefName": "feature/US-19-simulations"
+    },
+    {
+      "number": 126,
+      "title": "CI: the frontend job and engines.node move to Node 24, as members, CI and Vercel now share (P-09, D-65)",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T16:58:01Z",
+      "headRefName": "chore/CI-node-24"
+    },
+    {
+      "number": 127,
+      "title": "US-20: each top product gets a plain \"why this fits you\" paragraph from code's numbers, with a template when the LLM fails",
+      "state": "MERGED",
+      "mergedAt": "2026-11-16T17:35:48Z",
+      "headRefName": "feature/US-20-explanations"
+    },
+    {
+      "number": 128,
+      "title": "US-39: the interview understands questions, skips, corrections and off-topic replies, and answers questions in turn",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T04:34:15Z",
+      "headRefName": "feature/US-39-reply-types"
+    },
+    {
+      "number": 129,
+      "title": "US-04: the interview keeps a belief about each weight, asks by importance x uncertainty and stops when the top 3 are settled",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T06:35:04Z",
+      "headRefName": "feature/US-04-smart-interview"
+    },
+    {
+      "number": 130,
+      "title": "US-04: the interview routes run on the smart order, and each question says in plain words why it comes now",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T07:43:28Z",
+      "headRefName": "feature/US-04-interview-api"
+    },
+    {
+      "number": 131,
+      "title": "S4: live searches measured the way the demo runs them, with the live floors and both live safety floors from that run",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T08:34:24Z",
+      "headRefName": "chore/sprint-4-live-baselines"
+    },
+    {
+      "number": 132,
+      "title": "US-38: research reads 3 to 5 YouTube review videos a search: titles, descriptions and top comments, never a transcript",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T09:35:13Z",
+      "headRefName": "feature/US-38-youtube"
+    },
+    {
+      "number": 133,
+      "title": "FE-4: the results and question screens show everything Sprint 4 sends: chance and confidence, ties of three, explained picks, offers, the AI outage and every interview reply",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T14:17:39Z",
+      "headRefName": "feature/FE-sprint-4-screens"
+    },
+    {
+      "number": 134,
+      "title": "FE-4: the results page says only what the result supports: no best match when nothing is scored, prices checked only from priced offers, a sourced price apart from offers, and the header clear of the note",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T15:08:51Z",
+      "headRefName": "fix/FE-results-honest"
+    },
+    {
+      "number": 135,
+      "title": "US-46: extraction sends a public page when a provider has room, makers, stores and review sites first, and a request that names a phone reaches research",
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T17:07:37Z",
+      "headRefName": "fix/US-46-extract-room"
+    },
+    {
+      "number": 136,
+      "title": "US-24: a Google Shopping link becomes the store's own product page when a web search finds this model there, Serper shopping retries once by the rule, and a partial price failure is named",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T07:13:38Z",
+      "headRefName": "fix/US-24-store-links"
+    },
+    {
+      "number": 137,
+      "title": "US-07: every question with a technical term gets \"What does this mean?\", explained in plain words checked in code",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T08:26:23Z",
+      "headRefName": "fix/US-07-terms-plain"
+    },
+    {
+      "number": 138,
+      "title": "US-07: every definition in the fixed fallback criteria is plain: grade 9 or under, no technical word but the label's own",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T09:24:57Z",
+      "headRefName": "fix/US-07-fallback-plain"
+    },
+    {
+      "number": 139,
+      "title": "docs: the README shows what ShopSense is and does today, how to run it and where everything is, with its known limits first",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T10:12:13Z",
+      "headRefName": "docs/readme-sprint-4"
+    },
+    {
+      "number": 140,
+      "title": "US-52: a real result is no longer labelled a sample just because the enrich stub, which adds nothing, ran",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T10:58:59Z",
+      "headRefName": "fix/US-52-sample-label"
+    },
+    {
+      "number": 141,
+      "title": "US-30: the database refuses to link a guest's row to an account, or to move a row to another user",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T12:09:58Z",
+      "headRefName": "fix/US-30-owner-fixed"
+    },
+    {
+      "number": 142,
+      "title": "US-52: a stub's fallback that returns nothing never makes a result a sample, and the docs say when one is",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T12:26:54Z",
+      "headRefName": "fix/US-52-fallback-label"
+    },
+    {
+      "number": 143,
+      "title": "US-46: only free capacity that really exists, and Reddit may use a quarter of each Groq model's minute so public pages keep room",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T17:05:36Z",
+      "headRefName": "fix/US-46-free-capacity"
+    },
+    {
+      "number": 144,
+      "title": "US-41: enrich looks up prices in store listings for products held back only by an unknown price",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T17:49:32Z",
+      "headRefName": "feature/US-41-price-lookup"
+    },
+    {
+      "number": 145,
+      "title": "DEP-1: record the staging smoke check and bring the runbook up to D-65 and S4-19",
+      "state": "MERGED",
+      "mergedAt": "2026-11-18T19:53:54Z",
+      "headRefName": "chore/DEP-1-smoke"
+    },
+    {
+      "number": 146,
+      "title": "US-41: enrich gets its own Serper room, and only calls actually sent count",
+      "state": "MERGED",
+      "mergedAt": "2026-11-19T03:34:32Z",
+      "headRefName": "fix/US-41-serper-room"
+    },
+    {
+      "number": 147,
+      "title": "US-19: the rank-stability check gets a made-up brief with close products, so it can fail, and a floor",
+      "state": "MERGED",
+      "mergedAt": "2026-11-19T03:45:11Z",
+      "headRefName": "chore/US-19-close-brief"
+    },
+    {
+      "number": 148,
+      "title": "US-49: five recorded runs replayed offline on every pull request, with a quality gate, a label check and a nightly evaluation",
+      "state": "MERGED",
+      "mergedAt": "2026-11-20T06:39:53Z",
+      "headRefName": "feature/US-49-quality-gate"
+    },
+    {
+      "number": 149,
+      "title": "US-49: extraction names every product a page lists, so US-49's 90% target is met (0.9922)",
+      "state": "MERGED",
+      "mergedAt": "2026-11-20T09:18:30Z",
+      "headRefName": "fix/US-49-all-products"
+    },
+    {
+      "number": 150,
+      "title": "US-09: the rubric note in the response and on reload, and \"Always\" kept on the request's own leave-outs",
+      "state": "MERGED",
+      "mergedAt": "2026-11-20T10:40:48Z",
+      "headRefName": "fix/S3-leftovers"
+    },
+    {
+      "number": 151,
+      "title": "US-30: sign-in with Supabase Auth, checked by the backend, and user routes that show each shopper only their own searches",
+      "state": "MERGED",
+      "mergedAt": "2026-11-20T12:33:51Z",
+      "headRefName": "feature/US-30-auth"
+    },
+    {
+      "number": 152,
+      "title": "US-30: sign in with Google, sign out, and My searches, with the token on every backend call",
+      "state": "MERGED",
+      "mergedAt": "2026-11-20T16:31:38Z",
+      "headRefName": "feature/US-30-login-screens"
+    },
+    {
+      "number": 153,
+      "title": "US-30: a sign-in page, account menu and profile, with the rest of the site redesigned around them",
+      "state": "MERGED",
+      "mergedAt": "2026-11-20T16:38:59Z",
+      "headRefName": "feature/US-30-redesign"
+    },
+    {
+      "number": 154,
+      "title": "S4: Sprint 4 review check, not yet: 6 failures (5 FAIL, 1 BLOCKED)",
+      "state": "MERGED",
+      "mergedAt": "2026-11-20T18:30:33Z",
+      "headRefName": "chore/sprint-4-check"
+    }
+  ]
+}

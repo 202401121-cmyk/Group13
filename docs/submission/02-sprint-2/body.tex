@@ -1,0 +1,338 @@
+% DOC-02, Sprint 2 (owner: Vaishvi Mehta). The chapter DOC-15 includes; main.tex is its standalone wrapper.
+% Every number comes from docs/submission/tools/gen_02_sprint_2.py (generated/); every code name is checked at the
+% sprint's own tag:
+% names-commit: sprint-2
+\docinput{generated/values}
+
+\section{Sprint goal, dates and demo}\label{02s2:sec:goal}
+
+This section gives the goal of Sprint 2, when it ran, and what its review demo showed. Sprint 2 is the \gls{sprint}
+that followed the walking skeleton of Sprint 1. Its goal, in the words of the sprint plan, was: ``\val{02s2-goal}''
+
+\paragraph{Dates.} The plans and the repository give different dates (Table~\ref{02s2:tab:plan}). The Sprint Plan
+v1.0 and the Lab 6 requirements specification placed Sprint 2 in October. Sprint 1 ran into November, so the team's
+plan v2 moved Sprint 2 to a week in November. In the repository, the work started earlier still:
+\begin{itemize}
+  \item \val{02s2-pr-count} pull requests (\gls{pr}s) were merged between tags \texttt{sprint-1} and
+    \texttt{sprint-2}, from \val{02s2-pr-first} on \val{02s2-first-merge} to \val{02s2-pr-last} on
+    \val{02s2-last-merge}.
+  \item The first \val{02s2-carried-count} of them (up to \val{02s2-carried-last}) finished Sprint 1: its review check,
+    its fixes and its notes. The README lists most of them under Sprint 1 (Table~\ref{02s2:tab:prs}).
+  \item Sprint 2's own work is the other \val{02s2-s2-count}, from \val{02s2-s2-first} on \val{02s2-s2-first-merge} to
+    \val{02s2-pr-last} on \val{02s2-last-merge}. It began before plan v2's first day.
+  \item The review check ran on \val{02s2-check-date} and its re-check on \val{02s2-recheck-date}. Tag
+    \texttt{sprint-2} is commit \texttt{\val{02s2-tag-sha}}, made on \val{02s2-tag-date}.
+\end{itemize}
+The repository does not record the date of the review meeting itself. Its run sheet,
+\src{docs/reviews/sprint-2-demo.md}, was merged with the last pull request of the sprint.
+
+\docinput{generated/plan}
+
+\paragraph{The demo.} The plan asked for this demo: ``\val{02s2-planned-demo}'' It also asked for a live
+drill: ``\val{02s2-planned-drill}'' Plan v2 added another: ``\val{02s2-planned-drill-v2}''
+
+The repository records the demo in its review check and its run sheet. The review check ran the demo live and
+recorded each part (Table~\ref{02s2:tab:live} in Section~\ref{02s2:sec:review}). The run sheet gives the order for the review meeting
+(Table~\ref{02s2:tab:demo}). The run sheet differs from the plan in these ways:
+\begin{itemize}
+  \item The hostile pages are shown by their offline fault test, not in a live search. No way existed to feed a hostile
+    page into a real search without changing the app (blocked item B-4).
+  \item The rate-limit drill is also shown by its fault test. The command-line tool cannot make a provider answer
+    ``too many requests'' without changing the app.
+\end{itemize}
+
+\docinput{generated/demo}
+
+\section{Planned stories and what merged}\label{02s2:sec:stories}
+
+This section lists the stories planned for Sprint 2 and says what became of each one.
+
+\paragraph{The plan.} Table~\ref{02s2:tab:stories} lists the \val{02s2-story-count} stories with \texttt{sprint: 2}
+in \src{backlog/stories.yaml} at the tag, worth \val{02s2-points} story points. The Sprint Plan v1.0 and plan v2 give
+\val{02s2-points-agree}, and they name the same owners. The stories link to \val{02s2-req-count} requirements:
+\val{02s2-req-list}. The Lab 6 specification lists \val{02s2-lab6-count} requirements for Sprint 2: \val{02s2-req-agree}.
+None of the stories' text changed between tags \texttt{sprint-2} and \texttt{sprint-6}.
+
+\docinput{generated/stories}
+
+The stories, quoted from \src{backlog/stories.yaml} (in italics):
+\docinput{generated/fronts}
+
+Parts of Sprint 2 had started early. The README at the tag says that the routing of \gls{llm} calls by data class
+(part of \story{US-46}) and the Reddit source of \story{US-12} merged in Sprint 1, as \#19 and \#20.
+
+The plan also held work without points. The frontend had its own tasks: the live research progress screen (\#27) and the
+rough-answer buttons (\#28). The \gls{ml} work was matcher training data and notebook v0 (\#29), seeded conflicts and the
+trust evaluation runner (\#30), and the labelling of the team's own product pairs. Table~\ref{02s2:tab:done-lines}
+shows how each one ended.
+
+\paragraph{What merged, and the status of each story.} Every planned story merged in the sprint.
+Table~\ref{02s2:tab:status} gives each story's pull requests and its acceptance criteria, as the review check found
+them:
+\begin{itemize}
+  \item ``First check'' is the first run of the review check, on commit \texttt{\val{02s2-check-commit}}.
+  \item ``After the re-check'' applies the re-check and the Product Owner's decisions to each failed or blocked
+    criterion (Section~\ref{02s2:sec:review}).
+  \item ``Final status'' is the story's status in the Sprint 6 release check, the project's final word. By that
+    measure \val{02s2-met} of the \val{02s2-story-count} stories are met and \val{02s2-not-met} are partly met.
+\end{itemize}
+\story{US-32} and \story{US-48} stay partly met. Their criteria ``CI blocks a merge if tests fail'' and ``New parsers
+must add their cases before merging'' failed, because \texttt{main} has no branch protection (F-2). That was a team
+decision, and the Product Owner accepted the finding. \story{US-32}'s fast suite also took longer than its limit (F-1).
+
+\docinput{generated/status}
+
+\section{Work merged}\label{02s2:sec:prs}
+
+This section lists every pull request merged in the sprint, grouped by story. Table~\ref{02s2:tab:prs} has all
+\val{02s2-pr-count}, in \val{02s2-group-count} groups.
+\begin{itemize}
+  \item \textbf{Groups.} Each group is the row of the README's status tables (Sprint 1 or Sprint 2, at the tag) that
+    lists the pull request. \#48 and \#49 are in neither table: they change the team's working notes.
+  \item \textbf{Titles} are GitHub's. Several early ones are the branch name that GitHub filled in.
+  \item \textbf{Commit authors} are the names on the commits, as git spells them.
+  \item \textbf{Opened by.} Every one of the \val{02s2-opened-count} was opened, and merged, from one account:
+    \val{02s2-opened-account}'s. The review check reports this as F-7. The Product Owner settled it by amending decision D-05
+    (Table~\ref{02s2:tab:failures}).
+\end{itemize}
+The commits of Sprint 2's own \val{02s2-s2-count} pull requests come from \val{02s2-s2-authors} different authors.
+
+\docinput{generated/prs}
+
+\section{The architecture at the end of Sprint 2}\label{02s2:sec:arch}
+
+This section describes the system as it stood at tag \texttt{sprint-2}, before the sequence and class
+diagrams. All of them show only what is in the code at that tag.
+
+Before a search, the pre-search \gls{api} takes the shopper's request, its
+criteria and the interview (\src{backend/app/api/presearch.py}). Sprint 2 added rough answers to the interview: an \code{InterviewTurn} carries either a
+\code{RoughLevel} or an \code{exact_weight}, and \code{answer_weight} maps a level to a weight through one table.
+
+The search itself runs as a search run (\src{backend/app/api/search_runs.py}). The frontend starts it with
+\code{POST} to \code{/api/search/runs} and follows its progress as \gls{sse}. \code{SearchRuns} runs each search on a
+worker thread with a \code{PipelineRunner}, which runs the search stages in order (\code{SearchStages}). Each stage has a time limit and a
+\gls{fallback}. At this tag:
+\begin{itemize}
+  \item \textbf{Research and extract are real.} The research stage, \code{LiveResearchStage}, reads Reddit (by default through the
+    archives, \gls{arcticshift} then \gls{pullpush}), web search through \gls{serper}, and pages on known review sites,
+    all at once on one fixed-size pool. \code{GuardedExtractStage} reads each source through the one \gls{llm} wrapper,
+    \code{WrapperLLMClient}. The source's text sits inside a labelled data block (\code{wrap_as_data}), and every
+    quote is checked against the source by code.
+  \item \textbf{The other stages are still placeholders.} Match, verify, enrich, decide, explain and commerce
+    return example data, so a live result is labelled a sample.
+  \item \textbf{Saving.} The finished result is saved through \code{DatabaseResultStore}, with Reddit text removed
+    first (\code{without_reddit_text}). With the database off or down, the search still finishes, and the result says
+    it was not saved.
+\end{itemize}
+
+\section{Sequence diagram}\label{02s2:sec:sequence}
+
+This section shows the main flow that worked at the end of the sprint. Figure~\ref{02s2:fig:sequence} starts when
+the shopper, with the interview finished, starts the research. It ends when the results reach the screen. The
+\texttt{alt} and \texttt{opt} blocks are the fallbacks and choices that existed at the tag:
+\begin{itemize}
+  \item a source type that fails or runs out of time;
+  \item a research stage that fails;
+  \item a provider that is rate-limited, failing or slow;
+  \item a source that no provider can read;
+  \item a database that is off or down;
+  \item the shopper pressing Stop.
+\end{itemize}
+Which models answer depends on the data class (\src{backend/config/models.yaml} at the tag). Reddit text and the
+shopper's own words go only to \gls{groq}. For extraction, public pages take turns between \gls{gemini} and \gls{mistral}, then
+Groq, then \gls{openrouter}.
+
+% The sequence diagram is wide, so it is turned to fill a page. Drawn by build.py from diagrams/sequence.mmd.
+\begin{figure}[p]
+  \centering
+  \includegraphics[angle=90,width=\linewidth,height=0.86\textheight,keepaspectratio]{\docfile{diagrams/sequence.pdf}}
+  \caption[A search at tag sprint-2, from the shopper starting the research to the result.]{A search at tag sprint-2,
+    from the shopper starting the research to the result. Turned a quarter turn to fit the page. Source:
+    \src{docs/submission/02-sprint-2/diagrams/sequence.mmd}.}\label{02s2:fig:sequence}
+\end{figure}
+
+\section{Class diagrams}\label{02s2:sec:classes}
+
+This section shows the contracts and the main classes at the tag, grouped by module. Figure~\ref{02s2:fig:contracts}
+shows the contracts the search stages pass to each other (\code{backend/app/contracts/}). Each box lists the
+main fields, not every one. Compared with tag \texttt{sprint-1}, \code{SourceComment},
+\code{RecommenderCount}, \code{SearchRun}, \code{SearchRunStarted} and \code{RoughLevel} are new. \code{Source} gained
+its Reddit fields (\code{comments}, \code{upvotes}, \code{comment_count}), and \code{InterviewTurn} gained the rough
+or exact answer (\code{level}, \code{exact_weight}).
+Figure~\ref{02s2:fig:classes} shows the main classes behind them and how they use one another.
+
+\mermaidfigure[\linewidth]{diagrams/contracts}{The search contracts at tag sprint-2, grouped by module, with their
+main fields.}{02s2:fig:contracts}
+
+% The class diagram is wide, so it is turned to fill a page. Drawn by build.py from diagrams/classes.mmd.
+\begin{figure}[p]
+  \centering
+  \includegraphics[angle=90,width=\linewidth,height=0.86\textheight,keepaspectratio]{\docfile{diagrams/classes.pdf}}
+  \caption[The main classes of the search at tag sprint-2, grouped by module.]{The main classes of the search at tag
+    sprint-2, grouped by module. Turned a quarter turn to fit the page. Source:
+    \src{docs/submission/02-sprint-2/diagrams/classes.mmd}.}\label{02s2:fig:classes}
+\end{figure}
+
+\section{Review}\label{02s2:sec:review}
+
+This section gives the review check's verdict, the checks it ran, its drills and failures, and what moved to Sprint 3.
+The review check is \src{docs/reviews/sprint-2-check.md}. \val{02s2-checker} ran it on commit
+\texttt{\val{02s2-check-commit}}, on \val{02s2-check-date}.
+
+\paragraph{The first verdict} was ``\val{02s2-first-verdict}''. Table~\ref{02s2:tab:review} shows the checks by group:
+\begin{itemize}
+  \item C1, the \val{02s2-criteria-count} acceptance criteria and the tasks' done-lines;
+  \item C2, regression: every suite, the coverage gates and the contract export;
+  \item C3, the demo, live;
+  \item C4, the drills;
+  \item C5, the rules on private data and Reddit text;
+  \item C6, the GitHub records;
+  \item C7, the Supabase database.
+\end{itemize}
+Every live run used one made-up request.
+
+\docinput{generated/review}
+
+\paragraph{The demo and the drills.} Table~\ref{02s2:tab:live} shows the live checks and the drills.
+\begin{itemize}
+  \item \textbf{Reddit off.} The search finished, and its coverage note said that Reddit could not be read.
+  \item \textbf{Rate limit.} The drill failed at first (F-6). The search moved on, but the shopper saw a note that
+    extraction took too long.
+\end{itemize}
+
+\docinput{generated/live}
+
+\paragraph{Failures and how they ended.} Table~\ref{02s2:tab:failures} lists each failure and blocked item, and how
+it ended:
+\begin{itemize}
+  \item \textbf{Blocked items.} B-1, B-3 and B-4 were run after the check and passed (the check's ``Blocked items'' section). B-2
+    moved to Sprint 3 under decision \decision{D-61}.
+  \item \textbf{The Fix Pack.} Pull requests \#75 to \#77 worked on F-3 to F-6 and settled the blocked items. The
+    re-check ran on \texttt{\val{02s2-recheck-commit}}: F-3 to F-5 passed, and F-6 still failed. A last fix, which
+    sends public pages to Groq as the last resort, made it pass (\#78).
+  \item \textbf{Accepted.} The Product Owner accepted F-1, F-2 and F-7 to F-10; the table gives each reason.
+\end{itemize}
+The final verdict is ``\val{02s2-final-verdict}''.
+
+\docinput{generated/failures}
+
+\paragraph{What was carried forward.} Decision \decision{D-61} moved the sprint's unfinished \gls{ml} items to
+Sprint 3, ``never cut or weakened'':
+\begin{itemize}
+  \item the matcher's training data and notebook v0 (\#29);
+  \item the evaluation on the team's own pairs (L2);
+  \item the own-pairs labelling (L1's runbook);
+  \item task \#30's conflicts past those entered.
+\end{itemize}
+Its extension also moved B-2. Filtering and ranking could not be tested offline before \story{US-17} and
+\story{US-18} built them. The own-pairs labelling was then done by machine labellers, under decision
+\decision{D-55} as amended during the sprint. Table~\ref{02s2:tab:done-lines} shows the done-lines.
+
+The check also left notes for Sprint 3 that did not count against it:
+\begin{itemize}
+  \item G-1 to G-7: for example, recommender counts that treat parts as products, and a battery capacity read as
+    battery life;
+  \item N-1: review pages whose text the research step could not see;
+  \item N-2: slow Mistral replies.
+\end{itemize}
+
+\docinput{generated/done-lines}
+
+\section{Retrospective}\label{02s2:sec:retro}
+
+This section reports the sprint's retrospective as the repository records it. The repository holds no notes of what
+was said at the Sprint 2 retrospective. The demo run sheet (\src{docs/reviews/sprint-2-demo.md}) only plans it: a
+short meeting after the demo, run by Yashkumar Patel, with the answers to be written in the team's own notes, outside
+the repository. It lists the facts to bring and an agenda: what went well, what to change, and
+the actions, each with an owner and a date. The facts are:
+\begin{itemize}
+  \item the pull requests merged, with commits from every member, all opened from Om's account (F-7);
+  \item the review check's failures, the Fix Pack and the re-check, and the findings the Product Owner accepted;
+  \item the items moved to Sprint 3 by \decision{D-61};
+  \item the open gaps: review pages that reach extraction without their review text, and the criteria a public page
+    may be asked about.
+\end{itemize}
+What went well and what did not, in the team's own words, is therefore not given here.
+
+\section{Numbers at the end of the sprint}\label{02s2:sec:numbers}
+
+This section gives the test and coverage figures from \gls{ci} at the tag. GitHub ran the CI workflow on the tag's
+commit, \texttt{\val{02s2-tag-sha}}, when it was pushed to \texttt{main} on \val{02s2-ci-created}. All
+\val{02s2-ci-jobs} jobs ended in \val{02s2-ci-conclusion} (Table~\ref{02s2:tab:ci}).
+\begin{itemize}
+  \item \textbf{Backend tests.} The backend job ran them with a Postgres database. \val{02s2-backend-passed} tests
+    passed and \val{02s2-backend-failed} failed or errored. The counts come from pytest's progress marks, because the
+    project's settings hide its summary line.
+  \item \textbf{Windows job.} It runs the same tests without a database, so the database tests are skipped there.
+  \item \textbf{Frontend.} \val{02s2-frontend-tests} unit tests passed in \val{02s2-frontend-files} files.
+  \item \textbf{Coverage.} Total backend line coverage was \val{02s2-coverage}, and every module passed its gate
+    (Table~\ref{02s2:tab:gates}).
+\end{itemize}
+CI did not run the frontend's end-to-end browser suite at this tag. Its result is in the review check's re-check, not
+here. The suite's time, which F-1 is about, is \notmeasured{CI does not time the fast suite; the review check timed it
+on a laptop}.
+
+\docinput{generated/ci}
+
+\docinput{generated/gates}
+
+\section{Coverage of this chapter}\label{02s2:sec:coverage}
+
+This section maps each item the chapter must cover to the place that covers it.
+
+\begin{longtable}{L{0.55\linewidth} L{0.38\linewidth}}
+\caption[Coverage of this chapter.]{Coverage of this chapter. Source: \src{docs/submission/02-sprint-2/body.tex}.}%
+\label{02s2:tab:coverage}\\
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Sprint goal, dates and demo & Section~\ref{02s2:sec:goal}, Tables~\ref{02s2:tab:plan} and \ref{02s2:tab:demo} \\
+Planned stories against what merged, with each story's status & Section~\ref{02s2:sec:stories},
+  Tables~\ref{02s2:tab:stories} and \ref{02s2:tab:status} \\
+Every pull request, grouped by story & Section~\ref{02s2:sec:prs}, Table~\ref{02s2:tab:prs} \\
+The architecture at the tag & Section~\ref{02s2:sec:arch} \\
+Sequence diagram & Figure~\ref{02s2:fig:sequence} \\
+Class diagram: contracts and main classes & Figures~\ref{02s2:fig:contracts} and \ref{02s2:fig:classes} \\
+Review: verdict, checks, drills, failures, carried forward & Section~\ref{02s2:sec:review},
+  Tables~\ref{02s2:tab:review} to \ref{02s2:tab:done-lines} \\
+Retrospective & Section~\ref{02s2:sec:retro} \\
+Tests and coverage at the tag & Section~\ref{02s2:sec:numbers}, Tables~\ref{02s2:tab:ci} and \ref{02s2:tab:gates} \\
+Requirements of the sprint (Lab 6) & Section~\ref{02s2:sec:stories} \\
+\story{US-08}, \story{US-12}, \story{US-13}, \story{US-14}, \story{US-27}, \story{US-28}, \story{US-32},
+  \story{US-46}, \story{US-48} & Tables~\ref{02s2:tab:stories}, \ref{02s2:tab:status} and \ref{02s2:tab:prs} \\
+Tasks without points (\#27 to \#30, L1, L2) & Table~\ref{02s2:tab:done-lines} \\
+\end{longtable}
+
+\sourcessection\label{02s2:sec:sources}
+
+This appendix lists every file and commit this chapter used. The code is read at tag \texttt{sprint-2} (commit
+\texttt{\val{02s2-tag-sha}}); the final story status is read at tag \texttt{sprint-6} (commit \texttt{8cb6d25}). In captions, a path written
+\texttt{sprint-2:path} is that file at tag \texttt{sprint-2}, read with \texttt{git show}.
+
+\begin{sourcelist}
+  \item \src{backlog/stories.yaml} at \texttt{sprint-2}: the planned stories, points, requirements and text.
+  \item \src{docs/reviews/sprint-2-check.md} at \texttt{sprint-2}, and its evidence folder: the review check, the
+    re-check and every failure.
+  \item \src{docs/reviews/sprint-2-demo.md} at \texttt{sprint-2}: the demo's running order and the retrospective plan.
+  \item \src{README.md} at \texttt{sprint-2}: the Sprint 1 and Sprint 2 status tables, used to group the pull requests.
+  \item \src{docs/reviews/sprint-6-check.md}, section 5, at \texttt{sprint-6}: each story's final status.
+  \item The code at \texttt{sprint-2}: \src{backend/app/} (\code{backend/app/pipeline.py},
+    \code{backend/app/api/search_runs.py}, \code{backend/app/research/}, \code{backend/app/extract/},
+    \code{backend/app/llm/}, \code{backend/app/contracts/}), \src{backend/config/models.yaml} and
+    \src{frontend/src/lib/results/liveAdapter.ts}.
+  \item \texttt{git log -{}-merges sprint-1..sprint-2}: the pull requests in the sprint.
+  \item \src{docs/submission/02-sprint-2/source/prs.json}: each pull request's title, commit authors and merge time,
+    from \texttt{gh pr view}, fetched on 3 Dec 2026.
+  \item \src{docs/submission/02-sprint-2/source/ci-sprint-2.txt}: the CI run on the tag's commit, from
+    \texttt{gh run view}, fetched on 3 Dec 2026.
+  \item \src{docs/submission/02-sprint-2/source/plan.yaml}: what the plans said. It is copied from three team files:
+    the Sprint Plan v1.0 (14 Oct 2026), the Lab 6 requirements specification, and the team's plan v2.
+  \item \src{docs/submission/common/sources/decision-register.md}: decisions \decision{D-55} and \decision{D-61}.
+\end{sourcelist}

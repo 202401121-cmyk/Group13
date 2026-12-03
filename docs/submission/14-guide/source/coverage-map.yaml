@@ -1,0 +1,83 @@
+# DOC-14's coverage map: each item the prompt asks for, and each story the guide describes, with the section that
+# covers it. Read by docs/submission/tools/gen_14_guide.py. Section labels are this document's own \label names.
+items:
+  - item: "Prerequisites with versions"
+    section: 14:sec:prereq
+  - item: "Cloning the repository"
+    section: 14:sec:clone
+  - item: "The root .env: variable names and where each value comes from"
+    section: 14:sec:env
+  - item: "Backend set-up"
+    section: 14:sec:backend
+  - item: "Frontend set-up"
+    section: 14:sec:frontend
+  - item: "The database: local and Supabase migrations"
+    section: 14:sec:database
+  - item: "Starting both parts"
+    section: 14:sec:start
+  - item: "Running tests: every layer, with the command and the expected result"
+    section: 14:sec:tests
+  - item: "Deployment: Vercel, Render (backend and citation service), Supabase, and the order"
+    section: 14:sec:deploy
+  - item: "User guide: start a search"
+    section: 14:sec:ug-start
+  - item: "User guide: the criteria"
+    section: 14:sec:ug-criteria
+  - item: "User guide: the interview (buttons, typing, asking a question back)"
+    section: 14:sec:ug-interview
+  - item: "User guide: live research"
+    section: 14:sec:ug-research
+  - item: "User guide: reading results (tiers, confidence, evidence, May be promotional)"
+    section: 14:sec:ug-results
+  - item: "User guide: sliders and compare"
+    section: 14:sec:ug-rerank
+  - item: "User guide: export and print"
+    section: 14:sec:ug-export
+  - item: "User guide: share"
+    section: 14:sec:ug-share
+  - item: "User guide: sign in"
+    section: 14:sec:ug-signin
+  - item: "User guide: saved searches"
+    section: 14:sec:ug-saved
+  - item: "User guide: memory settings"
+    section: 14:sec:ug-memory
+  - item: "User guide: privacy and deleting data"
+    section: 14:sec:ug-privacy
+  - item: "User guide: what the notices mean (search limit, reconnect, service problems)"
+    section: 14:sec:ug-notices
+  - item: "Troubleshooting"
+    section: 14:sec:trouble
+  - item: "Source code package: the script, the manifest with sizes, the secret check, the folder layout"
+    section: 14:sec:package
+  - item: "Coverage of this document, and Sources"
+    section: 14:sec:coverage
+stories:
+  US-01: 14:sec:ug-start
+  US-02: 14:sec:ug-start
+  US-03: 14:sec:ug-criteria
+  US-09: 14:sec:ug-criteria
+  US-10: 14:sec:ug-criteria
+  US-04: 14:sec:ug-interview
+  US-05: 14:sec:ug-interview
+  US-07: 14:sec:ug-interview
+  US-08: 14:sec:ug-interview
+  US-39: 14:sec:ug-interview
+  US-12: 14:sec:ug-research
+  US-53: 14:sec:ug-notices
+  US-18: 14:sec:ug-results
+  US-19: 14:sec:ug-results
+  US-20: 14:sec:ug-results
+  US-21: 14:sec:ug-results
+  US-24: 14:sec:ug-results
+  US-31: 14:sec:ug-results
+  US-36: 14:sec:ug-results
+  US-23: 14:sec:ug-rerank
+  US-37: 14:sec:ug-export
+  US-30: 14:sec:ug-signin
+  US-06: 14:sec:ug-memory
+  US-11: 14:sec:ug-memory
+  US-47: 14:sec:ug-notices
+  US-52: 14:sec:start
+  US-32: 14:sec:tests
+  US-25: 14:sec:tests
+  US-50: 14:sec:tests

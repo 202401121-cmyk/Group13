@@ -1,0 +1,42 @@
+%% The whole search flow at tag sprint-6 as an activity diagram, part 2 of 3: from Start research through verify, with
+%% each stage's fallback (docs/modules.md, the Fallback column) as the labelled "error or timeout" flow, and the
+%% take-over of early research (backend/app/early_search.py). Part 1 is activity-presearch.mmd, part 3
+%% activity-search-b.mmd.
+%% names: backend/app/pipeline.py backend/app/early_search.py docs/modules.md
+%% names: LiveResearchStage GuardedExtractStage ModelMatchStage TrustVerifyStage EarlySearches claim cached tier_order
+flowchart TB
+  subgraph shopper["Shopper"]
+    s4["Presses Start research"]
+  end
+  subgraph app["App: backend"]
+    a6{"an early job for this session, owner and brief?"}
+    c1{"an exact repeat in the result cache?"}
+    c2["the kept result, cached true: to the save, part 3"]
+    a7["research: queries in code, sources read in parallel"]
+    a8["extract: claims with exact quotes, per source"]
+  end
+  subgraph dec["Decision engine: plain code"]
+    d1["match: names and variants, trained matcher"]
+    d2["verify: trust-weighted values, unsourced products dropped"]
+    d9(["to enrich, part 3"])
+  end
+  subgraph src["Sources and services"]
+    x2["web search, review and store pages, Reddit archive, YouTube"]
+    x1["LLM providers by data class"]
+  end
+  s4 --> a6
+  a6 -- "yes: take it over, with its worker" --> c1
+  a6 -- "no: drop any other job" --> c1
+  c1 -- "yes" --> c2
+  c1 -- "no, and no job taken over" --> a7
+  c1 -- "no, a job taken over: research done, extraction joined" --> a8
+  a7 -- "ok" --> a8
+  a7 -- "error or timeout: one query, no sources" --> a8
+  a7 -.-> x2
+  a8 -- "ok" --> d1
+  a8 -- "error or timeout: that source gives no claims" --> d1
+  a8 -.-> x1
+  d1 -- "ok" --> d2
+  d1 -- "error or timeout: fuzzy matching, else every name kept apart" --> d2
+  d2 -- "ok" --> d9
+  d2 -- "error or timeout: tier order, tier_order" --> d9

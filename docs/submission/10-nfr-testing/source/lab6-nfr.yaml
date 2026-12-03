@@ -1,0 +1,110 @@
+# The non-functional requirements of Lab 6, section 3, copied word for word on 3 Dec 2026 from the team's
+# requirements specification (ShopSense_Requirements_Specification.pdf, "3. Non-functional requirements", pages 3 and
+# 4; text taken with pdftotext without -layout). That file is not in the repository, so its NFR table is kept here as
+# this document's source. Each row keeps the PDF's own words: ID, category, requirement, priority, sprints and stories.
+# Lab 6 gives no numeric target for any NFR; the targets this document uses come from the stories' acceptance criteria
+# in backlog/stories.yaml, which link each story to its NFRs with `req:`.
+source: ShopSense_Requirements_Specification.pdf, section 3 (Lab 6)
+nfrs:
+  - id: NFR-01
+    category: Performance
+    requirement: The system shall provide responses to normal user interactions within an acceptable response time under expected operating conditions.
+    priority: Should
+    sprints: [6]
+    stories: [US-34]
+  - id: NFR-02
+    category: Performance
+    requirement: Independent research operations should be capable of executing concurrently where appropriate to reduce overall research time.
+    priority: Must
+    sprints: [2]
+    stories: [US-27]
+  - id: NFR-03
+    category: Reliability
+    requirement: The system shall gracefully handle external API failures, timeouts, invalid responses, and temporary service unavailability.
+    priority: Must
+    sprints: [4, 6]
+    stories: [US-31, US-50, US-53, US-54]
+  - id: NFR-04
+    category: Reliability
+    requirement: The system shall support fallback to an alternative configured LLM or service when the primary service is unavailable.
+    priority: Must
+    sprints: [1, 2]
+    stories: [US-26, US-46]
+  - id: NFR-05
+    category: Reliability
+    requirement: The system shall validate structured responses received from external LLMs before using them in subsequent processing.
+    priority: Must
+    sprints: [1, 2]
+    stories: [US-26, US-48]
+  - id: NFR-06
+    category: Security
+    requirement: The system shall authenticate users before providing access to protected preferences and research history.
+    priority: Must
+    sprints: [4]
+    stories: [US-30]
+  - id: NFR-07
+    category: Security
+    requirement: The system shall prevent unauthorized users from accessing another user's personal preferences or research sessions.  # codespell:ignore unauthorized
+    priority: Must
+    sprints: [4]
+    stories: [US-30]
+  - id: NFR-08
+    category: Security
+    requirement: API keys, authentication credentials, and other sensitive configuration values shall not be exposed in application source code.
+    priority: Must
+    sprints: [1]
+    stories: [US-25]
+  - id: NFR-09
+    category: Security
+    requirement: Content retrieved from external sources shall be treated as untrusted data and shall not be allowed to override system instructions or security controls.
+    priority: Must
+    sprints: [2]
+    stories: [US-28]
+  - id: NFR-10
+    category: Usability
+    requirement: The system shall present interview questions, explanations, and recommendation results in language understandable to non-technical users.
+    priority: Must
+    sprints: [6]
+    stories: [US-33]
+  - id: NFR-11
+    category: Accessibility
+    requirement: The interface shall provide accessible controls for interview questions, preference sliders, recommendation cards, and product comparisons.
+    priority: Must
+    sprints: [6]
+    stories: [US-33]
+  - id: NFR-12
+    category: Maintainability
+    requirement: The system shall use modular components with clearly defined interfaces so that agents, retrieval methods, and external integrations can be modified independently.
+    priority: Must
+    sprints: [1, 6]
+    stories: [US-35, US-52]
+  - id: NFR-13
+    category: Extensibility
+    requirement: The architecture shall allow additional product categories, research sources, and service providers to be added without major modification to the core recommendation engine.
+    priority: Should
+    sprints: [6]
+    stories: [US-35]
+  - id: NFR-14
+    category: Traceability
+    requirement: Important factual claims and recommendation decisions shall be traceable to their supporting evidence and sources.
+    priority: Must
+    sprints: [6]
+    stories: [US-29]
+  - id: NFR-15
+    category: Testability
+    requirement: Core components such as preference processing, constraint filtering, scoring, and ranking shall be independently testable without requiring live external LLM or research API calls.
+    priority: Must
+    sprints: [2]
+    stories: [US-32]
+  - id: NFR-16
+    category: Security
+    requirement: The system shall limit request rates per user and per network address.
+    priority: Should
+    sprints: [6]
+    stories: [US-47]
+  - id: NFR-17
+    category: Quality
+    requirement: Every change shall pass automated quality checks, including tests on recorded real outputs and evaluation thresholds, before it is merged.
+    priority: Must
+    sprints: [4, 6]
+    stories: [US-49, US-51]

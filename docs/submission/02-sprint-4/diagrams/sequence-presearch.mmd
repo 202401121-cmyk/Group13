@@ -1,0 +1,58 @@
+%% names-commit: sprint-4
+%% names: backend/app/api/presearch.py, backend/app/presearch.py, frontend/src/lib/api/client.ts, createApiClient
+%% names: /api/presearch, IntakeStage, CriteriaStage, AdaptiveInterviewStage, LLMClient, WrapperLLMClient
+%% names: PostgresRequestStore, NullRequestStore, save_request, run_stage, detect_by_rules, fallback_set, classify
+%% names: fallback_answer, LLMUnavailable, DETECT_INTENT, GENERATE_CRITERIA, CLASSIFY_REPLY, fixed_order
+%% names: information_gain, Intent, CriteriaSet, InterviewStep, Rubric, request_saved
+sequenceDiagram
+    autonumber
+    actor Shopper
+    participant Web as Web app
+    participant API as /api/presearch
+    participant Stage as Pre-search stages
+    participant LLM as LLMClient
+    participant DB as Request store
+
+    Shopper->>Web: types a request
+    Web->>API: POST /intake
+    API->>Stage: run_stage(IntakeStage)
+    Stage->>LLM: complete(DETECT_INTENT)
+    alt a provider answers
+        LLM-->>Stage: intent fields
+    else LLMUnavailable or timeout
+        Stage->>Stage: fallback: detect_by_rules
+    end
+    API->>DB: save_request
+    alt database on
+        DB-->>API: request_saved = saved
+    else database off or down
+        DB-->>API: request_saved = off or failed
+    end
+    API-->>Web: Intent
+    Web->>API: POST /{session_id}/criteria
+    API->>Stage: run_stage(CriteriaStage)
+    Stage->>LLM: complete(GENERATE_CRITERIA)
+    alt criteria made or cached
+        LLM-->>Stage: criteria
+    else the LLM or the stage fails
+        Stage->>Stage: fallback: fallback_set
+    end
+    API-->>Web: CriteriaSet
+    Web->>API: POST /{session_id}/interview/start
+    API->>Stage: AdaptiveInterviewStage
+    Stage-->>Web: InterviewStep (information_gain)
+    loop each reply, until the stop rule ends the interview
+        Shopper->>Web: a reply
+        Web->>API: POST /{session_id}/interview/reply
+        API->>Stage: AdaptiveInterviewStage
+        Stage->>LLM: classify: complete(CLASSIFY_REPLY)
+        alt classified
+            LLM-->>Stage: reply type and weight
+        else classifier fails
+            Stage->>Stage: fallback_answer
+        end
+        alt the planner errors
+            Stage->>Stage: next question in fixed_order
+        end
+        Stage-->>Web: next InterviewStep, or the Rubric
+    end

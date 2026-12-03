@@ -1,0 +1,8 @@
+# How the names git and the release checks use map to each member's display name in
+# docs/submission/common/sources/team-roles.md. A name not listed here is already a display name.
+# gen_02_sprint_4.py checks that every name it prints is in team-roles.md.
+aliases:
+  paljalodara: Pal Jalodara
+  JenishKavad: Jenish Kavad
+  Yash Patel: Yashkumar Patel
+  Harsh Kodavala: Harshkumar Kodavala

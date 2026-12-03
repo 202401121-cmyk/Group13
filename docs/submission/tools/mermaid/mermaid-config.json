@@ -1,0 +1,12 @@
+{
+  "theme": "neutral",
+  "themeVariables": {
+    "fontFamily": "Helvetica, Arial, Liberation Sans, DejaVu Sans, sans-serif",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "basis", "useMaxWidth": false },
+  "sequence": { "useMaxWidth": false },
+  "class": { "useMaxWidth": false },
+  "state": { "useMaxWidth": false },
+  "er": { "useMaxWidth": false }
+}

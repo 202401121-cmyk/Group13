@@ -1,0 +1,252 @@
+% DOC-07: system testing (black-box and acceptance test cases). All content; main.tex is the thin wrapper.
+% Every number comes from \val{...} or a generated table (docs/submission/tools/gen_07_system_testing.py).
+% Every \label starts with 07: so labels stay unique in the combined PDF.
+\docinput{generated/values}
+
+\section{Approach}\label{07:sec:approach}
+
+This section says what was tested, how each test case was designed, and how a result counts as a pass.
+
+\subsection{Scope and sources}\label{07:sec:scope}
+
+System testing here means \gls{07-blackbox} of \shopsense against the acceptance criteria of its stories. The
+document describes the code at tag \texttt{sprint-6} (commit \val{07-ci-sha}). The backlog,
+\src{backlog/stories.yaml}, holds \val{07-stories} stories in \val{07-epics} \glspl{epic}, with \val{07-criteria}
+acceptance criteria between them. Each criterion gets exactly one black-box test case, numbered \val{07-tc-first} to
+\val{07-tc-last} in backlog order (section~\ref{07:sec:blackbox}). Each story then gets one \gls{07-acceptance}
+row with its final verdict (section~\ref{07:sec:acceptance}).
+
+The test cases come from a map file, \src{docs/submission/07-system-testing/data/criteria-map.yaml}. It was built by
+reading each criterion, the review check that judged it (\src{docs/reviews/}) and the tests that prove it. For each
+criterion it records the technique, the input or set-up, the expected result, the actual result, the verdict, the
+record that holds the actual result, and the evidence: test files and test names, evaluation records, \gls{ci} runs
+and \glspl{pr}.
+
+\begin{ssnote}[How the map is checked]
+The generator \src{docs/submission/tools/gen_07_system_testing.py} refuses to write any table while the map has a
+problem. Its checks are in \src{docs/submission/tools/gen_07_map.py}:
+\begin{itemize}[nosep]
+  \item every criterion of every story has one entry, and no entry names an unknown story or criterion;
+  \item every test named exists at this commit: a Python test is a \texttt{def} in its file, and a TypeScript test's
+    title is in its file word for word; every record and evaluation file exists;
+  \item every number in an actual result is written in one of that entry's records, so no result is typed from
+    memory; every number in an input or expected result is in the criterion, a test file or a record;
+  \item no value in the map is cut short by an unquoted \texttt{\#}, which the file's format reads as a comment;
+  \item per story, the number of passing criteria matches the release check's verdict.
+\end{itemize}
+\end{ssnote}
+
+\subsection{Black-box techniques}\label{07:sec:techniques}
+
+Each test case uses one of \val{07-techniques} techniques. The choice follows the criterion and the test that runs
+it.
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+  \item[\gls{07-ep}] The input is split into classes that the system should treat the same way, valid and invalid.
+    One case per class is enough. Example: a request that names a product type, one that does not, and one that is
+    blank (\story{US-01}).
+  \item[\gls{07-bva}] Values are picked at a limit, just under it and just over it, where faults most often hide.
+    Examples: the budget, the search limit and the share link's age (section~\ref{07:sec:bounds}).
+  \item[Decision table] Every combination of conditions that matters is listed with the result it must give
+    (\gls{07-decisiontable}). It suits the hard rules and the unchecked tier: whether a rule is broken,
+    whether it could be checked, and whether there is a score to rank on (section~\ref{07:sec:bounds-unchecked-tier}).
+    It also suits routing each \gls{llm} call by its \gls{dataclass} (\story{US-26}, \story{US-46}).
+  \item[State transition] The test walks the states a thing can be in and the events that move it
+    (\gls{07-statetransition}). It suits a search run and its progress stream (\story{US-31}, \story{US-53}),
+    the \gls{interview} (\story{US-05}), the \gls{circuitbreaker} (\story{US-46}) and a share link
+    (section~\ref{07:sec:bounds-share}).
+  \item[Scenario] A whole journey, as a shopper would make it, from the request to the results
+    (\story{US-50}, \story{US-52}).
+  \item[Measurement] A numeric target, measured on a data set by an evaluation script, for example the share of
+    wrong sentences the \gls{citationcheck} catches (\story{US-22}).
+  \item[Inspection] A criterion about the repository, its settings or a team process, judged by looking at the
+    files or at GitHub, for example a named reviewer on each pull request (\story{US-25}).
+\end{description}
+
+Table~\ref{07:tab:summary-techniques} counts the test cases of each technique and lists the stories that use it.
+
+\docinput{generated/summary-techniques}
+
+\subsection{Where an actual result comes from}\label{07:sec:actual}
+
+An actual result is never assumed. Each one comes from a recorded run, in this order of preference.
+
+\begin{enumerate}[nosep]
+  \item \textbf{The CI run on commit \val{07-ci-sha}.} Run \val{07-ci-run} (\val{07-ci-date}) ended with
+    \texttt{\val{07-ci-result}}: \val{07-ci-jobs-passed} of its \val{07-ci-jobs} jobs passed. Its backend job runs
+    every backend test not marked \texttt{live} on Linux, with a real Postgres database, and its other jobs run the
+    backend tests on Windows, the frontend's unit tests (\val{07-frontend-tests} tests in \val{07-frontend-files}
+    files passed), the \gls{ml} tests (\val{07-ml-tests} passed), the quality gate and the secrets scan. The backend
+    job's log prints no count of passed tests, so that count is \notmeasured{the backend's pytest output on CI shows
+    no total}. A test case whose test runs there cites \texttt{CI run \val{07-ci-run}}.
+  \item \textbf{The Merge e2e run on the same commit.} Run \val{07-e2e-run} ended with
+    \texttt{\val{07-e2e-result}}: the \val{07-e2e-tests} browser tests in \src{frontend/e2e/merge/} passed.
+  \item \textbf{An evaluation record}, for a numeric target: a results file under \src{backend/evals/results/} or
+    \src{ml/results/}. The measured number is quoted as the file or its review writes it.
+  \item \textbf{A review check}: \src{docs/reviews/sprint-1-verification.md}, the Sprint 2 to 5 checks, or the Sprint 6
+    release check, \src{docs/reviews/sprint-6-check.md}. Browser tests outside \src{frontend/e2e/merge/}, live
+    searches, accessibility scores and usability tests are not run by CI; their results come from the check that ran
+    them.
+\end{enumerate}
+
+Both runs are saved, with their jobs and their test-count lines, in this file:
+\src{docs/submission/07-system-testing/source/ci-runs.json}.
+
+Table~\ref{07:tab:summary-evidence} shows how many test
+cases rest on each kind of record. A test case that rests on a review check alone is weaker evidence than one CI
+runs on every change, and its actual result says so.
+
+\subsection{How acceptance is judged}\label{07:sec:judging}
+
+A story's final verdict is the one the Sprint 6 release check gives in its section 5, used as written and never
+softened. Its words are:
+\begin{itemize}[nosep]
+  \item \textbf{met}: every criterion passed;
+  \item \textbf{partly met (N of M)}: N of the story's M criteria are met;
+  \item \textbf{not met}: none are met;
+  \item \textbf{met (on its pull request only, not re-checked)}: the pull request shows every criterion met, and no
+    check has run them yet;
+  \item \textbf{cancelled}: the story was not built.
+\end{itemize}
+A criterion's result is \textbf{PASS}, \textbf{FAIL}, \textbf{BLOCKED} (the check could not run),
+\textbf{UNCLEAR} (no record settles it) or \textbf{CANCELLED}. A criterion with a numeric target passes only when its
+measured value meets the target. The generator checks that each story's count of passes agrees with its verdict.
+
+\section{Black-box test cases}\label{07:sec:blackbox}
+
+This section gives one black-box test case for each acceptance criterion of every story, grouped by \gls{epic}.
+
+Each story's subsection quotes its story text from \src{backlog/stories.yaml} and its final verdict. Its table has
+one row per criterion: the test-case ID and technique, the criterion word for word, the input and the expected
+result, the actual result with its verdict, and the evidence. The technique is given by its key from
+Table~\ref{07:tab:summary-techniques}: EP, BVA, DT (decision table), ST (state transition), SC (scenario), MS
+(measurement) or IN (inspection). A Python test is named by its file and function, a TypeScript test by its file and
+its title in quotes.
+
+\docinput{generated/tc-epic-1}
+\docinput{generated/tc-epic-2}
+\docinput{generated/tc-epic-3}
+\docinput{generated/tc-epic-4}
+\docinput{generated/tc-epic-5}
+\docinput{generated/tc-epic-6}
+
+\section{Boundary-value and decision tables}\label{07:sec:bounds}
+
+This section writes out in full the boundary-value, decision-table, partition and state-transition cases for five
+rules: the budget, the search limit, the unchecked tier, unit fitting and share-link expiry.
+
+There are \val{07-bound-tables} tables with \val{07-bound-rows} cases in all. Each row names the test that runs it.
+Every one of those tests is a backend unit test, so each ran and passed in CI run \val{07-ci-run}. The rows come from
+\src{docs/submission/07-system-testing/data/boundaries.yaml}; the generator checks that each test exists and that each
+number in a row is in that test's file or in the code the table names.
+
+\docinput{generated/bounds-budget}
+\docinput{generated/bounds-budget-disputed}
+\docinput{generated/bounds-rate-limit}
+\docinput{generated/bounds-unchecked-tier}
+\docinput{generated/bounds-units}
+\docinput{generated/bounds-share}
+
+\section{Acceptance tests}\label{07:sec:acceptance}
+
+This section gives one acceptance test per story: its final verdict from the Sprint 6 release check, and the evidence
+that check gives.
+
+The release check, \src{docs/reviews/sprint-6-check.md}, judged every story against its criteria using the earlier
+review checks and later pull requests. Table~\ref{07:tab:acceptance} copies its verdict and evidence for each story,
+word for word, beside how many of the story's criteria pass in section~\ref{07:sec:blackbox}. In that table,
+\val{07-pr-only} stories are met on their pull request only and have not been re-checked; the release check lists
+them among its uncertain points.
+
+\docinput{generated/acceptance}
+
+\section{Summary}\label{07:sec:summary}
+
+This section counts the results: stories by verdict and EPIC, test cases by result and EPIC, and every test case
+that did not pass.
+
+Of the \val{07-stories} stories, \val{07-verdict-met} are met (\val{07-pr-only} of them on their pull request only),
+\val{07-verdict-partly-met} are partly met, \val{07-verdict-not-met} are not met and \val{07-verdict-cancelled} is
+cancelled (Table~\ref{07:tab:summary-stories}). Of the \val{07-criteria} black-box test cases,
+\val{07-result-pass} pass, \val{07-result-fail} fail, \val{07-result-blocked} is blocked, \val{07-result-unclear} is
+unclear and \val{07-result-cancelled} are cancelled (Table~\ref{07:tab:summary-criteria}).
+
+\docinput{generated/summary-stories}
+\docinput{generated/summary-criteria}
+
+Table~\ref{07:tab:summary-evidence} shows where the actual results were recorded:
+\val{07-evidence-ci} test cases rest on tests that passed in CI run \val{07-ci-run}, \val{07-evidence-e2e} only on
+the Merge e2e run, \val{07-evidence-eval} on an evaluation record and \val{07-evidence-review} on a review check
+alone.
+
+\docinput{generated/summary-evidence}
+
+Table~\ref{07:tab:not-passed} lists the \val{07-not-pass} test cases that did not pass, with the actual result as
+recorded. Most are numeric targets that the measured value missed, or team processes that GitHub cannot enforce on
+an unprotected \texttt{main}.
+
+\docinput{generated/not-passed}
+
+\section{Coverage of this document}\label{07:sec:coverage}
+
+This section shows that every criterion of every story, and every part the task asked for, is covered.
+
+Table~\ref{07:tab:coverage} lists each story with its number of criteria in the backlog, its number of test cases, the
+test-case IDs and the section that holds them. The generator stops if any criterion has no test case, so the two
+counts always agree.
+
+\docinput{generated/coverage}
+
+Each part this document was asked to hold is in this place:
+\begin{itemize}[nosep]
+  \item the approach, the techniques and how acceptance is judged: section~\ref{07:sec:approach};
+  \item a black-box test case for each criterion of every story: section~\ref{07:sec:blackbox};
+  \item the budget rule: sections~\ref{07:sec:bounds-budget} and \ref{07:sec:bounds-budget-disputed};
+  \item the search limit: section~\ref{07:sec:bounds-rate-limit};
+  \item the unchecked tier: section~\ref{07:sec:bounds-unchecked-tier};
+  \item unit fitting: section~\ref{07:sec:bounds-units};
+  \item share-link expiry: section~\ref{07:sec:bounds-share};
+  \item an acceptance test for each story: section~\ref{07:sec:acceptance};
+  \item counts by verdict and by EPIC: section~\ref{07:sec:summary};
+  \item coverage and sources: this section and the Sources appendix.
+\end{itemize}
+
+\sourcessection\label{07:sec:sources}
+
+This appendix lists every file and commit this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item \src{backlog/stories.yaml}: the stories, their text and their acceptance criteria, quoted word for word.
+  \item \src{docs/reviews/sprint-6-check.md}, section 5: every story's final verdict and evidence.
+  \item The earlier review checks, and the saved outputs in their folders: each criterion's earlier result.
+    \begin{itemize}[nosep]
+      \item \src{docs/reviews/sprint-1-verification.md};
+      \item \src{docs/reviews/sprint-2-check.md};
+      \item \src{docs/reviews/sprint-3-check.md};
+      \item \src{docs/reviews/sprint-4-check.md};
+      \item \src{docs/reviews/sprint-5-check.md}.
+    \end{itemize}
+  \item \src{backend/tests/}, \src{frontend/src/}, \src{frontend/e2e/}, \src{ml/tests/}: the tests each test case names.
+  \item \src{backend/evals/results/} and \src{ml/results/}: the measured results of numeric targets.
+  \item The rules of section~\ref{07:sec:bounds}:
+    \begin{itemize}[nosep]
+      \item \src{backend/app/decide/rules.py} and \src{backend/app/decide/decision.py};
+      \item \src{backend/app/decide/units.py} and \src{backend/config/criterion_units.yaml};
+      \item \src{backend/app/api/rate_limits.py} and \src{backend/config/rate_limits.yaml};
+      \item \src{backend/app/api/share.py} and \src{backend/app/contracts/share.py}.
+    \end{itemize}
+  \item \src{.github/workflows/ci.yml} and \src{.github/workflows/merge-e2e.yml}: what CI runs.
+  \item \src{docs/submission/07-system-testing/source/ci-runs.json}: CI run \val{07-ci-run} and Merge e2e run
+    \val{07-e2e-run} on commit \val{07-ci-sha}, saved from \texttt{gh run view} on 3 Dec 2026.
+  \item This document's map and tables, built by reading the sources above:
+    \begin{itemize}[nosep]
+      \item \src{docs/submission/07-system-testing/data/criteria-map.yaml};
+      \item \src{docs/submission/07-system-testing/data/boundaries.yaml}.
+    \end{itemize}
+  \item The generator and the map's checks:
+    \begin{itemize}[nosep]
+      \item \src{docs/submission/tools/gen_07_system_testing.py};
+      \item \src{docs/submission/tools/gen_07_map.py}.
+    \end{itemize}
+\end{sourcelist}

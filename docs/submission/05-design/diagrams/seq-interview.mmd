@@ -1,0 +1,50 @@
+%% One interview turn at tag sprint-6: a typed answer that also asks a question back (reply type answer_with_question),
+%% with the other replies the same turn can give drawn as alternatives.
+%% names: frontend/src/lib/interview/liveAdapter.ts /interview/reply ReplyRequest question_id
+%% names: backend/app/api/presearch.py backend/app/interview/stage.py backend/app/interview/replies.py
+%% names: backend/app/interview/answers.py backend/app/early_search.py
+%% names: place_reply interview_turn run_stage AdaptiveInterviewStage understand_reply classify answer_question
+%% names: definition_covers fallback_answer CLASSIFY_REPLY ANSWER_USER_QUESTION ReplyClassification
+%% names: answer_with_question answer_then_repeat rephrase redirect InterviewStep _save_step EarlySearches.start
+%% names: _remember_if_final FALLBACK_NOTE LLMUnavailable sessions.lock
+sequenceDiagram
+  autonumber
+  actor S as Shopper
+  participant B as Browser app
+  participant P as Pre-search API
+  participant I as AdaptiveInterviewStage
+  participant L as LLMClient
+  participant E as EarlySearches
+
+  S->>B: types an answer and a question
+  B->>P: POST .../interview/reply, reply_text, question_id
+  P->>P: session lock, place_reply
+  alt a repeat of the last reply
+    P-->>B: the same InterviewStep again
+  else the current question
+    P->>I: interview_turn via run_stage
+    I->>I: understand_reply: skip, level or number
+    alt code can read it
+      I->>I: answer at that weight, or skip
+    else words code cannot place
+      I->>L: complete(CLASSIFY_REPLY), private
+      alt a provider answers in time
+        L-->>I: answer_with_question, weight, user_question
+      else LLMUnavailable, refused or failed
+        I->>I: fallback_answer, default weight
+      end
+    end
+    I->>I: record answer, pick next question
+    I->>I: answer_question: definition_covers?
+    opt the definition does not cover it
+      I->>L: complete(ANSWER_USER_QUESTION), private
+      L-->>I: short answer, else the definition
+    end
+    I-->>P: step kind question, answer first
+    P->>P: _save_step
+    opt the step is not finished
+      P->>E: start early reading, once
+    end
+    P-->>B: InterviewStep
+    B-->>S: the answer, then the next question
+  end

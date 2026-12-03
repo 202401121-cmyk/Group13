@@ -1,0 +1,310 @@
+% DOC-02, Sprint 5 (Yashkumar Patel). The chapter's content; main.tex is only a wrapper.
+% names-commit: sprint-5
+% Every number below comes from docs/submission/tools/gen_02_sprint_5.py (generated/values.tex and the tables).
+\docinput{generated/values}
+
+\section{About this chapter}\label{02-5:sec:about}
+
+This chapter describes Sprint 5 of \shopsense: what was planned, what was built, how it was reviewed, and how the
+code looked at the sprint's end. The code is read at tag \texttt{sprint-5} (commit \texttt{\val{02-5-tag-commit}}),
+which is the merge commit of the sprint's last \gls{pr}, \val{02-5-pr-last}. The sprint starts after tag
+\texttt{sprint-4} (commit \texttt{\val{02-5-previous-commit}}). Each story's final status is the one the Sprint 6
+release check gives, at tag \texttt{sprint-6} (commit \texttt{8cb6d25}). Times are in \gls{02-5-utc} unless a
+sentence says India time. A source written \src{sprint-5:path} is that file at the tag, and
+\src{git:sprint-4..sprint-5} is the history between the two tags.
+
+\section{Sprint goal, dates and demo}\label{02-5:sec:goal}
+
+This section gives the sprint's goal, its dates as planned and as they happened, and the demo items.
+
+\subsection{Goal}
+
+Both the sprint plan and the team's later Plan v2 call Sprint 5 the feature-complete sprint. The sprint plan of 14 Oct 2026
+gives this goal: ``\val{02-5-plan-goal}'' Plan v2 (in the team's notes, \src{project_docs/08_SPRINT_PLAN.md})
+widened it: ``\val{02-5-v2-goal}'' The work that merged follows Plan v2, as Section~\ref{02-5:sec:plan} shows. The
+Scrum Master was \val{02-5-scrum-master} in both plans.
+
+\subsection{Dates}
+
+The calendar moved twice, so the sources give different dates. Table~\ref{02-5:tab:dates} sets them side by side.
+
+\begin{table}[htbp]
+\centering
+\caption[Sprint 5's dates in each source.]{Sprint 5's dates in each source. Sources: \src{docs/submission/02-sprint-5/source/plans.yaml}, \src{docs/submission/common/sources/decision-register.md}, \src{git:sprint-4..sprint-5}, \src{docs/reviews/sprint-5-check.md}.}\label{02-5:tab:dates}
+\begin{tabular}{L{0.36\linewidth} L{0.56\linewidth}}
+\toprule
+\textbf{Source} & \textbf{Dates} \\
+\midrule
+Sprint plan, 14 Oct 2026 & \val{02-5-plan-dates}; review \val{02-5-plan-review} \\
+Lab 6 requirements file & \val{02-5-lab6-dates} \\
+Plan v2 (team notes) & \val{02-5-v2-dates}; review \val{02-5-v2-review} \\
+Decision \decision{D-84} (\val{02-5-d84-who}) & \val{02-5-d84} \\
+First merge (\val{02-5-pr-first}) & \val{02-5-first-merge} (\val{02-5-first-merge-ist} in India time) \\
+Last merge (\val{02-5-pr-last}) & \val{02-5-last-merge} (\val{02-5-last-merge-ist} in India time) \\
+Review check & \val{02-5-checked-on} \\
+Sprint closed, \decision{D-105} & \val{02-5-d105-who} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first and the last \glspl{pr} show when the work happened. The first merged at \val{02-5-first-merge}, which was
+\val{02-5-first-merge-ist} in India time, the day \decision{D-84} names as the start. The last, the review check
+itself, merged at \val{02-5-last-merge}. The review check ran later than \decision{D-84}'s review day, and the sprint
+was closed by \decision{D-105}, which also says to tag \texttt{sprint-5} after the check merged.
+
+\subsection{Demo}
+
+Both plans list the same demo: ``\val{02-5-plan-demo}'' No separate demo record for Sprint 5 is in the repository.
+The review check tested the demo items one by one (its group C3), and Table~\ref{02-5:tab:checks} gives each result.
+Its list has the memory pre-fill, a planted wrong claim, sliders and compare, enrichment raising coverage, prices with
+times, a cached repeat and two signed-in test users. It has no YouTube item. The demo item ``enrichment raising
+coverage'' failed: the check could not show it (S5-F8 in Table~\ref{02-5:tab:failures}).
+
+\section{Planned stories and their status}\label{02-5:sec:plan}
+
+This section lists the stories each plan put in Sprint 5 and what became of each one.
+
+The plans disagree. The backlog (\src{backlog/stories.yaml}, field \texttt{sprint}) and the sprint plan of
+14 Oct 2026 put \val{02-5-backlog-count} stories worth \val{02-5-backlog-points} points in Sprint 5; the plan itself
+says ``\val{02-5-plan-points}''. Their requirements are \val{02-5-lab6-match} the Lab 6 file's Sprint 5 row
+(\val{02-5-lab6-reqs}). Plan v2 lists \val{02-5-v2-count} stories worth \val{02-5-v2-points} points; the two lists
+share \val{02-5-overlap-count}. Plan v2 had moved \story{US-24} and \story{US-38} to Sprint 4 as ``planned pull-ins'',
+and listed \story{US-42} (a Plus story) only ``if every core story above is merged''. It also says: ``\val{02-5-v2-later}''
+Table~\ref{02-5:tab:planned} lists every planned story, with points and tier from the backlog at tag
+\texttt{sprint-5}.
+
+\docinput{generated/planned}
+
+Sprint 5 also took in the items Sprint 4's review left open. Decision \decision{D-81} carried them, and the stories
+it names are \val{02-5-carried-in}. Table~\ref{02-5:tab:status} shows every story that was planned, carried in or
+merged in the sprint: its \glspl{pr}, its result in the Sprint 5 review check, and its final status. The ``Sprint 5
+check'' column counts the check's results per acceptance criterion. A story the check did not test says so; its
+final status then comes from a later check or from its own \gls{pr}, as the release check notes.
+
+\docinput{generated/status}
+
+Some points stand out. Every story of Plan v2 merged in Sprint 5. \story{US-42} has no \gls{pr} in
+Sprint 5; it merged in Sprint 6. \story{US-24} and \story{US-38} were worked on again in this sprint after
+their first parts merged earlier, and \story{US-14} and \story{US-52} merged work that neither plan
+named for Sprint 5. Plan v2 named \story{US-50} only as a story to start in this sprint and finish in the next.
+
+\section{Work merged}\label{02-5:sec:merged}
+
+This section lists every \gls{pr} merged in the sprint, grouped by story.
+
+Between the two tags, \val{02-5-pr-count} \glspl{pr} merged, from \val{02-5-pr-first} to \val{02-5-pr-last}. They hold
+\val{02-5-commit-count} commits by \val{02-5-author-count} members and touch \val{02-5-story-count} stories.
+Table~\ref{02-5:tab:prs} lists them. The story comes from the branch name; the author is the author of the
+\gls{pr}'s commits, by the name the team uses; the date is the merge date. Every merge commit's author is
+\val{02-5-mergers}, who merges for the team.
+
+\docinput{generated/prs}
+
+\section{The architecture at the end of Sprint 5}\label{02-5:sec:arch}
+
+This section describes the system as it stood at tag \texttt{sprint-5}.
+
+\shopsense was a FastAPI backend (\src{backend/app/}) and a React frontend (\src{frontend/src/}), with Postgres on
+Supabase as an optional store. The backend ran a fixed chain of stages that talk only through the contract models in
+\src{backend/app/contracts/}, whose version rose from \val{02-5-version-before} to \val{02-5-version-after} in this
+sprint. Before a search, the pre-search \gls{api} runs intake, criteria and the interview through
+\src{backend/app/presearch.py}.
+The search itself runs research, extract, match, verify, enrich, decide, explain and commerce in that order
+(\code{PipelineRunner} in \src{backend/app/pipeline.py}). Each stage has its own time limit and fallback, listed in
+\src{docs/modules.md}, a file that \story{US-35} began to generate from the code in this sprint. Sprint 5 added
+these parts around that chain:
+\begin{itemize}
+  \item \textbf{Memory} (\src{backend/app/memory/}, \story{US-06}, \story{US-11}): a signed-in shopper's lasting
+    preferences, stored with an embedding in a \gls{pgvector} table (\code{public.preferences}) under
+    \gls{rls}, and recalled at the next interview by \code{MemoryService}. The embedding model is
+    \texttt{all-MiniLM-L6-v2}, run with \gls{onnx}~\cite{hf-all-minilm}.
+  \item \textbf{The citation check} (\src{backend/app/explain/}, \story{US-22}): an \gls{nli} model checks each
+    written evidence sentence against its quotes~\cite{hf-nli-deberta}. It runs in the backend's own process or, with
+    \code{NLI=remote}, in a small service of its own (\src{nli_service/}).
+  \item \textbf{The result cache and early research} (\src{backend/app/cache/}, \src{backend/app/early_search.py},
+    \story{US-34}): an exact repeat answers from \code{ResultCache}, and \code{EarlySearches} starts research and
+    extraction while the shopper is still answering questions.
+  \item \textbf{Fact look-ups} in enrich (\src{backend/app/enrich/}, \story{US-41}) for the top products' missing
+    values, and buy links that open the store's own page in commerce (\story{US-24}).
+  \item \textbf{Re-ranking in the browser} (\src{frontend/src/lib/results/}, \story{US-23}): \code{rescore} and
+    \code{refilter} use decide's own formula and rules, so sliders and budget changes need no server call.
+\end{itemize}
+Table~\ref{02-5:tab:added} counts the files these changes added, by folder.
+
+\docinput{generated/added}
+
+\section{Sequence diagrams: the main flow}\label{02-5:sec:seq}
+
+This section shows the main flow that worked at the end of the sprint, from the shopper's request to the result.
+The flow is long, so it is split into figures that follow each other. Every participant is a module, class or
+outside service that existed at tag \texttt{sprint-5}; each fallback that existed then is an \texttt{alt} block.
+\begin{itemize}
+  \item Figure~\ref{02-5:fig:seq-brief}: from the request to a confirmed brief, with memory and early research.
+  \item Figure~\ref{02-5:fig:seq-run}: the search run, the result cache, live progress and the save.
+  \item Figures~\ref{02-5:fig:seq-stages-1} and~\ref{02-5:fig:seq-stages-2}: the search stages, in order, each with
+    its fallback.
+\end{itemize}
+
+\mermaidfigure[0.98\linewidth]{diagrams/seq-brief}{Sequence, part 1: from the shopper's request to a confirmed brief
+(tag sprint-5).}{02-5:fig:seq-brief}
+
+\mermaidfigure[0.98\linewidth]{diagrams/seq-run}{Sequence, part 2: the search run, from the confirmed brief to the
+shown result (tag sprint-5).}{02-5:fig:seq-run}
+
+\mermaidfigure[0.98\linewidth]{diagrams/seq-stages-1}{Sequence, part 3: research, extract, match and verify, with
+their fallbacks (tag sprint-5).}{02-5:fig:seq-stages-1}
+
+\mermaidfigure[0.98\linewidth]{diagrams/seq-stages-2}{Sequence, part 4: enrich, decide, explain and commerce, with
+their fallbacks (tag sprint-5).}{02-5:fig:seq-stages-2}
+
+The time limits in the figures are the ones \src{docs/modules.md} lists at tag \texttt{sprint-5}. A stage that runs
+out of time or fails gives its fallback, and the search goes on. Only when the whole search runs out of time are the
+later stages skipped, and the result is marked partial.
+
+\section{Class diagrams: the contracts and main classes}\label{02-5:sec:class}
+
+This section shows the contract models and the main classes at tag \texttt{sprint-5}, with their main fields and
+relations, grouped by module. Figure~\ref{02-5:fig:class-brief} shows the contracts of the brief and of memory,
+Figure~\ref{02-5:fig:class-result} those of a search's result, and Figure~\ref{02-5:fig:class-main} the classes
+that run a search. Only the fields that matter for the flow are drawn; every model in
+\src{backend/app/contracts/} is strict and frozen.
+
+\mermaidfigure[0.98\linewidth]{diagrams/class-brief}{Class diagram, part 1: the brief, the interview and memory
+contracts (tag sprint-5).}{02-5:fig:class-brief}
+
+\mermaidfigure[0.98\linewidth]{diagrams/class-result}{Class diagram, part 2: the run, the result and its evidence
+contracts (tag sprint-5).}{02-5:fig:class-result}
+
+\mermaidfigure[0.98\linewidth]{diagrams/class-main}{Class diagram, part 3: the classes that run a search, by module
+(tag sprint-5).}{02-5:fig:class-main}
+
+\section{Review}\label{02-5:sec:review}
+
+This section gives the Sprint 5 review check's verdict, what it checked, its drills, the failures it found and what
+was carried into Sprint 6.
+
+\subsection{Verdict and what was checked}
+
+The review check is
+\src{docs/reviews/sprint-5-check.md}. Its evidence is in the folder
+\src{docs/reviews/sprint-5-check/}.
+It was run by Palak Patel on \val{02-5-checked-on}, on \texttt{main} at commit \texttt{\val{02-5-check-commit}}, the
+merge before the check's own. Its verdict was: \textbf{\val{02-5-verdict}} It checked every acceptance criterion of
+the Plan v2 stories, the items \decision{D-81} carried in, the live drills, the demo items, \gls{ci} on \texttt{main}
+and the scans. Table~\ref{02-5:tab:summary} gives its results by group.
+
+\docinput{generated/summary}
+
+\docinput{generated/checks}
+
+\subsection{The drills}
+
+Plan v2 named these drills: ``\val{02-5-v2-drills}'' The sprint plan named the first of them: ``\val{02-5-plan-drill}''
+The check ran both, and drills with the embeddings and with the database switched off as well. Every drill passed;
+only the staging health row was blocked (Table~\ref{02-5:tab:checks}).
+
+\subsection{Failures found}
+
+Table~\ref{02-5:tab:failures} lists the \val{02-5-fail-count} failures and \val{02-5-blocked-count} blocked items, in
+the check's own words and with the owners it names. S5-F4 to S5-F6 were Sprint 4 failures that were still open. Table~\ref{02-5:tab:became} shows what each Sprint 4 failure became.
+
+\docinput{generated/failures}
+
+\docinput{generated/became}
+
+\subsection{What was carried forward}
+
+Decision \decision{D-105} (``\val{02-5-d105-who}'') closed Sprint 5 with every failure and blocked item carried into
+Sprint 6, each with an owner, as \decision{D-81} had done for Sprint 4. Their outcome is each story's final status in
+Table~\ref{02-5:tab:status}. The check also wrote observations that it did not count as failures (its section 7); they
+are not repeated here.
+
+\section{Retrospective}\label{02-5:sec:retro}
+
+This section reports the sprint's retrospective as the repository records it. No retrospective notes for Sprint 5
+exist: not in \src{docs/} at tag \texttt{sprint-5} or \texttt{sprint-6}, and not in the team's notes
+(\src{project_docs/}). The only retrospective written in the repository is Sprint 2's, in
+\src{docs/reviews/sprint-2-demo.md}. So this chapter cannot say what the team felt went well or badly in Sprint 5.
+The nearest written record is the review check's failures and observations, and decision \decision{D-105}, both in
+Section~\ref{02-5:sec:review}.
+
+\section{Numbers at the sprint's end}\label{02-5:sec:numbers}
+
+This section gives the test and coverage numbers at the end of the sprint, from \gls{ci} at the tag and from the
+review check.
+
+\gls{ci} ran on the tag's commit as run \val{02-5-ci-run} (workflow CI) and run \val{02-5-e2e-run} (Merge e2e).
+All \val{02-5-ci-jobs} jobs \val{02-5-ci-result}. Table~\ref{02-5:tab:ci} gives each job's numbers. The backend
+job passed \val{02-5-ci-backend-passed} tests and covered \val{02-5-ci-backend-cov} of the statements in
+\src{backend/app/}; the frontend job passed \val{02-5-ci-frontend-tests} unit tests, and the machine learning job
+\val{02-5-ci-ml-passed}.
+
+\docinput{generated/ci}
+
+The review check ran the whole backend suite once with the database tests, on its own commit: \val{02-5-check-total}
+cases, \val{02-5-check-passed} passed and \val{02-5-check-failed} failed. The failure was a timing test that ran over
+its limit under coverage on the checker's laptop; it passed alone and in \gls{ci} (the check's decision 4). This count and \gls{ci}'s
+differ because they ran on different commits and machines; both are given. Table~\ref{02-5:tab:check-coverage}
+gives the check's line and branch coverage. Frontend coverage at this tag is \notmeasured{\gls{ci}'s frontend job ran
+the unit tests without coverage, and the review check measured backend coverage only}. The browser suite in mock mode
+is not in \gls{ci}; the check ran it once, and it failed (S5-F7).
+
+\docinput{generated/check-coverage}
+
+\section{Coverage of this chapter}\label{02-5:sec:coverage}
+
+This section shows where the chapter covers each item it is about. Table~\ref{02-5:tab:coverage-items} maps each part
+of the DOC-02 brief to its section, and Table~\ref{02-5:tab:coverage-stories} lists every story of the sprint.
+
+\begin{table}[htbp]
+\centering
+\caption{Coverage of this chapter: each part of the brief.}\label{02-5:tab:coverage-items}
+\begin{tabular}{L{0.55\linewidth} l}
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+Sprint goal, dates and demo & Section~\ref{02-5:sec:goal} \\
+Planned stories against what merged, with each status & Section~\ref{02-5:sec:plan} \\
+Every pull request, grouped by story & Section~\ref{02-5:sec:merged} \\
+The architecture as it stood & Section~\ref{02-5:sec:arch} \\
+Sequence diagram, with fallbacks & Section~\ref{02-5:sec:seq} \\
+Class diagram, by module & Section~\ref{02-5:sec:class} \\
+Review: verdict, checks, drills, failures, carried forward & Section~\ref{02-5:sec:review} \\
+Retrospective & Section~\ref{02-5:sec:retro} \\
+Tests and coverage at the sprint's end & Section~\ref{02-5:sec:numbers} \\
+Sources & Section~\ref{02-5:sec:sources} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\docinput{generated/coverage-stories}
+
+\sourcessection\label{02-5:sec:sources}
+
+This appendix lists every file and commit this chapter used. The code is read at tag \texttt{sprint-5} (commit
+\texttt{\val{02-5-tag-commit}}); the release check and the documentation tools at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item Git, \texttt{sprint-4..sprint-5}: the merge commits (pull requests, branches, authors), the commits, the files
+    added, and \src{backend/app/contracts/common.py} at both tags.
+  \item \src{docs/submission/02-sprint-5/source/prs-sprint-5.json}: the pull requests' titles and merge times, saved
+    from GitHub on 3 Dec 2026.
+  \item \src{docs/submission/02-sprint-5/source/ci-sprint-5.txt}: the \gls{ci} runs on the tag's commit, saved from
+    GitHub Actions on 3 Dec 2026.
+  \item \src{docs/submission/02-sprint-5/source/plans.yaml}: quotes from the sprint plan (version 1.0, 14 Oct 2026),
+    the Lab 6 requirements file and Plan v2 (\src{project_docs/08_SPRINT_PLAN.md}, team notes, not in the
+    repository).
+  \item \src{backlog/stories.yaml} at tag \texttt{sprint-5}: stories, points, tiers and requirement links.
+  \item \src{docs/reviews/sprint-5-check.md} and \src{docs/reviews/sprint-5-check/} at tag \texttt{sprint-5}: the
+    review check.
+  \item \src{docs/reviews/sprint-6-check.md}, section 5: each story's owner and final status.
+  \item \src{docs/reviews/sprint-2-demo.md}: the only retrospective in the repository.
+  \item \src{docs/submission/common/sources/decision-register.md}: \decision{D-81}, \decision{D-84},
+    \decision{D-105}.
+  \item \src{docs/submission/common/sources/team-roles.md}: the members' names and roles.
+  \item The code at tag \texttt{sprint-5}: \src{docs/modules.md}, \src{backend/app/} (the pipeline, presearch,
+    early search, cache, memory, explain, enrich, commerce, contracts and API modules), \src{nli_service/},
+    \src{frontend/src/lib/results/} and \src{supabase/migrations/}.
+  \item \src{docs/submission/common/references.bib}: the two model cards cited.
+\end{sourcelist}

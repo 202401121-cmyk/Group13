@@ -1,0 +1,185 @@
+%% Sprint 6 (tag sprint-6, commit 8cb6d25): the main classes that run a search, grouped by module.
+%% <<Sprint 6>> marks a class added in Sprint 6. Each stage's fallback() is its baseline, kept beside it.
+%% names-commit: sprint-6
+%% names: backend/app/api/search_runs.py, backend/app/api/rate_limits.py, backend/app/pipeline.py
+%% names: backend/app/early_search.py, backend/app/cache/results.py, backend/app/llm/client.py, backend/app/db/
+%% names: backend/app/promo/risk.py, backend/app/contracts/pipeline.py, backend/app/contracts/llm.py
+%% names: SearchRuns, start, stream, resume_from, cancel, RateLimits, SlidingWindow, RequestLimit, key_for, take
+%% names: searches, requests, EarlySearches, EarlyJob, claim, researched, extracted, PipelineRunner, stages, store
+%% names: cache, time_limits, run, SearchStages, research, extract, match, verify, enrich, decide, explain, commerce
+%% names: CancelFlag, requested, start_saving, ResultStore, save, DatabaseResultStore, InMemoryResultStore, ResultCache
+%% names: lookup, keep, Stage, name, is_placeholder, fallback, StageContext, search_id, time_limit_s, LLMClient
+%% names: complete, WrapperLLMClient, RequestStore, save_request, save_search, PostgresRequestStore, NullRequestStore
+%% names: CircuitBreaker, allow, record_failure, record_success, Verdict, flagged, reasons, weigh_claims
+%% names: LiveResearchStage, GuardedExtractStage, ModelMatchStage, TrustVerifyStage, PriceLookupStage
+%% names: WeightedDecideStage, ExplainStage, ShoppingCommerceStage
+classDiagram
+    direction TB
+    class SearchRuns {
+        <<app/api>>
+        start(request)
+        stream(search_id, after)
+        resume_from(search_id, last_event_id)
+        cancel(search_id)
+    }
+    class RateLimits {
+        <<app/api, Sprint 6>>
+        searches
+        requests
+        key_for(user_id, address)
+    }
+    class SlidingWindow {
+        <<app/api, Sprint 6>>
+        take(key)
+    }
+    class RequestLimit {
+        <<app/api, Sprint 6>>
+    }
+    class EarlySearches {
+        <<app/early_search.py>>
+        start()
+        claim()
+    }
+    class EarlyJob {
+        <<app/early_search.py>>
+        researched()
+        extracted()
+    }
+    class PipelineRunner {
+        <<pipeline.py>>
+        stages
+        store
+        cache
+        time_limits
+        run(request)
+    }
+    class SearchStages {
+        <<pipeline.py>>
+        research
+        extract
+        match
+        verify
+        enrich
+        decide
+        explain
+        commerce
+    }
+    class CancelFlag {
+        <<pipeline.py>>
+        requested
+        start_saving()
+    }
+    class ResultStore {
+        <<pipeline.py, Protocol>>
+        save(result)
+    }
+    class DatabaseResultStore {
+        <<pipeline.py>>
+        save(result)
+    }
+    class InMemoryResultStore {
+        <<pipeline.py>>
+        save(result)
+    }
+    class ResultCache {
+        <<app/cache>>
+        lookup(request)
+        keep(key, result)
+    }
+    class Stage {
+        <<app/contracts, Protocol>>
+        name
+        is_placeholder
+        run(inp, ctx)
+        fallback(inp, ctx, error)
+    }
+    class StageContext {
+        <<app/contracts>>
+        search_id
+        time_limit_s
+    }
+    class LLMClient {
+        <<app/contracts, Protocol>>
+        complete(task, system, user, schema)
+    }
+    class LiveResearchStage {
+        <<stage classes>>
+    }
+    class GuardedExtractStage {
+        <<stage classes>>
+    }
+    class ModelMatchStage {
+        <<stage classes>>
+    }
+    class TrustVerifyStage {
+        <<stage classes>>
+    }
+    class PriceLookupStage {
+        <<stage classes>>
+    }
+    class WeightedDecideStage {
+        <<stage classes>>
+    }
+    class ExplainStage {
+        <<stage classes>>
+    }
+    class ShoppingCommerceStage {
+        <<stage classes>>
+    }
+    class Verdict {
+        <<app/promo, Sprint 6>>
+        weight
+        flagged
+        reasons
+    }
+    class WrapperLLMClient {
+        <<app/llm>>
+        complete(task, system, user, schema)
+    }
+    class RequestStore {
+        <<app/db, Protocol>>
+        save_request()
+        save_search()
+    }
+    class PostgresRequestStore {
+        <<app/db>>
+    }
+    class NullRequestStore {
+        <<app/db>>
+    }
+    class CircuitBreaker {
+        <<app/db>>
+        allow()
+        record_success()
+        record_failure()
+    }
+    SearchRuns --> PipelineRunner : runs each search with
+    SearchRuns *-- EarlySearches
+    EarlySearches *-- "many" EarlyJob
+    RateLimits *-- "2" SlidingWindow
+    RequestLimit --> RateLimits
+    PipelineRunner *-- SearchStages
+    PipelineRunner --> ResultStore
+    PipelineRunner --> ResultCache
+    PipelineRunner ..> CancelFlag
+    PipelineRunner ..> StageContext
+    ResultStore <|.. DatabaseResultStore
+    ResultStore <|.. InMemoryResultStore
+    DatabaseResultStore --> RequestStore
+    RequestStore <|.. PostgresRequestStore
+    RequestStore <|.. NullRequestStore
+    PostgresRequestStore --> CircuitBreaker
+    SearchStages o-- "8" Stage
+    Stage <|.. LiveResearchStage
+    Stage <|.. GuardedExtractStage
+    Stage <|.. ModelMatchStage
+    Stage <|.. TrustVerifyStage
+    Stage <|.. PriceLookupStage
+    Stage <|.. WeightedDecideStage
+    Stage <|.. ExplainStage
+    Stage <|.. ShoppingCommerceStage
+    GuardedExtractStage --> LLMClient
+    PriceLookupStage --> LLMClient
+    ExplainStage --> LLMClient
+    PipelineRunner ..> Verdict : weigh_claims before verify
+    LLMClient <|.. WrapperLLMClient

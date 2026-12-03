@@ -1,0 +1,332 @@
+[
+ {
+  "number": 81,
+  "title": "S3: add the Sprint 3 contracts (schema 1.7.0) so every Sprint 3 build starts from merged shapes",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T09:46:12Z",
+  "headRefName": "chore/sprint-3-contracts",
+  "mergeCommit": "efa14d0b3d62897c9385062a215a6853dc704844",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/81"
+ },
+ {
+  "number": 82,
+  "title": "US-15: match product names with the fuzzy baseline, split variants and keep aliases between searches",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T10:02:21Z",
+  "headRefName": "feature/US-15-match-stage",
+  "mergeCommit": "de967fb7a35cfdf502ea132caf638c5933c899bf",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/82"
+ },
+ {
+  "number": 83,
+  "title": "docs: describe the product_aliases table and record its applied migration",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T10:23:56Z",
+  "headRefName": "docs/database-product-aliases",
+  "mergeCommit": "28c4e9d59cb97a540c1d72ba527ba7985e0df7ca",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/83"
+ },
+ {
+  "number": 84,
+  "title": "fix: drop US-15 from retention's list of stages still to decide",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T11:01:03Z",
+  "headRefName": "fix/retention-docstring",
+  "mergeCommit": "d3576391d2fbbf30f1c12471a4780bd54d889062",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/84"
+ },
+ {
+  "number": 85,
+  "title": "ML-1: score the fuzzy baseline on our own labelled pairs, split by family, with 95% intervals (L2)",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T11:04:52Z",
+  "headRefName": "feature/ML-1-own-pairs-eval",
+  "mergeCommit": "1fe4295cf95909c01ece30eeb81556eecf5f597b",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/85"
+ },
+ {
+  "number": 86,
+  "title": "US-17: filter products on the budget, hard rules and exclusions in code, then rank the rest on the shopper's weights",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T12:23:06Z",
+  "headRefName": "feature/US-17-decide-stage",
+  "mergeCommit": "ddb1095af1db647eea85f537dde3c154f907039e",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/86"
+ },
+ {
+  "number": 87,
+  "title": "US-16: weigh claims by learned source trust, and mark contested facts Disputed and missing ones Unknown",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T13:50:53Z",
+  "headRefName": "feature/US-16-source-trust",
+  "mergeCommit": "3cebd05416638ce3524366e5e66a9ec34a7069d1",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/87"
+ },
+ {
+  "number": 88,
+  "title": "US-15: train and evaluate the product matcher on public and our own pairs, with an ONNX export",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T16:08:27Z",
+  "headRefName": "feature/US-15-matcher-training",
+  "mergeCommit": "f4e54bbfe4873d3a16e924a5a95504287ce50763",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/88"
+ },
+ {
+  "number": 89,
+  "title": "US-15: correct the matcher card's dev counts and epoch wording, and add a best-F1 comparison",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-11T16:53:07Z",
+  "headRefName": "feature/US-15-matcher-training",
+  "mergeCommit": "9bf2d31a647168352d186ec0f16c9c861dc56eea",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/89"
+ },
+ {
+  "number": 90,
+  "title": "US-15: record the matcher's Hugging Face upload for S3-15",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T09:16:18Z",
+  "headRefName": "feature/US-15-matcher-revision",
+  "mergeCommit": "0695af3a6d955a0ad8aed826047c2617bfcff23d",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/90"
+ },
+ {
+  "number": 91,
+  "title": "US-46: add DeepSeek as a public fallback and cap Groq's public share",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T10:13:06Z",
+  "headRefName": "feature/US-46-deepseek",
+  "mergeCommit": "3f4506b7ac84c5147184ec17d51ad19b8d845f09",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/91"
+ },
+ {
+  "number": 92,
+  "title": "Feature/us 38 page readers",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T11:26:08Z",
+  "headRefName": "feature/US-38-page-readers",
+  "mergeCommit": "5ba03bed470cc66e7f386381bec5192f9b24d33e",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/92"
+ },
+ {
+  "number": 93,
+  "title": "US-09: keep must-haves separate from preferences, with the shopper's rubric edits applied last",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T11:29:58Z",
+  "headRefName": "feature/US-09-rubric",
+  "mergeCommit": "0e3488722133cde89aa6ea8870801306cd2a52c7",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/93"
+ },
+ {
+  "number": 94,
+  "title": "Feature/us 10 exclusions",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T12:11:26Z",
+  "headRefName": "feature/US-10-exclusions",
+  "mergeCommit": "24f60e753b3bb2a20e7d4d1a6649c9fb534ebc0f",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/94"
+ },
+ {
+  "number": 95,
+  "title": "US-21: click any reason or claim on the results page to see its source and exact quote",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T14:06:11Z",
+  "headRefName": "feature/US-21-results-sources",
+  "mergeCommit": "cd97025dc85523124a6406238626f919b8a910d1",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/95"
+ },
+ {
+  "number": 96,
+  "title": "US-17: switch the real verify and decide stages on, so a search shows real products, filtered out and can't tell",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T16:38:52Z",
+  "headRefName": "feature/US-17-decide-live",
+  "mergeCommit": "63c25710b1a446a2f4dc78eb9368afeaf6633f44",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/96"
+ },
+ {
+  "number": 97,
+  "title": "US-07: explain unfamiliar terms in interview questions, on request",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-13T17:55:51Z",
+  "headRefName": "feature/US-07-term-explanations",
+  "mergeCommit": "0725b2e2b77c65196a1a7a11029a2cbc9c17ef26",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/97"
+ },
+ {
+  "number": 98,
+  "title": "US-40: never recommend a product that no source names or quotes",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T04:47:49Z",
+  "headRefName": "feature/US-40-unsourced",
+  "mergeCommit": "478cdf6c352346a337da13fff3e25eba262e1fb8",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/98"
+ },
+ {
+  "number": 99,
+  "title": "US-21: serve the sources behind any value of a finished search run, with each exact quote",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T05:44:05Z",
+  "headRefName": "feature/US-21-evidence-route",
+  "mergeCommit": "10e2c97788ca8cf8eedac34a294ab0a28fff6a78",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/99"
+ },
+ {
+  "number": 100,
+  "title": "US-12: hold Reddit text at most 24 hours in all, counting the search itself and a run a stream still reads",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T06:31:44Z",
+  "headRefName": "fix/US-12-reddit-24h",
+  "mergeCommit": "732c22ac721da118dabdcfe302b4dcbe67917f54",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/100"
+ },
+ {
+  "number": 101,
+  "title": "US-12: delete expired Reddit text on a timer, not only when a search runs",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T09:22:52Z",
+  "headRefName": "fix/US-12-reddit-sweep",
+  "mergeCommit": "8845a2a3493c07010b587bf7c92291d883ccf6fe",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/101"
+ },
+ {
+  "number": 102,
+  "title": "US-09: edit the rubric on the brief page: switch must-haves, set weights, rule things out in words",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T09:23:05Z",
+  "headRefName": "feature/US-09-rubric-editor",
+  "mergeCommit": "bd1b869d5c6631b0625b1c3eb9a49f23ca95249e",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/102"
+ },
+ {
+  "number": 103,
+  "title": "fix: break the intake-research import cycle, and keep Reddit text in the research cache only until serve_limit()",
+  "title_cut_by_github": true,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T11:17:14Z",
+  "headRefName": "fix/import-cycle-and-cache-ttl",
+  "mergeCommit": "620511f6e34ad7f1b7a32102bcec9a479ccce977",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/103"
+ },
+ {
+  "number": 104,
+  "title": "US-16: find candidate conflicts in real searches and propose each answer from the maker's own page",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T11:25:49Z",
+  "headRefName": "feature/US-16-conflict-finder",
+  "mergeCommit": "ebe110887a7f957ea9ab18b237320fa61c57fb42",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/104"
+ },
+ {
+  "number": 105,
+  "title": "US-15: decide the name pairs the rules leave open with the trained matcher, with fuzzy matching as its fallback",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T12:18:40Z",
+  "headRefName": "feature/US-15-matcher-model",
+  "mergeCommit": "2dfb015a0d7f8ed35e5c5487acc1c71de483cd00",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/105"
+ },
+ {
+  "number": 106,
+  "title": "DEP-1: run the backend on Render's free plan from a Blueprint, with the runbook and the free-tier facts",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T16:25:05Z",
+  "headRefName": "chore/DEP-1-backend",
+  "mergeCommit": "2664bfdc3311f14f286c4b4c44bec7b9e63a3b75",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/106"
+ },
+ {
+  "number": 107,
+  "title": "DEP-1: build the frontend for Vercel's Hobby plan from the same config the laptop uses, with its runbook",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T16:29:36Z",
+  "headRefName": "chore/DEP-1-frontend",
+  "mergeCommit": "a6148f0d36b590c0c41840a5d5d2399356201510",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/107"
+ },
+ {
+  "number": 108,
+  "title": "S3: record the Sprint 3 baselines, offline and live, and write a floor for every measure in thresholds.yaml",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-14T17:26:58Z",
+  "headRefName": "chore/sprint-3-baselines",
+  "mergeCommit": "f2cdadcd819ee4483a1eb5909ae6c817e9361ad4",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/108"
+ },
+ {
+  "number": 109,
+  "title": "US-14: measure where live searches lose their scored products, per brief",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-15T06:07:00Z",
+  "headRefName": "fix/US-14-extraction-yield",
+  "mergeCommit": "e88ed977d57626ede7f2d77517983a4b75c70a73",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/109"
+ },
+ {
+  "number": 110,
+  "title": "US-18: decide scores a stated fact by comparing the shown products, in code",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-15T08:23:17Z",
+  "headRefName": "feature/US-18-value-scores",
+  "mergeCommit": "13b4570c8f92ae827da399dc162213a8bf68730e",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/110"
+ },
+ {
+  "number": 111,
+  "title": "US-17: decide never reads a price smaller than it is (DR-01)",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-15T08:23:05Z",
+  "headRefName": "fix/US-17-price-reading",
+  "mergeCommit": "32ffd3a9c8d4577b9b18184a99f7b1e33789325c",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/111"
+ },
+ {
+  "number": 112,
+  "title": "US-14: generated criteria reach public prompts through fixed stand-ins, matched in code",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-15T09:28:48Z",
+  "headRefName": "fix/US-14-criteria-stand-ins",
+  "mergeCommit": "ce8090dbcccdd42555b5fb0204d4aa68a15b12b6",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/112"
+ },
+ {
+  "number": 113,
+  "title": "S3: Sprint 3 review check, not yet: 5 failures (4 FAIL, 1 BLOCKED)",
+  "title_cut_by_github": false,
+  "author": "Om-5640",
+  "mergedAt": "2026-11-15T11:21:03Z",
+  "headRefName": "chore/sprint-3-check",
+  "mergeCommit": "ef2007e45e04fe2c12c080cfc8a854449e7b5725",
+  "url": "https://github.com/202401121-cmyk/Group13/pull/113"
+ }
+]

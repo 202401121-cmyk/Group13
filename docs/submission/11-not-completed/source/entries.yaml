@@ -1,0 +1,372 @@
+# DOC-11 (Requirements not completed): the map from each story and criterion to the numbers that measure it.
+# Read by docs/submission/tools/gen_11_not_completed.py. No number is typed here: every number in the document comes
+# from a "fact", read by the generator from the file it names (a JSON path, a regular expression, or both).
+#
+# facts: name -> {file, json (dotted path; list items by number), regex (group 1 is the value), fmt}
+#   fmt: int | dec:N (N decimals) | pct:N (a fraction of 1, as a percentage with N decimals) | pctv:N (already a
+#   percentage) | date (ISO date or time, as 3 Dec 2026) | text (kept as written) | count (the length of a list)
+# stories: the blocks of sections 2 and 3, in order. Each criterion names the backlog criterion (n, or null for a
+#   target that is not a backlog criterion, with its words in `target`), the measured result as a sentence with
+#   {fact} places, the fact that holds its date, and its source paths.
+
+facts:
+  # Release check (docs/reviews/sprint-6-check.md)
+  rc-date: {file: docs/reviews/sprint-6-check.md, regex: 'on (\d+ December 2026) \(India time\)', fmt: text}
+  rc-commit: {file: docs/reviews/sprint-6-check.md, regex: 'at \*\*`([0-9a-f]{7})`\*\* \(Merge pull request #213\)', fmt: text}
+  rc-verdict: {file: docs/reviews/sprint-6-check.md, regex: '\*\*Verdict: ([A-Za-z ]+)\.\*\*', fmt: text}
+  rc-journeys: {file: docs/reviews/sprint-6-check.md, regex: 'PASS: (\d+) of \d+ tests, twice in a row', fmt: int}
+  rc-staging-time: {file: docs/reviews/sprint-6-check.md, regex: 'steps 1-2 and 4-9 took (\d+ minute \d+ seconds)', fmt: text}
+  rc-staging-unchecked: {file: docs/reviews/sprint-6-check.md, regex: '(\d+) products under "Could.{1,5}check", none priced', fmt: int}
+  rc-staging-unread: {file: docs/reviews/sprint-6-check.md, regex: '"(\d+) sources could not be read, because the AI services were busy or', fmt: int}
+  rc-staging-when: {file: docs/reviews/sprint-6-check.md, regex: '(2 Dec \d\d:\d\d UTC)', fmt: text}
+  rc-gemini-cap: {file: docs/reviews/sprint-6-check.md, regex: 'Gemini.s free daily cap \((\d+) a day', fmt: int}
+  rc-reviewed: {file: docs/reviews/sprint-6-check.md, regex: 'review on only (\d+) of \d+ merged pull requests', fmt: int}
+  rc-merged: {file: docs/reviews/sprint-6-check.md, regex: 'review on only \d+ of (\d+) merged pull requests', fmt: int}
+  rc-reviewed-s6: {file: docs/reviews/sprint-6-check.md, regex: 'merged pull requests \((\d+) of Sprint 6.s \d+\)', fmt: int}
+  rc-merged-s6: {file: docs/reviews/sprint-6-check.md, regex: 'merged pull requests \(\d+ of Sprint 6.s (\d+)\)', fmt: int}
+  rc-us07-above: {file: docs/reviews/sprint-6-check.md, regex: 'But (\d+) of \d+ laptop explanations stayed above grade 9', fmt: int}
+  rc-us07-total: {file: docs/reviews/sprint-6-check.md, regex: 'But \d+ of (\d+) laptop explanations stayed above grade 9', fmt: int}
+  rc-us07-storage: {file: docs/reviews/sprint-6-check.md, regex: 'Storage Speed (\d+\.\d)', fmt: text}
+  rc-us07-weight: {file: docs/reviews/sprint-6-check.md, regex: 'Laptop Weight (\d+\.\d)\)', fmt: text}
+  rc-us07-limit: {file: docs/reviews/sprint-6-check.md, regex: 'stayed above grade (\d+)', fmt: int}
+  rc-us48-cases: {file: docs/reviews/sprint-6-check.md, regex: 'with (\d+) or more cases each', fmt: int}
+  rc-us24-swapped: {file: docs/reviews/sprint-6-check.md, regex: '#173 swapped (\d+) of \d+', fmt: int}
+  rc-us24-offers: {file: docs/reviews/sprint-6-check.md, regex: '#173 swapped \d+ of (\d+)', fmt: int}
+  rc-gates: {file: docs/reviews/sprint-6-check.md, regex: 'coverage passes \(gates at (\d+%) since #213\)', fmt: text}
+  rc-f2-accepted: {file: docs/reviews/sprint-6-check.md, regex: 'accepted it as it stands on (\d+ Nov)\)', fmt: text}
+  rc-us32-time: {file: docs/reviews/sprint-6-check.md, regex: 'the fast suite took (\d+\.\d) s on Python 3.11', fmt: text}
+  # Earlier checks
+  s2-date: {file: docs/reviews/sprint-2-check.md, regex: 'on (\d+ November 2026), \d\d:\d\d', fmt: text}
+  s3-date: {file: docs/reviews/sprint-3-check.md, regex: 'on (\d+ November 2026), \d\d:\d\d', fmt: text}
+  s5-date: {file: docs/reviews/sprint-5-check.md, regex: 'on (\d+ November 2026), \d\d:\d\d', fmt: text}
+  s3-fast-311: {file: docs/reviews/sprint-3-check.md, regex: '\*\*(\d+\.\d) s\*\* on 3\.11', fmt: text}
+  s3-fast-313: {file: docs/reviews/sprint-3-check.md, regex: '\*\*(\d+\.\d) s\*\* on 3\.13', fmt: text}
+  s3-fast-s2: {file: docs/reviews/sprint-3-check.md, regex: 'Sprint 2 measured (\d+\.\d) s and', fmt: text}
+  s3-fast-imports: {file: docs/reviews/sprint-3-check.md, regex: 'alone takes (\d+) s on 3\.11', fmt: int}
+  s3-fast-tests: {file: docs/reviews/sprint-3-check.md, regex: '(\d,\d+) cases, 0 failures: \*\*', fmt: text}
+  s5-grade-median: {file: docs/reviews/sprint-5-check.md, regex: 'median grade (\d+\.\d); above 9', fmt: text}
+  s5-grade-blocks: {file: docs/reviews/sprint-5-check.md, regex: '"(\d+) blocks of 8\+ words', fmt: int}
+  # US-04: the interview simulator
+  us04-date: {file: backend/evals/results/interview-sim-stop.json, json: generated, fmt: date}
+  us04-shoppers: {file: backend/evals/results/interview-sim-stop.json, json: summary.overall.shoppers, fmt: int}
+  us04-q-stop: {file: backend/evals/results/interview-sim-stop.json, json: bar.questions, fmt: 'dec:2'}
+  us04-q-fixed: {file: backend/evals/results/interview-sim-stop.json, json: bar.fixed_questions, fmt: 'dec:1'}
+  us04-fewer: {file: backend/evals/results/interview-sim-stop.json, json: bar.fewer_questions, fmt: 'pct:1'}
+  us04-target: {file: backend/evals/results/interview-sim-stop.json, json: bar.target_fewer_questions, fmt: 'pct:0'}
+  us04-acc: {file: backend/evals/results/interview-sim-stop.json, json: bar.accuracy, fmt: 'dec:3'}
+  us04-acc-fixed: {file: backend/evals/results/interview-sim-stop.json, json: bar.fixed_accuracy, fmt: 'dec:3'}
+  us04-says: {file: backend/evals/results/interview-sim-stop.json, json: bar.says, fmt: text}
+  # US-07
+  us07-date: {file: docs/submission/11-not-completed/source/pr-137.json, json: body, regex: '### Live \((\d+ Nov),', fmt: text}
+  # US-15: the matcher
+  us15-date: {file: ml/results/matcher_v1.json, json: date, fmt: date}
+  us15-pairs: {file: ml/results/matcher_v1.json, json: results.0.pairs, fmt: int}
+  us15-true: {file: ml/results/matcher_v1.json, json: results.0.true_matches, fmt: int}
+  us15-tp: {file: ml/results/matcher_v1.json, json: results.0.tp, fmt: int}
+  us15-precision: {file: ml/results/matcher_v1.json, json: results.0.precision, fmt: 'dec:2'}
+  us15-recall: {file: ml/results/matcher_v1.json, json: results.0.recall, fmt: 'dec:4'}
+  us15-f1: {file: ml/results/matcher_v1.json, json: results.0.f1, fmt: 'dec:2'}
+  us15-fuzzy-f1: {file: ml/results/matcher_v1.json, json: results.1.f1, fmt: 'dec:2'}
+  us15-target: {file: ml/results/matcher_v1.json, json: threshold.target_precision, fmt: 'dec:2'}
+  us15-default: {file: backend/config/matcher.yaml, regex: '(?m)^default: (\w+)', fmt: text}
+  # US-16: learned trust
+  us16-date: {file: ml/results/trust_learned.json, json: date, fmt: date}
+  us16-conflicts: {file: ml/results/trust_learned.json, json: conflicts, fmt: int}
+  us16-learned: {file: ml/results/trust_learned.json, json: methods.learned.correct, fmt: int}
+  us16-tier: {file: ml/results/trust_learned.json, json: methods.tier_order.correct, fmt: int}
+  us16-majority: {file: ml/results/trust_learned.json, json: methods.majority_vote.correct, fmt: int}
+  us16-majority-none: {file: ml/results/trust_learned.json, json: methods.majority_vote.no_answer, fmt: int}
+  us16-seeded: {file: backlog/stories.yaml, regex: 'resolves more of the (\d+) seeded conflicts', fmt: int}
+  # US-19: stability
+  us19-date: {file: backend/evals/results/us19-stability.json, json: generated, fmt: date}
+  us19-median: {file: backend/evals/results/us19-stability.json, json: close.median, fmt: 'dec:4'}
+  us19-lowest: {file: backend/evals/results/us19-stability.json, json: close.lowest, fmt: 'dec:4'}
+  us19-target: {file: backend/evals/results/us19-stability.json, json: close.target_median, fmt: 'dec:1'}
+  us19-untied: {file: backend/evals/results/us19-stability.json, json: close.untied.median, fmt: 'dec:1'}
+  us19-shown: {file: backend/evals/results/us19-stability.json, json: close.shown, fmt: int}
+  us19-five: {file: backend/evals/results/us19-stability.json, json: median, fmt: 'dec:1'}
+  us19-changes: {file: backend/evals/results/us19-stability.json, json: changes_per_brief, fmt: int}
+  # US-22: the citation check
+  us22-date: {file: backend/evals/results/citation.json, json: generated, fmt: date}
+  us22-rejected: {file: backend/evals/results/citation.json, json: test.wrongly_rejected, fmt: 'pct:1'}
+  us22-rejected-n: {file: backend/evals/results/citation.json, json: test.misjudged.rejected_right, fmt: count}
+  us22-right: {file: backend/evals/results/citation.json, json: test.right, fmt: int}
+  us22-caught: {file: backend/evals/results/citation.json, json: test.caught, fmt: 'pct:0'}
+  us22-held-out: {file: backend/evals/results/citation.json, json: test.pairs, fmt: int}
+  us22-tuning: {file: backend/evals/results/citation.json, json: tuning.pairs, fmt: int}
+  us22-low: {file: backend/evals/results/citation.json, json: test.intervals_95.wrongly_rejected.0, fmt: 'pct:0'}
+  us22-high: {file: backend/evals/results/citation.json, json: test.intervals_95.wrongly_rejected.1, fmt: 'pct:0'}
+  us22-limit: {file: backend/evals/results/citation.json, json: test.targets.wrongly_rejected, fmt: 'pct:0'}
+  us22-threshold: {file: backend/evals/results/citation.json, json: threshold, fmt: 'dec:4'}
+  us22-sheet2-date: {file: backend/evals/results/citation-evidence-2.json, json: generated, fmt: date}
+  us22-sheet2-n: {file: backend/evals/results/citation-evidence-2.json, json: sentences, fmt: int}
+  us22-sheet2-kept: {file: backend/evals/results/citation-evidence-2.json, json: model.kept_supported, fmt: 'pct:1'}
+  us22-sheet2-caught: {file: backend/evals/results/citation-evidence-2.json, json: model.caught_unsupported, fmt: 'pct:0'}
+  # US-24: buy links
+  us24-date: {file: backend/evals/results/us24-batch-prices.json, json: generated, fmt: date}
+  us24-before-own: {file: backend/evals/results/us24-batch-prices.json, json: totals.before.store_own_page, fmt: int}
+  us24-before-google: {file: backend/evals/results/us24-batch-prices.json, json: totals.before.via_google_shopping, fmt: int}
+  us24-after-own: {file: backend/evals/results/us24-batch-prices.json, json: totals.after.store_own_page, fmt: int}
+  us24-after-google: {file: backend/evals/results/us24-batch-prices.json, json: totals.after.via_google_shopping, fmt: int}
+  us24-searches: {file: backend/evals/results/us24-batch-prices.json, json: totals.after.searches, fmt: int}
+  # US-41: enrichment coverage
+  us41-date: {file: backend/evals/results/us41-enrich-coverage.json, json: generated, fmt: date}
+  us41-before: {file: backend/evals/results/us41-enrich-coverage.json, json: measures.0.value, fmt: 'dec:4'}
+  us41-after: {file: backend/evals/results/us41-enrich-coverage.json, json: measures.1.value, fmt: 'dec:4'}
+  us41-gain: {file: backend/evals/results/us41-enrich-coverage.json, json: measures.2.value, fmt: 'dec:4'}
+  us41-ranked-before: {file: backend/evals/results/us41-enrich-coverage.json, json: measures.3.value, fmt: int}
+  us41-ranked-after: {file: backend/evals/results/us41-enrich-coverage.json, json: measures.4.value, fmt: int}
+  us41-briefs: {file: backend/evals/results/us41-enrich-coverage.json, json: briefs, fmt: int}
+  # US-42: community reading
+  us42-date: {file: backend/evals/results/us42-community-reading.json, json: generated, fmt: date}
+  us42-sarcasm-n: {file: backend/evals/results/us42-community-reading.json, json: sentences.sarcasm.n, fmt: int}
+  us42-sarcasm-before: {file: backend/evals/results/us42-community-reading.json, json: measures.6.value, fmt: 'dec:2'}
+  us42-sarcasm-after: {file: backend/evals/results/us42-community-reading.json, json: measures.7.value, fmt: 'dec:2'}
+  us42-products: {file: backend/evals/results/us42-community-reading.json, json: measures.9.value, fmt: int}
+  us42-products-of: {file: backend/evals/results/us42-community-reading.json, json: products, fmt: count}
+  # US-36: the promotional-risk model
+  us36-date: {file: backend/evals/results/promo-risk.json, json: generated, fmt: date}
+  us36-f1: {file: backend/evals/results/promo-risk.json, json: gate.model_f1, fmt: 'dec:3'}
+  us36-rules-f1: {file: backend/evals/results/promo-risk.json, json: gate.rules_f1, fmt: 'dec:3'}
+  us36-ms: {file: backend/evals/results/promo-risk.json, json: timing.median_ms, fmt: 'dec:1'}
+  us36-ms-target: {file: backend/evals/results/promo-risk.json, json: timing.target_ms, fmt: int}
+  us36-comments: {file: backend/evals/results/promo-risk.json, json: timing.comments, fmt: int}
+  us36-ms-load: {file: docs/submission/11-not-completed/source/pr-208.json, json: body, regex: 'and (\d+) ms under heavier load', fmt: int}
+  us36-link-weight: {file: backend/evals/results/promo-risk.json, json: honest_weights.genuine_with_link.after, fmt: 'dec:3'}
+  us36-link-target: {file: docs/submission/11-not-completed/source/pr-208.json, json: body, regex: 'under the (\d\.\d) target', fmt: text}
+  # US-51 and the 20-brief study (backend/evals/results/final_report.json)
+  us51-date: {file: backend/evals/results/final_report.json, json: us51.after.metrics.0.date, fmt: date}
+  us51-commit: {file: backend/evals/results/final_report.json, json: us51.after.metrics.0.commit, fmt: text}
+  us51-para: {file: backend/evals/results/final_report.json, json: us51.after.metrics.0.count, fmt: int}
+  us51-para-of: {file: backend/evals/results/final_report.json, json: us51.after.metrics.0.of, fmt: int}
+  us51-para-before: {file: backend/evals/results/final_report.json, json: us51.before.metrics.0.count, fmt: int}
+  us51-persona: {file: backend/evals/results/final_report.json, json: us51.after.metrics.1.count, fmt: int}
+  us51-persona-of: {file: backend/evals/results/final_report.json, json: us51.after.metrics.1.of, fmt: int}
+  us51-persona-before: {file: backend/evals/results/final_report.json, json: us51.before.metrics.1.count, fmt: int}
+  us51-before-date: {file: backend/evals/results/final_report.json, json: us51.before.metrics.0.date, fmt: date}
+  study-briefs: {file: backend/evals/results/final_report.json, json: study.totals.all.briefs, fmt: int}
+  study-ranked-briefs: {file: backend/evals/results/final_report.json, json: study.totals.all.with_a_ranked_product, fmt: int}
+  study-found: {file: backend/evals/results/final_report.json, json: study.totals.all.found, fmt: int}
+  study-priced: {file: backend/evals/results/final_report.json, json: study.totals.all.priced, fmt: int}
+  study-checked: {file: backend/evals/results/final_report.json, json: study.totals.all.ranked_checked, fmt: int}
+  study-unchecked: {file: backend/evals/results/final_report.json, json: study.totals.all.ranked_unchecked, fmt: int}
+  study-low: {file: backend/evals/results/final_report.json, json: study.totals.all.confidence.low, fmt: int}
+  study-high: {file: backend/evals/results/final_report.json, json: study.totals.all.confidence.high, fmt: int}
+  study-groq: {file: backend/evals/results/final_report.json, json: study.totals.all.providers_answered.groq, fmt: int}
+  study-gemini: {file: backend/evals/results/final_report.json, json: study.totals.all.providers_answered.gemini, fmt: int}
+  study-commerce-fell: {file: backend/evals/results/final_report.json, json: study.totals.all.fallbacks.commerce, fmt: int}
+  study-serper: {file: backend/evals/results/final_report.json, json: study.budget.per_brief.serper, fmt: int}
+  study-median-s: {file: backend/evals/results/final_report.json, json: study.totals.all.seconds_median, fmt: 'dec:1'}
+  pr199-groq-full: {file: docs/submission/11-not-completed/source/pr-199.json, json: body, regex: 'Groq had no room for (\d+) more', fmt: int}
+  pr199-groq-429: {file: docs/submission/11-not-completed/source/pr-199.json, json: body, regex: 'and refused (\d+) with a 429', fmt: int}
+  pr199-mistral: {file: docs/submission/11-not-completed/source/pr-199.json, json: body, regex: 'Mistral is switched off: (HTTP \d+)', fmt: text}
+  # S6-7 (PR #193) and Firecrawl
+  s67-searches: {file: docs/submission/11-not-completed/source/pr-193.json, json: body, regex: '\*\*How:\*\* (\d+) searches on', fmt: int}
+  s67-remote: {file: docs/submission/11-not-completed/source/pr-193.json, json: body, regex: 'Every check that ran was remote:\*\* (\d+) of \d+', fmt: int}
+  s67-fallbacks: {file: docs/submission/11-not-completed/source/pr-193.json, json: body, regex: 'with (\d+) fallbacks', fmt: int}
+  s67-date: {file: docs/submission/11-not-completed/source/pr-193.json, json: body, regex: 'Staging measurement \((\d+ Nov 2026)', fmt: text}
+  fc-minute: {file: docs/submission/11-not-completed/source/pr-193.json, json: body, regex: 'Firecrawl allows (\d+) a\s+minute', fmt: int}
+  fc-pace: {file: docs/submission/11-not-completed/source/pr-193.json, json: body, regex: '\*\*The pace:\*\* (\d+) a minute', fmt: int}
+  # Off-topic pages (PR #181) and the redesign (PR #210)
+  pr181-off: {file: docs/submission/11-not-completed/source/pr-181.json, json: body, regex: '(\w+) of the \w+ review pages were about other things', fmt: text}
+  pr181-pages: {file: docs/submission/11-not-completed/source/pr-181.json, json: body, regex: '\w+ of the (\w+) review pages were about other things', fmt: text}
+  pr181-topics: {file: docs/submission/11-not-completed/source/pr-181.json, json: body, regex: 'were about other things \(([^)]+)\)', fmt: text}
+  pr181-date: {file: docs/submission/11-not-completed/source/pr-181.json, json: mergedAt, fmt: date}
+  pr210-browser: {file: docs/submission/11-not-completed/source/pr-210.json, json: body, regex: '\| passed \| (\d+) passed \|', fmt: int}
+  # The code
+  label-plural: {file: backend/config/categories.yaml, regex: 'slug: earbuds\s+label: (\w+)', fmt: text}
+
+stories:
+  # Section 2: every story the release check calls partly met, in backlog order.
+  - id: US-04
+    section: unmet
+    criteria:
+      - n: 4
+        measured: "The product-aware stop asks {us04-q-stop} questions against the fixed order's {us04-q-fixed}: {us04-fewer} fewer, not {us04-target}. Its accuracy is {us04-acc} against {us04-acc-fixed}, on {us04-shoppers} simulated shoppers. The record says \"{us04-says}\"."
+        date: us04-date
+        sources: [backend/evals/results/interview-sim-stop.json, backend/evals/results/interview-sim-fixed.json]
+  - id: US-07
+    section: unmet
+    criteria:
+      - n: 2
+        measured: "In the live run of PR #137, {rc-us07-above} of {rc-us07-total} laptop explanations stayed above grade {rc-us07-limit}: Storage Speed at {rc-us07-storage} and Laptop Weight at {rc-us07-weight}. No check ran this criterion again."
+        date: us07-date
+        sources: [docs/reviews/sprint-6-check.md, docs/submission/11-not-completed/source/pr-137.json]
+  - id: US-15
+    section: unmet
+    criteria:
+      - n: 2
+        measured: "The trained model is not used by default: the matcher's setting is still \"{us15-default}\", so fuzzy matching decides every pair."
+        date: rc-date
+        sources: [backend/config/matcher.yaml, docs/reviews/sprint-6-check.md]
+      - n: 5
+        measured: "On {us15-pairs} held-out pairs with {us15-true} true matches, the model called {us15-tp} pair a match, correctly: precision {us15-precision}, recall {us15-recall}, F1 {us15-f1}. Fuzzy matching's F1 on the same pairs is {us15-fuzzy-f1}. A precision from one pair cannot show the {us15-target} target."
+        date: us15-date
+        sources: [ml/results/matcher_v1.json]
+  - id: US-16
+    section: unmet
+    criteria:
+      - n: 8
+        measured: "Only {us16-conflicts} of the {us16-seeded} seeded conflicts are entered. On those, learned trust got {us16-learned} right and majority voting {us16-majority} ({us16-majority-none} had no answer). The fixed tier order also got {us16-tier} right."
+        date: us16-date
+        sources: [ml/results/trust_learned.json]
+  - id: US-19
+    section: unmet
+    criteria:
+      - n: 4
+        measured: "On the close brief ({us19-shown} shown products, {us19-changes} weight changes), the median Spearman is {us19-median} and the lowest {us19-lowest}, against {us19-target}. Counting each tie group as one position gives {us19-untied}. The five other briefs give {us19-five}."
+        date: us19-date
+        sources: [backend/evals/results/us19-stability.json]
+  - id: US-22
+    section: unmet
+    criteria:
+      - n: 3
+        measured: "On the {us22-held-out} held-out pairs, it caught {us22-caught} of the wrong claims but wrongly rejected {us22-rejected-n} of {us22-right} right ones ({us22-rejected}; likely range {us22-low} to {us22-high}), against at most {us22-limit}. The threshold, {us22-threshold}, was set on {us22-tuning} other pairs."
+        date: us22-date
+        sources: [backend/evals/results/citation.json]
+  - id: US-24
+    section: unmet
+    criteria:
+      - n: 6
+        measured: "In the batch-price run on {us24-searches} live searches, {us24-after-own} offers opened the store's own page and {us24-after-google} went through Google Shopping (before the change: {us24-before-own} and {us24-before-google}). PR #173's own live run swapped {rc-us24-swapped} of {rc-us24-offers} offers."
+        date: us24-date
+        sources: [backend/evals/results/us24-batch-prices.json, docs/reviews/sprint-6-check.md]
+  - id: US-25
+    section: unmet
+    criteria:
+      - n: 1
+        measured: "GitHub shows a requested reviewer or a review on {rc-reviewed} of {rc-merged} merged pull requests ({rc-reviewed-s6} of Sprint 6's {rc-merged-s6})."
+        date: rc-date
+        sources: [docs/reviews/sprint-6-check.md]
+      - n: 5
+        measured: "Blocked in Sprint 1 and never confirmed. The release check marks it unclear."
+        date: rc-date
+        sources: [docs/reviews/sprint-6-check.md]
+  - id: US-32
+    section: unmet
+    criteria:
+      - n: 3
+        measured: "Coverage passes: the gates have been at {rc-gates} since PR #213. The fast suite took {s3-fast-311} s on Python 3.11 and {s3-fast-313} s on 3.13 for {s3-fast-tests} tests, its last measure. The release check found no later time."
+        date: s3-date
+        sources: [docs/reviews/sprint-3-check.md, docs/reviews/sprint-6-check.md]
+      - n: 4
+        measured: "The main branch has no protection, so a red CI run cannot stop a merge (Sprint 2 check, F-2). The Product Owner accepted this on {rc-f2-accepted}."
+        date: s2-date
+        sources: [docs/reviews/sprint-2-check.md, docs/reviews/sprint-6-check.md]
+  - id: US-33
+    section: unmet
+    criteria:
+      - n: 1
+        measured: "The reading-level half passes: median grade {s5-grade-median} over {s5-grade-blocks} blocks of text. The tester half is blocked: the testers' results table in docs/usability-test.md is still empty."
+        date: s5-date
+        sources: [docs/reviews/sprint-5-check.md, docs/usability-test.md, docs/reviews/sprint-6-check.md]
+  - id: US-48
+    section: unmet
+    criteria:
+      - n: 1
+        counted_met: true
+        measured: "Blocked in the Sprint 2 check, because some parsers did not exist yet. The release check counts it met from its own count of the case folders on the main branch (intake, criteria, interview, extraction, enrichment and explanation, with {rc-us48-cases} or more cases each); no check ran this criterion again."
+        date: rc-date
+        sources: [docs/reviews/sprint-6-check.md, docs/reviews/sprint-2-check.md]
+      - n: 4
+        measured: "A test fails CI when a new parser has too few cases, but with the main branch unprotected a red pull request can still merge (F-2, accepted on {rc-f2-accepted})."
+        date: s2-date
+        sources: [docs/reviews/sprint-2-check.md]
+  - id: US-51
+    section: unmet
+    criteria:
+      - n: 1
+        measured: "Paraphrase consistency: {us51-para} of {us51-para-of} pairs (it was {us51-para-before} of {us51-para-of} on {us51-before-date})."
+        date: us51-date
+        sources: [backend/evals/results/final_report.json, backend/evals/results/final_report.md]
+      - n: 2
+        measured: "Personalisation strength: {us51-persona} different top picks of {us51-persona-of} personas (it was {us51-persona-before} on {us51-before-date}), because the shared search scored no product."
+        date: us51-date
+        sources: [backend/evals/results/final_report.json, backend/evals/results/final_report.md]
+  # Section 3: stories the release check calls met, with a shortfall it or their records name.
+  - id: US-36
+    section: caveat
+    criteria:
+      - n: 1
+        measured: "Changed by D-110: trained on public, people-labelled comments instead of the team's own hand-labelled ones. No source gives an account's age, so the model does not use author age."
+        date: us36-date
+        sources: [docs/submission/common/sources/decision-register.md, docs/submission/11-not-completed/source/pr-208.json]
+      - n: 2
+        measured: "Met: held-out F1 {us36-f1} against the US-13 rules' {us36-rules-f1}."
+        date: us36-date
+        sources: [backend/evals/results/promo-risk.json]
+      - n: null
+        target: "The team's speed target for scoring comments (a target in the pull request, not a backlog criterion)."
+        measured: "Scoring {us36-comments} comments took a {us36-ms} ms median in the recorded run, against {us36-ms-target} ms, but {us36-ms-load} ms under heavier load, so PR #208 calls it not reliably met. Genuine comments with a link keep a mean weight of {us36-link-weight}, under the team's {us36-link-target} target."
+        date: us36-date
+        sources: [backend/evals/results/promo-risk.json, docs/submission/11-not-completed/source/pr-208.json]
+  - id: US-41
+    section: caveat
+    criteria:
+      - n: 6
+        measured: "Measured, as the criterion asks, on {us41-briefs} briefs. But the top 5's evidence coverage rose only from {us41-before} to {us41-after} (+{us41-gain}), and no product entered the ranking ({us41-ranked-before} before, {us41-ranked-after} after). The demo item for it failed (S5-F8)."
+        date: us41-date
+        sources: [backend/evals/results/us41-enrich-coverage.json, docs/reviews/sprint-5-check.md]
+  - id: US-42
+    section: caveat
+    criteria:
+      - n: 2
+        measured: "Sarcasm markers lower a claim's weight, as the criterion asks. But on {us42-sarcasm-n} labelled sarcasm sentences, accuracy is {us42-sarcasm-after}, the same as the plain word count's {us42-sarcasm-before}: the trivial \"never sarcastic\" score."
+        date: us42-date
+        sources: [backend/evals/results/us42-community-reading.json]
+      - n: 7
+        measured: "Tested as asked: {us42-products} of {us42-products-of} products got the right community label. The story is met on its pull request only; no check has run it."
+        date: us42-date
+        sources: [backend/evals/results/us42-community-reading.json, docs/reviews/sprint-6-check.md]
+  - id: US-37
+    section: caveat
+    criteria:
+      - n: 1
+        measured: "The release check's journey ran the CSV download; it did not test the PDF export. PR #207 lists a live staging check as still to do."
+        date: rc-date
+        sources: [docs/reviews/sprint-6-check.md]
+  - id: US-47
+    section: caveat
+    criteria:
+      - n: 1
+        measured: "Met on its pull requests only (#205 and #209). No check has run it."
+        date: rc-date
+        sources: [docs/reviews/sprint-6-check.md]
+  # Section 4: the cancelled story.
+  - id: US-54
+    section: cancelled
+    criteria:
+      - n: 1
+        measured: "Not built, and no pull request (release check). Cancelled by D-111."
+        date: rc-date
+        sources: [docs/reviews/sprint-6-check.md, docs/submission/common/sources/decision-register.md]
+      - n: 2
+        measured: "Not built, as above."
+        date: rc-date
+        sources: [docs/reviews/sprint-6-check.md]
+
+# Sprint 5's failures carried into Sprint 6 by D-105, and where each one ended (section 4).
+carried:
+  - {id: S5-F1, what: "US-22 criterion 3: too many right sentences rejected", ended: "Still not met; US-22 is partly met", ref: "11:sec:US-22"}
+  - {id: S5-F2, what: "US-51 criterion 1: paraphrase consistency", ended: "Still not met on the final record", ref: "11:sec:US-51"}
+  - {id: S5-F3, what: "US-51 criterion 2: personalisation strength", ended: "Still not met on the final record", ref: "11:sec:US-51"}
+  - {id: S5-F4, what: "US-04 criterion 4: fewer questions at the same accuracy", ended: "Still not met; no later attempt", ref: "11:sec:US-04"}
+  - {id: S5-F5, what: "US-19 criterion 4: rank stability", ended: "Still not met as written", ref: "11:sec:US-19"}
+  - {id: S5-F6, what: "US-24 criterion 6: the store's own page", ended: "Still not met live", ref: "11:sec:US-24"}
+  - {id: S5-F7, what: "The mock browser suite failed tests under load", ended: "Not re-reported by the release check; PR #210's full browser run passed", ref: "11:sec:carried"}
+  - {id: S5-F8, what: "The demo item for enrichment raising coverage", ended: "Not shown; US-41 is met as written", ref: "11:sec:US-41"}
+  - {id: S5-B1, what: "US-33's 5-person usability test", ended: "Still not run", ref: "11:sec:US-33"}
+  - {id: S5-B2, what: "Staging health not checked", ended: "Closed: the release check found staging healthy", ref: "11:sec:open"}
+
+# Items the coverage table lists beyond the stories (section 6).
+coverage_extra:
+  - {item: "S6-7's staging timings (D-107)", ref: "11:sec:s67"}
+  - {item: "The promotional classifier, US-36 (D-107, then D-109 and D-110)", ref: "11:sec:us36cut"}
+  - {item: "S6-F1: the staging demo search ranked nothing", ref: "11:sec:open"}
+  - {item: "S6-B1: signed-in staging search and the drill blocked", ref: "11:sec:open"}
+  - {item: "Sprint 5 items carried by D-105", ref: "11:sec:carried"}
+  - {item: "The release check's uncertain points", ref: "11:sec:uncertain"}
+  - {item: "Limitation: little is ranked when prices can't be checked", ref: "11:sec:lim-ranked"}
+  - {item: "Limitation: free-tier provider limits", ref: "11:sec:lim-providers"}
+  - {item: "Limitation: off-topic products", ref: "11:sec:lim-offtopic"}
+  - {item: "Limitation: two interface faults read from the code", ref: "11:sec:lim-code"}

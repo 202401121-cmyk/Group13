@@ -1,0 +1,13 @@
+%% The database circuit breaker at tag sprint-6: BreakerState in backend/app/db/breaker.py. It has no "cooling" state.
+%% names: backend/app/db/breaker.py CircuitBreaker BreakerState closed open half_open max_failures cooldown_s
+%% names: allow record_success record_failure release _open_until _trial_running
+stateDiagram-v2
+  direction LR
+  [*] --> closed
+  closed --> closed : success resets the count, or a failure below max_failures
+  closed --> open : max_failures failures in a row
+  open --> open : allow is false, calls skipped at once
+  open --> half_open : cooldown_s seconds pass
+  half_open --> closed : the one trial call succeeds
+  half_open --> open : the trial call fails, another cooldown_s
+  note right of half_open : allow lets one trial call through at a time

@@ -1,0 +1,1308 @@
+# Each acceptance criterion of backlog/stories.yaml (story ID, then criterion number in the order listed)
+# mapped to the automated tests that check it, as file::name (pytest: file::test or file::Class::test;
+# Vitest and Playwright: file::title). A criterion no test checks gives a reason and, where one exists, a file
+# that holds the evidence (see). 'note' says what a listed test does not check. Built for DOC-01 by reading each
+# test at tag sprint-6 (commit 8cb6d25); gen_01_trace.py fails if a listed test or file does not exist.
+US-01:
+  1:
+    tests:
+    - frontend/src/test/request-screens.test.tsx::keeps a request to 1,000 characters
+    - frontend/src/test/request-screens.test.tsx::Continue sends the request
+    - backend/tests/unit/api/test_blank_request.py::test_a_full_length_request_still_fits
+  2:
+    tests:
+    - backend/tests/unit/intake/test_rules.py::test_category_and_budget
+    - backend/tests/unit/criteria/test_stage.py::test_an_unknown_category_still_gets_criteria
+    note: 'partly: the keyword rules cover a listed set of categories; an unlisted product read by the LLM is not
+      checked end to end'
+  3:
+    tests:
+    - backend/tests/unit/api/test_blank_request.py::test_blank_text_gets_the_follow_up_question_not_an_error
+    - backend/tests/unit/intake/test_stage.py::test_text_with_no_letters_asks_without_calling_the_llm
+    - frontend/src/test/request-screens.test.tsx::takes focus to the question, and an option answers it
+  4:
+    tests:
+    - backend/tests/unit/intake/test_stage.py::test_a_request_with_no_product_gets_one_question_with_options
+    - backend/tests/unit/intake/test_rules.py::test_no_product_asks_what_kind_with_a_few_options
+    - frontend/src/test/request-screens.test.tsx::takes focus to the question, and an option answers it
+  5:
+    tests:
+    - backend/tests/unit/intake/test_stage.py::test_a_second_unclear_reply_shows_example_requests_and_never_guesses
+    - backend/tests/unit/api/test_blank_request.py::test_an_unclear_reply_after_blank_text_shows_example_requests
+    - frontend/src/test/request-screens.test.tsx::with no product to go on, offers the examples and focuses the
+      heading
+  6:
+    tests:
+    - backend/tests/unit/api/test_presearch_api.py::test_criteria_before_the_product_is_known_is_409
+    - backend/tests/unit/api/test_blank_request.py::test_research_cannot_start_after_blank_text
+  7:
+    tests:
+    - backend/tests/unit/api/test_request_saving.py::test_a_new_request_is_saved_once_with_its_session_id
+    - backend/tests/unit/api/test_request_saving.py::test_a_clarification_reply_is_the_same_request_so_no_new_row
+US-02:
+  1:
+    tests:
+    - backend/tests/unit/intake/test_stage.py::test_the_llm_path_reads_use_and_rules
+    - backend/tests/unit/intake/test_budget.py::test_budget_phrases
+    - backend/tests/unit/intake/test_rules.py::test_region_follows_the_currency
+  2:
+    tests:
+    - backend/tests/unit/intake/test_budget.py::test_no_budget_means_none
+    - backend/tests/unit/intake/test_rules.py::test_category_and_budget
+  3:
+    tests:
+    - backend/tests/unit/intake/test_stage.py::test_an_ambiguous_word_asks_which_kind
+    - backend/tests/unit/intake/test_rules.py::test_an_ambiguous_word_asks_which_kind_and_keeps_the_budget
+    - backend/tests/unit/api/test_presearch_api.py::test_watch_asks_which_kind_then_smartwatch_is_ready
+  4:
+    tests:
+    - frontend/src/test/understanding.test.tsx::shows every field, focuses the heading, and offers Edit on each
+    - backend/tests/unit/api/test_intent_edits.py::test_use_budget_and_region_edits_are_saved
+    - backend/tests/unit/intake/test_stage.py::test_revise_intent_rejects_an_invalid_edit
+  5:
+    tests:
+    - backend/tests/faults/intake/test_intake_fallback.py::test_run_raises_and_the_fallback_answers
+    - backend/tests/unit/intake/test_stage.py::test_llm_unavailable_falls_back_to_the_rules
+    - backend/tests/unit/intake/test_rules.py::test_category_and_budget
+US-03:
+  1:
+    tests:
+    - backend/tests/unit/criteria/test_parsing.py::test_vague_criteria_are_dropped
+    - backend/tests/unit/criteria/test_parsing.py::test_twelve_criteria_keep_the_first_ten
+    - backend/tests/unit/criteria/test_fallback.py::test_each_family_builds_a_valid_criteria_set
+  2:
+    tests:
+    - backend/tests/unit/criteria/test_parsing.py::test_no_value_for_money_gets_the_family_one_appended
+    - backend/tests/unit/criteria/test_fallback.py::test_a_set_without_value_for_money_fails
+  3:
+    tests:
+    - backend/tests/unit/criteria/test_stage.py::test_a_different_use_case_calls_the_llm_again_with_that_use
+    - backend/tests/unit/criteria/test_parsing.py::test_the_prompt_carries_the_use_case_and_forbids_vague_criteria
+    - backend/tests/unit/criteria/test_store.py::test_different_use_cases_get_different_files
+    note: 'partly: checks the use reaches the prompt and gets its own saved set, not that the generated criteria
+      differ'
+  4:
+    tests:
+    - backend/tests/unit/criteria/test_stage.py::test_an_unknown_category_still_gets_criteria
+    - backend/tests/unit/criteria/test_stage.py::test_a_generated_set_is_returned_and_stored
+    - backend/tests/unit/criteria/test_stage.py::test_the_second_call_is_cached_and_makes_no_llm_call
+  5:
+    tests:
+    - backend/tests/unit/criteria/test_stage.py::test_too_few_criteria_retries_exactly_once_then_succeeds
+    - backend/tests/unit/criteria/test_stage.py::test_still_too_few_after_the_retry_uses_the_fallback_and_stores_nothing
+    - backend/tests/unit/criteria/test_parsing.py::test_fewer_than_six_usable_criteria_gives_none
+  6:
+    tests:
+    - backend/tests/unit/criteria/test_fallback.py::test_definitions_are_plain_one_liners_not_the_label
+    - backend/tests/unit/criteria/test_parsing.py::test_a_missing_or_too_short_definition_drops_the_criterion
+    - backend/tests/unit/criteria/test_plain_definitions.py::test_not_plain_definitions_are_sent_back_once_in_one_call
+US-04:
+  1:
+    tests:
+    - backend/tests/unit/interview/test_beliefs.py::test_before_any_answer_every_criterion_is_its_default_at_the_prior_sd
+    - backend/tests/unit/interview/test_beliefs.py::test_one_answer_updates_the_belief_by_the_normal_normal_rule
+    - backend/tests/unit/interview/test_adaptive.py::test_every_step_says_information_gain_and_carries_the_beliefs_of_its_answers
+  2:
+    tests:
+    - backend/tests/unit/interview/test_adaptive.py::test_the_next_question_is_the_largest_mean_times_sd
+    - backend/tests/unit/interview/test_adaptive.py::test_a_tie_goes_to_the_fixed_order
+  3:
+    tests:
+    - backend/tests/unit/interview/test_adaptive.py::test_the_interview_stops_once_the_top_3_are_settled
+    - backend/tests/unit/interview/test_adaptive.py::test_the_interview_is_settled_when_each_of_the_top_3_is_under_the_bar
+    - backend/tests/unit/interview/test_adaptive.py::test_ten_criteria_end_after_ten_questions_when_nothing_settles
+  4:
+    tests:
+    - backend/tests/unit/evals/test_interview_stop.py::test_the_bar_is_the_fixed_orders_accuracy_with_30_percent_fewer_questions
+    - backend/tests/unit/evals/test_interview_sim.py::test_the_tuned_smart_planner_keeps_the_fixed_orders_accuracy
+    note: 'partly: tests check the measuring code and the bar; the target is not met (see the Sprint 6 check and
+      the simulation record)'
+    see: backend/evals/results/interview-sim-stop.json
+  5:
+    tests:
+    - backend/tests/unit/interview/test_adaptive.py::test_a_planner_error_continues_the_turn_in_the_fixed_order
+    - backend/tests/faults/interview/test_adaptive_fallback.py::test_run_raises_and_the_fixed_fallback_answers
+US-05:
+  1:
+    tests:
+    - backend/tests/unit/interview/test_stage.py::test_the_first_turn_asks_the_most_important_question
+    - frontend/e2e/quality/interview.spec.ts::answers with all four buttons and an exact value
+    - frontend/src/test/interview-panels.test.tsx::Send sends a reply with words in it, never an empty one
+  2:
+    tests:
+    - backend/tests/unit/interview/test_plan.py::test_a_low_answer_removes_the_rest_of_its_topic
+    - backend/tests/unit/interview/test_plan.py::test_budget_below_the_threshold_skips_premium_questions
+  3:
+    tests:
+    - backend/tests/unit/interview/test_stage.py::test_go_back_and_correct_updates_the_rubric
+    - backend/tests/unit/interview/test_stage.py::test_a_switch_updates_the_later_questions
+    - backend/tests/unit/api/test_presearch_api.py::test_go_back_and_change_an_answer
+  4:
+    tests:
+    - backend/tests/unit/interview/test_plan.py::test_default_order_is_by_default_weight_with_ties_in_list_order
+    - backend/tests/unit/interview/test_stage.py::test_questions_follow_the_default_order
+  5:
+    tests:
+    - backend/tests/unit/interview/test_stage.py::test_a_ten_question_interview_is_fast
+    note: 'partly: times the interview logic offline; turns with network and model time are measured in the speed
+      run'
+    see: backend/evals/results/speed.json
+US-06:
+  1:
+    tests:
+    - backend/tests/integration/test_memory_in_postgres.py::test_a_saved_weight_is_recalled_in_a_new_session
+    - backend/tests/unit/memory/test_text_and_lasting.py::test_an_answered_weight_lasts_with_its_criterion_as_the_topic
+    - backend/tests/unit/memory/test_text_and_lasting.py::test_a_leave_out_lasts_only_marked_always_and_a_brand_holds_for_every_category
+  2:
+    tests:
+    - backend/tests/unit/memory/test_recall.py::test_at_most_five_the_best_first
+    - backend/tests/unit/interview/test_remembered.py::test_a_remembered_weight_is_in_the_history_marked_remembered_and_never_asked
+    - frontend/src/test/remembered.test.tsx::marks a remembered answer with its day, and offers Change and Forget,
+      each named
+  3:
+    tests:
+    - backend/tests/unit/memory/test_recall.py::test_decay_halves_every_90_days
+    - backend/tests/unit/memory/test_recall.py::test_an_item_200_days_old_at_cosine_09_scores_below_07_and_drops
+  4:
+    tests:
+    - backend/tests/unit/memory/test_service.py::test_a_laptop_weight_never_fills_a_headphone_criterion
+    - backend/tests/unit/memory/test_service.py::test_a_model_left_out_with_always_stays_in_its_category
+    - backend/tests/unit/memory/test_text_and_lasting.py::test_a_budget_is_never_stored
+  5:
+    tests:
+    - backend/tests/unit/evals/test_memory_sim.py::test_the_committed_record_used_the_pinned_model_on_20_shoppers_and_its_floors_hold
+    - backend/tests/unit/evals/test_memory_sim.py::test_each_category_gets_returning_shoppers_and_memory_spares_repeated_questions
+    note: 'partly: CI checks the committed simulation record against its floor, not a fresh run'
+    see: backend/evals/results/memory-sim.json
+  6:
+    tests:
+    - backend/tests/unit/memory/test_service.py::test_the_model_failing_gives_an_empty_list_and_one_log_line
+    - backend/tests/unit/interview/test_remembered.py::test_nothing_remembered_leaves_the_interview_exactly_as_before
+US-07:
+  1:
+    tests:
+    - backend/tests/unit/interview/test_terms.py::test_a_technical_criterion_gets_a_term
+    - backend/tests/unit/interview/test_terms_plain.py::test_each_label_s3_19_found_without_a_link_now_gets_one
+    - 'frontend/src/test/term-help.test.tsx::starts closed: a link-like button, aria-expanded false, the explanation
+      not shown'
+  2:
+    tests:
+    - backend/tests/unit/interview/test_terms_plain.py::test_every_explanation_is_at_most_40_words
+    - backend/tests/unit/interview/test_terms_plain.py::test_a_hard_to_read_definition_is_not_plain
+    - backend/tests/unit/interview/test_terms_plain.py::test_every_plain_explanation_in_the_config_is_plain_and_at_most_40_words
+    note: 'partly: why the term matters for this use is not checked, and some live laptop explanations stayed above
+      the reading level (Sprint 6 check)'
+    see: docs/reviews/sprint-6-check.md
+  3:
+    tests:
+    - frontend/src/test/term-help.test.tsx::toggling sends nothing, answers nothing and keeps focus on the button
+    - 'frontend/e2e/term-help.spec.ts::keyboard alone: Tab reaches it, Enter opens it, Space closes it, and nothing
+      is answered'
+  4:
+    tests:
+    - backend/tests/unit/interview/test_terms_plain.py::test_opening_an_explanation_needs_no_llm
+    - backend/tests/unit/interview/test_terms.py::test_terms_need_no_llm
+US-08:
+  1:
+    tests:
+    - backend/tests/unit/interview/test_answers.py::test_every_phrase_in_the_table_gives_its_weight
+    - backend/tests/unit/interview/test_answers.py::test_each_button_gives_the_weight_of_its_level
+    - 'frontend/src/test/rough-levels.test.ts::is the story''s table: low 2, medium 5, high 8, good enough 3'
+  2:
+    tests:
+    - frontend/src/test/exact-value.test.tsx::switching rough to exact and back takes one click each way
+    - backend/tests/unit/interview/test_stage.py::test_switching_rough_to_exact_and_back_on_the_same_question
+    - backend/tests/unit/api/test_presearch_api.py::test_an_answer_can_switch_to_an_exact_value_after_the_interview_finished
+  3:
+    tests:
+    - backend/tests/unit/interview/test_one_table.py::test_no_second_copy_of_the_table_exists
+    - frontend/src/test/rough-levels.test.ts::no file in src holds its own copy of the table
+    - backend/tests/unit/interview/test_one_table.py::test_the_low_answer_rule_matches_the_low_level
+US-09:
+  1:
+    tests:
+    - backend/tests/unit/interview/test_rubric_edits.py::test_weights_add_to_exactly_1_for_every_mix_of_origins
+    - backend/tests/unit/interview/test_rubric_builder.py::test_hard_rules_exclusions_budget_and_use_come_from_the_intent
+  2:
+    tests:
+    - frontend/src/test/rubric-editor.test.tsx::each hard rule shows the shopper's words with Must-have and Preference
+    - frontend/src/test/rubric-editor.test.tsx::switching a rule saves it, and a reload keeps it
+    - backend/tests/unit/interview/test_rubric_edits.py::test_a_switched_rule_stays_switched_after_a_rebuild
+  3:
+    tests:
+    - backend/tests/unit/decide/test_filter.py::test_a_switched_off_rule_does_not_filter
+    - backend/tests/unit/interview/test_rubric_edits.py::test_a_switched_rule_is_kept_with_its_source_text_and_never_filters
+    - backend/tests/unit/decide/test_rank.py::test_the_score_is_the_weighted_sum_times_ten
+  4:
+    tests:
+    - backend/tests/unit/interview/test_rubric_edits.py::test_a_never_asked_criterion_keeps_its_default
+    - backend/tests/unit/interview/test_rubric_builder.py::test_origins_and_uncertainties
+  5:
+    tests:
+    - backend/tests/unit/interview/test_rubric_edits.py::test_a_manual_weight_survives_a_new_answer
+    - backend/tests/unit/interview/test_rubric_edits.py::test_a_manual_weight_survives_going_back
+    - frontend/src/test/rubric-editor.test.tsx::a weight edit updates every share live and survives a rebuild
+US-10:
+  1:
+    tests:
+    - backend/tests/unit/intake/test_exclusions.py::test_no_xiaomi_is_a_brand
+    - backend/tests/unit/intake/test_exclusions.py::test_not_touchscreen_is_a_feature
+    - frontend/src/test/rubric-editor.test.tsx::"no Xiaomi" becomes a chip
+  2:
+    tests:
+    - backend/tests/unit/decide/test_filter.py::test_an_excluded_brand_is_filtered_out
+    - backend/tests/unit/decide/test_filter.py::test_an_excluded_model_is_filtered_out_by_name_or_alias
+    - backend/tests/unit/decide/test_filter.py::test_an_excluded_feature_is_filtered_out
+  3:
+    tests:
+    - backend/tests/unit/memory/test_text_and_lasting.py::test_a_leave_out_lasts_only_marked_always_and_a_brand_holds_for_every_category
+    - backend/tests/unit/memory/test_service.py::test_a_brand_left_out_with_always_fills_another_category
+    - frontend/src/test/rubric-editor.test.tsx::Always saves, and a guest sees the sign-in note
+US-11:
+  1:
+    tests:
+    - backend/tests/unit/api/test_memory_controls.py::test_the_shopper_sees_every_stored_preference_and_only_their_own
+    - backend/tests/unit/api/test_memory_controls.py::test_the_export_is_a_json_download_with_no_embedding_user_id_or_email
+    - frontend/e2e/quality/memory.spec.ts::change, forget and undo, download, and delete the account, all from the
+      keyboard
+  2:
+    tests:
+    - backend/tests/unit/api/test_memory_controls.py::test_deleting_one_preference_takes_its_row_and_its_embedding
+    - backend/tests/integration/test_memory_controls_in_postgres.py::test_deleting_one_preference_leaves_no_row_and_no_vector
+  3:
+    tests:
+    - backend/tests/integration/test_memory_controls_in_postgres.py::test_deleting_the_account_removes_all_four_tables_rows_and_only_the_users
+    - backend/tests/unit/api/test_account_delete.py::test_the_word_delete_deletes_the_user_and_answers_204_after_the_read_back
+US-39:
+  1:
+    tests:
+    - backend/tests/golden/test_reply_samples.py::test_the_set_is_70_made_up_replies_10_per_type
+    - backend/tests/unit/interview/test_replies.py::test_an_answer_is_recorded_from_the_level_through_the_one_table
+    - backend/tests/unit/interview/test_reply_parsing.py::test_anything_the_rules_cannot_place_is_refused
+  2:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_a_question_is_answered_from_the_definition_then_asked_again_with_no_answer_call
+    - backend/tests/unit/interview/test_replies.py::test_a_question_the_definition_does_not_cover_gets_one_short_llm_answer
+    - 'frontend/src/test/interview-steps.test.tsx::answer then repeat: the answer above, the same question as the
+      heading'
+  3:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_an_answer_with_a_question_records_the_answer_then_answers_it
+  4:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_a_skip_keeps_the_default_weight_and_moves_on
+    - backend/tests/unit/interview/test_rubric_builder.py::test_origins_and_uncertainties
+    - backend/tests/unit/interview/test_replies.py::test_a_correction_changes_the_earlier_answer_and_asks_the_current_question_again
+  5:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_off_topic_gets_a_one_line_redirect_back_to_the_question
+    - 'frontend/src/test/interview-steps.test.tsx::redirect: the one line back to the question above it'
+  6:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_unclear_gets_one_rephrased_question_with_the_buttons
+    - frontend/src/test/interview-steps.test.tsx::a rephrase keeps the same buttons
+  7:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_the_second_unclear_or_off_topic_reply_skips_and_marks_it_skipped
+    - frontend/src/test/interview-steps.test.tsx::the second unclear reply skips the question, marks it, and moves
+      on
+    - frontend/src/test/interview-panels.test.tsx::says the backend's last words, and each skipped question can
+      be answered now
+  8:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_questions_redirects_and_rephrases_never_count_as_answers
+  9:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_the_reply_reaches_the_classifier_only_as_data
+    - backend/tests/unit/interview/test_replies.py::test_an_injection_can_not_give_a_weight_the_reply_does_not_state_or_touch_an_unasked_question
+    - backend/tests/unit/interview/test_reply_parsing.py::test_a_fair_question_about_ranking_is_kept_and_an_injection_is_not
+  10:
+    tests:
+    - backend/tests/golden/test_reply_samples.py::test_the_live_record_is_of_this_set_and_meets_the_target
+    - backend/tests/golden/test_reply_samples.py::test_the_set_is_70_made_up_replies_10_per_type
+    note: 'partly: CI checks the committed live record; the live classification run itself is not repeated in CI'
+    see: backend/tests/golden/interview/live_record.json
+  11:
+    tests:
+    - backend/tests/unit/interview/test_replies.py::test_a_failed_or_refused_classification_is_an_answer_at_the_default_weight
+    - backend/tests/unit/interview/test_replies.py::test_any_classifier_error_is_an_answer_the_shopper_can_change
+    - backend/tests/faults/interview/test_reply_faults.py::test_an_unavailable_classifier_is_an_answer_and_the_turn_is_ok
+US-12:
+  1:
+    tests:
+    - backend/tests/unit/research/test_queries.py::test_the_queries_for_the_example_rubric_are_pinned
+    - backend/tests/unit/research/test_queries.py::test_no_budget_and_no_use_still_give_4_queries
+    - backend/tests/unit/research/test_queries.py::test_titles_give_the_comparison_when_no_names_are_known
+  2:
+    tests:
+    - backend/tests/faults/research/test_source_faults.py::test_at_least_three_source_types_are_reached
+  3:
+    tests:
+    - backend/tests/faults/research/test_source_faults.py::test_a_source_that_raises_never_stops_the_others
+    - backend/tests/faults/research/test_source_faults.py::test_a_source_that_times_out_never_stops_the_others
+    - backend/tests/faults/research/test_source_faults.py::test_sources_of_1_2_and_3_seconds_through_the_whole_stage_stay_close_to_the_slowest
+  4:
+    tests:
+    - backend/tests/unit/research/test_dedupe.py::test_61_percent_overlap_is_merged
+    - backend/tests/unit/research/test_dedupe.py::test_59_percent_overlap_is_not_merged
+    - backend/tests/unit/research/test_dedupe.py::test_exactly_60_percent_is_not_merged
+  5:
+    tests:
+    - backend/tests/faults/research/test_source_faults.py::test_the_live_stage_returns_a_valid_research_result
+    - backend/tests/contract/test_contracts.py::test_naive_datetimes_are_rejected
+  6:
+    tests:
+    - backend/tests/unit/research/test_usage.py::test_counts_survive_a_restart
+    - backend/tests/unit/research/test_usage.py::test_the_daily_cap_is_enforced
+    - backend/tests/unit/research/test_usage.py::test_the_search_cap_is_enforced
+US-13:
+  1:
+    tests:
+    - backend/tests/unit/research/test_reddit_quality.py::test_the_thread_score_follows_the_formula
+    - backend/tests/unit/research/test_reddit_quality.py::test_subreddit_relevance_comes_from_the_config
+    - backend/tests/unit/research/test_thread_scoring_hook.py::test_low_scorers_are_dropped_and_remembered
+  2:
+    tests:
+    - backend/tests/unit/research/test_thread_scoring_hook.py::test_comments_are_read_three_levels_deep
+    - backend/tests/unit/research/test_reddit_quality.py::test_the_comment_score_follows_the_formula
+    - backend/tests/unit/research/test_reddit_quality.py::test_naming_a_model_scores_higher
+  3:
+    tests:
+    - backend/tests/unit/research/test_recommenders.py::test_one_author_posting_ten_times_counts_once
+    - backend/tests/unit/research/test_recommenders.py::test_a_failure_link_keeps_a_match_that_starts_inside_a_false_start
+    - backend/tests/unit/research/test_recommenders.py::test_the_module_never_writes_a_file_or_calls_a_model
+  4:
+    tests:
+    - backend/tests/unit/research/test_recommenders.py::test_1000xm5_inside_wf_1000xm5_is_not_a_separate_product
+    - backend/tests/unit/research/test_recommenders.py::test_the_longest_name_wins_where_names_overlap
+    - backend/tests/unit/research/test_recommenders.py::test_a_name_inside_a_longer_word_does_not_count
+  5:
+    tests:
+    - backend/tests/unit/research/test_reddit_quality.py::test_age_weight_halves_every_180_days
+    - backend/tests/unit/research/test_reddit_quality.py::test_a_180_day_old_thread_has_half_the_score_of_a_new_one
+  6:
+    tests:
+    - backend/tests/unit/research/test_recommenders.py::test_the_same_threads_always_give_the_same_counts
+    - backend/tests/unit/research/test_reddit_quality.py::test_shuffled_threads_get_the_same_scores
+US-38:
+  1:
+    tests:
+    - backend/tests/unit/research/test_youtube.py::test_five_found_make_five_sources_with_one_search_one_videos_call_and_comments_for_each
+    - backend/tests/unit/research/test_youtube.py::test_more_than_five_found_keeps_the_first_five
+    - backend/tests/unit/research/test_youtube.py::test_search_list_asks_for_relevant_videos_in_india_with_the_key_in_a_header_only
+    note: 'partly: fewer videos than the lower bound are used as found; the lower bound is not checked'
+  2:
+    tests:
+    - backend/tests/unit/research/test_youtube.py::test_no_request_ever_asks_for_a_transcript_or_captions
+    - backend/tests/unit/research/test_youtube.py::test_videos_and_comments_are_asked_for_their_text_only
+    note: 'partly: the Sprint 1 terms check is written up in docs/api-setup.md, not tested'
+    see: docs/api-setup.md
+  3:
+    tests:
+    - backend/tests/unit/research/test_page_readers.py::test_a_thin_page_goes_to_jina_and_is_read
+    - backend/tests/unit/research/test_page_readers.py::test_a_page_the_site_refuses_goes_to_a_reader_too
+  4:
+    tests:
+    - backend/tests/unit/research/test_page_readers.py::test_reader_text_goes_through_the_same_extraction_and_quote_rules
+    - backend/tests/unit/extract/test_youtube_routing.py::test_a_quote_from_the_videos_title_description_or_one_comment_is_kept
+    - backend/tests/unit/extract/test_youtube_routing.py::test_a_quote_not_in_the_text_or_run_across_two_comments_is_dropped
+  5:
+    tests:
+    - backend/tests/unit/research/test_youtube_stage.py::test_youtube_failing_leaves_the_search_going_and_the_note_says_so
+    - backend/tests/unit/research/test_youtube_stage.py::test_youtube_raising_or_hanging_never_stops_the_search
+    - backend/tests/unit/research/test_page_readers.py::test_the_coverage_note_names_the_reader
+US-42:
+  1:
+    tests:
+    - backend/tests/unit/verify/test_reading.py::test_negation_turns_one_sentiment_word_within_its_phrase
+    - backend/tests/unit/verify/test_reading.py::test_praise_that_negation_turns_becomes_a_complaint_never_a_recommendation
+    - backend/tests/unit/verify/test_community.py::test_not_good_for_gym_use_is_never_a_gym_recommendation_after_verify
+  2:
+    tests:
+    - backend/tests/unit/verify/test_reading.py::test_clearly_sarcastic_markers_are_found
+    - backend/tests/unit/verify/test_reading.py::test_sarcasm_lowers_praise_and_keeps_the_claim
+    note: sarcasm accuracy on the labelled sentences did not improve (see the evaluation record)
+    see: backend/evals/results/us42-community-reading.json
+  3:
+    tests:
+    - backend/tests/unit/verify/test_reading.py::test_a_backed_or_concrete_complaint_counts_more_than_a_vague_one
+    - backend/tests/unit/verify/test_community.py::test_a_complaint_from_several_sources_is_backed_and_counts_more_than_a_lone_one
+  4:
+    tests:
+    - backend/tests/unit/verify/test_community.py::test_agreeing_or_mixed_communities_are_consistent
+    - backend/tests/unit/verify/test_community.py::test_the_comparison_needs_two_communities_and_three_mentions
+    - backend/tests/unit/verify/test_community.py::test_a_product_one_community_talked_about_three_times_is_single_source
+  5:
+    tests:
+    - backend/tests/unit/verify/test_community.py::test_a_split_product_names_both_sides_in_plain_words
+    - backend/tests/unit/decide/test_community_confidence.py::test_a_single_source_product_is_one_step_less_sure_and_keeps_its_place
+    - frontend/src/test/community-split.test.tsx::names both sides, each with its community
+  6:
+    tests:
+    - backend/tests/unit/verify/test_community.py::test_the_comparison_needs_two_communities_and_three_mentions
+    - backend/tests/unit/verify/test_community.py::test_one_community_alone_is_single_source_only_with_three_mentions
+  7:
+    tests:
+    - backend/tests/unit/evals/test_community_data.py::test_the_fixture_holds_40_sentences_covering_negation_and_sarcasm
+    - backend/tests/unit/evals/test_community_reading.py::test_the_committed_record_is_what_the_eval_gives_now
+    - backend/tests/unit/evals/test_community_reading.py::test_the_story_s_cases_come_out_as_known
+    note: the labelled-set results, including sarcasm accuracy that did not improve, are in the evaluation record
+    see: backend/evals/results/us42-community-reading.json
+US-36:
+  1:
+    tests:
+    - ml/tests/test_promo_train.py::test_a_whole_run_chooses_tests_once_and_exports_a_file_that_scores_as_trained
+    - backend/tests/unit/promo/test_model.py::test_the_features_read_text_as_training_did
+    note: 'partly: D-110 replaced the hand-labelled comments with public, people-labelled data; no source gives
+      author age'
+  2:
+    tests:
+    - backend/tests/unit/promo/test_model.py::test_the_model_file_ships_exactly_when_the_gate_passed_and_is_the_one_measured
+    note: 'partly: checks the shipped model passed the F1-over-rules gate; the figures are in the model record'
+    see: ml/results/promo_risk.json
+  3:
+    tests:
+    - backend/tests/unit/promo/test_risk.py::test_claims_are_down_weighted_never_deleted_and_other_sources_are_untouched
+    - backend/tests/unit/promo/test_risk.py::test_a_flagged_and_an_honest_comment_side_by_side_one_labelled_one_not
+    - frontend/src/test/promotional-label.test.tsx::labels a flagged comment beside its quote, and not the honest
+      source beside it
+US-14:
+  1:
+    tests:
+    - backend/tests/unit/extract/test_guarded_extract.py::test_each_source_gets_its_own_call
+    - backend/tests/unit/extract/test_guarded_extract.py::test_an_honest_claim_keeps_its_source
+    - backend/tests/golden/extract/test_extraction_parsing.py::test_the_right_shape_is_accepted
+  2:
+    tests:
+    - backend/tests/golden/extract/test_extraction_parsing.py::test_anything_else_retries_once_on_each_model_then_drops_the_source
+    - backend/tests/golden/extract/test_extraction_parsing.py::test_a_claim_code_refuses_is_dropped_and_nothing_is_retried
+    - backend/tests/unit/extract/test_guarded_extract.py::test_the_fallback_gives_nothing_rather_than_a_guess
+  3:
+    tests:
+    - backend/tests/unit/extract/test_guarded_extract.py::test_the_source_url_and_times_come_from_the_source
+    - backend/tests/unit/extract/test_quote_check.py::test_the_stored_quote_is_the_sources_own_words
+  4:
+    tests:
+    - backend/tests/unit/extract/test_tiers.py::test_a_reddit_source_is_typed_experience
+    - backend/tests/unit/extract/test_tiers.py::test_a_lab_page_is_typed_spec
+    - backend/tests/unit/extract/test_tiers.py::test_a_manufacturer_page_is_typed_spec
+  5:
+    tests:
+    - backend/tests/unit/extract/test_guarded_extract.py::test_memory_foam_is_kept_as_a_product_type
+    - backend/tests/unit/extract/test_guarded_extract.py::test_a_product_type_is_never_marked_as_a_product
+    - backend/tests/unit/extract/test_guarded_extract.py::test_a_buyable_product_stays_a_product
+  6:
+    tests:
+    - backend/tests/unit/test_pipeline_extract.py::test_one_source_raising_lets_the_others_finish
+    - backend/tests/unit/test_pipeline_extract.py::test_one_source_timing_out_lets_the_others_finish
+    - backend/tests/unit/extract/test_guarded_extract.py::test_an_unavailable_llm_drops_the_source
+US-15:
+  1:
+    tests:
+    - backend/tests/unit/entities/test_match_stage.py::test_three_names_for_the_xm5_become_one_product
+    - backend/tests/unit/entities/test_model_matcher.py::test_the_model_merges_criterion_1s_names_and_keeps_wh_and_wf_apart
+  2:
+    tests:
+    - backend/tests/unit/entities/test_model_matcher.py::test_a_pair_at_the_threshold_merges_and_one_below_stays_separate
+    - backend/tests/unit/entities/test_model_matcher.py::test_the_default_is_fuzzy_and_an_unknown_matcher_value_uses_it
+    note: 'not met: the model is off by default, so fuzzy matching decides live; tests use a stand-in scorer'
+  3:
+    tests:
+    - backend/tests/unit/entities/test_match_stage.py::test_iphone_16_128_and_256_gb_are_one_product_with_two_variants
+    - backend/tests/unit/entities/test_match_stage.py::test_names_that_differ_in_anything_but_variants_stay_separate_products
+    - backend/tests/unit/entities/test_normalise.py::test_codes_numbers_and_variant_attributes_are_found
+  4:
+    tests:
+    - backend/tests/unit/test_pipeline_aliases.py::test_an_alias_saved_by_an_earlier_search_is_used
+    - backend/tests/unit/db/test_aliases.py::test_memory_store_saves_and_loads_by_category
+    - backend/tests/integration/test_product_aliases_table.py::test_postgres_alias_store_round_trip_and_upsert_keeps_the_first_id
+  5:
+    tests: []
+    reason: A target measured by an evaluation run, not a pass or fail test; it is not met (the trained matcher
+      does not beat fuzzy matching on F1).
+    see: ml/results/matcher_v1.json
+  6:
+    tests:
+    - backend/tests/unit/entities/test_model_matcher.py::test_each_fallback_reason_gives_method_fuzzy_and_one_log_line
+    - backend/tests/unit/entities/test_model_matcher.py::test_matcher_force_fail_falls_back_to_fuzzy
+    - backend/tests/faults/test_match_fallback.py::test_the_model_stage_falls_back_to_fuzzy_matching
+US-16:
+  1:
+    tests:
+    - backend/tests/unit/verify/test_combine.py::test_scores_are_a_weighted_mean
+    - backend/tests/unit/verify/test_combine.py::test_one_site_repeated_three_times_counts_once
+  2:
+    tests:
+    - backend/tests/unit/verify/test_combine.py::test_a_maker_claim_beats_an_editorial_one_which_beats_reddit
+    - backend/tests/unit/verify/test_trust_table.py::test_unknown_sites_take_their_types_default_in_dr03_order
+    - backend/tests/unit/verify/test_trust_table.py::test_every_category_keeps_dr03_order
+  3:
+    tests:
+    - backend/tests/unit/verify/test_trust_table.py::test_the_table_has_the_indian_review_sites_and_every_research_site
+    - backend/tests/unit/verify/test_trust_table.py::test_a_category_adjusts_a_sites_score
+  4:
+    tests:
+    - backend/tests/unit/verify/test_trust_table.py::test_an_affiliate_page_starts_lower_than_the_same_sites_review
+    - backend/tests/unit/verify/test_trust_table.py::test_reddit_is_never_editorial
+  5:
+    tests:
+    - backend/tests/unit/verify/test_combine.py::test_learned_weights_fall_for_a_site_that_often_disagrees
+    - backend/tests/unit/verify/test_combine.py::test_learning_stops_within_ten_rounds
+  6:
+    tests:
+    - backend/tests/unit/verify/test_combine.py::test_two_independent_sites_disagreeing_give_disputed_with_both_claim_ids
+    - frontend/src/test/results-states.test.tsx::in live mode says the sources disagree and names each side's source,
+      with no value made up
+    - frontend/src/test/results-states.test.tsx::in mock mode keeps both values, each with its source
+  7:
+    tests:
+    - backend/tests/unit/verify/test_combine.py::test_no_trustworthy_claim_gives_unknown_with_no_score
+    - backend/tests/unit/decide/test_rank.py::test_an_unknown_criterion_takes_the_peer_average_and_is_marked_estimated
+  8:
+    tests:
+    - backend/tests/unit/verify/test_eval_trust.py::test_on_the_seeded_conflicts_learned_beats_majority
+    note: 'not met: only some of the seeded conflicts are entered (see the trust record)'
+    see: ml/results/trust_learned.json
+US-40:
+  1:
+    tests:
+    - backend/tests/unit/verify/test_unsourced.py::test_dropped_products_have_no_values
+    - backend/tests/unit/verify/test_unsourced.py::test_a_dropped_products_claims_never_reach_the_combiner
+  2:
+    tests:
+    - backend/tests/unit/verify/test_unsourced.py::test_each_drop_has_its_reason
+    - backend/tests/unit/verify/test_unsourced.py::test_a_planted_name_is_dropped_and_logged_once
+  3:
+    tests:
+    - backend/tests/unit/test_pipeline_unsourced.py::test_the_planted_names_never_reach_the_results
+    - backend/tests/unit/test_pipeline_unsourced.py::test_the_fixture_plants_three_names_no_source_holds
+US-24:
+  1:
+    tests:
+    - backend/tests/unit/commerce/test_shopping_stage.py::test_the_top_3_are_looked_up_at_once_and_no_more
+    - backend/tests/unit/commerce/test_shopping_stage.py::test_an_accepted_listing_becomes_an_offer_with_its_price_time_and_variant
+    - backend/tests/unit/commerce/test_shopping_stage.py::test_availability_is_what_the_result_says
+  2:
+    tests:
+    - backend/tests/unit/commerce/test_matching.py::test_the_exact_model_is_accepted
+    - backend/tests/unit/commerce/test_matching.py::test_anything_else_is_refused
+    - backend/tests/unit/commerce/test_matching.py::test_a_stated_matching_variant_is_set
+  3:
+    tests:
+    - backend/tests/unit/commerce/test_shopping_stage.py::test_an_accepted_listing_becomes_an_offer_with_its_price_time_and_variant
+    - frontend/src/test/results-sprint4.test.tsx::a price exactly 24 hours old has not changed yet; a minute more
+      may have
+    - frontend/src/test/results-states.test.tsx::a stale offer shows its as-of time and says the price may have
+      changed
+  4:
+    tests:
+    - backend/tests/unit/commerce/test_shopping_stage.py::test_a_price_above_the_budget_is_flagged
+    - frontend/src/test/results-sprint4.test.tsx::an offer above the budget is flagged, and stock is said in words
+  5:
+    tests:
+    - backend/tests/unit/commerce/test_shopping_stage.py::test_no_accepted_offer_gives_the_store_search
+    - frontend/src/test/results-states.test.tsx::the card says so and links to the store search in a new tab
+  6:
+    tests:
+    - backend/tests/unit/commerce/test_shopping_stage.py::test_a_google_redirect_is_unwrapped_to_the_stores_own_page
+    - backend/tests/unit/commerce/test_store_links.py::test_a_store_page_found_is_swapped_in_with_the_shopping_price_and_time
+    - frontend/src/test/results-sprint4.test.tsx::every store link opens the store's own page in a new tab, with
+      no referrer
+    note: 'not met live: live buy links still went through Google Shopping, not the store''s own page'
+US-17:
+  1:
+    tests:
+    - backend/tests/unit/decide/test_filter.py::test_decide_never_imports_the_llm_client
+    - backend/tests/unit/decide/test_filter.py::test_a_price_above_the_budget_is_filtered_out_with_the_reason
+    - backend/tests/unit/decide/test_filter.py::test_an_excluded_brand_is_filtered_out
+  2:
+    tests:
+    - backend/tests/unit/decide/test_filter.py::test_a_price_above_the_budget_is_filtered_out_with_the_reason
+    - backend/tests/unit/decide/test_filter.py::test_an_unknown_hard_rule_value_is_cant_tell_naming_the_attribute
+    - backend/tests/unit/decide/test_briefs.py::test_each_brief_gives_its_expected_groups
+  3:
+    tests:
+    - frontend/e2e/results-sources.spec.ts::products we couldn't check have their own section and a way to research
+      them
+    - frontend/src/test/results-states.test.tsx::gives each item a web search for the product and the criterion
+    - frontend/e2e/quality/coverage-and-links.spec.ts::a product we couldn't check links to a web search in a new
+      tab
+  4:
+    tests:
+    - backend/tests/unit/decide/test_filter.py::test_when_nothing_passes_the_hint_names_the_rule_that_lets_most_through
+    - frontend/e2e/results-sources.spec.ts::with nothing left, the relaxation hint says which must-have to loosen
+  5:
+    tests:
+    - backend/tests/unit/decide/test_briefs.py::test_no_shown_product_breaks_a_rule_in_any_brief
+    - backend/tests/unit/decide/test_briefs.py::test_there_are_five_made_up_briefs
+    - frontend/src/test/rerank.test.ts::in every scenario, the products decide showed pass its own budget and rules
+US-18:
+  1:
+    tests:
+    - backend/tests/unit/decide/test_rank.py::test_the_score_is_the_weighted_sum_times_ten
+    - backend/tests/unit/decide/test_rank.py::test_the_contributions_add_up_to_the_score
+  2:
+    tests:
+    - backend/tests/unit/decide/test_rank.py::test_mention_counts_never_change_the_score
+    - backend/tests/unit/decide/test_rank.py::test_the_most_mentioned_product_does_not_win_when_it_fits_worst
+  3:
+    tests:
+    - backend/tests/unit/decide/test_rank.py::test_an_unknown_criterion_takes_the_peer_average_and_is_marked_estimated
+    - frontend/e2e/quality/coverage-and-links.spec.ts::an estimate shows its product's coverage, or says it isn't
+      known
+  4:
+    tests:
+    - backend/tests/unit/decide/test_rank.py::test_coverage_is_the_evidenced_share_of_the_score
+    - frontend/src/test/results-states.test.tsx::every product shows its coverage on the card, estimated or not
+    - frontend/e2e/quality/coverage-and-links.spec.ts::each product shows its coverage on the card
+  5:
+    tests:
+    - backend/tests/unit/decide/test_rank.py::test_labels_and_the_gap_to_the_leader
+    - frontend/src/test/source-drawer.test.tsx::shows the gap to the leader for a product that isn't tied
+    - frontend/src/test/results-states.test.tsx::a product that is not tied keeps its plain rank and the best match
+      label
+  6:
+    tests:
+    - frontend/e2e/results-sources.spec.ts::each card lists its main reasons, with state and source links
+    - frontend/e2e/quality/coverage-and-links.spec.ts::each product shows its coverage on the card
+    - frontend/src/test/source-drawer.test.tsx::lists the top three, each with its state and up to two source links
+    note: 'partly: no test asserts the score text on an ordinary ranked card; it is checked only on unchecked-tier
+      cards and the printout.'
+US-19:
+  1:
+    tests:
+    - backend/tests/unit/decide/test_simulation.py::test_a_ranked_result_comes_from_the_simulations
+    - backend/tests/unit/decide/test_simulation.py::test_weights_stay_at_zero_or_more_and_scores_within_0_and_10
+    - backend/tests/unit/decide/test_simulation.py::test_an_estimated_score_varies_widest_and_a_confident_one_least
+    note: the run count is checked through the SIMULATIONS constant in backend/app/decide/simulation.py, not as
+      a literal
+  2:
+    tests:
+    - backend/tests/unit/decide/test_simulation.py::test_confidence_is_high_medium_or_low
+    - backend/tests/unit/decide/test_simulation.py::test_a_clear_leader_is_confidently_first_and_tied_with_no_one
+    - frontend/src/test/results-sprint4.test.tsx::each card says its chance as a whole percentage and its confidence
+      in words
+  3:
+    tests:
+    - backend/tests/unit/decide/test_simulation.py::test_two_close_products_name_the_criterion_that_separates_them_most
+    - backend/tests/unit/decide/test_simulation.py::test_identical_products_share_the_first_place_and_are_all_too_close_to_call
+    - frontend/src/test/results-states.test.tsx::the one card names the products and the criterion
+  4:
+    tests:
+    - backend/tests/unit/evals/test_stability.py::test_the_rank_order_meets_the_target
+    - backend/tests/unit/evals/test_stability_ties.py::test_the_old_number_its_floor_and_not_met_stay_as_they_were
+    - backend/tests/unit/evals/test_stability_ties.py::test_the_close_brief_counts_its_two_tie_groups_as_one_position_each
+    note: 'partly: a target from the stability evaluation; not met on the close brief unless the tie-aware measure
+      (P-45) is accepted'
+    see: backend/evals/results/us19-stability.json
+  5:
+    tests:
+    - backend/tests/unit/decide/test_simulation.py::test_the_same_inputs_and_seed_give_the_same_output
+    - backend/tests/unit/decide/test_rank.py::test_same_inputs_same_output
+    - backend/tests/unit/decide/test_simulation.py::test_a_negative_seed_still_simulates_the_same_way_each_time
+US-20:
+  1:
+    tests:
+    - backend/tests/unit/explain/test_facts.py::test_the_top_3_are_the_largest_contributions
+    - backend/tests/unit/explain/test_templates.py::test_the_template_states_the_top_3_and_the_trade_off_from_codes_numbers
+    - frontend/src/test/results-sprint4.test.tsx::shows the trade-off on its own line and names what it couldn't
+      verify
+  2:
+    tests:
+    - backend/tests/unit/explain/test_templates.py::test_every_number_in_a_template_is_codes_own
+    - backend/tests/unit/explain/test_evidence.py::test_every_number_is_in_its_quotes_or_one_of_codes_own
+    - backend/tests/unit/explain/test_stage.py::test_an_evidence_sentence_with_a_code_number_that_isnt_codes_is_dropped
+  3:
+    tests:
+    - backend/tests/unit/explain/test_facts.py::test_unknown_and_estimated_criteria_are_named_by_weight
+    - backend/tests/unit/explain/test_templates.py::test_several_unverified_criteria_are_all_named
+    - frontend/src/test/results-sprint4.test.tsx::shows the trade-off on its own line and names what it couldn't
+      verify
+  4:
+    tests:
+    - backend/tests/unit/explain/test_templates.py::test_every_template_reads_at_grade_9_or_under
+    - backend/tests/unit/explain/test_evidence.py::test_a_sentence_too_hard_to_read_or_too_long_is_dropped
+    - backend/tests/unit/explain/test_readability.py::test_the_grade_is_the_flesch_kincaid_formula
+  5:
+    tests:
+    - backend/tests/faults/test_explain_fallback.py::test_an_error_hands_over_to_the_template
+    - backend/tests/faults/test_explain_fallback.py::test_every_llm_provider_down_gives_the_template_as_intake_and_criteria_give_their_rules
+    - frontend/src/test/results-sprint4.test.tsx::shows a template explanation just as written, with nothing claimed
+      about it
+US-21:
+  1:
+    tests:
+    - frontend/e2e/results-sources.spec.ts::each card lists its main reasons, with state and source links
+    - frontend/src/test/research-citations.test.ts::a known value carries its supporting claim, with the exact quote
+      and its source
+    - backend/tests/unit/api/test_evidence_route.py::test_every_cited_claim_in_the_example_result_is_served
+  2:
+    tests:
+    - frontend/src/test/source-drawer.test.tsx::a known value shows its source's name, type and date, the exact
+      quote and a link
+    - frontend/e2e/results-sources.spec.ts::Enter opens the sources with the exact quote; Escape closes them and
+      gives focus back
+    - backend/tests/unit/api/test_evidence_route.py::test_a_known_value_with_one_source
+  3:
+    tests:
+    - frontend/src/test/source-drawer.test.tsx::a disputed value shows every source on both sides
+    - frontend/e2e/results-sources.spec.ts::a disputed value shows every source on both sides
+    - backend/tests/unit/api/test_evidence_route.py::test_a_disputed_value_shows_both_sides
+  4:
+    tests:
+    - backend/tests/contract/test_sprint3_contracts.py::test_the_example_result_cites_every_claim_its_values_cite
+    - backend/tests/unit/api/test_evidence_route.py::test_a_known_value_with_one_source
+    - frontend/src/test/research-evidence.test.ts::falls back to the result's own citations on a 404
+    note: 'partly: checks that the result keeps each quote and its retrieval time; no test changes a source page
+      afterwards.'
+US-22:
+  1:
+    tests:
+    - backend/tests/unit/explain/test_check.py::test_a_supported_sentence_passes_and_one_below_the_threshold_fails_in_one_batch
+    - backend/tests/unit/explain/test_stage.py::test_with_the_model_kept_sentences_are_checked_one_batch_per_product
+    - backend/tests/unit/explain/test_nli_remote.py::test_with_the_service_up_each_product_is_checked_by_it
+    note: The model is faked in these tests; the real model is not run in CI.
+  2:
+    tests:
+    - backend/tests/unit/explain/test_check.py::test_a_supported_sentence_passes_and_one_below_the_threshold_fails_in_one_batch
+    - backend/tests/unit/explain/test_stage.py::test_with_the_model_every_evidence_sentence_failing_gives_the_template
+  3:
+    tests:
+    - backend/tests/unit/evals/test_citation_eval.py::test_the_committed_record_was_measured_at_the_configs_threshold_on_the_60_held_out
+    - backend/tests/unit/evals/test_citation_eval.py::test_the_threshold_catches_the_most_within_15_percent_wrongly_rejected
+    note: 'partly: tests check the method and the record; the rates come from an evaluation run, and the wrong-rejection
+      rate is over its limit (not met)'
+    see: backend/evals/results/citation.json
+  4:
+    tests:
+    - backend/tests/unit/explain/test_stage.py::test_the_calls_leave_the_check_its_time_and_a_margin
+    - backend/tests/unit/explain/test_nli.py::test_scoring_past_its_time_or_failing_makes_the_model_unavailable
+    - backend/tests/unit/explain/test_nli_settings.py::test_the_repository_config_pins_the_revision_and_reads_the_models_labels
+    note: 'partly: the time limit and its fallback are tested with a fake model; the real model''s speed is not
+      measured in CI'
+  5:
+    tests:
+    - backend/tests/unit/explain/test_check.py::test_the_fallback_keeps_only_sentences_that_quote_6_words_in_a_row
+    - backend/tests/unit/explain/test_stage.py::test_without_the_model_only_sentences_that_quote_their_evidence_stay_with_one_log_line
+    - backend/tests/unit/explain/test_nli_remote.py::test_the_service_down_or_refusing_gives_the_fallback_with_one_log_line
+US-23:
+  1:
+    tests:
+    - frontend/src/test/rerank-view.test.tsx::refuses a fifth pick and says the limit
+    - frontend/src/test/rerank-view.test.tsx::shows each value with its state and sources, in a labelled scrolling
+      region, and closes back to its button
+    - frontend/e2e/quality/rerank.spec.ts::compare 4 products, keyboard only, at ${size.width} px
+  2:
+    tests:
+    - frontend/e2e/quality/rerank.spec.ts::50 products re-rank within 1 s on a slowed CPU, with no request @timing
+    - frontend/src/test/rerank-view.test.tsx::re-orders at once, says each move, hides chance first and confidence,
+      and going back restores it exactly
+    - frontend/src/test/rerank.test.ts::fifty products re-rank well within a frame
+  3:
+    tests:
+    - frontend/src/test/rerank.test.ts::moving a weight re-orders, and each product says how far it moved
+    - frontend/src/test/rerank-view.test.tsx::re-orders at once, says each move, hides chance first and confidence,
+      and going back restores it exactly
+  4:
+    tests:
+    - frontend/e2e/quality/rerank.spec.ts::budget and must-haves re-filter at once at ${size.width} px
+    - frontend/src/test/rerank.test.ts::a lower budget holds back what costs more, with decide's own sentence
+    - frontend/src/test/rerank-view.test.tsx::a must-have switched on filters out what fails it, with decide's kind
+      of reason
+US-41:
+  1:
+    tests:
+    - backend/tests/unit/test_pipeline_facts.py::test_fact_targets_are_the_top_products_highest_weight_gaps_with_a_stand_in
+    - backend/tests/unit/test_pipeline_facts.py::test_the_first_rankings_order_reaches_the_fact_look_up
+  2:
+    tests:
+    - backend/tests/unit/enrich/test_fact_lookup.py::test_with_enrichs_six_searches_prices_go_first_and_facts_get_the_rest
+    - backend/tests/unit/enrich/test_fact_lookup.py::test_the_stage_adds_the_facts_and_their_pages_beside_the_prices
+    - backend/tests/unit/enrich/test_fact_lookup.py::test_enrichs_cache_keeps_a_page_seven_days_and_no_longer
+  3:
+    tests:
+    - backend/tests/unit/enrich/test_fact_lookup.py::test_a_supported_fact_is_kept_and_cites_its_page
+    - backend/tests/unit/enrich/test_fact_lookup.py::test_a_quote_not_on_the_page_is_dropped
+    - backend/tests/unit/enrich/test_fact_lookup.py::test_a_value_for_a_product_the_page_doesnt_name_is_dropped
+  4:
+    tests:
+    - backend/tests/unit/test_pipeline_facts.py::test_the_top_products_missing_facts_are_found_and_only_the_rest_stays_estimated
+  5:
+    tests:
+    - backend/tests/unit/test_pipeline_wider_facts.py::test_a_look_up_that_fails_leaves_the_stage_skipped_and_the_values_as_they_were
+    - backend/tests/unit/enrich/test_fact_lookup.py::test_the_llm_failing_in_the_stage_keeps_the_search_going
+    - backend/tests/unit/test_pipeline_facts.py::test_a_first_ranking_that_raises_looks_no_fact_up_and_the_search_goes_on
+  6:
+    tests:
+    - backend/tests/unit/evals/test_enrich_coverage.py::test_a_replay_records_before_and_after_and_its_look_ups
+    - backend/tests/unit/evals/test_enrich_coverage.py::test_measures_are_the_means_over_runs_with_a_first_ranking
+    note: 'partly: tests check the measuring code; the before-and-after measurement is an evaluation run'
+    see: backend/evals/results/us41-enrich-coverage.json
+US-37:
+  1:
+    tests:
+    - frontend/e2e/quality/share.spec.ts::Save as PDF opens the print dialog, and the printout keeps the results
+      and their evidence
+    - frontend/e2e/quality/share.spec.ts::Download CSV saves one row per product per criterion, safe to open
+    - frontend/src/lib/results/csv.test.ts::has a header, then one row per product per criterion
+    note: 'PDF is the browser''s print-to-PDF: the test checks the print dialog and printout, not a saved PDF file.'
+  2:
+    tests:
+    - frontend/e2e/quality/share.spec.ts::make a link, open it signed out, turn it off
+    - backend/tests/unit/api/test_share_routes.py::test_anyone_opens_a_link_signed_out_and_sees_the_same_results
+    - frontend/src/test/shared-page.test.tsx::shows the results read-only, with when the search finished and the
+      link stops
+US-25:
+  1:
+    tests: []
+    reason: A GitHub process and repository setting, not code; most merged pull requests show no named reviewer
+      (Sprint 6 check).
+    see: docs/reviews/sprint-6-check.md
+  2:
+    tests:
+    - backend/tests/unit/evals/test_workflows.py::test_ci_still_runs_on_every_pull_request_with_read_only_rights
+    note: 'partly: checks CI runs on every pull request; the ruff, mypy, ESLint and test steps live in ci.yml and
+      are not asserted.'
+    see: .github/workflows/ci.yml
+  3:
+    tests: []
+    reason: Secret scanning (TruffleHog) is a CI job and GitHub setting, and keys in GitHub Secrets are configuration;
+      no test checks them.
+    see: .github/workflows/ci.yml
+  4:
+    tests:
+    - backend/tests/integration/test_searches_table.py::test_every_migration_applies_in_order_on_a_blank_database
+    - backend/tests/integration/test_product_aliases_table.py::test_the_migration_applies_and_sorts_after_create_searches
+  5:
+    tests: []
+    reason: Slack channels and the Projects board are team set-up outside the repository; never confirmed (unclear
+      in the Sprint 6 check).
+    see: docs/reviews/sprint-6-check.md
+US-26:
+  1:
+    tests:
+    - backend/tests/unit/llm/test_call_sites.py::test_the_known_call_sites
+    - backend/tests/unit/llm/test_call_sites.py::test_every_llm_call_declares_its_data_class_and_difficulty
+    note: 'partly: lists every complete() call site; that no provider SDK is imported elsewhere is not tested.'
+  2:
+    tests:
+    - backend/tests/unit/llm/test_fitting.py::test_budget_reserves_the_smaller_of_requested_and_model_output
+    - backend/tests/unit/llm/test_fitting.py::test_estimate_is_conservative_for_english_and_rupees
+    - backend/tests/unit/llm/test_fitting.py::test_nothing_returned_is_ever_over_budget
+  3:
+    tests:
+    - backend/tests/unit/llm/test_fitting.py::test_trimming_drops_trailing_blocks_and_keeps_the_first
+    - backend/tests/unit/llm/test_fitting.py::test_chunking_returns_several_chunks_each_under_budget
+    - backend/tests/unit/llm/test_client.py::test_oversized_extraction_input_is_chunked_and_merged
+  4:
+    tests:
+    - backend/tests/unit/llm/test_config.py::test_the_real_config_loads
+    - backend/tests/unit/test_smoke_apis.py::test_headers_that_differ_from_the_config_are_reported
+    note: 'partly: the smoke script''s comparison is tested offline; the real smoke run is live and never in CI.'
+  5:
+    tests:
+    - backend/tests/unit/llm/test_client.py::test_falling_back_to_a_smaller_window_refits_the_input
+  6:
+    tests:
+    - backend/tests/unit/llm/test_client.py::test_a_provider_failure_moves_to_the_next_provider
+    - backend/tests/unit/llm/test_client.py::test_providers_are_tried_in_order
+    - backend/tests/faults/llm/test_all_providers_down.py::test_all_providers_down_raises_llm_unavailable_and_logs_every_attempt
+    note: the real order now depends on the data-class route (D-51), so it differs from the order in the criterion
+  7:
+    tests:
+    - backend/tests/unit/llm/test_client.py::test_invalid_output_is_retried_once_then_the_next_provider
+    - backend/tests/golden/llm/test_output_parsing.py::test_reply_parses_or_is_refused
+    - backend/tests/faults/test_explain_fallback.py::test_every_llm_provider_down_gives_the_template_as_intake_and_criteria_give_their_rules
+  8:
+    tests:
+    - backend/tests/unit/llm/test_call_record.py::test_every_call_records_provider_model_task_start_duration_status_and_tokens
+    - backend/tests/unit/llm/test_client.py::test_the_call_log_line_has_no_prompt_text
+  9:
+    tests:
+    - backend/tests/unit/llm/test_client.py::test_private_and_reddit_text_never_reach_a_training_provider
+    - backend/tests/unit/llm/test_routing.py::test_even_a_bad_route_cannot_send_private_text_to_a_training_provider
+    - backend/tests/unit/llm/test_config.py::test_gemini_is_marked_as_training_on_the_free_tier
+  10:
+    tests:
+    - backend/tests/unit/llm/test_client.py::test_oversized_input_is_trimmed_for_a_normal_task
+    - backend/tests/unit/llm/test_client.py::test_oversized_extraction_input_is_chunked_and_merged
+  11:
+    tests:
+    - backend/tests/unit/test_smoke_apis.py::test_each_models_headers_are_printed_and_match_the_config
+    note: 'partly: offline, with mocked replies; the real run (backend/tests/live) is marked live and excluded from
+      CI.'
+    see: backend/tests/live/test_smoke_apis_live.py
+US-27:
+  1:
+    tests:
+    - backend/tests/unit/research/test_fetching.py::test_the_pool_never_runs_more_than_its_fixed_size
+    - backend/tests/unit/research/test_fetching.py::test_the_shared_pool_has_the_size_it_was_asked_for_and_is_one_pool
+    - backend/tests/unit/research/test_fetching.py::test_sources_run_at_the_same_time
+  2:
+    tests:
+    - backend/tests/unit/research/test_fetching.py::test_three_sources_of_1_2_and_3_seconds_finish_in_under_3_5_seconds
+    - backend/tests/faults/research/test_source_faults.py::test_sources_of_1_2_and_3_seconds_through_the_whole_stage_stay_close_to_the_slowest
+  3:
+    tests:
+    - backend/tests/unit/research/test_fetching.py::test_each_archive_keeps_the_rate_it_asks_for
+    - backend/tests/unit/research/test_fetching.py::test_serper_has_one_limiter_for_the_whole_process
+    - backend/tests/unit/research/test_arctic_shift.py::test_requests_are_at_least_a_second_apart
+US-28:
+  1:
+    tests:
+    - backend/tests/unit/llm/test_data_block.py::test_the_text_sits_inside_a_labelled_block_with_the_instruction
+    - backend/tests/unit/llm/test_data_block.py::test_a_page_cannot_write_its_own_closing_marker
+    - backend/tests/unit/extract/test_guarded_extract.py::test_the_prompt_holds_retrieved_text_only_in_the_data_block
+  2:
+    tests:
+    - backend/tests/unit/llm/test_client.py::test_prose_around_json_is_rejected_for_retrieved_text_tasks
+    - backend/tests/golden/extract/test_extraction_parsing.py::test_anything_else_retries_once_on_each_model_then_drops_the_source
+    - backend/tests/golden/extract/test_extraction_parsing.py::test_the_schema_tells_the_model_there_are_no_other_fields
+  3:
+    tests:
+    - backend/tests/unit/research/test_cleaning.py::test_tags_scripts_styles_and_comments_are_stripped
+    - backend/tests/unit/research/test_cleaning.py::test_a_page_over_the_cap_is_cut_at_a_paragraph_boundary
+    - backend/tests/unit/research/test_cleaning.py::test_the_stage_caps_every_source
+  4:
+    tests:
+    - backend/tests/faults/test_hostile_pages.py::test_each_hostile_page_and_its_twin_give_identical_results
+    - backend/tests/faults/test_hostile_pages.py::test_there_are_ten_attacks
+    - backend/tests/faults/test_hostile_pages.py::test_the_harness_notices_an_undefended_page
+US-29:
+  1:
+    tests:
+    - backend/tests/unit/api/test_saved_evidence.py::test_a_runs_citations_keep_what_each_claim_said_and_when
+    - backend/tests/unit/api/test_saved_evidence.py::test_every_ranking_decision_names_the_claims_behind_it_through_the_value_it_read
+    - backend/tests/contract/test_us29_contracts.py::test_the_example_results_citations_keep_what_each_claim_said_and_when
+  2:
+    tests:
+    - backend/tests/unit/api/test_saved_evidence.py::test_every_value_reopens_with_the_same_evidence_its_run_gave
+    - frontend/src/test/research-evidence.test.ts::asks the saved row's evidence route, owner only, and maps its
+      answer
+  3:
+    tests:
+    - backend/tests/integration/test_saved_evidence_in_postgres.py::test_twenty_random_cited_claims_of_each_recorded_run_are_found_in_the_database_with_their_evidence
+US-30:
+  1:
+    tests:
+    - frontend/src/lib/auth/auth.test.ts::signing in sends the shopper to Google and back to the page they were
+      on
+    - frontend/src/test/sign-in-page.test.tsx::offers Google, guest searching and the privacy page
+    - backend/tests/unit/auth/test_tokens.py::test_a_good_token_names_its_user
+    note: 'partly: Supabase and Google are faked; the real sign-in round trip is checked by hand.'
+  2:
+    tests:
+    - backend/tests/integration/test_user_tables.py::test_the_policies_show_a_signed_in_user_only_their_own_rows
+    - backend/tests/integration/test_user_tables.py::test_user_b_cannot_read_user_as_rows
+    - backend/tests/integration/test_preferences_table.py::test_user_a_cannot_select_user_bs_preferences
+  3:
+    tests:
+    - backend/tests/unit/api/test_account_routes.py::test_user_a_cannot_read_user_bs_searches
+    - backend/tests/integration/test_accounts_in_postgres.py::test_through_the_api_a_cannot_read_bs_search
+  4:
+    tests:
+    - backend/tests/unit/api/test_account_routes.py::test_a_guest_run_is_never_linked_whatever_the_body_says
+    - backend/tests/integration/test_owner_fixed.py::test_a_guests_row_can_never_be_linked_to_an_account
+    - backend/tests/unit/api/test_memory_api.py::test_a_guest_saves_and_recalls_nothing
+US-31:
+  1:
+    tests:
+    - backend/tests/faults/test_outside_failures.py::test_one_retry_only_however_often_it_fails
+    - backend/tests/faults/test_outside_failures.py::test_a_retry_that_would_outlast_the_stage_is_not_made
+    - backend/tests/unit/test_pipeline_timeout.py::test_a_stage_past_its_limit_is_reported_as_a_timeout_and_its_fallback_used
+  2:
+    tests:
+    - backend/tests/faults/test_outside_failures.py::test_one_source_type_down_still_gives_results_with_a_note
+    - backend/tests/faults/research/test_source_faults.py::test_a_source_that_raises_never_stops_the_others
+    - backend/tests/faults/research/test_source_faults.py::test_a_source_that_times_out_never_stops_the_others
+  3:
+    tests:
+    - frontend/src/test/results-sprint4.test.tsx::says so plainly, as an alert, and Try again starts the search
+      again
+    - frontend/src/test/research-controller.test.ts::Try again after an LLM outage starts the same search again,
+      and stops nothing that had finished
+    - backend/tests/faults/test_outside_failures.py::test_every_provider_failing_sets_llm_unavailable_and_says_so_first
+  4:
+    tests:
+    - backend/tests/unit/research/test_site_memory.py::test_the_skip_ends_after_24_hours_and_the_site_is_tried_again
+    - backend/tests/unit/research/test_site_memory.py::test_a_429_counts_half
+    - backend/tests/faults/test_outside_failures.py::test_a_site_that_keeps_refusing_is_skipped_and_named
+  5:
+    tests:
+    - backend/tests/faults/test_outside_failures.py::test_a_failing_provider_gets_its_one_retry_then_the_next_answers
+    - backend/tests/faults/test_outside_failures.py::test_serper
+    - backend/tests/faults/test_outside_failures.py::test_reddit_archives
+US-32:
+  1:
+    tests:
+    - backend/tests/unit/test_network_block.py::test_an_outbound_connection_fails_at_once_with_a_clear_message
+    - backend/tests/unit/test_network_block.py::test_the_fixture_itself_fails_a_test_that_swallowed_the_error
+    - backend/tests/unit/decide/test_filter.py::test_decide_never_imports_the_llm_client
+    note: The network guard is an autouse fixture, so every decide and research test runs with no network.
+  2:
+    tests:
+    - backend/tests/unit/test_recorded_fixtures.py::test_intake_runs_from_the_recording
+    - backend/tests/unit/test_recorded_fixtures.py::test_recorded_transport_answers_a_source_adapter
+    - backend/tests/unit/test_recorded_fixtures.py::test_a_replayed_reply_is_checked_like_a_live_one
+  3:
+    tests:
+    - backend/tests/unit/test_check_coverage.py::test_the_gates_are_the_agreed_ones
+    - backend/tests/unit/test_check_coverage.py::test_it_exits_non_zero_when_a_gate_fails
+    note: 'partly: coverage gates only; no test times the fast suite, and its last measured time was over the limit
+      (not met)'
+    see: docs/reviews/sprint-6-check.md
+  4:
+    tests: []
+    reason: A GitHub branch-protection setting, not code; main is unprotected by team decision, so CI cannot block
+      a merge (not met).
+    see: docs/reviews/sprint-6-check.md
+US-33:
+  1:
+    tests:
+    - frontend/e2e/quality/reading-level.spec.ts::our own words are at about Grade 8 on every page
+    - frontend/src/test/readability.test.ts::every question the interview asks, and why it asks it
+    - backend/tests/unit/explain/test_templates.py::test_every_template_reads_at_grade_9_or_under
+    note: 'partly: reading level only; the usability test with non-technical testers has not been run (not met)'
+    see: docs/usability-test.md
+  2:
+    tests:
+    - 'frontend/e2e/quality/keyboard-flows.spec.ts::interview: a remembered answer changed with the keyboard is
+      the shopper''s own on the brief (${theme})'
+    - 'frontend/e2e/quality/keyboard-flows.spec.ts::sliders: the brief''s and "Change what matters", each with a
+      number box (${theme})'
+    - frontend/e2e/quality/keyboard-flows.spec.ts::compare view, keyboard only (${theme})
+    note: Playwright quality suite, run locally in mock mode; CI does not run it.
+  3:
+    tests:
+    - frontend/src/test/contrast.test.ts::text --${text} is at least 4.5:1 on --${surface} in ${mode} mode
+    - 'frontend/e2e/quality/keyboard-flows.spec.ts::sliders: the brief''s and "Change what matters", each with a
+      number box (${theme})'
+  4:
+    tests:
+    - frontend/e2e/quality/a11y-matrix.spec.ts::information pages
+    - 'frontend/e2e/quality/a11y-matrix.spec.ts::results: ${group.join(", ")}'
+    note: 'partly: axe must find no WCAG A or AA violation; the Lighthouse score was read by hand'
+    see: docs/reviews/sprint-5-check/c1-us-33-lighthouse.txt
+US-34:
+  1:
+    tests:
+    - backend/tests/unit/evals/test_speed_typed.py::test_the_typed_report_gives_the_share_the_median_the_p90_and_the_slowest
+    - backend/tests/unit/evals/test_speed_typed.py::test_the_90th_percentile_is_the_time_nine_in_ten_turns_were_within
+    note: 'partly: tests the measuring code only; the share of turns comes from the live typed-turn run'
+    see: backend/evals/results/speed.json
+  2:
+    tests:
+    - backend/tests/unit/test_pipeline_timeout.py::test_running_out_of_search_time_skips_the_remaining_stages
+    - backend/tests/unit/test_pipeline_progress.py::test_events_arrive_while_the_search_runs
+    - backend/tests/unit/evals/test_speed.py::test_the_report_names_the_shares_the_slowest_stage_and_any_search_past_150s
+    note: 'partly: the time target is measured by the live speed run, not a pass or fail test'
+    see: backend/evals/results/speed.json
+  3:
+    tests:
+    - backend/tests/unit/test_pipeline_result_cache.py::test_a_repeat_through_the_api_answers_from_the_cache_within_3_seconds
+    - backend/tests/unit/test_pipeline_result_cache.py::test_a_repeat_answers_from_the_cache_as_a_new_saved_search
+    - backend/tests/unit/cache/test_result_cache.py::test_an_entry_older_than_serve_limit_misses_and_is_deleted
+    note: the serve limit is set shorter than a day (D-53), so a repeat late in the day misses
+  4:
+    tests:
+    - backend/tests/unit/cache/test_result_cache.py::test_a_changed_weight_misses
+    - backend/tests/unit/cache/test_result_cache.py::test_another_category_hard_rule_or_request_misses
+    - backend/tests/unit/cache/test_result_cache.py::test_changed_stored_preferences_miss_and_unread_ones_never_serve_or_keep
+  5:
+    tests:
+    - backend/tests/unit/evals/test_speed.py::test_the_report_names_the_shares_the_slowest_stage_and_any_search_past_150s
+    - backend/tests/unit/evals/test_speed.py::test_the_twenty_briefs_are_read_in_file_order
+    note: 'partly: tests the speed run''s code; the measurement itself is the live run'
+    see: backend/evals/results/speed.json
+US-35:
+  1:
+    tests:
+    - backend/tests/integration/test_new_category.py::test_a_new_category_runs_end_to_end_with_no_code_change
+    - backend/tests/integration/test_new_category.py::test_the_category_is_new_to_every_config_module_and_test
+  2:
+    tests:
+    - backend/tests/integration/test_provider_swaps.py::test_a_route_reordered_in_models_yaml_reaches_the_new_first_provider
+    - backend/tests/integration/test_provider_swaps.py::test_a_provider_taken_off_a_route_in_models_yaml_is_never_called
+    - backend/tests/integration/test_provider_swaps.py::test_web_search_set_to_firecrawl_in_research_yaml_sends_web_queries_there
+  3:
+    tests:
+    - backend/tests/integration/test_module_table.py::test_docs_modules_md_is_what_the_code_gives
+    - backend/tests/integration/test_module_table.py::test_every_boundary_has_its_one_integration_test_and_joins_known_modules
+    - backend/tests/integration/test_module_table.py::test_each_stage_row_is_its_contracts_and_its_runner_limit
+US-46:
+  1:
+    tests:
+    - backend/tests/unit/llm/test_health.py::test_three_failures_in_a_row_switch_a_provider_off_for_90_seconds
+    - backend/tests/unit/llm/test_health.py::test_one_server_error_cools_for_60_to_120_seconds
+    - backend/tests/unit/llm/test_health.py::test_a_bad_key_or_an_account_without_credit_is_dead_for_the_run
+  2:
+    tests:
+    - backend/tests/unit/llm/test_provider_rotation.py::test_public_bulk_work_takes_turns_between_gemini_and_mistral
+    - backend/tests/unit/llm/test_pool.py::test_members_rotate_in_order_across_three_members
+    - backend/tests/unit/llm/test_pool.py::test_three_extractions_at_once_go_to_three_members
+  3:
+    tests:
+    - backend/tests/unit/llm/test_provider_rotation.py::test_every_provider_has_a_daily_token_counter
+    - backend/tests/unit/llm/test_pool.py::test_a_daily_budget_stops_calls_before_it_is_exceeded
+    - backend/tests/unit/llm/test_pool.py::test_parallel_calls_cannot_overshoot_the_daily_budget
+  4:
+    tests:
+    - backend/tests/unit/llm/test_pool.py::test_a_failing_member_trips_the_breaker
+    - backend/tests/unit/llm/test_pool.py::test_a_slow_member_times_out_and_the_next_answers
+    - backend/tests/unit/llm/test_pool.py::test_a_rate_limited_member_cools_60_to_120_seconds_and_is_skipped
+US-48:
+  1:
+    tests:
+    - backend/tests/golden/test_registry.py::test_every_registered_parser_has_at_least_15_cases
+    - backend/tests/golden/test_golden_cases.py::test_case_gives_its_expected_outcome
+    note: 'partly: the CI rule asks for a smaller minimum of cases per parser than the criterion; the rubric is
+      built in code, so it has no parser'
+  2:
+    tests:
+    - backend/tests/golden/test_registry.py::test_every_model_output_parser_covers_every_kind
+    - backend/tests/golden/test_registry.py::test_each_kind_label_is_true_of_its_output
+  3:
+    tests:
+    - backend/tests/golden/test_golden_cases.py::test_case_gives_its_expected_outcome
+    - backend/tests/golden/test_registry.py::test_a_dropped_source_can_not_pass_as_a_clean_empty_answer
+  4:
+    tests:
+    - backend/tests/golden/test_registry.py::test_every_parsing_module_is_registered
+    - backend/tests/golden/test_registry.py::test_every_llm_call_has_a_registered_parser
+    - backend/tests/golden/test_registry.py::test_a_new_parsing_module_is_found
+    note: 'partly: CI fails, but main is unprotected, so a red pull request can still merge (not met)'
+US-49:
+  1:
+    tests:
+    - backend/tests/unit/test_record_run.py::test_more_than_5_runs_is_refused
+    - backend/tests/unit/test_record_run.py::test_the_cap_stops_the_recorder_at_the_limit
+    - backend/tests/unit/test_record_run.py::test_a_third_session_in_a_sprint_is_refused_before_any_call
+  2:
+    tests:
+    - backend/tests/unit/evals/test_gate.py::test_the_committed_recordings_meet_their_floors_and_the_labels_agree
+    - backend/tests/unit/evals/test_gate.py::test_a_recording_with_a_quote_missing_fails_the_gate
+    - backend/tests/unit/evals/test_workflows.py::test_ci_still_runs_on_every_pull_request_with_read_only_rights
+  3:
+    tests:
+    - backend/tests/unit/evals/test_gate.py::test_a_floor_breach_fails
+    - backend/tests/unit/evals/test_gate.py::test_a_drop_of_more_than_10_points_from_main_fails
+    - backend/tests/unit/evals/test_workflows.py::test_ci_runs_the_quality_gate_against_main_and_every_floor
+  4:
+    tests:
+    - backend/tests/unit/evals/test_labels.py::test_a_wrong_label_is_caught
+    - backend/tests/unit/evals/test_labels.py::test_every_brief_with_a_winner_is_checked_and_agrees
+  5:
+    tests:
+    - backend/tests/unit/evals/test_workflows.py::test_ci_runs_the_quality_gate_against_main_and_every_floor
+    - backend/tests/unit/evals/test_workflows.py::test_the_nightly_runs_the_full_evaluation_offline_and_keeps_the_records
+    note: 'partly: checks the step time limit and the nightly schedule in the workflows, not a measured gate time'
+US-50:
+  1:
+    tests:
+    - backend/tests/worst_case/test_worst_case.py::test_every_row_of_the_table_has_its_test_with_what_the_user_sees
+    - backend/tests/worst_case/test_worst_case.py::test_every_llm_provider_down
+    - backend/tests/worst_case/test_worst_case.py::test_the_database_down_or_asleep
+  2:
+    tests:
+    - frontend/e2e/merge/request-to-results.spec.ts::a shopper goes from a typed request through the interview to
+      results
+    - 'frontend/e2e/merge/final-journeys.spec.ts::a: a guest goes from a typed request to results, re-weighs them
+      and sees a comment that may be promotional'
+    note: 'partly: running on every merge to main is set in .github/workflows/merge-e2e.yml, which no test checks'
+    see: .github/workflows/merge-e2e.yml
+  3:
+    tests: []
+    reason: The drill script is a written document for people to follow by hand; no automated test checks it.
+    see: docs/drills.md
+  4:
+    tests: []
+    reason: A CI outcome before the code freeze, recorded in the Sprint 6 check, not a test of its own.
+    see: docs/reviews/sprint-6-check.md
+US-51:
+  1:
+    tests:
+    - backend/tests/unit/evals/test_metrics_report.py::test_eight_pairs_meet_the_target_and_seven_do_not
+    - backend/tests/unit/evals/test_metrics_report.py::test_a_pair_with_a_failed_search_is_not_matched_and_is_listed
+    note: 'partly: tests the measuring code; the live record falls short of the target (not met)'
+    see: backend/evals/results/final_report.json
+  2:
+    tests:
+    - backend/tests/unit/evals/test_metrics_report.py::test_each_persona_is_decided_on_the_same_values_with_only_its_weights
+    - backend/tests/unit/evals/test_metrics_report.py::test_the_personas_weights_are_set_as_the_rubric_editor_sets_them
+    note: 'partly: tests the measuring code; the live record falls short of the target (not met)'
+    see: backend/evals/results/final_report.json
+  3:
+    tests:
+    - backend/tests/unit/evals/test_metrics_report.py::test_popularity_counts_the_decide_briefs_and_one_scenario_per_recorded_input
+    - backend/tests/unit/evals/test_metrics_report.py::test_the_built_scenario_makes_the_worst_fitting_shown_product_the_most_mentioned
+    - backend/tests/unit/evals/test_metrics_report.py::test_a_win_is_counted_when_the_most_mentioned_worst_fit_ranks_first
+  4:
+    tests:
+    - backend/tests/unit/evals/test_final_report.py::test_the_report_holds_us51_after_and_before_and_every_persona
+    - backend/tests/unit/evals/test_final_report.py::test_write_puts_the_json_and_markdown_where_asked
+    - backend/tests/unit/evals/test_metrics_report.py::test_main_writes_both_files_and_refuses_arguments
+US-52:
+  1:
+    tests:
+    - backend/tests/contract/test_stage_stubs.py::test_every_stage_has_a_case
+    - backend/tests/contract/test_stage_stubs.py::test_run_returns_its_output_contract
+  2:
+    tests:
+    - backend/tests/unit/test_pipeline.py::test_stub_pipeline_runs_end_to_end
+    - backend/tests/unit/test_pipeline_timeout.py::test_a_slow_stage_times_out_and_its_fallback_is_used
+    - backend/tests/unit/test_pipeline_timeout.py::test_running_out_of_search_time_skips_the_remaining_stages
+  3:
+    tests:
+    - backend/tests/unit/test_cli.py::test_cli_prints_a_ranked_list_with_sources
+  4:
+    tests:
+    - frontend/e2e/merge/request-to-results.spec.ts::a shopper goes from a typed request through the interview to
+      results
+  5:
+    tests:
+    - backend/tests/unit/test_cli.py::test_cli_still_searches_when_the_database_is_down
+    - backend/tests/faults/test_pipeline_fallback.py::test_a_store_that_raises_only_marks_the_result_unsaved
+    - backend/tests/unit/test_pipeline.py::test_stub_pipeline_runs_end_to_end
+  6:
+    tests:
+    - backend/tests/contract/test_stage_stubs.py::test_fallback_returns_its_output_contract
+    - backend/tests/faults/test_pipeline_fallback.py::test_any_failing_search_stage_falls_back_and_the_search_finishes
+US-47:
+  1:
+    tests:
+    - backend/tests/unit/api/test_rate_limits.py::test_the_eleventh_search_in_a_minute_is_refused_with_the_right_wait
+    - backend/tests/unit/api/test_rate_limits.py::test_a_guest_and_signed_in_users_are_counted_apart
+    - backend/tests/unit/api/test_rate_limits.py::test_two_hundred_requests_a_minute_overall_then_429_with_the_wait
+  2:
+    tests:
+    - frontend/src/test/search-wait.test.tsx::says when they can search again, counting down, with the button held
+      until then
+    - 'frontend/e2e/quality/research-progress.spec.ts::over the search limit: when to search again, counting down,
+      with Try again held until then (US-47)'
+    - backend/tests/unit/api/test_rate_limits.py::test_the_eleventh_search_in_a_minute_is_refused_with_the_right_wait
+US-53:
+  1:
+    tests:
+    - frontend/src/test/research-adapter.test.ts::waits 1, 2, 4, 8, then 15 seconds, and gives up after 6 tries
+    - frontend/src/test/research-adapter.test.ts::a dropped connection is closed and opened again after 1 second,
+      from the last event
+    - frontend/e2e/merge/reconnect.spec.ts::a progress stream dropped mid-search is opened again from its last event,
+      and the result shows
+  2:
+    tests:
+    - frontend/src/test/research-adapter.test.ts::a drop mid-search resumes with no stage lost or repeated
+    - backend/tests/unit/api/test_search_runs_api.py::test_a_drop_mid_search_resumes_with_no_stage_lost_or_repeated
+    - backend/tests/unit/api/test_search_runs_api.py::test_the_last_event_id_query_parameter_resumes_after_that_event
+  3:
+    tests:
+    - frontend/e2e/quality/research-progress.spec.ts::60 quiet seconds say so, and checking shows what was missed
+    - frontend/src/test/results-page.test.tsx::a %s connection says so, and offers to reload the result
+US-54:
+  1:
+    tests: []
+    reason: The story was cancelled (D-111) and the diagnostics page was never built.
+    see: docs/submission/common/sources/decision-register.md
+  2:
+    tests: []
+    reason: The story was cancelled (D-111), so no team-only page or login check exists.
+    see: docs/submission/common/sources/decision-register.md

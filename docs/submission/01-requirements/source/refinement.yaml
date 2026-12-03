@@ -1,0 +1,219 @@
+# This specification's own additions to the Lab 6 requirements (DOC-01). Each testable part states one behaviour with
+# "shall" and names the acceptance criteria (US-NN.n, in backlog/stories.yaml order) it comes from. NFR parts also give
+# a measurable target and its unit. Nothing here replaces a Lab 6 statement; it breaks it into parts that can be tested.
+FR-01:
+  - ["The system shall accept a request typed into one text box of up to 1,000 characters.", "US-01.1"]
+  - ["The system shall ask one follow-up question when the text is empty or unclear.", "US-01.3"]
+  - ["The system shall offer 3 or 4 suggested categories as buttons when no product type is given.", "US-01.4"]
+  - ["The system shall not start research until the category is known.", "US-01.5 US-01.6"]
+FR-02:
+  - ["The system shall read the category, use and budget from the request.", "US-02.1"]
+  - ["The system shall assume no budget when none is stated.", "US-02.2"]
+  - ["The system shall ask which kind is meant before research when a word is ambiguous.", "US-02.3"]
+  - ["The system shall show the understood intent to the shopper and let them edit it.", "US-02.4"]
+  - ["The system shall detect the category and budget with keyword rules when every LLM provider fails.", "US-02.5"]
+FR-03:
+  - ["The system shall generate 7 to 10 criteria for the detected category.", "US-03.1"]
+  - ["The system shall include value for money as one criterion.", "US-03.2"]
+  - ["The system shall retry once and then use a fixed fallback set when fewer than 6 criteria come back.", "US-03.5"]
+  - ["The system shall give each criterion a one-line definition.", "US-03.6"]
+FR-04:
+  - ["The system shall ask next about the criterion with the highest product of doubt and importance.", "US-04.1 US-04.2"]
+  - ["The system shall end the interview when the top criteria are settled or after 10 questions.", "US-04.3"]
+  - ["The system shall continue in fixed order when the ordering model raises an error.", "US-04.5"]
+FR-05:
+  - ["The system shall ask one question in each turn with quick-reply buttons and a free-text box.", "US-05.1"]
+  - ["The system shall remove questions that an earlier answer settles.", "US-05.2"]
+  - ["The system shall let the shopper go back, change an answer and update the later questions.", "US-05.3"]
+  - ["The system shall answer each interview turn within 5 seconds.", "US-05.5"]
+FR-06:
+  - ["The system shall save each lasting preference with an embedding.", "US-06.1"]
+  - ["The system shall pre-fill answers from the 5 most similar past preferences above similarity 0.7 and mark them as remembered.", "US-06.2"]
+  - ["The system shall not carry a preference into a category it does not belong to.", "US-06.4"]
+  - ["The system shall run the interview without pre-filled answers when embeddings fail.", "US-06.6"]
+FR-07:
+  - ["The system shall show a \"What does this mean?\" link on every question that holds a technical term.", "US-07.1"]
+  - ["The system shall explain the term in at most 40 words taken from the saved criteria.", "US-07.2 US-07.4"]
+  - ["The system shall not count the opening of an explanation as an answer.", "US-07.3"]
+FR-08:
+  - ["The system shall map \"low\", \"medium\", \"high\" and \"good enough\" to weights 2, 5, 8 and 3 out of 10 from one table.", "US-08.1 US-08.3"]
+  - ["The system shall let the shopper switch to an exact value at any time.", "US-08.2"]
+FR-09:
+  - ["The system shall build a rubric with one list of hard rules and one list of preferences weighted 0 to 10.", "US-09.1"]
+  - ["The system shall show which statements became hard rules and let the shopper switch each one.", "US-09.2"]
+  - ["The system shall keep the default weight for criteria the interview did not ask about.", "US-09.4"]
+  - ["The system shall keep a shopper's manual weight edits when the rubric is rebuilt.", "US-09.5"]
+FR-10:
+  - ["The system shall read brand, model and feature exclusions typed in words.", "US-10.1"]
+  - ["The system shall keep excluded items out of the results and list them as filtered out with the reason.", "US-10.2"]
+  - ["The system shall save an exclusion marked \"always\" to memory.", "US-10.3"]
+FR-11:
+  - ["The system shall build 4 to 6 search queries from the rubric.", "US-12.1"]
+  - ["The system shall retrieve from at least 3 source types.", "US-12.2"]
+  - ["The system shall look for 3 to 5 review videos in each search.", "US-38.1"]
+  - ["The system shall read through a page reader the pages that fail a direct fetch or need JavaScript.", "US-38.3"]
+  - ["The system shall finish the search and say so in the coverage note when one source fails.", "US-12.3 US-38.5"]
+FR-12:
+  - ["The system shall extract products, claims and opinions from each source separately.", "US-14.1"]
+  - ["The system shall retry invalid extraction output once and then discard it.", "US-14.2"]
+  - ["The system shall store each claim with its source URL, exact quote and time.", "US-14.3"]
+  - ["The system shall go on with the other sources when one source fails.", "US-14.6"]
+FR-13:
+  - ["The system shall merge the different names of one product into one product.", "US-15.1"]
+  - ["The system shall merge a pair of names only when the match is confident.", "US-15.2"]
+  - ["The system shall keep versions that differ in price or specification as separate variants of one family.", "US-15.3"]
+  - ["The system shall use fuzzy matching and log the run when the matching model fails to load.", "US-15.6"]
+FR-14:
+  - ["The system shall combine the claims on one product and criterion using source weights.", "US-16.1"]
+  - ["The system shall rank manufacturer and lab sources above editorial reviews and editorial reviews above community posts.", "US-16.2"]
+  - ["The system shall mark a value Disputed and show both sides when independent sources disagree strongly.", "US-16.6"]
+  - ["The system shall mark a value Unknown when no trustworthy claim exists.", "US-16.7"]
+FR-15:
+  - ["The system shall remove in code every product above the budget, breaking a hard rule or matching an exclusion.", "US-17.1 US-17.5"]
+  - ["The system shall give a reason for each product filtered out.", "US-17.2"]
+  - ["The system shall show products with an unknown hard-rule value in a \"can't tell\" group.", "US-17.2 US-17.3"]
+  - ["The system shall name the one rule whose relaxation would help most when no product passes.", "US-17.4"]
+FR-16:
+  - ["The system shall score each product as the weighted sum of its criterion scores.", "US-18.1"]
+  - ["The system shall show a data-coverage percentage for each product.", "US-18.4"]
+  - ["The system shall run 1,000 simulations and show each product's chance of ranking first and a confidence label.", "US-19.1 US-19.2"]
+  - ["The system shall mark statistically tied products \"too close to call\" and name the separating criterion.", "US-19.3"]
+  - ["The system shall give the same output for the same inputs and seed.", "US-19.5"]
+FR-17:
+  - ["The system shall write for each recommended product a paragraph naming its top 3 criteria and one trade-off.", "US-20.1"]
+  - ["The system shall compute every contribution number in code.", "US-20.2"]
+  - ["The system shall name anything that could not be verified.", "US-20.3"]
+  - ["The system shall show a template sentence built from the same numbers when the LLM fails.", "US-20.5"]
+FR-18:
+  - ["The system shall give every factual claim on the results page a source link and its quote.", "US-21.1"]
+  - ["The system shall show the source name, type, date and exact quote when a claim is clicked.", "US-21.2"]
+  - ["The system shall show all sources of a Disputed claim.", "US-21.3"]
+FR-19:
+  - ["The system shall compare up to 4 products side by side.", "US-23.1"]
+  - ["The system shall re-rank in the browser within 1 second of a weight change with no new server call.", "US-23.2"]
+  - ["The system shall re-filter from the loaded data when the budget or a hard rule changes.", "US-23.4"]
+  - ["The system shall export the results to PDF and CSV.", "US-37.1"]
+  - ["The system shall open the same results from a read-only share link without an account.", "US-37.2"]
+FR-20:
+  - ["The system shall find the price, store, availability and link for the top products.", "US-24.1"]
+  - ["The system shall accept a link only when its title matches the model name.", "US-24.2"]
+  - ["The system shall flag offers above the budget.", "US-24.4"]
+  - ["The system shall say that no price was found and link to a store search.", "US-24.5"]
+FR-21:
+  - ["The system shall check each explanation sentence against the evidence quotes it cites.", "US-22.1"]
+  - ["The system shall remove or replace each unsupported sentence.", "US-22.2"]
+  - ["The system shall show only sentences that quote their evidence directly when the checking model fails.", "US-22.5"]
+FR-22:
+  - ["The system shall let a signed-in shopper view, edit, export as JSON and delete every stored preference.", "US-11.1"]
+  - ["The system shall delete a preference's embedding with the preference.", "US-11.2"]
+  - ["The system shall remove all of a user's searches and preferences when the account is deleted.", "US-11.3"]
+FR-23:
+  - ["The system shall drop Reddit threads that score low on upvotes, comments, age and community relevance.", "US-13.1"]
+  - ["The system shall score comments in trees read three levels deep.", "US-13.2"]
+  - ["The system shall count each distinct recommender of a product once, without an LLM.", "US-13.3"]
+  - ["The system shall down-weight and label comments flagged as promotional or duplicate and never delete them.", "US-36.3"]
+FR-24:
+  - ["The system shall look up the missing highest-weight criteria of the top 5 products after a first ranking.", "US-41.1"]
+  - ["The system shall use at most 6 searches and 1 batched LLM call for these look-ups in each search.", "US-41.2"]
+  - ["The system shall keep a looked-up value only when the retrieved page supports it and shall cite the page.", "US-41.3"]
+  - ["The system shall leave values marked estimated when the look-up fails.", "US-41.5"]
+FR-25:
+  - ["The system shall drop before scoring every product with no mention and no source link.", "US-40.1"]
+  - ["The system shall log each dropped product with the reason.", "US-40.2"]
+FR-26:
+  - ["The system shall classify each reply as an answer, question, answer with a question, skip, correction, off-topic or unclear.", "US-39.1"]
+  - ["The system shall answer a question and then ask the same interview question again.", "US-39.2"]
+  - ["The system shall keep the default weight on a skip and update the earlier answer on a correction.", "US-39.4"]
+  - ["The system shall skip a question after two unclear or off-topic replies and mark it skipped.", "US-39.7"]
+  - ["The system shall treat a reply as an answer, which the shopper can correct, when the classifier fails.", "US-39.11"]
+FR-27:
+  - ["The system shall flip or weaken the sentiment of a phrase that holds a negation word.", "US-42.1"]
+  - ["The system shall lower the weight of a claim that holds a sarcasm marker.", "US-42.2"]
+  - ["The system shall label a product's community sentiment consistent, split or single-source.", "US-42.4"]
+  - ["The system shall compare communities only with at least 2 communities and 3 mentions.", "US-42.6"]
+FR-28:
+  - ["The system shall return a repeated search from the cache within 3 seconds if it was made in the last 24 hours.", "US-34.3"]
+  - ["The system shall reuse a cached result only when the request, category and priorities match.", "US-34.4"]
+NFR-01:
+  - ["The system shall finish 90% of interview turns within 5 seconds.", "US-34.1", "at least 90% of turns within 5", "% of turns; seconds"]
+  - ["The system shall finish a full search within 120 seconds.", "US-34.2", "at most 120", "seconds"]
+  - ["The system shall run no search past 150 seconds.", "US-34.2", "at most 150", "seconds"]
+NFR-02:
+  - ["The system shall run source fetches in a thread pool of a fixed size.", "US-27.1", "0 fetches above the pool size", "fetches"]
+  - ["The system shall fetch three sources that take 1, 2 and 3 seconds in under 3.5 seconds.", "US-27.2", "under 3.5", "seconds"]
+NFR-03:
+  - ["The system shall give every external call a time limit and one retry.", "US-31.1", "1", "retry per call"]
+  - ["The system shall skip a site that keeps failing for 24 hours and then try it again.", "US-31.4", "24", "hours"]
+  - ["The system shall show a message and a retry button when every LLM provider fails.", "US-31.3", "0", "crashes"]
+  - ["The system shall tell the shopper after 60 seconds with no progress update and offer to reload the result.", "US-53.3", "60", "seconds"]
+  - ["The system shall pass one automated fault test for every row of the worst-case table.", "US-50.1 US-50.4", "100", "% of rows"]
+NFR-04:
+  - ["The system shall move to the next configured LLM provider on a rate limit, time-out or server error.", "US-26.6", "1 for each such failure while a provider remains", "fallbacks"]
+  - ["The system shall cool a provider down for 60 to 120 seconds after repeated rate limits or server errors.", "US-46.1", "60 to 120", "seconds"]
+  - ["The system shall stop calling a provider before its daily token budget is exceeded.", "US-46.3", "0", "calls over budget"]
+NFR-05:
+  - ["The system shall check every LLM output against its schema and retry invalid output once before the next provider.", "US-26.7", "100% checked and 1 retry", "% of outputs; retries"]
+  - ["The system shall turn every malformed output in the golden set into the expected shape or a clean fallback.", "US-48.1 US-48.3", "0 in about 20 cases for each parser", "crashes"]
+NFR-06:
+  - ["The system shall sign users in with Google through Supabase Auth before it shows saved preferences or searches.", "US-30.1 US-30.2", "0", "protected reads without a valid sign-in"]
+NFR-07:
+  - ["The system shall let only the owner read saved preferences and searches.", "US-30.2 US-30.3", "0", "rows of one user readable by another"]
+  - ["The system shall never link a guest's requests and searches to an account.", "US-30.4", "0", "guest rows linked"]
+NFR-08:
+  - ["The system shall keep every key out of the source code and scan pull requests for secrets.", "US-25.3", "0", "keys in the repository"]
+NFR-09:
+  - ["The system shall pass retrieved text to the LLM only as labelled data with an instruction to ignore commands in it.", "US-28.1", "100", "% of retrieved text"]
+  - ["The system shall accept extraction output only as schema JSON.", "US-28.2", "0", "outputs accepted outside the schema"]
+  - ["The system shall give unchanged results for 10 test pages with hidden instructions.", "US-28.4", "0 of 10", "pages that change a result"]
+NFR-10:
+  - ["The system shall write questions, explanations and results at about school Grade 8.", "US-33.1", "about 8", "reading grade"]
+  - ["The system shall show results that non-technical testers understand without help.", "US-33.1", "at least 4 of 5", "testers"]
+NFR-11:
+  - ["The system shall let the interview, sliders and compare view be used with the keyboard alone.", "US-33.2", "100", "% of these controls"]
+  - ["The system shall meet WCAG AA colour contrast and give every slider a number box.", "US-33.3", "0 failures and 1 box per slider", "contrast failures; number boxes"]
+  - ["The system shall score 90 or more in an automated accessibility check.", "US-33.4", "at least 90", "points of 100"]
+NFR-12:
+  - ["The system shall give each module a documented input and output and one integration test for each module boundary.", "US-35.3", "at least 1", "test per boundary"]
+  - ["The system shall apply a time limit and a fallback to every stage run by the pipeline.", "US-52.2 US-52.6", "100", "% of stages"]
+NFR-13:
+  - ["The system shall serve a new product category from start to end with no code change.", "US-35.1", "0", "code changes"]
+  - ["The system shall swap an LLM or search provider by configuration only.", "US-35.2", "0", "code changes"]
+NFR-14:
+  - ["The system shall store every claim and ranking decision with its source ID, quote and time.", "US-29.1", "100", "% of claims"]
+  - ["The system shall reopen a saved result with the same evidence.", "US-29.2", "0", "differences"]
+NFR-15:
+  - ["The system shall run filtering, scoring, ranking, weight mapping and mention counting in tests with no network.", "US-32.1", "0", "network calls"]
+  - ["The system shall hold test coverage of at least 70% on core modules and 80% on the decide module.", "US-32.3", "at least 70 and 80", "% of code"]
+  - ["The system shall run the fast test suite in under 60 seconds.", "US-32.3", "under 60", "seconds"]
+NFR-16:
+  - ["The system shall allow at most 10 searches a minute for each signed-in user or guest address.", "US-47.1", "at most 10", "searches per minute"]
+  - ["The system shall allow at most 200 requests a minute overall.", "US-47.1", "at most 200", "requests per minute"]
+  - ["The system shall tell a user over the limit when they can try again.", "US-47.2", "100", "% of refused requests"]
+NFR-17:
+  - ["The system shall replay recorded runs on every pull request and keep at least 90% of expected products through extraction.", "US-49.2", "at least 90", "% of expected products"]
+  - ["The system shall fail the quality gate when a metric is below its floor or more than 10 points below main.", "US-49.3", "at most 10", "points of drop"]
+  - ["The system shall finish the fast quality gate in under 3 minutes.", "US-49.5", "under 3", "minutes"]
+DR-01:
+  - ["The system shall remove products above the stated budget in code.", "US-17.1"]
+  - ["The system shall flag offers above the budget.", "US-24.4"]
+DR-02:
+  - ["The system shall keep versions that differ in price or specification, such as memory, storage or region, as separate variants.", "US-15.3"]
+DR-03:
+  - ["The system shall rank manufacturer and lab sources above editorial reviews and community posts.", "US-16.2"]
+DR-04:
+  - ["The system shall show every price with an \"as of\" time.", "US-24.3"]
+  - ["The system shall label a price older than 24 hours \"may have changed\".", "US-24.3"]
+DR-05:
+  - ["The system shall type community claims as experience and manufacturer and lab claims as specification.", "US-14.4"]
+DR-06:
+  - ["The system shall save product aliases and reuse them in later searches.", "US-15.4"]
+DR-07:
+  - ["The system shall change the criteria with the intended use.", "US-03.3"]
+DR-08:
+  - ["The system shall use hard rules only to filter products and preferences only to order them.", "US-09.3"]
+DR-09:
+  - ["The system shall never score an unknown value as zero.", "US-16.7"]
+  - ["The system shall give an unknown criterion the average of similar products and mark it estimated.", "US-18.3"]
+DR-10:
+  - ["The system shall not set a score from mention counts alone.", "US-18.2"]
+  - ["The system shall not rank first the most-mentioned product when it fits worst.", "US-51.3"]

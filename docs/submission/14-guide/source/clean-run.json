@@ -1,0 +1,391 @@
+{
+  "what": "DOC-14: install and test steps on a clean clone of tag sprint-6, with no .env and no keys; the only database is a throwaway local one",
+  "machine": "Windows 11 laptop, Git Bash; Python 3.11.15; Node 24.22",
+  "commit": "8cb6d2549e944c923befb4c5c8b297cd5ab9ded2",
+  "tracked_files_changed_after_run": 0,
+  "pytest": {
+    "tests": 10381,
+    "passed": 10094,
+    "skipped": 287,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 809.192
+  },
+  "doctor_rows": [
+    "Python | OK | 3.11",
+    "Node | OK | 24.22",
+    "Backend installed | OK | with python.exe",
+    "Frontend installed | OK | node_modules present",
+    "Root .env | WARN | not found (the app still runs: keyword rules, fixed criteria, no database)",
+    "No backend/.env | OK | none",
+    "LLM keys | WARN | none set (intake uses keyword rules, criteria use fixed sets)",
+    "Other keys | OK | set: none; missing: SERPER_API_KEY, YOUTUBE_API_KEY, JINA_API_KEY, HF_TOKEN, REDDIT_USER_SALT (all optional in Sprint 1)",
+    "Database | OK | off (DATABASE_URL is empty: nothing is saved, everything else works)",
+    "Contracts in sync | OK | 126 files match the models",
+    "Frontend contract types | OK | 92 up to date",
+    "Frontend settings | WARN | VITE_API_MODE is mock: npm run dev alone shows sample data",
+    "CORS | OK | http://localhost:3000 is allowed",
+    "Backend port | OK | 8000 is free",
+    "Frontend port | OK | 3000 is free"
+  ],
+  "layers": {
+    "slow-passed": 22,
+    "slow-skipped": 0,
+    "slow-failed": 0,
+    "timing-passed": 92,
+    "timing-skipped": 3,
+    "timing-failed": 0,
+    "db-passed": 295,
+    "db-skipped": 0,
+    "db-failed": 0,
+    "ml-local-passed": 869,
+    "ml-local-skipped": 0,
+    "ml-local-failed": 0,
+    "nli-passed": 66,
+    "nli-skipped": 0,
+    "nli-failed": 0,
+    "e2e-result": "2 failed, 20 skipped, 2 did not run, 279 passed",
+    "e2e-rerun-result": "5 passed",
+    "e2e-timing-result": "2 passed",
+    "db-migrations": 8,
+    "db-health": "{\"status\":\"ok\",\"schema_version\":\"1.15.0\",\"database\":\"ok\"}"
+  },
+  "steps": [
+    {
+      "name": "clone",
+      "command": "git clone https://github.com/202401121-cmyk/Group13.git",
+      "exit_code": 0,
+      "seconds": 11,
+      "finished_utc": "2026-12-02T23:57:11Z",
+      "result": "cloned"
+    },
+    {
+      "name": "checkout",
+      "command": "git checkout sprint-6",
+      "exit_code": 0,
+      "seconds": 0,
+      "finished_utc": "2026-12-02T23:57:11Z",
+      "result": "HEAD is 8cb6d25"
+    },
+    {
+      "name": "venv",
+      "command": "python -m venv .venv",
+      "exit_code": 0,
+      "seconds": 25,
+      "finished_utc": "2026-12-02T23:57:37Z",
+      "result": "made backend/.venv"
+    },
+    {
+      "name": "py-version",
+      "command": "python --version",
+      "exit_code": 0,
+      "seconds": 0,
+      "finished_utc": "2026-12-02T23:57:37Z",
+      "result": "Python 3.11.15"
+    },
+    {
+      "name": "pip-install",
+      "command": "pip install -e \".[dev]\"",
+      "exit_code": 0,
+      "seconds": 303,
+      "finished_utc": "2026-12-03T00:02:40Z",
+      "result": "installed"
+    },
+    {
+      "name": "ruff-check",
+      "command": "ruff check .",
+      "exit_code": 0,
+      "seconds": 3,
+      "finished_utc": "2026-12-03T00:02:43Z",
+      "result": "All checks passed!"
+    },
+    {
+      "name": "ruff-format",
+      "command": "ruff format --check .",
+      "exit_code": 0,
+      "seconds": 2,
+      "finished_utc": "2026-12-03T00:02:45Z",
+      "result": "770 files already formatted"
+    },
+    {
+      "name": "mypy",
+      "command": "mypy app evals scripts",
+      "exit_code": 0,
+      "seconds": 64,
+      "finished_utc": "2026-12-03T00:03:49Z",
+      "result": "Success: no issues found in 265 source files"
+    },
+    {
+      "name": "pytest-fast",
+      "command": "pytest",
+      "exit_code": 0,
+      "seconds": 836,
+      "finished_utc": "2026-12-03T00:17:45Z",
+      "result": "10094 passed, 287 skipped, 0 failed, 0 errors"
+    },
+    {
+      "name": "contracts",
+      "command": "python -m scripts.export_contracts && git diff --exit-code -- ../shared/contracts",
+      "exit_code": 0,
+      "seconds": 0,
+      "finished_utc": "2026-12-03T00:17:45Z",
+      "result": "exported; git diff found no change"
+    },
+    {
+      "name": "api-health",
+      "command": "uvicorn app.main:app --port 8000, then GET /api/health",
+      "exit_code": 0,
+      "seconds": 2,
+      "finished_utc": "2026-12-03T00:17:49Z",
+      "result": "{\"status\":\"ok\",\"schema_version\":\"1.15.0\",\"database\":\"off\"}"
+    },
+    {
+      "name": "npm-ci",
+      "command": "npm ci",
+      "exit_code": 0,
+      "seconds": 188,
+      "finished_utc": "2026-12-03T00:20:57Z",
+      "result": "added 669 packages, and audited 676 packages in 3m"
+    },
+    {
+      "name": "npm-lint",
+      "command": "npm run lint",
+      "exit_code": 0,
+      "seconds": 12,
+      "finished_utc": "2026-12-03T00:21:09Z",
+      "result": "no problems"
+    },
+    {
+      "name": "npm-typecheck",
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "seconds": 10,
+      "finished_utc": "2026-12-03T00:21:19Z",
+      "result": "no errors"
+    },
+    {
+      "name": "npm-test",
+      "command": "npm test",
+      "exit_code": 0,
+      "seconds": 37,
+      "finished_utc": "2026-12-03T00:21:56Z",
+      "result": "135 of 135 test files and 2527 of 2527 tests passed"
+    },
+    {
+      "name": "mock-home",
+      "command": "npm run dev, then open http://localhost:3000",
+      "exit_code": 0,
+      "seconds": 2,
+      "finished_utc": "2026-12-03T00:22:01Z",
+      "result": "HTTP 200, page title: ShopSense — Find the right product, with evidence"
+    },
+    {
+      "name": "doctor",
+      "command": "python scripts/doctor.py",
+      "exit_code": 0,
+      "seconds": 5,
+      "finished_utc": "2026-12-03T00:22:06Z",
+      "result": "12 OK, 3 WARN, 0 FAIL; Nothing failed."
+    },
+    {
+      "name": "pytest-slow",
+      "command": "pytest -m slow",
+      "exit_code": 0,
+      "seconds": 151,
+      "finished_utc": "2026-12-03T14:17:40Z",
+      "result": "22 passed, 0 skipped, 0 failed"
+    },
+    {
+      "name": "pytest-timing",
+      "command": "pytest -q -m \"timing and not live\"",
+      "exit_code": 0,
+      "seconds": 155,
+      "finished_utc": "2026-12-03T14:20:15Z",
+      "result": "92 passed, 3 skipped, 0 failed"
+    },
+    {
+      "name": "parity",
+      "command": "python -m scripts.export_parity_cases && git diff --exit-code -- ../frontend/src/test/fixtures/parity.json",
+      "exit_code": 0,
+      "seconds": 10,
+      "finished_utc": "2026-12-03T14:20:25Z",
+      "result": "exported; git diff found no change"
+    },
+    {
+      "name": "gate",
+      "command": "python -m evals.gate",
+      "exit_code": 0,
+      "seconds": 8,
+      "finished_utc": "2026-12-03T14:20:33Z",
+      "result": "The gate took 3.5 s (5 recordings)."
+    },
+    {
+      "name": "thresholds",
+      "command": "python -m evals.thresholds --check",
+      "exit_code": 0,
+      "seconds": 4,
+      "finished_utc": "2026-12-03T14:20:37Z",
+      "result": "100 floors, 0 problems"
+    },
+    {
+      "name": "ml-install",
+      "command": "pip install -e \"backend[dev]\" -r ml/requirements.txt",
+      "exit_code": 0,
+      "seconds": 127,
+      "finished_utc": "2026-12-03T14:22:44Z",
+      "result": "installed"
+    },
+    {
+      "name": "ml-tests",
+      "command": "python -m pytest ml/tests -q",
+      "exit_code": 0,
+      "seconds": 80,
+      "finished_utc": "2026-12-03T14:24:05Z",
+      "result": "869 passed, 0 skipped, 0 failed"
+    },
+    {
+      "name": "ml-labels",
+      "command": "python ml/scripts/check_labels.py ml/labelling/pairs_template.csv ml/examples/pairs_labeller_a.csv ml/examples/pairs_labeller_b.csv",
+      "exit_code": 0,
+      "seconds": 0,
+      "finished_utc": "2026-12-03T14:24:05Z",
+      "result": "OK: 3 files, 103 rows checked, no errors."
+    },
+    {
+      "name": "ml-kappa",
+      "command": "python ml/scripts/kappa.py ml/examples/pairs_labeller_a.csv ml/examples/pairs_labeller_b.csv --min 0.8",
+      "exit_code": 0,
+      "seconds": 1,
+      "finished_utc": "2026-12-03T14:24:06Z",
+      "result": "PASS: four-class kappa 0.859 is at least 0.800."
+    },
+    {
+      "name": "nli-venv",
+      "command": "python -m venv nli-venv",
+      "exit_code": 0,
+      "seconds": 37,
+      "finished_utc": "2026-12-03T14:24:43Z",
+      "result": "made a separate virtual environment"
+    },
+    {
+      "name": "nli-install",
+      "command": "pip install -r requirements-dev.txt (in nli_service/)",
+      "exit_code": 0,
+      "seconds": 182,
+      "finished_utc": "2026-12-03T14:27:45Z",
+      "result": "installed"
+    },
+    {
+      "name": "nli-tests",
+      "command": "pytest -q --cov (in nli_service/)",
+      "exit_code": 0,
+      "seconds": 18,
+      "finished_utc": "2026-12-03T14:28:04Z",
+      "result": "66 passed, 0 skipped, 0 failed"
+    },
+    {
+      "name": "npm-build",
+      "command": "npm run build",
+      "exit_code": 0,
+      "seconds": 66,
+      "finished_utc": "2026-12-03T14:29:10Z",
+      "result": "✓ built in 5.20s"
+    },
+    {
+      "name": "e2e",
+      "command": "npm run test:e2e",
+      "exit_code": 1,
+      "seconds": 986,
+      "finished_utc": "2026-12-03T14:45:36Z",
+      "result": "2 failed, 20 skipped, 2 did not run, 279 passed"
+    },
+    {
+      "name": "e2e-rerun",
+      "command": "npm run test:e2e -- (the two failed tests) --project=chromium --workers=1",
+      "exit_code": 0,
+      "seconds": 283,
+      "finished_utc": "2026-12-03T14:58:28Z",
+      "result": "5 passed"
+    },
+    {
+      "name": "e2e-timing",
+      "command": "npm run test:e2e -- --project=timing --no-deps",
+      "exit_code": 0,
+      "seconds": 129,
+      "finished_utc": "2026-12-03T15:00:37Z",
+      "result": "2 passed"
+    },
+    {
+      "name": "db-start",
+      "command": "docker run -d --rm --name ss-test-db -e POSTGRES_PASSWORD=postgres -p 55432:5432 pgvector/pgvector:0.8.2-pg17",
+      "exit_code": 0,
+      "seconds": 2,
+      "finished_utc": "2026-12-03T15:00:39Z",
+      "result": "container started"
+    },
+    {
+      "name": "db-migrate",
+      "command": "npx supabase@2.120.0 db push --db-url \"<local database address>\"",
+      "exit_code": 1,
+      "seconds": 31,
+      "finished_utc": "2026-12-03T15:01:14Z",
+      "result": "failed: role anon does not exist (a plain database has no Supabase roles)"
+    },
+    {
+      "name": "db-health",
+      "command": "uvicorn with DATABASE_URL set to the local database, then GET /api/health",
+      "exit_code": 0,
+      "seconds": 4,
+      "finished_utc": "2026-12-03T15:01:25Z",
+      "result": "answered; this first response was not kept"
+    },
+    {
+      "name": "pytest-db",
+      "command": "TEST_DATABASE_URL=... REQUIRE_DB_TESTS=1 pytest -q -m db",
+      "exit_code": 0,
+      "seconds": 96,
+      "finished_utc": "2026-12-03T15:03:02Z",
+      "result": "295 passed, 0 skipped, 0 failed"
+    },
+    {
+      "name": "exclusions",
+      "command": "python -m scripts.coverage_exclusions --check",
+      "exit_code": 0,
+      "seconds": 15,
+      "finished_utc": "2026-12-03T15:03:18Z",
+      "result": "docs/testing/coverage-exclusions.md is up to date: 77 marker(s), each with its reason."
+    },
+    {
+      "name": "dev-script",
+      "command": "python scripts/dev.py --no-db (on spare ports)",
+      "exit_code": 0,
+      "seconds": 20,
+      "finished_utc": "2026-12-03T15:04:52Z",
+      "result": "backend and frontend answered; health {\"status\":\"ok\",\"schema_version\":\"1.15.0\",\"database\":\"off\"}"
+    },
+    {
+      "name": "db-roles",
+      "command": "docker exec ss-test-db psql -U postgres -c \"create role anon nologin; create role authenticated nologin;\"",
+      "exit_code": 0,
+      "seconds": 1,
+      "finished_utc": "2026-12-03T15:05:00Z",
+      "result": "made the two roles"
+    },
+    {
+      "name": "db-migrate-2",
+      "command": "the same db push command, after the two roles exist",
+      "exit_code": 0,
+      "seconds": 33,
+      "finished_utc": "2026-12-03T15:05:33Z",
+      "result": "ended without error; 8 migrations listed in the database"
+    },
+    {
+      "name": "db-health-2",
+      "command": "the health check again, against the migrated local database",
+      "exit_code": 0,
+      "seconds": 3,
+      "finished_utc": "2026-12-03T15:05:41Z",
+      "result": "{\"status\":\"ok\",\"schema_version\":\"1.15.0\",\"database\":\"ok\"}"
+    }
+  ]
+}

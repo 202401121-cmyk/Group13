@@ -1,0 +1,19 @@
+%% The search path, from the navigate() calls and links in frontend/src/routes and frontend/src/components.
+%% names: /research /s/$sessionId/criteria /s/$sessionId/questions /s/$sessionId/brief /s/$sessionId/results
+flowchart TB
+  home["Home<br/>/"] -->|"Start researching"| req["Request<br/>/research"]
+  req -->|"Continue"| und["What we understood<br/>(same page)"]
+  und -->|"Looks right"| crit["Criteria<br/>/s/$sessionId/criteria"]
+  und -.->|"Start over"| req
+  crit -->|"Start the questions"| q["Interview<br/>/s/$sessionId/questions"]
+  crit -.->|"Change my request"| req
+  q -->|"questions end"| brief["Brief<br/>/s/$sessionId/brief"]
+  q -.->|"Criteria"| crit
+  brief -->|"Start research"| run["Live research<br/>/s/$sessionId/results"]
+  brief -.->|"Change"| q
+  run -->|"the run ends"| res["Results<br/>(same page)"]
+  run -.->|"Stop research"| brief
+  res -->|"Where this comes from"| drawer["Source drawer<br/>(dialog)"]
+  res -->|"Save as PDF, Download CSV"| files["Printout or CSV file"]
+  res -->|"Change what matters, Compare"| res
+  res -.->|"Back to your brief"| brief

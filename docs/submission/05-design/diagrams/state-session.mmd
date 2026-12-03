@@ -1,0 +1,44 @@
+%% The interview session's states at tag sprint-6. A session is a PresearchSession in InMemorySessionStore
+%% (backend/app/api/sessions.py). Each state is a condition on the session's own fields, written in its label:
+%% intent (Intent.needs_clarification, ready_for_research), criteria, and interview_step (InterviewStep.kind, StepKind).
+%% names: PresearchSession InMemorySessionStore SESSION_TTL_S MAX_SESSIONS needs_clarification ready_for_research
+%% names: interview_step InterviewStep StepKind MAX_QUESTIONS criteria intent kind rubric
+%% names: /intake /intent /criteria /interview/start /interview/reply /interview/back /rubric
+%% names: answer_then_repeat rephrase redirect finished question
+stateDiagram-v2
+  direction TB
+  state "intent.needs_clarification" as clarify
+  state "intent ready_for_research, no criteria" as intent_ready
+  state "criteria set, no interview_step" as criteria_ready
+  state "interview_step.kind finished, rubric set" as finished
+  state "gone from the store: get gives None" as expired
+  [*] --> clarify : POST intake, the category is not clear
+  [*] --> intent_ready : POST intake, the category is clear
+  clarify --> clarify : an unclear reply, unclear_attempts counted
+  clarify --> intent_ready : the reply makes it clear
+  intent_ready --> criteria_ready : POST criteria
+  criteria_ready --> interviewing : POST interview/start
+  state interviewing {
+    direction LR
+    [*] --> question
+    question --> question : an answer, a skip or a correction
+    question --> answer_then_repeat : a question back
+    question --> rephrase : an unclear reply
+    question --> redirect : an off-topic reply
+    answer_then_repeat --> question : a reply
+    rephrase --> question : a readable reply, or a second unclear one skips it
+    redirect --> question : a reply, or a second off-topic one skips it
+  }
+  interviewing --> finished : no question left, or MAX_QUESTIONS asked
+  finished --> interviewing : POST interview/back
+  finished --> finished : POST rubric, an edit
+  interviewing --> criteria_ready : POST criteria, or PUT intent with the same use
+  finished --> criteria_ready : POST criteria, or PUT intent with the same use
+  interviewing --> intent_ready : PUT intent with a new use
+  finished --> intent_ready : PUT intent with a new use
+  clarify --> expired
+  intent_ready --> expired
+  criteria_ready --> expired
+  interviewing --> expired
+  finished --> expired : not used for SESSION_TTL_S, or MAX_SESSIONS passed
+  expired --> [*] : every route answers 404

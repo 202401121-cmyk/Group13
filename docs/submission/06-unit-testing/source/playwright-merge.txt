@@ -1,0 +1,10 @@
+# From frontend/: npx playwright test --list -c e2e/merge/playwright.merge.config.ts
+# Saved for DOC-06 on 3 Dec 2026, from the code at tag sprint-6 (commit 8cb6d25). Listed, not run.
+Listing tests:
+  [chromium] › final-journeys.spec.ts:90:1 › a: a guest goes from a typed request to results, re-weighs them and sees a comment that may be promotional
+  [chromium] › final-journeys.spec.ts:142:1 › b: a saved search downloads as CSV and shares a link that works signed out until it is turned off
+  [chromium] › final-journeys.spec.ts:207:1 › c: a signed-in shopper's answers fill in on the next search of the same kind, and one is deleted
+  [chromium] › final-journeys.spec.ts:263:1 › d: with the database down, saved searches say so plainly and searching still works
+  [chromium] › reconnect.spec.ts:107:1 › a progress stream dropped mid-search is opened again from its last event, and the result shows
+  [chromium] › request-to-results.spec.ts:18:1 › a shopper goes from a typed request through the interview to results
+Total: 6 tests in 3 files

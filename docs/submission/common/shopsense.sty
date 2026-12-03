@@ -1,0 +1,222 @@
+% ShopSense submission style (DOC-00). Every submission document loads it: \usepackage{shopsense}.
+% DOC-15's combined master loads it as \usepackage[combined]{shopsense}. Built with Tectonic (XeTeX); see
+% docs/submission/README.md. Change it only through a DOC-00 follow-up, never inside one document.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{shopsense}[2026/12/03 ShopSense submission style]
+
+\newif\ifsscombined
+\DeclareOption{combined}{\sscombinedtrue}
+\ProcessOptions\relax
+
+% ---------------------------------------------------------------- page, language, fonts
+\RequirePackage[a4paper,top=27mm,bottom=27mm,left=25mm,right=25mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage[british]{babel}
+% Libertinus Serif for text, Libertinus Sans for headings, DejaVu Sans Mono for code: free fonts in Tectonic's bundle,
+% loaded by file name so every machine uses the same files. Libertinus Serif has the rupee sign.
+\setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic]
+\setsansfont{LibertinusSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf,UprightFont=*,BoldFont=*-Bold,ItalicFont=*-Oblique,
+  BoldItalicFont=*-BoldOblique,Scale=MatchLowercase]
+\RequirePackage{microtype}
+\RequirePackage{xspace}
+\RequirePackage{xcolor}
+\definecolor{ssaccent}{HTML}{1F4E79}
+\definecolor{sslink}{HTML}{1A5FA8}
+\definecolor{sscite}{HTML}{2E7D32}
+\definecolor{ssnoteback}{HTML}{EEF4FA}
+\definecolor{ssmuted}{HTML}{555555}
+
+% ---------------------------------------------------------------- headings in the sans font
+\RequirePackage{titlesec}
+\titleformat*{\section}{\Large\sffamily\bfseries\color{ssaccent}}
+\titleformat*{\subsection}{\large\sffamily\bfseries}
+\titleformat*{\subsubsection}{\normalsize\sffamily\bfseries}
+\titleformat*{\paragraph}{\normalsize\sffamily\bfseries}
+\@ifundefined{chapter}{}{%
+  \titleformat{\chapter}[display]{\sffamily\bfseries\color{ssaccent}}{\large\chaptertitlename\ \thechapter}{0.5em}{\huge}%
+  \titlespacing*{\chapter}{0pt}{0pt}{2em}}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ---------------------------------------------------------------- tables, figures, captions, lists
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{longtable}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage[font=small,labelfont={bf,sf},labelsep=period,justification=raggedright,singlelinecheck=true]{caption}
+\RequirePackage{enumitem}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ---------------------------------------------------------------- code listings and units
+\RequirePackage{listings}
+\lstdefinestyle{shopsense}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{ssaccent},
+  commentstyle=\itshape\color{ssmuted},
+  stringstyle=\color{sscite},
+  numbers=left, numberstyle=\tiny\color{ssmuted}, numbersep=6pt,
+  frame=single, rulecolor=\color{ssmuted!40}, framesep=4pt,
+  breaklines=true, breakatwhitespace=false, postbreak=\mbox{\textcolor{ssmuted}{$\hookrightarrow$}\space},
+  columns=fullflexible, keepspaces=true, showstringspaces=false, tabsize=4,
+  upquote=true, captionpos=b, aboveskip=8pt, belowskip=8pt
+}
+\lstset{style=shopsense}
+\RequirePackage{siunitx}
+\sisetup{mode=text,group-separator={,},group-minimum-digits=4,output-decimal-marker={.},per-mode=symbol}
+
+% ---------------------------------------------------------------- callout box for notes
+\RequirePackage[most]{tcolorbox}
+\newtcolorbox{ssnote}[1][Note]{breakable,enhanced,colback=ssnoteback,colframe=ssaccent,boxrule=0.6pt,
+  leftrule=3pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=ssaccent,colbacktitle=ssnoteback,title={#1},attach title to upper={\ \ }}
+
+% ---------------------------------------------------------------- headers: document title and page x of y
+\RequirePackage{lastpage}
+\RequirePackage{fancyhdr}
+\newcommand{\ss@doctitle}{}
+\newcommand{\setdoctitle}[1]{\renewcommand{\ss@doctitle}{#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ssmuted}\ss@doctitle}
+\fancyhead[R]{\small\sffamily\color{ssmuted}ShopSense, IT314 Group 13}
+\fancyfoot[C]{\small\sffamily Page \thepage\ of \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily Page \thepage\ of \pageref*{LastPage}}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------- links, citations, paths
+\RequirePackage{url}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage[colorlinks=true,linkcolor=ssaccent,urlcolor=sslink,citecolor=sscite,filecolor=sslink,
+  bookmarksnumbered=true,pdfcreator={ShopSense documentation build}]{hyperref}
+\urlstyle{tt}
+\Urlmuskip=0mu plus 1mu
+% The references are listed in the contents too.
+\renewcommand{\bibsection}{\@ifundefined{chapter}%
+  {\section*{\refname}\addcontentsline{toc}{section}{\refname}}%
+  {\chapter*{\bibname}\addcontentsline{toc}{chapter}{\bibname}}}
+
+% ---------------------------------------------------------------- glossary (sorted by TeX: no external tool)
+\RequirePackage[toc,nonumberlist,nopostdot,nogroupskip,section=section]{glossaries}
+\setacronymstyle{long-short}
+\makenoidxglossaries
+
+% ---------------------------------------------------------------- the project's own macros
+\newcommand{\shopsense}{ShopSense\xspace}
+% IDs: requirements (FR-01, NFR-01, DR-01), use cases (UC-01), stories (US-01), decisions (D-01, P-01), test cases.
+\newcommand{\ssid}[1]{\mbox{\textsf{#1}}}
+\newcommand{\req}[1]{\ssid{#1}}
+\newcommand{\usecase}[1]{\ssid{#1}}
+\newcommand{\story}[1]{\ssid{#1}}
+\newcommand{\decision}[1]{\ssid{#1}}
+\newcommand{\tc}[1]{\ssid{#1}}
+% A source path in the repository, in the code font, breaking at / . _ - (robust, so it works in captions too)
+\DeclareUrlCommand\ss@src{\urlstyle{tt}}
+\DeclareRobustCommand{\src}{\ss@src}
+% A code name (module, class, function, route, field). check_names.py checks every one against the code.
+% \code{build_rubric} and \code{build\_rubric} print the same; a long name may break after . / - _
+\ExplSyntaxOn
+\str_new:N \l__ss_code_str
+\cs_generate_variant:Nn \str_replace_all:Nnn { Nxx }
+\cs_new_protected:Npn \__ss_unescape:n #1
+  { \str_replace_all:Nxx \l__ss_code_str { \c_backslash_str #1 } { #1 } }
+\NewDocumentCommand \code { m }
+  {
+    \str_set:Nn \l__ss_code_str {#1}
+    \__ss_unescape:n { \c_underscore_str }
+    \__ss_unescape:n { \c_ampersand_str }
+    \__ss_unescape:n { \c_percent_str }
+    \__ss_unescape:n { \c_hash_str }
+    \__ss_unescape:n { \c_dollar_str }
+    \texttt
+      {
+        \str_map_inline:Nn \l__ss_code_str
+          { ##1 \str_case:nn {##1} { {.}{\allowbreak} {/}{\allowbreak} {-}{\allowbreak} {_}{\allowbreak} } }
+      }
+  }
+\ExplSyntaxOff
+\pdfstringdefDisableCommands{\def\code#1{#1}\def\ssid#1{#1}}
+% Something the project never measured: always with the reason.
+\newcommand{\notmeasured}[1]{\textsf{\bfseries not measured} (#1)}
+% The rupee sign where the font has it, else "Rs." (the heading font has no rupee sign).
+\newcommand{\rupee}{\iffontchar\font"20B9 \symbol{"20B9}\else Rs.\fi}
+
+% ---------------------------------------------------------------- generated values (written by gen_helpers.py)
+% \setval{01-story-count}{51} in a generated file; \val{01-story-count} prints it. An unknown name stops the build.
+\newcommand{\setval}[2]{\expandafter\gdef\csname ss@val@#1\endcsname{#2}}
+\newcommand{\val}[1]{%
+  \ifcsname ss@val@#1\endcsname\csname ss@val@#1\endcsname
+  \else\PackageError{shopsense}{No generated value named '#1'}{Run the document's generators (build.py does).}\fi}
+
+% ---------------------------------------------------------------- where a document's files are
+% \docroot is the document's folder seen from the file being compiled ("" alone; "../01-requirements/" in the
+% combined master). \docname is the folder's name, for captions that name a source path.
+\newcommand{\docroot}{}
+\newcommand{\docname}{}
+\newcommand{\setdoc}[1]{\renewcommand{\docname}{#1}}
+\newcommand{\docinput}[1]{\input{\docroot #1}}
+\newcommand{\docfile}[1]{\docroot #1}
+% \includedoc{01-requirements}{Requirements specification}: one document's body as a chapter of the combined PDF.
+% Each document's pages are shipped inside its own group, so the header shows its title; each spells out its
+% acronyms again at their first use.
+\newcommand{\includedoc}[2]{%
+  \clearpage
+  \begingroup
+  \renewcommand{\docroot}{../#1/}\renewcommand{\docname}{#1}\setdoctitle{#2}%
+  \glsresetall
+  \chapter{#2}%
+  \input{../#1/body}%
+  \clearpage
+  \endgroup}
+
+% A Mermaid diagram rendered by build.py to PDF beside its .mmd: \mermaidfigure[width]{diagrams/name}{caption}{label}
+% The caption ends with the .mmd's path, so every figure names its source.
+\newcommand{\mermaidfigure}[4][\linewidth]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=#1,height=0.75\textheight,keepaspectratio]{\docroot #2.pdf}
+    \edef\ss@mmdpath{docs/submission/\docname/#2.mmd}%
+    \caption[#3]{#3 Source: \expandafter\src\expandafter{\ss@mmdpath}.}\label{#4}
+  \end{figure}}
+
+% ---------------------------------------------------------------- title page and the Sources section
+\newcommand{\sstitlepage}[5]{%
+  \setdoctitle{#1}%
+  \hypersetup{pdftitle={ShopSense: #1},pdfauthor={#5}}%
+  \begin{titlepage}
+    \sffamily\setlength{\parindent}{0pt}%
+    \vspace*{30mm}
+    {\color{ssaccent}\fontsize{34}{40}\selectfont\bfseries ShopSense\par}
+    \vspace{3mm}
+    {\large IT314 Software Engineering, Group 13\par}
+    \vspace{18mm}
+    {\color{ssaccent}\rule{\linewidth}{1pt}\par}
+    \vspace{6mm}
+    {\LARGE\bfseries #1\par}
+    \vspace{6mm}
+    {\color{ssaccent}\rule{\linewidth}{1pt}\par}
+    \vspace{14mm}
+    {\normalsize
+    \begin{tabular}{@{}>{\bfseries}l l@{}}
+      Version & #2 \\
+      Date & #3 \\
+      Code at & #4 \\
+      Author & #5 \\
+    \end{tabular}\par}
+    \vfill
+    {\small\color{ssmuted}Built from the ShopSense repository with the shared documentation tools
+      (\texttt{docs/submission/}).\par}
+  \end{titlepage}}
+
+% \sourcessection: the Sources appendix of a standalone document, a plain section in the combined PDF.
+\newcommand{\sourcessection}{%
+  \ifsscombined\section{Sources}\else\appendix\section{Sources}\fi}
+\newenvironment{sourcelist}{\begin{itemize}[leftmargin=*,itemsep=1pt,parsep=0pt]}{\end{itemize}}
+
+% The shared glossary, read once by every document (and by the combined master).
+\input{glossary}

@@ -1,0 +1,184 @@
+%% names-commit: sprint-5
+%% names: backend/app/pipeline.py, backend/app/cache/results.py, backend/app/early_search.py, backend/app/api/search_runs.py
+%% names: backend/app/memory/service.py, backend/app/memory/store.py, backend/app/memory/embedder.py
+%% names: backend/app/explain/stage.py, backend/app/explain/nli.py, backend/app/explain/nli_remote.py
+%% names: backend/app/db/breaker.py, backend/app/llm/client.py, backend/app/contracts/llm.py
+%% names: PipelineRunner, SearchStages, ResultStore, DatabaseResultStore, InMemoryResultStore, ResultCache, EarlySearches
+%% names: EarlyJob, SearchRuns, MemoryService, PreferenceStore, PostgresPreferenceStore, EmbedderHolder, OnnxEmbedder
+%% names: ExplainStage, NliHolder, RemoteHolder, RemoteNli, OnnxNli, PairScorer, CircuitBreaker, LLMClient, WrapperLLMClient
+%% names: LiveResearchStage, GuardedExtractStage, ModelMatchStage, TrustVerifyStage, PriceLookupStage
+%% names: WeightedDecideStage, ShoppingCommerceStage
+%% names: stages, store, cache, time_limits, search_time_limit_s, run, save, saves, requests, time_limit_s
+%% names: research, extract, match, verify, enrich, decide, explain, commerce
+%% names: enabled, folder, ttl, lookup, keep, sweep, forget_user, start, claim, cancel, give_back, drop_expired
+%% names: researched, extracted, hand_slot, settings, early, get, evidence, warm, recall, remember, listing, edit
+%% names: delete, delete_all, candidates, breaker, embed, entailment, premises, complete, max_failures, cooldown_s
+%% names: allow, record_failure, record_success, fallback
+classDiagram
+  direction TB
+  namespace api {
+    class SearchRuns {
+      settings
+      early: EarlySearches
+      start(request) search_id
+      get(search_id, viewer) SearchRun
+      cancel(search_id, viewer)
+      evidence(search_id, product_id, criterion_key)
+    }
+  }
+  namespace pipeline {
+    class PipelineRunner {
+      stages: SearchStages
+      store: ResultStore
+      cache: ResultCache
+      time_limits: dict
+      search_time_limit_s: float
+      run(request, search_id, progress, cancel, early) SearchResult
+    }
+    class SearchStages {
+      research
+      extract
+      match
+      verify
+      enrich
+      decide
+      explain
+      commerce
+    }
+    class ResultStore {
+      <<interface>>
+      save(result) bool
+    }
+    class DatabaseResultStore {
+      requests
+      time_limit_s: float
+      save(result) bool
+    }
+    class InMemoryResultStore
+  }
+  namespace cache_and_early {
+    class ResultCache {
+      enabled: bool
+      folder: Path
+      ttl
+      lookup(request) Lookup
+      keep(key, result) bool
+      sweep()
+      forget_user(user_id) int
+    }
+    class EarlySearches {
+      enabled: bool
+      start(session_id, owner, request, intent, criteria) bool
+      claim(session_id, owner, rubric)
+      cancel(session_id)
+      give_back(job)
+      drop_expired()
+    }
+    class EarlyJob {
+      researched()
+      extracted(until, wait_s, stopped)
+      hand_slot() bool
+    }
+  }
+  namespace stages {
+    class LiveResearchStage
+    class GuardedExtractStage
+    class ModelMatchStage
+    class TrustVerifyStage
+    class PriceLookupStage
+    class WeightedDecideStage
+    class ExplainStage {
+      settings
+      run(inp, ctx) ExplainResult
+      fallback(inp, ctx, error) ExplainResult
+    }
+    class ShoppingCommerceStage
+  }
+  namespace explain_check {
+    class NliHolder {
+      settings
+      start()
+      get(timeout) PairScorer
+    }
+    class RemoteHolder
+    class PairScorer {
+      <<interface>>
+      entailment(pairs) list
+      premises(quote) list
+    }
+    class OnnxNli
+    class RemoteNli
+  }
+  namespace memory {
+    class MemoryService {
+      settings
+      warm()
+      recall(user_id, state) list
+      remember(user_id, state, rubric) int
+      listing(user_id) list
+      edit(user_id, preference_id, change)
+      delete(user_id, preference_id) bool
+      delete_all(user_id) int
+    }
+    class PreferenceStore {
+      <<interface>>
+      save(user_id, items) int
+      candidates(user_id, category) list
+    }
+    class PostgresPreferenceStore {
+      breaker: CircuitBreaker
+    }
+    class EmbedderHolder {
+      start()
+      get(timeout) Embedder
+    }
+    class OnnxEmbedder {
+      embed(texts) list
+    }
+  }
+  namespace llm_and_db {
+    class LLMClient {
+      <<interface>>
+      complete(...)
+    }
+    class WrapperLLMClient
+    class CircuitBreaker {
+      max_failures: int
+      cooldown_s: float
+      allow() bool
+      record_failure()
+      record_success()
+    }
+  }
+  SearchRuns --> EarlySearches : early
+  SearchRuns ..> PipelineRunner : runs each search
+  EarlySearches --> "*" EarlyJob
+  PipelineRunner --> SearchStages : stages
+  PipelineRunner --> ResultStore : store
+  PipelineRunner --> "0..1" ResultCache : cache
+  PipelineRunner ..> EarlyJob : takes over research and extraction
+  ResultStore <|.. DatabaseResultStore
+  ResultStore <|.. InMemoryResultStore
+  SearchStages --> LiveResearchStage : research
+  SearchStages --> GuardedExtractStage : extract
+  SearchStages --> ModelMatchStage : match
+  SearchStages --> TrustVerifyStage : verify
+  SearchStages --> PriceLookupStage : enrich
+  SearchStages --> WeightedDecideStage : decide
+  SearchStages --> ExplainStage : explain
+  SearchStages --> ShoppingCommerceStage : commerce
+  ExplainStage --> "0..1" NliHolder
+  NliHolder <|-- RemoteHolder
+  NliHolder ..> PairScorer : gives
+  PairScorer <|.. OnnxNli
+  PairScorer <|.. RemoteNli
+  RemoteHolder ..> RemoteNli : gives
+  MemoryService --> PreferenceStore
+  MemoryService --> EmbedderHolder
+  EmbedderHolder ..> OnnxEmbedder : gives
+  PreferenceStore <|.. PostgresPreferenceStore
+  PostgresPreferenceStore --> CircuitBreaker : breaker
+  LLMClient <|.. WrapperLLMClient
+  GuardedExtractStage ..> LLMClient
+  ExplainStage ..> LLMClient
+  PriceLookupStage ..> LLMClient

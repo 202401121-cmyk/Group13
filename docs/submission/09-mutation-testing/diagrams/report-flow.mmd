@@ -1,0 +1,23 @@
+%% How a mutation run becomes the report, as backend/scripts/mutation_report.py, the nightly workflow and
+%% docs/testing/mutation.md describe it at tag sprint-6.
+%% names: backend/scripts/mutation_report.py read_mutmut read_stryker tally survivor_rows first_run
+%% names: backend/pyproject.toml frontend/stryker.config.json .github/workflows/nightly.yml
+%% names: docs/testing/mutation-report.md docs/testing/mutation-classes.yaml docs/testing/mutation-first-run.json
+flowchart LR
+  subgraph tools["The tools"]
+    direction TB
+    mutmut["mutmut run<br/>(backend/, settings in pyproject.toml)"] --> meta["backend/mutants/<br/>one .meta file a module"]
+    stryker["npx stryker run<br/>(frontend/, stryker.config.json)"] --> json["frontend/reports/mutation/<br/>mutation.json"]
+  end
+  subgraph script["scripts/mutation_report.py"]
+    direction TB
+    read["read_mutmut and read_stryker"] --> tally["tally: counts and score a module"]
+    tally --> classify["survivor_rows: each survivor's class, checked against this run"]
+  end
+  meta --> read
+  json --> read
+  classes["mutation-classes.yaml<br/>(the class people gave each survivor)"] --> classify
+  first["mutation-first-run.json<br/>(the first run's survivors)"] --> classify
+  classify --> report["docs/testing/mutation-report.md"]
+  read -. "with --first-run: first_run" .-> first
+  nightly["Nightly workflow, job mutation"] -. "runs both tools and the script, uploads the results" .-> report

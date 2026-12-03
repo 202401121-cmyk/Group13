@@ -1,0 +1,40 @@
+%% Sprint 6 (tag sprint-6, commit 8cb6d25), part 1: from the typed request to a started search run.
+%% names-commit: sprint-6
+%% names: frontend/src/lib/request/liveAdapter.ts, /api/presearch/intake, start_request, IntakeStage, make_criteria
+%% names: CriteriaStage, interview_turn, AdaptiveInterviewStage, EarlySearches, /api/search/runs, start_run
+%% names: search_allowed, RequestLimit, SearchRuns, LLMClient, complete, LLMUnavailable, Retry-After, categories.yaml
+sequenceDiagram
+    autonumber
+    actor Shopper
+    participant Page as Browser pages
+    participant API as FastAPI routes<br/>app/api/
+    participant Pre as app/presearch.py
+    participant LLM as LLMClient
+    participant Runs as SearchRuns
+
+    Shopper->>Page: types a request
+    Page->>API: POST /api/presearch/intake
+    API->>Pre: start_request<br/>(IntakeStage)
+    Pre->>LLM: complete<br/>(private text)
+    alt no provider answers (LLMUnavailable)
+        Pre->>Pre: keyword rules<br/>(categories.yaml)
+    end
+    Pre-->>Page: Intent
+    Page->>API: criteria, then each interview turn
+    API->>Pre: make_criteria (CriteriaStage),<br/>interview_turn (AdaptiveInterviewStage)
+    alt the criteria call fails
+        Pre->>Pre: saved criteria,<br/>else a fixed set
+    end
+    API->>Runs: EarlySearches: research and<br/>extraction start early
+    Shopper->>Page: confirms the brief
+    Page->>API: POST /api/search/runs
+    alt over a limit (search_allowed, RequestLimit)
+        API-->>Page: 429 with Retry-After
+        Page-->>Shopper: when to try again
+    else every worker busy
+        API-->>Page: 503 with Retry-After
+    else accepted
+        API->>Runs: start_run
+        Runs-->>Page: 202 with the search ID
+        Note over Page,Runs: part 2 follows the run
+    end

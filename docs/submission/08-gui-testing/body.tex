@@ -1,0 +1,506 @@
+% DOC-08, GUI testing: the browser test suites, accessibility, responsive layouts and results.
+% Every number comes from a generated file (generated/*.tex, written by tools/gen_08_specs.py and gen_08_results.py).
+% Paths to this folder's files go through \docinput and \docfile. Every label starts with 08:.
+\emergencystretch=4em\relax
+\docinput{generated/spec-values}
+\docinput{generated/result-values}
+
+\section{Scope and tools}\label{08:sec:scope}
+
+This section says what the browser tests are, which tools run them, and on which set-ups and screen sizes.
+
+\subsection{What this document covers}\label{08:sec:covers}
+
+The graphical user interface (GUI) tests of \shopsense are its browser tests in \src{frontend/e2e/}. Each one opens
+the built app in a real browser with \gls{playwright}, uses it the way a shopper would (typing, clicking, pressing
+keys), and checks what the page shows. They are the project's \gls{e2e} tests for the \gls{ui}. The frontend's unit
+tests, run with \gls{vitest}, are not part of this document.
+
+The browser tests give evidence for these requirements of the Lab~6 specification:
+\req{NFR-01} (responses in an acceptable time), \req{NFR-03} (outside failures handled gracefully), \req{NFR-10}
+(plain language) and \req{NFR-11} (accessible controls). The stories they serve most are \story{US-33} (plain
+language and accessible controls), \story{US-50} (the worst-case suite, with a browser test on every merge),
+\story{US-53} (progress that survives a dropped connection), \story{US-23} (compare and re-rank), \story{US-37} (save
+or share results) and \story{US-36} (promotional comments).
+
+The code is at tag \texttt{sprint-6} (commit \texttt{8cb6d25}). Every number below is written by a generator from a
+named source file. Nothing was measured again for this document, and no screenshot was captured for it: every picture
+comes from \src{docs/design/ui/}.
+
+\subsection{Tools and versions}\label{08:sec:tools}
+
+This subsection lists the test tools. Table~\ref{08:tab:tools} gives each tool's version, from the lock file and the
+CI run on the tagged commit. Every configuration has one browser project: Chromium, with Playwright's ``Desktop
+Chrome'' device. No configuration runs Firefox or WebKit, so other browsers are \notmeasured{no configuration names
+them}.
+
+\docinput{generated/tools}
+
+\gls{axe} checks accessibility from inside the page. Every axe call uses the same \val{08-axe-tag-count} tags
+(\code{AXE_TAGS} in \src{frontend/e2e/quality/helpers.ts}): the \gls{wcag} rules of levels A and AA. The helper
+\code{checkRow} runs axe on the page as it is now, first in the light theme and then in the dark one, logs one line
+per theme (\texttt{[a11y] row | theme | pass}), and records any violation with \code{expect.soft}, so one run reports
+every row.
+
+\subsection{Three set-ups}\label{08:sec:setups}
+
+This subsection says how the specs are run. Each set-up is a Playwright configuration file.
+
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[Mock suite: \src{frontend/playwright.config.ts}] The command \texttt{npm run test:e2e} builds the app and
+    starts it with \texttt{VITE\_API\_MODE=mock}, so no backend, key or network call is needed. It has two projects.
+    The \texttt{chromium} project runs every test but the timing ones, side by side. The \texttt{timing} project runs
+    the tests tagged \texttt{@timing} (\gls{inp} and the re-rank budget) after the rest, on one worker, so other
+    browsers do not take the \gls{08-cpu} they are measured on. Motion is reduced by default, and a trace is kept for
+    any test that fails. The continuous integration (\gls{ci}) workflows do not run this suite: the \texttt{frontend}
+    job of \src{.github/workflows/ci.yml} runs lint, the type check and the unit tests only. Its results are recorded
+    in the sprint checks and pull request descriptions (Section~\ref{08:sec:results}).
+  \item[Merge suite: \src{frontend/e2e/merge/playwright.merge.config.ts}] It starts two servers: the backend's fake
+    stack (Section~\ref{08:sec:fake}) and the built frontend in live mode, pointed at it. It runs on one worker with
+    motion reduced. \src{.github/workflows/merge-e2e.yml} runs it on every push to \texttt{main}, in its own workflow
+    so that no merge is skipped, and uploads the report if it fails. Its specs skip themselves unless
+    \texttt{MERGE\_E2E=1} is set.
+  \item[Live suite: \src{frontend/e2e/live/playwright.live.config.ts}] One test against the real stack, with real
+    providers. It runs by hand only (\texttt{LIVE\_E2E=1}), never in CI.
+\end{description}
+
+\subsection{The fake backend stack}\label{08:sec:fake}
+
+This subsection explains what the merge suite talks to. \src{backend/tests/worst_case/fake_stack.py} starts the real
+backend app with fake parts behind it (Figure~\ref{08:fig:merge-setup}):
+
+\begin{itemize}
+  \item \textbf{Fake \gls{llm} providers.} With no canned answer they act as if every provider were down. So intake
+    keeps to its keyword rules, the criteria to their fixed set and the interview to its fixed questions. No key is
+    read and no call leaves the machine.
+  \item \textbf{Stub stages.} Every search stage is its Sprint~1 stub, so a search always returns a sample result. For
+    the final journeys, the first claim from the example Reddit thread is labelled ``may be promotional'' and one
+    product lands in the unchecked tier, so the results show both tiers.
+  \item \textbf{Accounts mode} (\texttt{--accounts}). A database kept in memory (\code{InMemoryRequestStore} among
+    others), memory with a stand-in embedding model, and sign-in checked against a local test key. Two routes exist
+    only here: \code{/fake/session} signs a made-up shopper in, and \code{/fake/database} turns the database down or
+    back up.
+  \item \textbf{Slow stages.} The merge configuration makes each stage wait a little, so a search lasts long enough
+    for \src{reconnect.spec.ts} to cut its progress stream mid-search.
+\end{itemize}
+
+\mermaidfigure[\linewidth]{diagrams/merge-setup}{How the merge suite runs: the specs drive Chromium, the built
+frontend calls the real backend app, and the backend runs on fake providers, stub stages and an in-memory
+database.}{08:fig:merge-setup}
+
+\subsection{Browsers and screen sizes}\label{08:sec:sizes}
+
+This subsection lists the screen widths the specs use. The device profile sets the default size; a spec that needs
+another sets its own. Table~\ref{08:tab:viewports} lists every width found in the spec code: \val{08-width-count}
+different widths, from \val{08-width-min} to \val{08-width-max} CSS pixels. The screen-size spec
+(\src{quality/viewport.spec.ts}) uses the widest range: \val{08-viewport-widths} pixels wide, and
+\val{08-viewport-landscape} turned to landscape. Most other specs check \val{08-ui-widths} pixels, the phone and
+desktop widths of the design.
+
+\docinput{generated/viewports}
+
+\section{Every spec}\label{08:sec:specs}
+
+This section lists every spec file and every test in it, read from the code. There are \val{08-spec-files} spec
+files with \val{08-test-decls} test declarations and \val{08-expect-calls} expect calls
+(Table~\ref{08:tab:spec-summary}). Of these, \val{08-mock-spec-files} files belong to the mock suite and
+\val{08-merge-spec-files} to the merge suite. The other two are the live test, run by hand, and
+\src{design/screens.spec.ts}, which the mock configuration also lists but which runs only when \code{SCREENS_DIR} is
+set; the unit testing document counts it among its mock files. \val{08-timing-tests} tests are timing tests. A test written inside a
+loop is one declaration but runs once for each value, so a full run has more tests than declarations: the last
+recorded full run of the mock suite passed \val{08-last-mock-passed} (Table~\ref{08:tab:mock-runs}).
+
+\docinput{generated/spec-summary}
+
+\subsection{How to read the list}\label{08:sec:how-to-read}
+
+This subsection explains the entries below. For each spec file the list gives where it runs and what its header
+comment says it covers. For each test it gives:
+
+\begin{itemize}
+  \item \textbf{the title}, as written in the code, with any part filled in from a loop shown in square brackets,
+    and the titles of the \code{test.describe} groups around it first;
+  \item \textbf{the steps}: the pages it opens directly, the shared helpers it calls, how many times it runs axe,
+    clicks, fills a field or changes the screen size, and the keys it presses;
+  \item \textbf{what it asserts}: how many \code{expect} calls it makes, and which matchers, most used first.
+\end{itemize}
+
+Most steps go through shared helpers, so the shopper's path is not repeated in every spec. In the mock suite,
+\code{reachUnderstood}, \code{reachCriteria}, \code{reachQuestions} and \code{reachBrief} walk the request, the
+criteria, the questions and the brief; \code{startScenario} picks one of the mock's result scenarios and starts
+research; \code{finishResearch} moves the page clock to the end of the mock run; \code{signInTo} signs in with the
+mock sign-in. \code{checkRow} runs axe in both themes. \code{horizontalOverflow}, \code{clippedText} and
+\code{smallTargets} find sideways overflow, cut-off text and small targets; \code{focusStop}, \code{walkFocus} and
+\code{tabTo} follow the keyboard focus. The merge suite walks from the home page to the results with
+\code{startResearch} (in \src{frontend/e2e/merge/flow.ts}).
+
+\subsection{The specs, one by one}\label{08:sec:spec-list}
+
+\docinput{generated/spec-list}
+
+\section{The four final journeys}\label{08:sec:journeys}
+
+This section describes the final journeys of the release check and shows the key steps. They are the
+\val{08-journeys} tests of \src{frontend/e2e/merge/final-journeys.spec.ts}, added by \story{US-50}'s final check. They
+run on the merge set-up (Section~\ref{08:sec:fake}) on every push to \texttt{main}, with two more merge tests:
+\src{request-to-results.spec.ts} and \src{reconnect.spec.ts}. Every request and shopper in them is made up.
+
+\subsection{How a journey signs in}\label{08:sec:journey-signin}
+
+This subsection explains the sign-in the journeys use. A signed-in journey asks the fake stack's
+\code{/fake/session} for a made-up shopper and a session. It puts the session into the page's storage, where the sign-in
+library keeps one after a real sign-in, before any page loads. The backend checks the token as it would a real one.
+Google's own sign-in pages are not part of these tests, and the release check says so too. After every journey the
+database is turned back up, whatever happened in the test.
+
+\subsection{The journeys, step by step}\label{08:sec:journey-steps}
+
+This subsection lists what each journey does and checks, as the spec's code does it. Section~\ref{08:spec:merge-final-journeys-spec-ts}
+gives the generated summary of the same tests.
+
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[a. A guest from a typed request to re-weighed results] The guest types the request on the home page, confirms
+    ``what we understood'', opens the criteria, and answers the questions: the first one in words, typed in the box,
+    and the rest with their first quick reply. The test checks that the typed answer is shown as answered, not
+    pending. It then starts research from the brief. On the results it checks both tiers: ranked products, and one
+    product under ``Not checked yet''. It opens ``Where this comes from'' on the best match's first reason and checks
+    that one comment is labelled ``May be promotional'', with its reason, and that the drawer closes. Last, it opens
+    ``Change what matters'', moves the first slider to its lowest value and the last to its highest with the keyboard,
+    and checks that the note about the original priorities shows and the cards change. axe runs on every page on the
+    way.
+  \item[b. A saved search as CSV and as a share link] A signed-in shopper runs a search, opens ``My searches'',
+    finds it there once, and opens it. ``Download CSV'' must give a \gls{csv} file with a ``May be promotional''
+    column, several rows, and the flagged comment's reason in it. ``Make a share link'' must give a link of the
+    expected shape. A fresh browser with nobody signed in opens the link: it shows the shared results with the best
+    match, offers ``Sign in'' and has no ``Change what matters''. The owner then turns the link off; the panel says
+    sharing is off, and the stranger's page, reloaded, says the link doesn't work.
+  \item[c. Remembered answers, and one forgotten] A signed-in shopper runs a search, then starts the same kind of
+    search again. On the questions page, a question answered last time is already settled and marked ``Remembered
+    from'' a date, and the question now asked is a different one. On the account page, ``What we remember'' lists the
+    remembered items. Forgetting one sends a delete that must answer \texttt{204}; after a reload the list is one
+    shorter and that item is gone.
+  \item[d. The database down] The test turns the fake stack's database down. Health must say \texttt{down}. ``My
+    searches'' must say plainly that saved searches can't be reached right now and that searching still works. A
+    search must still finish, and its result must say it isn't saved.
+\end{description}
+
+\subsection{Screenshots of the key steps}\label{08:sec:journey-shots}
+
+This subsection says which pictures of the journeys' steps exist. \textbf{Screenshots of the journey runs themselves
+were not captured.} The journey spec saves no screenshot, the repository keeps none from its runs, and no browser run
+was made to take them for this document. The nearest saved pictures are the redesign's screenshots in
+\src{docs/design/ui/}. They show the same screens with the frontend's mock data, not the journeys' own pages.
+Table~\ref{08:tab:journey-shots} lists each key step and the saved picture of its screen, if there is one.
+
+\begin{longtable}{L{0.06\linewidth} L{0.42\linewidth} L{0.40\linewidth}}
+\caption[The journeys' key steps and the nearest saved screenshot.]{The journeys' key steps and the nearest saved
+screenshot (name without width and theme). Sources: \src{frontend/e2e/merge/final-journeys.spec.ts},
+\src{docs/design/ui}.}\label{08:tab:journey-shots}\\
+\toprule
+\textbf{J.} & \textbf{Key step} & \textbf{Nearest saved screenshot} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{J.} & \textbf{Key step} & \textbf{Nearest saved screenshot} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+a & The request typed on the home page & \texttt{home} (Figure~\ref{08:fig:ui-home}) \\
+a & ``What we understood'' & \texttt{understood} \\
+a & The criteria & \texttt{criteria} \\
+a & The questions and the typed answer & \texttt{questions}, before any answer (Figure~\ref{08:fig:ui-questions}) \\
+a & The brief & \texttt{brief} \\
+a & Results with both tiers & \texttt{results}, mock data (Figure~\ref{08:fig:ui-results}) \\
+a & The source drawer with a labelled comment & not captured: no saved screenshot of the drawer \\
+a & ``Change what matters'' & \texttt{results-rerank} \\
+b & ``My searches'' & \texttt{my-searches} \\
+b & The saved search, its CSV button and share panel & \texttt{saved-search} (Figure~\ref{08:fig:journey-saved}) \\
+b & The shared link, signed out & not captured: the saved \texttt{shared} picture shows only the loading line \\
+b & The link turned off & not captured: no saved screenshot of this state \\
+c & Questions with a remembered answer & not captured: no saved screenshot of this state \\
+c & ``What we remember'' on the account page & \texttt{account} (Figure~\ref{08:fig:journey-account}) \\
+d & ``My searches'' with the database down & not captured: no saved screenshot of this state \\
+d & A result that says it is not saved & not captured: no saved screenshot with the database down \\
+\end{longtable}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{\docroot figures/ui/saved-search-1440-light.jpg}
+  \caption[A saved search with its share panel and exports, mock data.]{A saved search with its share panel and its
+  CSV button (a screen of journey b), mock data, desktop width. Source:
+  \src{docs/design/ui/saved-search-1440-light.webp}, cropped.}\label{08:fig:journey-saved}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{\docroot figures/ui/account-remember-1440-light.jpg}
+  \caption[``What we remember'' on the account page, mock data.]{``What we remember'' on the account page (a screen
+  of journey c), mock data, desktop width. Source: \src{docs/design/ui/account-1440-light.webp},
+  cropped.}\label{08:fig:journey-account}
+\end{figure}
+
+\subsection{Results of the journeys}\label{08:sec:journey-results}
+
+This subsection gives the journeys' results. Table~\ref{08:tab:merge-tests} lists every merge-suite test with its
+time: in the CI run on the tagged commit (run \val{08-merge-tag-run}, \val{08-ci-passed} passed in
+\val{08-ci-minutes} minutes), and in the release check's two runs on the final code, which passed
+\val{08-run1-passed} and \val{08-run2-passed}. The local runs took longer than CI; the record does not say why.
+
+\docinput{generated/merge-tests}
+
+\section{Accessibility}\label{08:sec:a11y}
+
+This section covers what the browser tests check for accessibility: axe on every page, keyboard-only use, focus,
+reduced motion, contrast, zoom and plain words. It ends with the checks that need people, which have not run.
+
+\subsection{axe on every page}\label{08:sec:axe}
+
+This subsection gives the axe results. In the final journeys, axe ran on \val{08-axe-pages} pages and states, in
+both themes: \val{08-axe-rows} rows in the CI run (Table~\ref{08:tab:axe-rows}). Each release-check run also had
+\val{08-run-axe-rows} rows. Across the three runs, \val{08-axe-fails} rows had a violation.
+
+\docinput{generated/axe-rows}
+
+In the mock suite, \val{08-axe-spec-files} spec files call axe (the ``axe call'' counts in
+Section~\ref{08:sec:spec-list}). The audit matrix (\src{quality/a11y-matrix.spec.ts}) reaches every route in every
+state through the screens and turns no axe rule off. \src{quality/first-frame.spec.ts} runs axe the moment each state
+appears, with motion on, so text is checked before any animation ends. Most other specs run axe on their own screens
+at \val{08-ui-widths} pixels, light and dark. The mock suite keeps no per-row record in CI. Its last recorded full run
+(\gls{pr} \#210, merged \val{08-pr210-merged}) passed \val{08-last-mock-passed} tests, axe at both widths in both themes
+among them (Table~\ref{08:tab:mock-runs}).
+
+\subsection{Keyboard-only use}\label{08:sec:keyboard}
+
+This subsection lists the keyboard checks. Each of these drives the app with keys alone:
+
+\begin{itemize}
+  \item \src{quality/keyboard.spec.ts}: a shopper goes from the request to the results with Tab, Shift+Tab, Enter,
+    Space, Escape, the arrow keys and the number keys; Escape closes every overlay and gives focus back.
+  \item \src{quality/keyboard-flows.spec.ts}: the interview with a remembered answer changed or forgotten, the
+    sliders (each with a number box), the compare view and the memory page, in light and dark.
+  \item \src{quality/menu.spec.ts}: the small-screen menu keeps focus inside while open, and gives it back on close.
+  \item The keyboard tests in \src{quality/account.spec.ts}, \src{quality/memory.spec.ts},
+    \src{quality/interview.spec.ts}, \src{quality/rerank.spec.ts} and \src{results-sources.spec.ts}, and the final
+    journey (a), which moves the sliders with Home and End.
+\end{itemize}
+
+\subsection{Focus handling}\label{08:sec:focus}
+
+This subsection explains how focus is checked. \code{focusStop} describes the focused element: whether it shows an
+outline or a ring, whether a sticky header or a fixed bar covers it (partly or fully), and whether it is on screen.
+\code{walkFocus} presses Tab or Shift+Tab through a page and fails when focus can never leave it (a keyboard trap).
+\src{quality/stop-dialog.spec.ts} checks that closing ``Stop research?'' gives focus back to the control that opened
+it, or to the page's main heading, never to the page body. In \src{quality/motion.spec.ts}, the forced-colours test
+checks that focus outlines, button edges and badges stay visible when the system's own colours replace the app's.
+
+\subsection{Reduced motion}\label{08:sec:motion}
+
+This subsection covers motion. Both the mock and the merge set-ups run with reduced motion, so every page is checked
+fully drawn. Three specs check motion itself:
+
+\begin{itemize}
+  \item \src{quality/motion.spec.ts}: with reduced motion the background is still and everything shows at once; with
+    motion allowed, the background runs only while on screen, stops when the tab is hidden, and typing is never
+    dropped.
+  \item \src{quality/first-frame.spec.ts}: with motion on, nothing that holds text changes its opacity, and its
+    reduced-motion tests check that nothing moves from the home page to the results.
+  \item \src{quality/compare-zoom-motion.spec.ts}: with reduced motion, re-ranking and comparing move nothing.
+\end{itemize}
+
+The design rules behind these tests are in \src{docs/frontend-design.md}: motion animates
+\gls{08-css} transforms only, every loop stops for reduced motion, and nothing that holds text fades.
+
+\subsection{Contrast}\label{08:sec:contrast}
+
+This subsection covers colour contrast at level AA. axe's contrast checks run within the AA tags on every page and
+state above, in both themes. \src{quality/first-frame.spec.ts} reads them on the first frame, before any animation
+ends. \src{quality/motion.spec.ts} checks the text on the moving home-page background at its first and last frame.
+The design record states that every pair of text and surface is at least \val{08-text-contrast} and every control's
+edge at least \val{08-edge-contrast}, in both themes, and that a unit test (\src{src/test/contrast.test.ts}) checks
+this.
+
+\subsection{Zoom, text spacing and plain words}\label{08:sec:zoom}
+
+This subsection lists the other checks. \src{quality/zoom.spec.ts} emulates browser zoom with the screen size and the
+pixel ratio: no page may scroll sideways, and nothing may be cut off with wider text spacing. The compare view keeps
+its table scrolling in its own region when zoomed (\src{quality/compare-zoom-motion.spec.ts}).
+\src{quality/reading-level.spec.ts} grades the app's own words on every page and state with the Flesch--Kincaid
+formula the app uses, for \req{NFR-10}.
+
+\subsection{Usability tests and screen readers}\label{08:sec:usability}
+
+This subsection says which accessibility checks need people and whether they ran. The usability test
+(\src{docs/usability-test.md}) asks \val{08-testers} non-technical testers to find a product and explain the result.
+\textbf{It has not been run}: \val{08-testers-filled} of its \val{08-testers} result rows are filled in. The Sprint~6
+release check gives \story{US-33} as ``\val{08-us33-status}'', with the usability criterion blocked because the
+tester table is still empty. So whether shoppers understand a result without help is \notmeasured{the usability test
+was not run}.
+
+Screen-reader checks by hand (VoiceOver, TalkBack, NVDA) are listed as open in \src{docs/frontend-quality-report.md}.
+No later record of them was found, so they are \notmeasured{no record of a by-hand run}.
+
+\section{Responsive layouts}\label{08:sec:responsive}
+
+This section covers how the pages fit each screen size, in light and dark.
+
+\subsection{What is checked}\label{08:sec:responsive-checks}
+
+This subsection says how sizes are tested. \src{quality/viewport.spec.ts} reaches each screen once, then resizes it
+to \val{08-viewport-widths} pixels wide and to \val{08-viewport-landscape} in landscape. At each size it fails on
+three things: anything that sticks out sideways (\code{horizontalOverflow}), text that is cut off
+(\code{clippedText}), and any target smaller than \val{08-min-target} by \val{08-min-target} pixels
+(\code{smallTargets}). Most other specs repeat their axe checks at \val{08-ui-widths} pixels, in both themes
+(Table~\ref{08:tab:viewports}). \src{quality/menu.spec.ts} checks the small-screen menu at the phone width.
+
+\subsection{Screenshots}\label{08:sec:responsive-shots}
+
+This subsection shows the saved screenshots. \src{docs/design/ui/} keeps \val{08-ui-files} screenshots of
+\val{08-ui-screens} screens after the redesign, at \val{08-ui-widths} pixels, light and dark
+(Table~\ref{08:tab:screens}). Figures~\ref{08:fig:ui-home} to~\ref{08:fig:ui-results} show three of them, cropped to
+the first screen-full. The wide shots are saved at half size. Screenshots at the tablet and small-laptop widths the
+section title names are \notmeasured{the repository keeps screenshots at two widths only; viewport.spec.ts checks the
+other widths by assertion and saves no picture}.
+
+\docinput{generated/screens}
+
+\newcommand{\uigrid}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \begin{minipage}[b]{0.62\linewidth}\centering
+      \includegraphics[width=\linewidth]{\docroot figures/ui/#1-1440-light.jpg}\par\smallskip
+      \includegraphics[width=\linewidth]{\docroot figures/ui/#1-1440-dark.jpg}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.17\linewidth}\centering
+      \includegraphics[width=\linewidth]{\docroot figures/ui/#1-390-light.jpg}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.17\linewidth}\centering
+      \includegraphics[width=\linewidth]{\docroot figures/ui/#1-390-dark.jpg}
+    \end{minipage}
+    \caption[#2]{#2 Left: desktop width, light above and dark below. Right: phone width, light and dark. Sources:
+      \src{docs/design/ui/#1-1440-light.webp} and its three siblings, cropped.}\label{#3}
+  \end{figure}}
+
+\uigrid{home}{The home page.}{08:fig:ui-home}
+\uigrid{questions}{The questions page.}{08:fig:ui-questions}
+\uigrid{results}{The results page, mock data.}{08:fig:ui-results}
+
+\section{Performance seen by the user}\label{08:sec:performance}
+
+This section gives the speed figures the shopper feels, from recorded runs only. The Sprint~6 release check records
+no speed figures. The last full record is the redesign's pull request, \#210 (merged \val{08-pr210-merged}), with
+\#212 (merged \val{08-pr212-merged}) for three routes' bundle sizes after it.
+
+\docinput{generated/performance}
+
+\gls{inp} and \gls{lcp} come from \src{quality/vitals.spec.ts}: the questions page while a shopper types and presses
+quick replies, and the home page, each with the \gls{08-cpu} slowed four times. The spec calls them lab numbers on a
+fast local server, not field data, so field figures are \notmeasured{no field data is collected}. The same spec checks
+\gls{08-cls} against its budget on several pages, but no record gives the values, so they are \notmeasured{the
+records give only pass or fail}. The pull request does not name the page of its \gls{inp} and \gls{lcp} figures; the
+table names the pages the spec measures.
+
+\docinput{generated/bundle}
+
+The bundle spec (\src{quality/bundle.spec.ts}) measures the JavaScript each route downloads when opened directly,
+gzipped, against one budget for every route. Every route in both records is within it. The results page is the
+largest, close to the budget.
+
+\section{Results}\label{08:sec:results}
+
+This section gives the pass counts and the known flaky tests.
+
+\subsection{The merge suite in CI}\label{08:sec:results-ci}
+
+This subsection covers the only browser suite CI runs. The Merge e2e workflow ran \val{08-merge-runs} times on
+\texttt{main} from \val{08-merge-first} to \val{08-merge-last}, and \val{08-merge-success} of those runs succeeded.
+On the tagged commit (run \val{08-merge-tag-run}) all \val{08-ci-tests} merge tests passed
+(Table~\ref{08:tab:merge-tests}), with no axe violation (Table~\ref{08:tab:axe-rows}).
+
+\subsection{The mock suite, run locally}\label{08:sec:results-mock}
+
+This subsection lists the recorded full runs of the mock suite, which CI does not run. Table~\ref{08:tab:mock-runs}
+gives each run's counts as its record states them. The failures in the Sprint~2 and Sprint~5 checks, and in \#185's
+run, are the flaky tests below. The skipped tests are those that skip themselves without their environment, such as
+the live test and the screenshot tests.
+
+\docinput{generated/mock-runs}
+
+\subsection{Known flaky tests}\label{08:sec:flaky}
+
+This subsection lists the tests that failed for reasons of load or timing, not because of a fault in the app.
+Table~\ref{08:tab:flaky} gives what happened, the fix and where each stands. Each failing test passed when run alone,
+as its record says. Three stay open: no fix is recorded after the Sprint~5 check, and the files have not changed
+since. The redesign's pull request, \#210, records \val{08-last-mock-passed} browser tests passed and names no failure,
+but it does not list the tests one by one. The release check ran the merge suite only, which holds none of these
+tests.
+
+\docinput{generated/flaky}
+
+\section{Coverage of this document}\label{08:sec:coverage}
+
+This section maps every item in this document's scope to the section that covers it.
+
+\begin{longtable}{L{0.52\linewidth} L{0.38\linewidth}}
+\caption{Where each item of the scope is covered. Source: this document.}\label{08:tab:coverage}\\
+\toprule
+\textbf{Item} & \textbf{Section} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Section} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Scope and tools: Playwright, axe, browsers and versions & \ref{08:sec:tools} \\
+The three set-ups and which one CI runs & \ref{08:sec:setups} \\
+The fake backend stack & \ref{08:sec:fake}, Figure~\ref{08:fig:merge-setup} \\
+Viewport sizes & \ref{08:sec:sizes}, \ref{08:sec:responsive-checks} \\
+Every spec: what it covers, its steps and asserts & \ref{08:sec:spec-list} (one entry per file, Table~\ref{08:tab:spec-coverage}) \\
+The four final journeys; key-step screenshots (journey runs not captured; nearest saved pictures) & \ref{08:sec:journey-steps}, \ref{08:sec:journey-shots} \\
+axe results per page & \ref{08:sec:axe} \\
+Keyboard-only use & \ref{08:sec:keyboard} \\
+Focus handling & \ref{08:sec:focus} \\
+Reduced motion & \ref{08:sec:motion} \\
+Contrast (AA) & \ref{08:sec:contrast} \\
+Zoom, text spacing and reading level & \ref{08:sec:zoom} \\
+Usability tests and screen readers (not run) & \ref{08:sec:usability} \\
+Responsive layouts, light and dark, with screenshots & \ref{08:sec:responsive} \\
+INP, LCP, the re-rank, fonts and bundle sizes & \ref{08:sec:performance} \\
+Pass counts from CI and from local runs & \ref{08:sec:results-ci}, \ref{08:sec:results-mock} \\
+Known flaky tests and their fixes & \ref{08:sec:flaky} \\
+\req{NFR-01}, \req{NFR-03}, \req{NFR-10}, \req{NFR-11} & \ref{08:sec:performance}, \ref{08:sec:journeys}, \ref{08:sec:zoom}, \ref{08:sec:a11y} \\
+\end{longtable}
+
+\docinput{generated/spec-coverage}
+
+\sourcessection\label{08:sec:sources}
+
+This appendix lists every file and commit this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}), read from a clone of the repository on 3 Dec 2026.
+
+\begin{sourcelist}
+  \item \src{frontend/e2e/} (every \texttt{*.spec.ts}, \src{quality/helpers.ts}, \src{quality/layout.ts},
+    \src{merge/flow.ts}): the specs, their steps and assertions, the widths and the budgets.
+  \item \src{frontend/playwright.config.ts}, \src{frontend/e2e/merge/playwright.merge.config.ts},
+    \src{frontend/e2e/live/playwright.live.config.ts}: the three set-ups.
+  \item \src{frontend/package.json}, \src{frontend/package-lock.json}: tool versions.
+  \item \src{.github/workflows/merge-e2e.yml}, \src{.github/workflows/ci.yml}: what CI runs.
+  \item \src{backend/tests/worst_case/fake_stack.py}: the fake backend stack.
+  \item \src{docs/reviews/sprint-6-check.md} and \src{docs/reviews/sprint-6-check/e2e-merge-run-1.txt},
+    \src{e2e-merge-run-2.txt}: the release check, its two merge-suite runs and the status of \story{US-33}.
+  \item \src{docs/reviews/sprint-2-check.md}, \src{docs/reviews/sprint-5-check.md}: earlier mock-suite runs and
+    flaky tests.
+  \item \src{docs/frontend-design.md}, \src{docs/design/ui/}: the design rules and the screenshots.
+  \item \src{docs/frontend-quality-report.md}: the by-hand screen-reader checks.
+  \item \src{docs/usability-test.md}: the usability test and its empty result table.
+  \item \src{docs/submission/08-gui-testing/source/merge-e2e-runs.json}: every Merge e2e run, from
+    \texttt{gh run list --workflow "Merge e2e"}, saved 3 Dec 2026.
+  \item \src{docs/submission/08-gui-testing/source/merge-e2e-8cb6d25.txt}: lines of the CI log of run
+    \val{08-merge-tag-run} on the tagged commit, from \texttt{gh run view --log}.
+  \item \src{docs/submission/08-gui-testing/source/pr-165.json}, \src{pr-185.json}, \src{pr-210.json},
+    \src{pr-212.json}: those pull requests' descriptions, from \texttt{gh pr view}. Email addresses in the saved copy
+    of \#165 were replaced by ``[address removed]''.
+  \item The Lab~6 requirements specification (\req{NFR-01}, \req{NFR-03}, \req{NFR-10}, \req{NFR-11}).
+\end{sourcelist}

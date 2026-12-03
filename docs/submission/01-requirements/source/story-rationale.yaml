@@ -1,0 +1,106 @@
+# Why each story is needed: the "Why it is needed" line of each story in the team's product document
+# (shopsense-product-document.html), copied word for word. DOC-01 uses it as each requirement's rationale.
+US-01: Shoppers know their need, not the product jargon. A single plain-language box removes the biggest barrier
+  to starting, and the clarification rules make sure research never begins on a guess.
+US-02: Every later step depends on knowing the category, use, budget and rules. Picking them up from the first sentence
+  means the shopper is never asked something they already said, and the keyword fallback keeps intake working when
+  every provider is down.
+US-03: A laptop and a pram are judged on completely different things. Category- and use-specific criteria are what
+  make the comparison meaningful; saving them keeps quota free and the fallback sets keep the step reliable.
+US-04: A long interview loses people. Asking only about the criterion the app is least sure of, weighted by how
+  much it matters, gives the same rubric with fewer questions, and the uncertainty it produces feeds honest confidence
+  later.
+US-05: One question at a time with quick replies feels like a conversation and keeps answers structured. Adapting
+  to earlier answers removes pointless questions, and going back to change an answer builds trust.
+US-06: Returning shoppers should not repeat themselves. Finding past preferences by meaning shortens the interview
+  while keeping the shopper in control, since every remembered answer is visible and changeable.
+US-07: Non-technical shoppers cannot weigh a term they do not understand. A short, plain explanation drawn from
+  the saved criteria lets them answer honestly, at no extra LLM cost.
+US-08: People think in “medium” and “good enough”, not in numbers. One shared mapping turns rough answers into consistent
+  weights everywhere in the system.
+US-09: A product that breaks a must-have should never be recommended, however strong it is elsewhere. Separating
+  hard rules (filter only) from weighted preferences (order only) is the core of a personalised, correct result.
+US-10: Shoppers often know exactly what they refuse to buy. Exclusions typed in plain words remove those products
+  and show why, so nothing unwanted slips back in.
+US-11: Stored preferences are personal data. Viewing, editing, exporting and deleting them, embeddings included,
+  keeps the shopper in charge and meets the privacy requirement.
+US-12: One site's opinion is not research. Several source types fetched in parallel, with queries built from the
+  rubric, give the evidence base every later stage needs.
+US-13: Reddit is valuable but noisy. Scoring threads and comments and counting distinct recommenders exactly, with
+  no LLM, stops one loud or repeated voice from deciding the result.
+US-14: Free text cannot be compared. Turning each source into structured claims with exact quotes makes opinions
+  measurable and keeps every claim checkable.
+US-15: The same product appears under many names. Without accurate matching its evidence is split across duplicates;
+  a precision-first learned matcher keeps different products apart while merging true duplicates.
+US-16: Sources disagree, and averaging hides it. Learning which sources agree with the consensus, and flagging real
+  disputes and unknowns honestly, is what makes the evidence trustworthy.
+US-17: Every product shown must be one the shopper could actually buy. Filtering in code, with a visible reason
+  for each removal, guarantees hard rules are never broken.
+US-18: The top result must fit this shopper, not simply be the most popular. A transparent weighted score with a
+  coverage figure shows both the fit and how well it is backed by evidence.
+US-19: A single score hides how close the race is. Simulations give each product its chance of being first, so a
+  clear winner is distinguishable from a coin flip and ties are named.
+US-20: A recommendation the shopper cannot check is a recommendation they cannot trust. Explanations built from
+  the scoring numbers show exactly why a product fits and what the trade-off is.
+US-21: Citations are only useful if they can be opened. Clicking any claim to see its source, date and exact quote
+  lets the shopper verify everything themselves.
+US-22: Language models can state things their sources never said. Checking each explanation sentence against its
+  cited evidence removes unsupported statements before the shopper reads them.
+US-23: Shoppers explore trade-offs. Instant re-ranking in the browser and a side-by-side comparison let them test
+  “what if battery mattered more” without starting over.
+US-24: A recommendation is only useful if the exact model can be bought. Matched offers with an “as of” time prevent
+  clicking through to the wrong variant or a stale price.
+US-25: Ten people working in parallel need a safe shared base. Protected branches, CI, secret scanning and versioned
+  migrations stop broken code and leaked keys before they reach main.
+US-26: Free LLM tiers fail, change and run out. One wrapper that fits inputs, validates outputs, falls back across
+  providers and keeps personal data off training tiers protects every stage that uses language.
+US-27: Research time should be set by the slowest source, not the sum of all of them. Parallel fetching is the simplest
+  large speed-up in the pipeline.
+US-28: Web pages can contain hidden instructions. Treating retrieved text strictly as data, and accepting only schema-shaped
+  output, means no page can steer a recommendation.
+US-29: Every claim and decision must be explainable after the fact. Storing source, quote and time with each one
+  makes results reproducible and auditable.
+US-30: Saved preferences reveal what someone is shopping for. Sign-in with row-level security ensures nobody can
+  read another person's data, while guests can still search.
+US-31: Outside services will fail during real use. Timeouts, retries and coverage notes turn an outage into a slightly
+  thinner result instead of an error page.
+US-32: Tests that call live APIs are slow, flaky and burn free quota. Recorded responses let the core logic be tested
+  offline, quickly and repeatably on every change.
+US-33: The product is for everyone, including keyboard-only and non-technical users. Plain language and accessible
+  controls are a requirement, not a polish item.
+US-34: People abandon slow tools. Clear time budgets, live progress and an exact-match cache keep the experience
+  fast and protect free-tier quota.
+US-35: Categories, sources and providers will change. Clear module interfaces let them be swapped by configuration
+  without touching the core engine.
+US-36: Promotional and duplicate comments can skew community evidence. A trained classifier can down-weight them
+  beyond what simple rules catch, without ever deleting content.
+US-37: Shopping decisions are often shared. Export and a read-only share link let a shopper show the result, with
+  its evidence, to someone else.
+US-38: Many people review products on video and on pages that block simple fetches. Adding YouTube and a page reader
+  widens coverage where real reviews live.
+US-39: Real people ask questions back, skip and change their minds. Understanding each reply type keeps the interview
+  correct and never records a question as an answer.
+US-40: A recommendation of a product nobody discussed is a hallucination. Dropping unsourced products before scoring
+  guarantees every result is grounded in evidence.
+US-41: The top products should not be ranked on guesses. A small, budgeted lookup for their most important missing
+  facts raises evidence coverage where it matters most.
+US-42: Community text is full of negation, sarcasm and taste differences. Reading it the way a person would stops
+  “not good for the gym” from counting as a gym recommendation.
+US-46: Free tiers rate-limit and fail in bursts. A circuit breaker, rotation and token counters keep the app fast
+  and inside quota without the shopper noticing.
+US-47: One user should not be able to use up the shared free quota. Per-user and per-address limits protect the
+  service for everyone.
+US-48: Model output formats drift. Golden tests with malformed output prove every parser fails safely, so a format
+  change breaks the build instead of a ranking.
+US-49: Quality can regress silently. Replaying recorded real runs and enforcing metric floors on every pull request
+  makes any drop visible before merge.
+US-50: The app must work in the worst case, not only in the demo. One fault test per failure mode, plus a browser
+  test and a drill script, proves every fallback.
+US-51: Recommendations must be shown to be consistent, personal and not simply popular. Measuring those properties
+  turns claims about quality into evidence.
+US-52: Every later feature should improve a working app rather than complete a broken one. Running the whole pipeline
+  end to end from Sprint 1, with contracts and fallbacks, is the foundation of the plan.
+US-53: A two-minute search should survive a dropped connection. Automatic reconnection with resume keeps progress
+  from being lost.
+US-54: Problems during testing and the demo must be found fast. One team-only page showing providers, calls, stage
+  times and fallbacks shortens every investigation.

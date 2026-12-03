@@ -1,0 +1,18 @@
+%% An LLM provider's (or one pool model's) health at tag sprint-6: HealthState in backend/app/llm/health.py. It has
+%% "cooling" but no "half-open" state: after a cool-down the state reads ok, and allow lets one trial call through.
+%% names: backend/app/llm/health.py ProviderHealth HealthState ok cooling dead cool_until trial_running
+%% names: RateLimited ServerError ModelNotFound ModelForbidden ModelRetired AuthFailed NoCredit
+%% names: FAILURES_BEFORE_COOLDOWN FAILURE_WINDOW_S DEFAULT_COOLDOWN_S COOLDOWN_MIN_S COOLDOWN_MAX_S
+%% names: MODEL_NOT_FOUND_COOLDOWN_S cooldown_from_headers record_success record_failure allow
+stateDiagram-v2
+  direction LR
+  [*] --> ok
+  ok --> cooling : 429 or 5xx, for its headers' wait
+  ok --> cooling : FAILURES_BEFORE_COOLDOWN failures within FAILURE_WINDOW_S
+  ok --> cooling : model not found, MODEL_NOT_FOUND_COOLDOWN_S
+  cooling --> ok : cool_until passes, one trial call at a time
+  ok --> ok : the trial call succeeds, failures cleared
+  ok --> cooling : the trial call fails, DEFAULT_COOLDOWN_S more
+  ok --> dead : 401 or 402 for the provider, 403 or retired for the model
+  cooling --> dead : the same
+  dead --> [*] : skipped while this process runs

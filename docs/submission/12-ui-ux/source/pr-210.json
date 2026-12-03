@@ -1,0 +1,7 @@
+{
+ "_note": "Saved from `gh pr view 210 --repo 202401121-cmyk/Group13 --json number,title,mergedAt,mergeCommit` on 3 Dec 2026 for DOC-12. The changed files are in pr-210-numstat.txt (git diff --numstat ac1382a 0eb1c4f: main before the merge, and the merge).",
+ "number": 210,
+ "title": "US-33: every page is redesigned on one system of tokens and components, with live step panels for a search's progress",
+ "mergedAt": "2026-12-02T16:45:38Z",
+ "mergeCommit": "0eb1c4fe8fa02fc30a951053635b0e59d19260dc"
+}

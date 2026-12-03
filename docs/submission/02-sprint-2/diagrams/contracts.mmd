@@ -1,0 +1,161 @@
+%% The search contracts at tag sprint-2 (backend/app/contracts/), with their main fields.
+%% names-commit: sprint-2
+%% names: SearchRequest Rubric WeightedCriterion ResearchInput ResearchResult Source SourceComment SourceFailure
+%% names: RecommenderCount ExtractInput ExtractionResult ProductMention Claim SearchResult StageReport ProgressEvent
+%% names: SearchRun SearchRunStarted SearchRunStatus InterviewTurn RoughLevel SourceType SourceTier ClaimType
+%% names: session_id raw_query rubric category use_case budget weights known_candidates queries sources failures
+%% names: recommender_counts text_hash fetched_at data_class quality comments parent_id depth upvotes author_hash
+%% names: source_type reason product_mention distinct_recommenders threads criterion_keys category_label source_id
+%% names: raw_name is_product recommends source_url criterion_key quote claim_type polarity retrieved_at extracted_at
+%% names: search_id partial coverage_note stage_reports saved fallback_reason duration_ms event_id sources_found
+%% names: progress result exact_weight level mentions claims status stage message reply_text tier
+classDiagram
+    direction TB
+    namespace pipeline {
+        class SearchRequest {
+            session_id
+            raw_query
+            rubric : Rubric
+        }
+        class SearchResult {
+            search_id
+            partial : bool
+            sources : list~Source~
+            stage_reports : list~StageReport~
+            coverage_note
+            saved : bool
+        }
+        class ProgressEvent {
+            event_id
+            search_id
+            stage
+            status
+            message
+            sources_found
+        }
+        class SearchRun {
+            search_id
+            status : SearchRunStatus
+            progress : list~ProgressEvent~
+            result : SearchResult
+        }
+        class SearchRunStarted {
+            search_id
+        }
+    }
+    namespace rubric {
+        class Rubric {
+            category
+            use_case
+            budget
+            weights : list~WeightedCriterion~
+        }
+        class WeightedCriterion {
+            key
+            weight
+            origin
+        }
+    }
+    namespace interview {
+        class InterviewTurn {
+            reply_text
+            level : RoughLevel
+            exact_weight
+        }
+    }
+    namespace research {
+        class ResearchInput {
+            rubric : Rubric
+            known_candidates
+        }
+        class ResearchResult {
+            queries
+            sources : list~Source~
+            failures : list~SourceFailure~
+            recommender_counts : list~RecommenderCount~
+        }
+        class Source {
+            id
+            url
+            type : SourceType
+            tier : SourceTier
+            text
+            text_hash
+            fetched_at
+            data_class
+            quality
+            comments : tuple~SourceComment~
+        }
+        class SourceComment {
+            id
+            parent_id
+            depth
+            upvotes
+            text
+            quality
+            author_hash
+        }
+        class SourceFailure {
+            source_type
+            reason
+        }
+        class RecommenderCount {
+            product_mention
+            distinct_recommenders
+            threads
+        }
+    }
+    namespace claims {
+        class ExtractInput {
+            source : Source
+            criterion_keys
+            category_label
+        }
+        class ExtractionResult {
+            source_id
+            mentions : list~ProductMention~
+            claims : list~Claim~
+        }
+        class ProductMention {
+            raw_name
+            is_product : bool
+            recommends
+        }
+        class Claim {
+            source_id
+            source_url
+            product_mention
+            criterion_key
+            value
+            score
+            quote
+            claim_type : ClaimType
+            polarity
+            retrieved_at
+            extracted_at
+        }
+    }
+    namespace common {
+        class StageReport {
+            stage
+            status
+            duration_ms
+            fallback_reason
+        }
+    }
+    SearchRequest --> Rubric
+    Rubric *-- WeightedCriterion
+    SearchResult --> SearchRequest
+    SearchResult *-- StageReport
+    SearchResult o-- Source
+    SearchRun *-- ProgressEvent
+    SearchRun --> SearchResult
+    ResearchInput --> Rubric
+    ResearchResult o-- Source
+    ResearchResult *-- SourceFailure
+    ResearchResult *-- RecommenderCount
+    Source *-- SourceComment
+    ExtractInput --> Source
+    ExtractionResult *-- ProductMention
+    ExtractionResult *-- Claim
+    Claim ..> Source : source_id

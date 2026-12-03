@@ -1,0 +1,177 @@
+# DOC-07, section 3: boundary-value and decision tables written out in full. Each row is one test case and names the
+# test that runs it. Format and checks: docs/submission/tools/gen_07_system_testing.py (every test must exist, and
+# every number in a row must be in its test file or one of the table's code sources).
+tables:
+  - id: budget
+    title: The budget rule
+    technique: BVA
+    stories: [US-17]
+    intro: >-
+      The budget rule removes a product whose price is above the shopper's maximum or below their minimum. A price
+      equal to a limit passes. A price that cannot be read is never treated as a failure: the product goes to "can't
+      tell" instead (build rule 6, unknown is not bad). The rows use the tests' own budgets of 80,000 rupees
+      (maximum), 20,000 rupees (minimum) and 70,000 rupees.
+    code: [backend/app/decide/rules.py]
+    columns: [Case, Budget, Price found, Expected result]
+    rows:
+      - cells: [Just over the maximum, "up to ₹80,000", "₹94,990", "Filtered out: \"₹94,990 is above your ₹80,000 budget\""]
+        test: backend/tests/unit/decide/test_filter.py::test_a_price_above_the_budget_is_filtered_out_with_the_reason
+      - cells: [Exactly at the maximum, "₹20,000 to ₹80,000", "₹80,000", Shown (passes)]
+        test: backend/tests/unit/decide/test_filter.py::test_a_price_equal_to_the_budget_passes
+      - cells: [Exactly at the minimum, "₹20,000 to ₹80,000", "₹20,000", Shown (passes)]
+        test: backend/tests/unit/decide/test_filter.py::test_a_price_equal_to_the_budget_passes
+      - cells: [Under the minimum, "at least ₹20,000", "₹9,990", "Filtered out: \"₹9,990 is below your ₹20,000 minimum\""]
+        test: backend/tests/unit/decide/test_filter.py::test_a_price_below_the_minimum_is_filtered_out
+      - cells: [Price written with its currency, "up to ₹70,000", "Rs1,24,990", "Read whole as ₹1,24,990, never as 990: filtered out"]
+        test: backend/tests/unit/decide/test_filter.py::test_a_price_written_against_its_currency_is_read_whole
+      - cells: [No price found, "up to ₹70,000", "none, or \"call for price\"", "Can't tell: \"We couldn't find its price\" (never filtered out)"]
+        test: backend/tests/unit/decide/test_filter.py::test_an_unknown_price_is_cant_tell
+      - cells: [Price in another currency, "up to ₹70,000", "$899", "Can't tell: \"We couldn't find its price\""]
+        test: backend/tests/unit/decide/test_filter.py::test_a_price_in_another_currency_is_cant_tell
+      - cells: [Budget in another currency, up to 900 USD, "₹64,990", "Can't tell, naming the currency"]
+        test: backend/tests/unit/decide/test_filter.py::test_a_budget_in_another_currency_is_cant_tell
+      - cells: [No budget given, none, any, "Shown: the price is never checked"]
+        test: backend/tests/unit/decide/test_filter.py::test_without_a_budget_the_price_is_never_checked
+
+  - id: budget-disputed
+    title: The budget rule when sources disagree on the price
+    technique: DT
+    stories: [US-17, US-16]
+    intro: >-
+      When sources give different prices, every side is checked against the budget. The conditions are whether each
+      side is within the budget, above it, or unreadable. The rows use a maximum of 70,000 rupees, as the tests do,
+      except the one at the limit, which uses 50,000 rupees.
+    code: [backend/app/decide/rules.py]
+    columns: [Sides within the budget, Sides above, Sides unreadable, Expected result]
+    rows:
+      - cells: ["all (₹64,990 and ₹66,990)", none, none, Shown (passes)]
+        test: backend/tests/unit/decide/test_disputed_sides.py::test_both_prices_under_the_budget_is_shown
+      - cells: ["all, one exactly at the ₹50,000 maximum (₹50,000 and ₹45,000)", none, none, Shown (passes)]
+        test: backend/tests/unit/decide/test_rules_mutants.py::test_a_disputed_price_exactly_at_the_budget_max_passes
+      - cells: ["one (₹68,990)", "one (₹74,990)", none, "Can't tell: \"Sources disagree: ₹68,990 or ₹74,990\""]
+        test: backend/tests/unit/decide/test_disputed_sides.py::test_a_price_disputed_across_the_budget_is_cant_tell_with_both_prices
+      - cells: [none, "all (₹78,990 and ₹74,990)", none, "Filtered out, naming both prices and the ₹70,000 budget"]
+        test: backend/tests/unit/decide/test_disputed_sides.py::test_both_prices_over_the_budget_is_filtered_out_naming_both
+      - cells: ["one (₹40,000)", none, "one (₹0)", "Can't tell: \"Sources disagree: ₹40,000 or ₹0\""]
+        test: backend/tests/unit/decide/test_rules_mutants.py::test_a_disputed_price_with_an_unreadable_side_is_unknown_naming_both
+
+  - id: rate-limit
+    title: The search limit (10 searches a minute)
+    technique: BVA
+    stories: [US-47]
+    intro: >-
+      Each signed-in user, and each guest's address, may start 10 searches in any 60 seconds, a sliding window. All
+      API requests together may number 200 a minute. Over a limit the answer is HTTP 429 with a Retry-After header in
+      whole seconds, never 0. The numbers are in backend/config/rate_limits.yaml. In the tests the first search starts
+      at second 1000 and one more starts each second.
+    code: [backend/app/api/rate_limits.py, backend/config/rate_limits.yaml]
+    columns: [Case, Searches already counted in the window, Expected result]
+    rows:
+      - cells: [The 10th search in a minute (at the limit), "9", Accepted (202)]
+        test: backend/tests/unit/api/test_rate_limits.py::test_the_eleventh_search_in_a_minute_is_refused_with_the_right_wait
+      - cells: [The 11th search in a minute (just over), "10", "Refused (429), Retry-After 50, with a plain sentence; only 10 searches ran"]
+        test: backend/tests/unit/api/test_rate_limits.py::test_the_eleventh_search_in_a_minute_is_refused_with_the_right_wait
+      - cells: [0.5 seconds before the oldest leaves the window, "10", "Refused, Retry-After 1 (rounded up, never 0)"]
+        test: backend/tests/unit/api/test_rate_limits.py::test_the_window_slides_a_search_is_allowed_again_as_the_oldest_leaves
+      - cells: [As the oldest five leave the window, "5", Five more accepted; the next is refused with Retry-After 30]
+        test: backend/tests/unit/api/test_rate_limits.py::test_the_window_slides_a_search_is_allowed_again_as_the_oldest_leaves
+      - cells: [Refused tries while waiting, "10", "Each refused try is not counted, so the wait never grows; 60 s after the ten, a search is accepted"]
+        test: backend/tests/unit/api/test_rate_limits.py::test_a_refused_start_is_not_counted_so_the_wait_never_grows
+      - cells: [A signed-in user at the same address as a guest who is over, "0 for the user", "Accepted: users and guests are counted apart; another user has their own 10"]
+        test: backend/tests/unit/api/test_rate_limits.py::test_a_guest_and_signed_in_users_are_counted_apart
+      - cells: ["The older search route, POST /api/search", "10", "Refused (429) before any search runs: it shares the same limit"]
+        test: backend/tests/unit/api/test_rate_limits.py::test_post_api_search_shares_the_same_limit
+      - cells: ["One more API request after 200 in a minute (all users together)", 200 requests, "Refused (429), Retry-After 40; a search start is refused too"]
+        test: backend/tests/unit/api/test_rate_limits.py::test_two_hundred_requests_a_minute_overall_then_429_with_the_wait
+      - cells: [A health check, any, "Never counted or refused"]
+        test: backend/tests/unit/api/test_rate_limits.py::test_health_checks_are_never_counted_or_refused
+
+  - id: unchecked-tier
+    title: The unchecked tier
+    technique: DT
+    stories: [US-31, US-17, US-19]
+    intro: >-
+      A product that breaks no rule but has a rule decide could not check (no price, or no RAM value) is ranked in an
+      unchecked tier below every checked product, instead of being left out (D-103). The conditions are: did it break
+      a known rule, could every rule be checked, is there a score to rank it on, and is there room left in the
+      ranking's 50 places.
+    code: [backend/app/decide/decision.py]
+    columns: [Breaks a known rule, Every rule checked, Has a score, Room in the 50 places, Expected result]
+    rows:
+      - cells: ["no", "yes", "yes", "yes", "Ranked with the checked products; may be labelled best match"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_a_product_held_only_by_an_unknown_price_ranks_below_every_checked_one
+      - cells: ["no", no (price unknown), "yes", "yes", "Ranked below every checked product: no label, confidence low, chance of first 0, the unchecked rule named"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_a_product_held_only_by_an_unknown_price_ranks_below_every_checked_one
+      - cells: ["yes", no (another rule unknown), "yes", "yes", "Filtered out: a known failure wins over an unknown"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_a_known_failure_beside_an_unknown_still_filters_it_out
+      - cells: ["no", "no", no (no evidence on any criterion), "yes", "Stays can't tell: the tier has nothing to rank on"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_a_product_with_no_score_at_all_stays_cant_tell
+      - cells: ["no", "no", "yes", "no (only 2 places left, 5 in the tier)", "The best 2 of the tier fill the last places; the other 3 stay can't tell"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_the_tier_fills_only_the_room_the_ranking_has_left
+      - cells: [no (every product), "no", "yes", "yes", "The tier is ranked alone: no label, confidence low, its own chances; the note says why"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_every_product_unchecked_ranks_the_tier_alone_with_no_label
+      - cells: ["no", "no, on two rules", "yes", "yes", "In the tier, naming both rules it could not check"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_a_product_unchecked_on_two_rules_names_both
+      - cells: ["no", "no", "yes, equal scores", "yes", "A tie only ever joins two products of the same tier"]
+        test: backend/tests/unit/decide/test_unchecked_tier.py::test_a_tie_never_joins_the_two_tiers
+
+  - id: units
+    title: Unit fitting for a laptop's battery life
+    technique: EP
+    stories: [US-14, US-17]
+    intro: >-
+      A claimed value is kept for a criterion only when its unit fits (S6-16). For a laptop's battery life the units
+      are hours, minutes and days, and the believable range is 1 to 60 hours (backend/config/criterion_units.yaml).
+      Years and months convert to no other unit, so "2 years" is never a battery life. The classes are: a unit that
+      fits and is in range, a unit of the wrong kind, a fitting unit out of range, and a value with no unit at all.
+    code: [backend/app/decide/units.py, backend/config/criterion_units.yaml]
+    columns: [Class, Value claimed, Expected result]
+    rows:
+      - cells: [Wrong kind (years), "2, with the unit \"years\" (a warranty)", "Refused: wrong unit"]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: [Wrong kind (years), "\"2 years\", \"2-year\" or \"2 yrs\"", "Refused: wrong unit"]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: ["Wrong kind, even with an hours unit", "\"2 years\", with the unit \"h\"", "Refused: the value says years"]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: [Fits, "10 hours, \"up to 18 hrs\", 90 min", Kept]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: [Fits (days convert to hours), "2 days (48 hours), \"lasts 2 days\"", Kept]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: [Over the range, "3 days (72 hours, above 60)", "Refused: out of range"]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: [Under the range, "30 min (half an hour, below 1 hour)", "Refused: out of range"]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: [No unit, "a bare 10, or \"all day\"", "Kept: nothing says it is the wrong kind"]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_a_battery_life_takes_hours_and_never_years
+      - cells: [Another category's own units, "\"3 years\" for an analogue watch's cell", Kept]
+        test: backend/tests/unit/decide/test_criterion_units.py::test_other_categories_measure_a_battery_life_their_own_way
+
+  - id: share
+    title: Share-link expiry and states
+    technique: ST
+    stories: [US-37]
+    intro: >-
+      A signed-in owner can make a read-only link to a saved search. It works for 30 days (SHARE_DAYS), signed out.
+      A new link turns the old one off, the owner can turn a link off at once, and every link that is unknown, turned
+      off or past its 30 days answers the same 404, so a link is never confirmed.
+    code: [backend/app/api/share.py, backend/app/contracts/share.py]
+    columns: [State before, Event, Expected result, State after]
+    rows:
+      - cells: [No link, The owner makes a link, "201 with the link; only its hash is stored", Active]
+        test: backend/tests/unit/api/test_share_routes.py::test_the_owner_gets_a_random_128_bit_link_and_only_its_hash_is_stored
+      - cells: [Active, Anyone opens it signed out, 200 with the same results and nothing private, Active]
+        test: backend/tests/unit/api/test_share_routes.py::test_anyone_opens_a_link_signed_out_and_sees_the_same_results
+      - cells: [Active, "Opened 1 second before 30 days have passed", "200", Active]
+        test: backend/tests/unit/api/test_share_routes.py::test_a_link_works_for_30_days_then_answers_404
+      - cells: [Active, "Opened exactly 30 days after it was made", "404, \"This shared link doesn't work ...\"", Expired]
+        test: backend/tests/unit/api/test_share_routes.py::test_a_link_works_for_30_days_then_answers_404
+      - cells: [Active, The owner makes a new link, "The old link answers 404; the new one 200", Active (new link)]
+        test: backend/tests/unit/api/test_share_routes.py::test_a_new_link_turns_the_old_one_off
+      - cells: [Active, The owner turns it off, "204; the link answers 404 at once", Turned off]
+        test: backend/tests/unit/api/test_share_routes.py::test_a_turned_off_link_answers_404_and_turning_off_twice_is_fine
+      - cells: [Turned off, The owner turns it off again, "204 (no error)", Turned off]
+        test: backend/tests/unit/api/test_share_routes.py::test_a_turned_off_link_answers_404_and_turning_off_twice_is_fine
+      - cells: [Active, Another user tries to make or turn off a link, "404, never 403; the link is left as it was", Active]
+        test: backend/tests/unit/api/test_share_routes.py::test_another_user_cant_make_or_turn_off_a_link_to_my_search
+      - cells: [Any, A made-up or malformed link is opened, "404, without asking the database", No change]
+        test: backend/tests/unit/api/test_share_routes.py::test_a_malformed_link_never_asks_the_database

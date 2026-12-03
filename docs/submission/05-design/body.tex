@@ -1,0 +1,735 @@
+% DOC-05, the design document (Vaishvi Mehta). Every number comes from generated/values.tex, written by
+% docs/submission/tools/gen_05_design.py from the code; every diagram is a Mermaid file in diagrams/.
+\docinput{generated/values}
+\setlength{\emergencystretch}{3em}
+
+\section{Introduction}\label{05:sec:intro}
+
+This section says what the document covers and how to read its diagrams. It describes \shopsense as built at tag
+\texttt{sprint-6} (commit \texttt{8cb6d25}), in \gls{uml} diagrams: use cases, classes, sequences, activities, states,
+components and deployment. Each diagram is drawn from the code, and each explanation names the files it was read from.
+
+\subsection{Scope and sources}\label{05:sec:scope}
+
+This subsection says where each diagram's content comes from. Every class, function, route, field and state in a
+diagram exists in the code at that commit, and the shared names check (\src{docs/submission/tools/check_names.py})
+looks up each name the diagrams list. Every number in the text is written by
+\src{docs/submission/tools/gen_05_design.py}, which reads it from the code or a config file, so a number here always
+matches the code it describes.
+
+\begin{ssnote}[Written alongside other documents]
+The use cases here are the \val{05-usecase-count} use cases of the requirements specification (DOC-01), with
+the same numbers, names, actors and stories, copied from its source file. Their pages, routes and stories
+were read from the code and \src{backlog/stories.yaml}. The system design (DOC-03) was written at the same time as
+this document. The component and deployment views use the component names DOC-03's brief gives, and were drawn from
+the code, \src{render.yaml}, \src{docs/deploy.md}, \src{docs/database.md} and \src{docs/modules.md}. The final
+consistency check (DOC-15) compared their components and hosting with DOC-03's diagrams and found no contradiction.
+\end{ssnote}
+
+\subsection{How the diagrams are drawn}\label{05:sec:notation}
+
+This subsection explains the drawing conventions. The diagrams are written in \gls{mermaid} and drawn to vector
+\gls{pdf} by the shared build. Mermaid has class, sequence and state diagrams of its own. It has no use-case, activity,
+component or deployment diagram, so those are flowcharts that follow the \gls{uml} shapes:
+\begin{itemize}
+  \item \textbf{use cases} are rounded nodes inside a box for the system; actors are plain boxes outside it; a plain
+    line is an association, and a dotted arrow is an include, extend or generalisation, named on the arrow;
+  \item \textbf{activities} are boxes, decisions are diamonds, and each swimlane is a titled box; a fallback is the
+    flow labelled ``error or timeout'';
+  \item \textbf{components and nodes} are boxes grouped by where they run; arrows are calls, labelled with the
+    interface.
+\end{itemize}
+In class diagrams, \texttt{list\textasciitilde X\textasciitilde} is a list of \texttt{X}; a filled diamond is
+composition (the field holds the part), a hollow diamond is an optional or shared part, and a dotted arrow is a
+dependency. Only a selection of each class's fields is shown, and every field shown exists on that class.
+
+\section{Use cases}\label{05:sec:usecases}
+
+This section shows who uses \shopsense and for what. Figure~\ref{05:fig:usecase} shows the actors and the use cases,
+and Table~\ref{05:tab:usecases} names the pages, routes and stories behind each one.
+
+\mermaidfigure{diagrams/usecase}{Use cases: actors, the system's use cases, and the outside services each one
+needs.}{05:fig:usecase}
+
+\paragraph{Actors.} The \emph{guest shopper} is anyone using the site without signing in. Every search they make is
+saved under an anonymous session ID and never linked to an account (\decision{D-36}). The \emph{signed-in shopper} has
+signed in with Google through \gls{supabase} Auth (\story{US-30}). They can do everything a guest can, so the diagram
+draws them as a kind of guest, and they can also reopen saved searches, share them, manage what is remembered and
+delete the account. \emph{Anyone with a share link} opens a shared result with no sign-in (\code{open_shared} in
+\src{backend/app/api/share.py}). The \emph{team member} runs a search or a drill from the command line (\src{backend/app/cli.py},
+\usecase{UC-14}).
+
+\paragraph{Outside services.} The secondary actors on the right are the services the use cases call: the \gls{llm}
+providers (\gls{groq}, \gls{gemini} and \gls{mistral}, always through \code{LLMClient.complete}), the sources research
+reads, the citation service (\code{shopsense-nli}), and \gls{supabase} for sign-in and the database.
+
+\paragraph{Relations.} Viewing the results includes answering the interview: no search runs without a finished
+rubric (\code{finishedInterview} in \src{frontend/src/lib/results/liveAdapter.ts}). Asking a question back extends an
+interview turn. Inspecting evidence, comparing and exporting extend viewing the results, since they work on a
+finished result. Recovering from a dropped connection extends viewing the results:
+it happens only while the search's progress is being followed. Re-ranking, comparing and exporting run in the browser with no server call
+(\src{frontend/src/lib/results/rerank.ts}, \src{frontend/src/lib/results/csv.ts}).
+
+\docinput{generated/usecases}
+
+\section{Class diagrams}\label{05:sec:classes}
+
+This section shows the classes that carry data between the parts of \shopsense, and how a decision is made. Stages
+talk only through the contract models in \src{backend/app/contracts/} (\decision{D-23}). Each is a frozen, strict
+pydantic model that inherits \code{Contract}; the contract version at this commit is \val{05-schema-version}
+(\code{SCHEMA_VERSION}). The code has \val{05-contract-count} contract classes. The class diagrams below draw
+\val{05-contract-drawn} of them, the ones that carry a search from end to end, and Table~\ref{05:tab:contracts} lists
+every one and where it is drawn.
+
+\subsection{The contract model before the search}\label{05:sec:class-presearch}
+
+This subsection covers the contracts that carry a request through intake, criteria and the interview to a rubric.
+Figure~\ref{05:fig:class-presearch} shows them.
+
+\mermaidfigure{diagrams/class-presearch}{The pre-search contracts: from the request to the finished
+rubric.}{05:fig:class-presearch}
+
+A \code{PresearchSession} is everything the server knows about one shopper before a search: the request as typed, the
+\code{Intent} that intake read from it, the \code{CriteriaSet} for its category, the \code{InterviewState} and the
+latest \code{InterviewStep}, so that a page reload can carry on. The \code{Intent} holds the category, use,
+\code{Budget}, must-haves (\code{HardRule}) and leave-outs (\code{Exclusion}). Its \code{ready_for_research} says
+whether the category is known, and \code{needs_clarification} whether intake must ask a question first.
+
+The \code{InterviewState} is the whole interview so far. Its \code{history} holds one \code{AskedQuestion} per question,
+each with the \code{InterviewQuestion} shown, the reply and its \code{ReplyClassification}. It also holds what memory
+recalled (\code{RememberedPreference}), the shopper's own rubric edits (\code{manual_weights},
+\code{manual_rule_switches} and the leave-out lists) and the adaptive interview's \code{WeightBelief} for each criterion
+(\story{US-04}). Each turn sends an \code{InterviewTurn} into the interview stage and gets back a new
+\code{InterviewStep}: a question to show or, when its \code{kind} is \code{finished}, the \code{Rubric}. Contracts are
+frozen, so every turn makes a new, validated copy rather than changing the old one.
+
+The \code{Rubric} is what the search runs on: the category, use, region and budget, the hard rules, the exclusions and
+one \code{WeightedCriterion} for each criterion. Each has the weight the shopper sees, its normalised share and where it
+came from (\code{origin}: answered, remembered, default, skipped or manual).
+
+\subsection{The contract model of a search}\label{05:sec:class-search}
+
+This subsection covers the contracts of a search run and its result. Figure~\ref{05:fig:class-search} shows them.
+
+\mermaidfigure{diagrams/class-search}{The search contracts: a run, its progress events and its
+result.}{05:fig:class-search}
+
+A search starts from a \code{SearchRequest}: the session ID, the signed-in user's ID or none, the request text and the
+\code{Rubric}. Starting it answers a \code{SearchRunStarted} with the run's ID. A \code{SearchRun} is the run's state at
+any moment: its \code{SearchRunStatus}, its \code{ProgressEvent}s (at most \val{05-max-events}, numbered in order so a
+client can resume) and, once it is done or partial, its \code{SearchResult}.
+
+The \code{SearchResult} holds everything the results page needs. Each \code{ProductSummary} pairs a \code{Product}
+with its \code{ResolvedValue}s, one per criterion. A value's \code{state} is known, disputed, unknown or estimated; an
+unknown value never has a score, so it is never scored as zero (\code{ValueState}, \req{DR-09}, build rule 6). Each
+known or disputed value names the claims behind it by ID. The result's \code{citations} hold one \code{Citation} per
+cited claim, with its quote and its source's ID, and the validator checks that every cited claim is cited exactly once
+and that every source named is in \code{sources} (\story{US-21}). Each \code{Claim} keeps its source's address, its
+exact quote and when it was retrieved (build rule 4). The result also holds the \code{DecideResult}
+(Section~\ref{05:sec:class-decide}), one \code{Explanation} per product, the \code{CommerceResult} with its offers, one
+\code{StageReport} per stage, and the flags \code{partial}, \code{saved}, \code{llm_unavailable} and \code{cached}.
+When any stage fell back, failed or timed out, the validator requires a \code{coverage_note} that says so.
+
+\subsection{The contract model of accounts, evidence and sharing}\label{05:sec:class-account}
+
+This subsection covers the contracts the account, evidence and share routes answer with.
+Figure~\ref{05:fig:class-account} shows them.
+
+\mermaidfigure[0.85\linewidth]{diagrams/class-account}{The account, memory, evidence and sharing
+contracts.}{05:fig:class-account}
+
+\code{MeResponse} says whether the browser is signed in. \code{SavedSearchList} is one page of the shopper's saved
+searches, each a \code{SavedSearchSummary}, with a cursor for the next page. \code{PreferenceItem} is one remembered
+preference; \code{PreferenceList} and \code{PreferenceExport} list them, and \code{PreferenceEdit} changes one
+(\story{US-11}). None of these holds an embedding or an email address.
+
+\code{EvidenceResponse} answers ``where does this value come from'': the claims behind one value, each a
+\code{ClaimEvidence} with its quote and its \code{EvidenceSource} (\story{US-21}, \story{US-29}). \code{ShareLink} is
+what making a share link answers, with the page's path and when the link stops working. \code{SharedResult} is what
+the link shows. It is deliberately smaller than a \code{SearchResult}: it has the shown products, their values, scores,
+sources and prices, but never the request, the answers, the user, the session or any community text (\decision{D-36},
+\decision{D-53}).
+
+\subsection{How stages plug in}\label{05:sec:class-stages}
+
+This subsection covers the classes that run the stages. Figure~\ref{05:fig:class-stages} shows the \code{Stage}
+protocol, the runner, and the class each stage uses by default with the baseline its fallback hands over to.
+
+\mermaidfigure{diagrams/class-stages}{The stage protocol, the pipeline runner and the default stage
+classes.}{05:fig:class-stages}
+
+Every stage implements \code{Stage}: a \code{run} method with the best implementation, which may raise, and a
+\code{fallback} method with a simple baseline. The function \code{run_stage} in \src{backend/app/pipeline.py} runs a
+stage on its own thread with a time limit (\code{STAGE_TIME_LIMITS_S}, Table~\ref{05:tab:stages}). If \code{run}
+raises or runs out of time, \code{run_stage} calls \code{fallback}; if that fails too, the stage's report says
+\code{failed} and its output is empty. So no stage can hang or crash a search (build rule 9).
+
+``Replace, never rewrite'' (\decision{D-20}) shows in the diagram as pairs. Each better class keeps the class it
+replaced as its \code{baseline}, or calls it from its fallback: \code{LiveResearchStage} and \code{ResearchStage},
+\code{GuardedExtractStage} and \code{ExtractStage}, \code{ModelMatchStage} and \code{FuzzyMatchStage},
+\code{PriceLookupStage} and \code{EnrichStage}, \code{WeightedDecideStage} and \code{DecideStage},
+\code{ExplainStage} and \code{TemplateExplainStage}, \code{ShoppingCommerceStage} and \code{CommerceStage}. The
+runner reads \code{is_placeholder} and \code{fallback_is_example} on the class that really made an output, to decide
+whether the result must carry the sample note. The stages before the search (\code{IntakeStage}, \code{CriteriaStage}
+and \code{AdaptiveInterviewStage}, which extends \code{InterviewStage}) run one call per turn through the same
+\code{run_stage} (\src{backend/app/presearch.py}).
+
+The runner, \code{PipelineRunner}, holds the \val{05-search-stage-count} search stages in a \code{SearchStages}, and a
+\code{ResultStore}. \code{DatabaseResultStore} saves through the database module and answers true only when the row
+was committed; \code{InMemoryResultStore} is for tests. \code{SearchRuns} is the registry behind the search-run
+routes: it starts each run on one of its worker threads (\val{05-workers} by default), gives it a \code{CancelFlag},
+and serves its progress stream.
+
+\subsection{The decide model}\label{05:sec:class-decide}
+
+This subsection covers how a decision is made: the rubric, the products and their values going in, and the ranked,
+filtered and unchecked products coming out. Figure~\ref{05:fig:class-decide} shows it.
+
+\mermaidfigure{diagrams/class-decide}{The decide model: its contracts, its stage classes, and the modules that filter
+and rank.}{05:fig:class-decide}
+
+Decide is plain Python: the \gls{llm} never filters, scores or ranks (build rule 2). Its input, \code{DecideInput},
+holds the \code{Rubric}, the products, their \code{ResolvedValue}s, the community signals and a \code{seed}; the same
+input and seed always give the same result (\story{US-19}). \code{WeightedDecideStage} calls \code{decide_with_notes}
+in \src{backend/app/decide/decision.py}, which works in these steps:
+\begin{enumerate}
+  \item \textbf{Filter.} \code{filter_products} (\src{backend/app/decide/rules.py}) checks each product against the
+    budget, each active hard rule and each exclusion, one \code{Check} per rule, with the verdict pass, fail or
+    unknown. A product that fails any rule is \code{filtered_out}; one that fails none but has an unknown is
+    \code{cant_tell}; the rest are shown. The \code{FilterOutcome} also keeps every value the filter read
+    (\code{CheckedValue}), so the browser can re-filter without a server call (\story{US-23}).
+  \item \textbf{Rank.} \code{rank_with_notes} (\src{backend/app/decide/scoring.py}) gives the plain weighted ranking,
+    and \code{simulate} (\src{backend/app/decide/simulation.py}) runs \val{05-simulations} seeded simulations of it for
+    each product's chance of being first, its confidence and its ties (method \code{monte_carlo}). If the simulations
+    fail, the weighted ranking stands (method \code{weighted}).
+  \item \textbf{Tiers.} A \code{cant_tell} product that failed no rule is still ranked, in the unchecked tier below
+    every checked product (\story{US-31}, \decision{D-103}). Its \code{unchecked} field names what could not be
+    checked; it has no label and its confidence is low. The validator of \code{DecideResult} checks that every
+    checked product comes before the tier. At most \val{05-max-ranked} products are ranked.
+\end{enumerate}
+A \code{RankedProduct} has its rank and score, one \code{Contribution} per criterion (score times normalised weight,
+with the value's state), its coverage (the share of the score backed by real evidence), its chance of being first, its
+confidence, a label (best match or runner-up), its gap to the leader and any ties. A \code{FilteredProduct} says which
+group it is in and why. When nothing passes, \code{relaxation_hint} names the one rule whose relaxation helps most
+(\story{US-17}). \code{one_step_lower} then lowers the confidence of a product only one community talked about. If
+decide itself fails, its fallback hands over to \code{DecideStage}, whose example ranking is labelled a sample.
+
+\section{Sequence diagrams}\label{05:sec:sequences}
+
+This section shows, step by step, how the parts work together in the situations the brief named. Each diagram names
+the routes, classes and functions involved; the dashed arrows are answers.
+
+\subsection{A full search, from the typed request to the results}\label{05:sec:seq-search}
+
+This subsection follows one search from end to end. Figure~\ref{05:fig:seq-search} shows it.
+
+\mermaidfigure{diagrams/seq-search}{A full search: intake, criteria, interview, the search run and its progress
+stream, the save and the results.}{05:fig:seq-search}
+
+The shopper's request goes to \texttt{POST /api/presearch/intake}. Intake asks an \gls{llm} for the \code{Intent} as a
+private call, since it carries the shopper's own words (build rule 8); if no provider answers, keyword rules from
+\src{backend/config/categories.yaml} read it instead. The request is saved once, but the route never waits on the
+database past its limit (build rule 10). Criteria come from the saved set for the category, from the \gls{llm}, or from
+a fixed set. The interview then runs one turn at a time (Section~\ref{05:sec:seq-interview}) until a step comes back
+\code{finished} with the rubric.
+
+When the shopper presses Start research, the browser reads the session again and posts a \code{SearchRequest} to
+\texttt{POST /api/search/runs}. The search limit is checked first (Section~\ref{05:sec:seq-limit}). \code{SearchRuns}
+takes over any early job for this session (Section~\ref{05:sec:activity}), takes a free worker and answers \code{202}
+at once with the search ID; with every worker busy it answers \code{503} with \code{Retry-After}. The browser opens the
+progress stream, \texttt{GET /api/search/runs/\{search\_id\}/events}, as \gls{sse}.
+
+On the worker, \code{PipelineRunner.run} first looks for an exact repeat in the result cache. Otherwise it runs the
+\val{05-search-stage-count} stages in order, each through \code{run_stage}, and sends a \code{ProgressEvent} as each
+starts and ends. The whole search has \val{05-search-limit-s} seconds (\code{SEARCH_TIME_LIMIT_S}). Then the cancel
+flag closes and the result is saved, with a time limit of its own after the search's. The run ends \code{done} or
+\code{partial}; the stream sends a final \texttt{run} event, and the browser reads the run once more and shows the
+results.
+
+\subsection{One interview turn: a typed answer and a question asked back}\label{05:sec:seq-interview}
+
+This subsection follows one interview turn in which the shopper types an answer that also asks a question.
+Figure~\ref{05:fig:seq-interview} shows it.
+
+\mermaidfigure{diagrams/seq-interview}{One interview turn: a typed reply read by code, then by the classifier, with the
+shopper's question answered before the next question.}{05:fig:seq-interview}
+
+The reply goes to \texttt{POST /api/presearch/\{session\_id\}/interview/reply} with the ID of the question it answers.
+Under the session's lock, \code{place_reply} checks that the question is the current one. A repeat of the last reply (a
+double click or a network retry) gets the same step back, and a reply to another question gets \code{409}. The turn
+then runs through \code{run_stage} within the interview's \val{05-limit-interview-s} seconds.
+
+Code reads the reply first (\code{understand_reply}): the skip word, a rough level such as ``medium'', or a number.
+Only words code cannot place go to the classifier, \code{CLASSIFY_REPLY}, as a private call (\story{US-39}). Here the
+classifier answers \code{answer_with_question}: an answer with a weight, and the shopper's question. The answer is
+recorded and the next question chosen. Then \code{answer_question} answers the shopper's question from the criterion's
+saved definition when that covers every word asked (\code{definition_covers}), and otherwise with one short \gls{llm}
+answer, \code{ANSWER_USER_QUESTION}, also private. The step's message starts with that answer, then asks the next
+question.
+
+Every failure has a fallback. If the classifier fails, the reply counts as an answer at the criterion's default weight,
+and the message says so (\code{fallback_answer}). If the answer call fails, the definition stands in. A question with no
+answer in it gives \code{answer_then_repeat}, which answers and asks the same question again; an unclear reply gives
+\code{rephrase}, and an off-topic one \code{redirect}. After a reply that does not finish the interview, the session's
+early research and extraction start, once (\code{EarlySearches.start}).
+
+\subsection{The citation check through the remote service, and its fallback}\label{05:sec:seq-citation}
+
+This subsection follows the check of each evidence sentence against the quotes it cites (\story{US-22}).
+Figure~\ref{05:fig:seq-citation} shows it as staging runs it, with the model in its own service.
+
+\mermaidfigure{diagrams/seq-citation}{The citation check through the \texttt{shopsense-nli} service, with its fallback
+to quoted words.}{05:fig:seq-citation}
+
+The model does not fit in the backend's memory on staging, so it runs in its own service, \code{shopsense-nli}
+(\src{nli_service/service.py}, \src{render.yaml}, \decision{D-93}). When a search builds \code{ExplainStage},
+\code{RemoteHolder.start} sends one \texttt{GET /health} in a thread of its own, never waited for, to wake the free
+host; it sends none if the service answered less than \val{05-nli-wake-min} minutes ago.
+
+Explain writes its own paragraph in code. For the top products it also asks an \gls{llm} for evidence sentences,
+\code{WRITE_EVIDENCE}, as a public call: only product names and public quotes, never the shopper's words
+(\decision{D-91}). Code's rules drop sentences that break them. Then \code{checked_by_model} takes code's own numbers
+out of each sentence and sends each sentence with its cited quotes to \texttt{POST /check}, with the shared secret in
+the \code{X-NLI-Secret} header: at most \val{05-nli-pairs} pairs and \val{05-nli-call-s} seconds a call. A sentence is
+kept when its best entailment probability reaches the threshold (\val{05-nli-threshold}, from
+\src{backend/config/nli.yaml}); the explanation's method is then \code{llm_checked}.
+
+If the service is asleep, slow, refusing, or answers in any other shape, \code{RemoteNli} raises \code{NliUnavailable}.
+The check falls back to \code{checked_by_quotes}: a sentence is kept only when it repeats \val{05-nli-quoted-words}
+words of a cited quote in a row, and the method is \code{llm_unchecked}. The whole check has \val{05-nli-check-s}
+seconds inside explain's \val{05-limit-explain-s}, and code's paragraph always stays.
+
+\subsection{Sign-in and remembered answers}\label{05:sec:seq-signin}
+
+This subsection follows a shopper signing in, having earlier answers recalled in the next interview, and signing out.
+Figure~\ref{05:fig:seq-signin} shows it.
+
+\mermaidfigure{diagrams/seq-signin}{Sign-in with Google through \gls{supabase} Auth, the token check, recall at the
+start of the interview and the save at its end.}{05:fig:seq-signin}
+
+Sign-in happens in the browser. supabase-js signs the shopper in with Google, using the \gls{05-pkce} flow and only
+the project's publishable key (\decision{D-32}), and keeps and refreshes the session itself
+(\src{frontend/src/lib/auth/liveService.ts}). A sign-in or sign-out starts a new session ID, so a guest's rows and an
+account's never share one (\code{endSearches}, \decision{D-80}). Each request then carries the access token as a bearer
+token. The backend's \code{who_is_asking} checks it with \code{TokenVerifier.verify} against the project's public
+signing keys, which \code{KeySet} fetches within \val{05-key-deadline-s} seconds and keeps (\decision{D-71}). A missing
+or bad token is a guest, and only the account routes answer \code{401} (\src{backend/app/auth/http.py}). The first
+\texttt{GET /api/me} makes the profile row.
+
+For a signed-in shopper, \texttt{POST .../criteria} starts loading the embedding model (\code{memory.warm}), and
+\texttt{POST .../interview/start} calls \code{memory.recall}. It finds the user's stored preferences for the category
+by meaning and age, and returns up to \val{05-memory-top-k} within \val{05-memory-share-s} seconds of the turn; past
+that, or on any failure, nothing is recalled and the interview runs as it would without memory (\story{US-06}). Each
+recalled answer is marked as remembered, and can be changed or forgotten in one click. When the reply that finishes
+the interview has gone, \code{_remember_if_final} saves the rubric's lasting preferences, but only for the user who
+started the interview; a guest's answers are never saved (\decision{D-36}). Signing out ends the session in
+supabase-js, and the next requests carry no token.
+
+\subsection{Creating and opening a share link}\label{05:sec:seq-share}
+
+This subsection follows a signed-in shopper sharing a saved search, someone opening the link, and the link being
+turned off (\story{US-37}, \decision{D-110}). Figure~\ref{05:fig:seq-share} shows it.
+
+\mermaidfigure{diagrams/seq-share}{Creating, opening and turning off a share link for a saved
+search.}{05:fig:seq-share}
+
+\texttt{POST /api/me/searches/\{search\_id\}/share} works only on the owner's own saved search; any other ID answers
+\code{404}, never \code{403}, so an ID is never confirmed. The route makes a random token with \code{new_token}, sets
+the link to stop working \val{05-share-days} days later, and checks that the saved result can be read back as its link
+would show it (\code{422} if not). The database keeps only the token's hash (\code{token_hash}), so the token is in
+this one answer and nowhere else, and a new link replaces the old one.
+
+Opening \texttt{/shared/<token>} calls \texttt{GET /api/share/\{token\}} with no sign-in. A token of the wrong shape
+is \code{404} at once. Otherwise the database is asked for the search whose hash matches and whose expiry is still
+ahead. An unknown, turned-off or expired link all answer the same \code{404}, and a database that is off or down
+answers \code{503}. The result goes through \code{without_reddit_text} and \code{share_of}, which keep only the shown
+products, their values, scores, sources and prices. The answer is sent with headers that stop caches and search
+engines keeping it (\code{SHARED_HEADERS}). \texttt{DELETE} on the owner's path clears the hash and dates, and the link
+stops working at once.
+
+\subsection{Reconnect and resume after a dropped stream}\label{05:sec:seq-reconnect}
+
+This subsection follows the progress stream dropping and the browser resuming it without losing an event
+(\story{US-53}). Figure~\ref{05:fig:seq-reconnect} shows it.
+
+\mermaidfigure{diagrams/seq-reconnect}{A dropped progress stream: reading the run, waiting, and resuming after the last
+event.}{05:fig:seq-reconnect}
+
+The browser follows a run with \code{follow} in \src{frontend/src/lib/results/liveAdapter.ts}. Each event has an ID,
+counting up, and \code{handOn} passes each one on once and remembers the newest. A guest's stream is the browser's
+\code{EventSource}; a signed-in shopper's is \code{FetchEventStream}, which can carry the token. Neither reconnects by
+itself: when the stream drops, \code{dropped} takes over. If nothing new was heard on that stream, it reads the run
+first: an ended run shows its result at once, and a run still going hands on the events that were missed. Then it
+waits \val{05-reconnect-waits-s} seconds in turn (\code{RECONNECT_WAITS_MS}), but at least as long as any
+\code{Retry-After} asked, and opens the stream again with \code{last_event_id} set to the newest event it has.
+
+On the server, \code{resume_from} starts the new stream after that ID. A run that has ended, with every event already
+seen, answers \code{204}, which also tells a browser's \code{EventSource} to stop reconnecting. News on any stream
+starts the count again; after \val{05-reconnect-tries} tries in a row with no news, the screen says the connection is
+lost and offers to try again. Separately, after \val{05-quiet-s} seconds with no event the screen says the search is
+quiet and checks the run (Section~\ref{05:sec:state-stream}). The server keeps a finished run for \val{05-keep-min}
+minutes, so a reload can attach to it again.
+
+\subsection{A search over the search limit}\label{05:sec:seq-limit}
+
+This subsection follows a search start that is over the per-person limit (\story{US-47}, \req{NFR-16}).
+Figure~\ref{05:fig:seq-limit} shows it.
+
+\mermaidfigure{diagrams/seq-limit}{A search start refused by the search limit, and the browser's
+countdown.}{05:fig:seq-limit}
+
+Two sliding windows guard the backend, both kept in memory only (\src{backend/app/api/rate_limits.py}, with their
+numbers in \src{backend/config/rate_limits.yaml}). The \code{RequestLimit} middleware counts every request except the
+health check: \val{05-rate-requests} a window of \val{05-rate-window-s} seconds. The \code{search_allowed} dependency
+counts search starts: \val{05-rate-searches} a window for each signed-in user, or for each guest's network address. The
+address is the socket's own unless the socket is a trusted proxy (\code{client_address}), and the counter's key is a
+salted hash, so no address or user ID is kept in plain text.
+
+Over the limit, the route answers \code{429} with the plain sentence \code{TOO_MANY_SEARCHES} and \code{Retry-After}
+in whole seconds. In the browser the \code{ApiError} becomes a \code{ResearchError} of kind \code{limited}, and
+\code{holdSearches} holds every start button off for that long. \code{useSearchWait} counts down once a second, and the
+page says when the shopper can search again (\code{searchWaitText}). The wait lives in the tab's memory only; after a
+reload the backend simply answers \code{429} again.
+
+\section{Activity diagram: the whole search flow}\label{05:sec:activity}
+
+This section shows the whole search flow as one activity, with swimlanes for the shopper, the app, the sources and the
+decision engine, every fallback branch and the early-research branch. It is drawn in parts so that each stays
+readable: Figure~\ref{05:fig:activity-presearch} runs up to the finished rubric, Figure~\ref{05:fig:activity-search-a}
+from Start research to verify, and Figure~\ref{05:fig:activity-search-b} from enrich to the results.
+Table~\ref{05:tab:stages} lists each stage's contracts, fallback and time limit.
+
+\mermaidfigure[0.6\linewidth]{diagrams/activity-presearch}{The search flow, first part: request, clarification,
+criteria and interview, with early research.}{05:fig:activity-presearch}
+
+\paragraph{Before the search.} Intake reads the request with an \gls{llm}, or with keyword rules when no provider
+answers. If the category is not clear (\code{needs_clarification}), the shopper is asked one question and the reply
+goes through intake again. Criteria come from the saved set, from the \gls{llm} or, failing both, from the category's
+or family's fixed set, else the generic one (\src{backend/config/criteria_fallback.yaml}). Each interview turn is read
+by code first, then by the classifier. If the classifier fails, the reply counts at the usual weight; if the interview
+stage itself fails, its fallback asks the next unasked question in the fixed order.
+
+\paragraph{The early-research branch.} Once the criteria are final and the shopper has answered a question that does
+not finish the interview, one job for the session starts the search's own research and extraction on a search worker
+(\src{backend/app/early_search.py}, \story{US-34}, \decision{D-94}). It reads only what the interview cannot change:
+the category, use, budget, region and the criteria's keys, for at most \val{05-early-read-s} seconds. A new request,
+new criteria, an edit of the category, use, budget or region, or another owner's interview drops it.
+
+\mermaidfigure[0.6\linewidth]{diagrams/activity-search-a}{The search flow, second part: taking over early research, the
+cache, research, extract, match and verify.}{05:fig:activity-search-a}
+
+\paragraph{From Start research to verify.} At confirm, \code{SearchRuns.start} looks for a job for the same session,
+owner and brief. A job whose research is done is taken over with its worker: its research stands and its extraction is
+joined, never repeated. Any other job is dropped. The runner then looks for an exact repeat in the result cache and
+answers from it when one is found. Otherwise the stages run in order, each with its fallback on an error or a timeout.
+Research falls back to one query and no sources. A source whose extraction fails gives no claims, while the others are
+still read. Match falls back to fuzzy matching, and failing that keeps every name apart. Verify falls back to tier
+order in place of trust weighting (\code{tier_order}).
+
+\mermaidfigure[0.75\linewidth]{diagrams/activity-search-b}{The search flow, third part: enrich, decide, explain,
+commerce, the time limit and the save.}{05:fig:activity-search-b}
+
+\paragraph{From enrich to the results.} Enrich looks up missing prices and facts for the top products, and adds
+nothing if it fails. Decide falls back to the example ranking, labelled a sample. Explain falls back to code's
+paragraph alone. Commerce falls back to a store search link for each product. Before each stage the runner checks the
+search's \val{05-search-limit-s} seconds. Out of time, or after a stage whose fallback failed too, the remaining stages
+are skipped and the result is marked partial, with a coverage note that says why. The result is always offered to the
+database module: if the database is off, its breaker is open, or the save fails or runs past its limit, the result says
+\code{saved} is false, and the search still finishes (build rule 10).
+
+\docinput{generated/stages}
+
+\section{State diagrams}\label{05:sec:states}
+
+This section shows the states of the things in \shopsense that change state over time: a search run, the interview
+session, a saved search's share link, the circuit breakers and a reconnecting stream. Every state drawn is a value or a
+field of the code. Table~\ref{05:tab:states} lists those values as the generator read them, and
+Table~\ref{05:tab:named-states} compares the states this document's brief named with what the code has.
+
+\subsection{A search run}\label{05:sec:state-run}
+
+This subsection covers the life of one search run. Figure~\ref{05:fig:state-run} shows it.
+
+\mermaidfigure[0.55\linewidth]{diagrams/state-run}{A search run: queued, running through each stage and the save, then
+done, partial, failed or cancelled, and finally dropped.}{05:fig:state-run}
+
+A run is made \code{queued} when \texttt{POST /api/search/runs} finds a free worker. The worker sets it \code{running}
+unless a cancel came first, in which case it ends \code{cancelled}. While running, the run is on one stage at a time, in
+\code{StageName} order, and each stage's start and end is a progress event. After commerce, or straight away for an
+exact repeat from the cache, the run is saving: \code{CancelFlag.start_saving} closes the flag, and from then on a
+cancel is refused. So a run is either cancelled with nothing saved, or finished and saved. A cancel before that is
+cooperative: the stage already running finishes first, then \code{SearchCancelled} ends the run.
+
+The run then ends \code{done}; or \code{partial} when it ran out of time or a stage failed with its fallback too; or
+\code{failed} if the runner itself raised. The registry keeps an ended run for \val{05-keep-min} minutes and at most
+\val{05-max-kept} of them; after that it is dropped. ``Expired'' is not a \code{SearchRunStatus} value. A dropped
+guest's run is remembered only by its ID (\code{RecentIds}), so the evidence route can say the run expired
+(\code{ExpiredRun}) rather than that it never existed; a signed-in shopper's run leaves no such trace (\story{US-30}).
+
+\subsection{The interview session}\label{05:sec:state-session}
+
+This subsection covers the states of one shopper's session before the search, and of one question inside it.
+Figure~\ref{05:fig:state-session} shows the session and Figure~\ref{05:fig:state-question} one asked question.
+
+\mermaidfigure[0.85\linewidth]{diagrams/state-session}{The interview session: each state is a condition on the
+\code{PresearchSession}'s fields.}{05:fig:state-session}
+
+The session has no status field of its own. Its state is what its fields hold, and each state's label says which
+condition it is. Intake makes the session; if the category is not clear, the session waits for a clarification reply.
+With the category known, \texttt{POST .../criteria} adds the criteria and \texttt{POST .../interview/start} begins the
+interview. Inside, the latest step's \code{kind} is \code{question}, \code{answer_then_repeat}, \code{rephrase} or
+\code{redirect}, until it is \code{finished} with the rubric. That happens when no question is left or
+\val{05-max-questions} have been asked. Going back to an earlier question reopens the interview. New criteria, or an
+edit of the request that keeps the same use, clear the interview but keep the shopper's rubric edits; an edit with a
+new use also clears the criteria. The store forgets a session not used for \val{05-session-ttl-h} hours, and the one
+unused for longest once it holds \val{05-max-sessions}; every route then answers \code{404}, and the shopper starts
+again.
+
+\mermaidfigure[0.85\linewidth]{diagrams/state-question}{One asked question: the values of
+\code{AskedQuestion.status}.}{05:fig:state-question}
+
+Each asked question is \code{pending} until it is \code{answered} or \code{skipped}. An unclear or off-topic reply keeps
+it pending and counts up \code{unclear_count}; after \val{05-max-unclear} such replies it is skipped (\story{US-39}). A
+question back keeps it pending with nothing recorded. A preference recalled from memory enters as \code{remembered}.
+Going back makes any settled question pending again, keeping the old answer until a new one replaces it; forgetting a
+remembered weight removes its entry, so it is asked like any other.
+
+\subsection{A saved search and its share link}\label{05:sec:state-share}
+
+This subsection covers a saved search's share link. Figure~\ref{05:fig:state-share} shows it.
+
+\mermaidfigure[0.85\linewidth]{diagrams/state-share}{A saved search and its share link: no link, active or
+expired.}{05:fig:state-share}
+
+A finished search becomes a row in \code{public.searches} when it is saved. Its link's state is its three share
+columns (\src{supabase/migrations/20261201090000_add_search_shares.sql}): all empty is \emph{no link}; a hash with an
+expiry still ahead is \emph{active}; a hash with an expiry passed is \emph{expired}, and opening it answers \code{404}
+because the read asks for an expiry later than now. A database check keeps the columns all set or all empty. Making a
+link moves to active, and making another replaces the token. Turning it off empties the columns, so a revoked link is
+in the same state as one never made, and nothing records that it was revoked. Deleting the account removes the row.
+
+\subsection{The circuit breakers}\label{05:sec:state-breakers}
+
+This subsection covers the guards that stop \shopsense waiting on a service that keeps failing: the database's
+\gls{circuitbreaker} and each \gls{llm} provider's health. Figures~\ref{05:fig:state-db-breaker}
+and~\ref{05:fig:state-provider} show them.
+
+\mermaidfigure{diagrams/state-db-breaker}{The database circuit breaker: \code{BreakerState}.}{05:fig:state-db-breaker}
+
+The database's \code{CircuitBreaker} (\src{backend/app/db/breaker.py}) is \code{closed} while calls go through. After
+\val{05-db-max-failures} failures in a row it is \code{open}: every call is skipped at once for \val{05-db-cooldown-s}
+seconds. Then it is \code{half_open}, and \code{allow} lets one trial call through at a time. If the trial works, the
+breaker closes; if not, it opens for another \val{05-db-cooldown-s} seconds. Request saves and search saves share this
+one breaker, and the health route reports the database as down while it skips it.
+
+\mermaidfigure{diagrams/state-provider}{An \gls{llm} provider's health: \code{HealthState}.}{05:fig:state-provider}
+
+Each \gls{llm} provider, or each model of the shared pool, has a health record in \code{ProviderHealth}
+(\src{backend/app/llm/health.py}). It is \code{ok}, \code{cooling} or \code{dead}. A \code{429} or a server error cools
+it for as long as its headers ask, held between \val{05-cool-min-s} and \val{05-cool-max-s} seconds
+(\val{05-cool-default-s} with no usable header). \val{05-cool-failures} timeouts or other failures within
+\val{05-cool-window-s} seconds cool it for \val{05-cool-default-s} seconds, and a model that cannot be found cools for
+\val{05-cool-not-found-min} minutes. When the cool-down ends the state reads \code{ok} again, but \code{allow} lets only
+one trial call through at a time, and a failed trial cools it again. A wrong key or no credit makes the whole provider
+\code{dead}, and a forbidden or retired model makes that model dead, for as long as the process runs. While a provider
+cools or is dead, \code{LLMClient.complete} moves on to the next provider on the route (\story{US-46}).
+
+\begin{ssnote}[The states the brief named]
+This document's brief asked for one provider circuit breaker with the states closed, open, half-open and cooling. No
+class in the code has all of them. The database breaker has \code{closed}, \code{open} and \code{half_open}, and no
+cooling state. The provider health has \code{cooling} but no half-open state: its trial call happens while it reads
+\code{ok}, and it has \code{dead} as well. So the two are drawn as they are, and Table~\ref{05:tab:named-states} lists
+which named state each has.
+\end{ssnote}
+
+\subsection{A reconnecting stream}\label{05:sec:state-stream}
+
+This subsection covers the states of the progress stream while the results page follows a run.
+Figure~\ref{05:fig:state-stream} shows them.
+
+\mermaidfigure[0.7\linewidth]{diagrams/state-stream}{A reconnecting stream: the stream's \code{readyState} and the
+screen's \code{Connection}, in parallel, while researching.}{05:fig:state-stream}
+
+While the screen's \code{ResearchState} is \code{researching}, two things change in parallel. The stream itself is
+\code{CONNECTING}, \code{OPEN} or \code{CLOSED} (\src{frontend/src/lib/results/fetchStream.ts}, the same values as the
+browser's \code{EventSource}). When it closes, the adapter waits the next of \val{05-reconnect-waits-s} seconds and opens
+it again from the last event (Section~\ref{05:sec:seq-reconnect}). The screen's \code{Connection}
+(\src{frontend/src/lib/results/machine.ts}) is \code{live} while events arrive. With no news for \val{05-quiet-s}
+seconds it is \code{quiet}; the page then reads the run (\code{checking}), and goes back to \code{live} if the run is
+still going, or to \code{unreachable} if the read fails. Any new event makes it \code{live} again. Researching ends in
+\code{done} when the final event comes or an ended run is read, or in \code{error} after \val{05-reconnect-tries} tries
+in a row with no news. The page also has a limit of its own, \val{05-page-limit-s} seconds
+(\code{RESEARCH_TIMEOUT_MS}), after which it shows \code{timedOut}.
+
+\docinput{generated/states}
+
+\begin{longtable}{L{0.26\linewidth} L{0.36\linewidth} L{0.28\linewidth}}
+\caption[The states the brief named, and the code.]{The states this document's brief named, and what the code has.
+Sources: \src{backend/app/contracts/pipeline.py}, \src{backend/app/api/search_runs.py},
+\src{backend/app/db/breaker.py}, \src{backend/app/llm/health.py},
+\src{backend/app/db/postgres.py}.}\label{05:tab:named-states}\\
+\toprule
+\textbf{Diagram and named state} & \textbf{In the code} & \textbf{Drawn as} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Diagram and named state} & \textbf{In the code} & \textbf{Drawn as} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Search run: queued, running, done, failed, cancelled & \code{SearchRunStatus} values & states \\
+Search run: each stage & \code{StageName} values, through progress events & states inside running \\
+Search run: expired & no status value: the registry drops the run (\code{_drop}) and remembers a guest's ID
+  (\code{ExpiredRun}) & ``dropped'', with a note \\
+Search run: not named & \code{partial}, a \code{SearchRunStatus} value & a state \\
+Share link: active, expired & the share columns, and the read's expiry check & states \\
+Share link: created, revoked & no stored state: \code{share_search} and \code{unshare_search} write the columns &
+  transitions \\
+Provider breaker: closed, open, half-open & \code{BreakerState}, in the database breaker only & the database breaker \\
+Provider breaker: cooling & \code{HealthState}, in the provider health only & the provider health \\
+Provider health: not named & \code{ok} and \code{dead} & states \\
+\end{longtable}
+
+\section{Component and deployment diagrams}\label{05:sec:components}
+
+This section shows what \shopsense is made of and where each part runs. The component names follow DOC-03's brief:
+the browser app, the backend \gls{api}, search runs, the pipeline stages, the citation service, the database and the
+outside services.
+
+\subsection{Components}\label{05:sec:component}
+
+This subsection covers the components and how they call each other. Figure~\ref{05:fig:component} shows them.
+
+\mermaidfigure[0.85\linewidth]{diagrams/component}{Components: the browser app, the backend \gls{api} and its parts, the
+citation service, the database and the outside services.}{05:fig:component}
+
+\paragraph{Browser app.} A TanStack Start and React app (\src{frontend/}). Its pages are in \src{frontend/src/routes};
+they call the backend through one \gls{api} client (\src{frontend/src/lib/api/client.ts}), which reads \gls{json} and
+the progress stream, and they sign in through supabase-js. Re-ranking, re-filtering and export run here.
+
+\paragraph{Backend \gls{api}.} A FastAPI app (\src{backend/app/main.py}) with routes for pre-search, exclusions, search
+runs, the account and sharing, and the health check. Every request first passes the rate limits; each route then reads
+who is asking from the token, if any (\src{backend/app/auth/}). The pre-search routes run intake, criteria and the
+interview (\src{backend/app/presearch.py}), and use memory for signed-in shoppers. The search-run routes hold
+\code{SearchRuns}, which runs \code{PipelineRunner} on worker threads and takes over \code{EarlySearches}. Every
+\gls{llm} call goes through \code{LLMClient.complete} (\src{backend/app/llm/}, build rule 1), which picks the provider
+by data class and skips providers that are cooling. The database module (\src{backend/app/db/}) saves requests,
+searches and preferences behind its breaker, and the result cache (\src{backend/app/cache/}) answers an exact repeat.
+
+\paragraph{Citation service.} \src{nli_service/} is a small FastAPI service with \texttt{GET /health} and
+\texttt{POST /check}. It runs the pinned model and keeps no text, and only the backend calls it, with the shared
+secret.
+
+\paragraph{Database and outside services.} \gls{supabase} Postgres with \gls{pgvector} stores requests, searches,
+product aliases, profiles and preferences, and \gls{supabase} Auth signs shoppers in with Google. Research, enrich and
+commerce call web search (\gls{serper}, \gls{firecrawl}), the page readers (\gls{jina}, \gls{firecrawl}), the YouTube
+Data \gls{api}, the Reddit archives (\gls{arcticshift}, then \gls{pullpush}, \decision{D-53}) and Safe Browsing. Model
+files for the matcher, memory and the citation check come from the \gls{huggingface} Hub, each pinned by revision and
+hash.
+
+\subsection{Deployment}\label{05:sec:deployment}
+
+This subsection covers where each part runs on staging. Figure~\ref{05:fig:deployment} shows it.
+
+\mermaidfigure{diagrams/deployment}{Deployment on staging: \gls{vercel}, the \gls{render} web services, \gls{supabase}
+and the outside services.}{05:fig:deployment}
+
+The browser app is a \gls{vercel} project on the Hobby plan, installed with \code{npm ci} and built with the Vercel
+preset (\src{frontend/vercel.json}); a push to \texttt{main} goes live at once. The backend and the citation service are
+\gls{render} web services from one Blueprint (\src{render.yaml}), on the free plan in the Singapore region.
+\code{shopsense-backend-staging} runs \texttt{uvicorn app.main:app} from \src{backend/} with its health check at
+\texttt{/api/health}, and \code{shopsense-nli} runs the citation service from \src{nli_service/} with its health check
+at \texttt{/health}. Both deploy only commits whose checks passed (\code{autoDeployTrigger} is \code{checksPass}). The
+backend reaches the citation service at its public address, because a free service cannot receive private-network
+requests (\src{docs/deploy.md}).
+
+The browser calls the backend directly (\code{VITE_API_BASE_URL}) and signs in with \gls{supabase} Auth
+(\code{VITE_SUPABASE_URL}, \code{VITE_SUPABASE_PUBLISHABLE_KEY}). The backend reaches the database through
+\code{DATABASE_URL}, the signing keys through \code{SUPABASE_URL}, and the citation service through \code{NLI_URL} and
+\code{NLI_SECRET}. Each secret's value lives only in the Render and Vercel dashboards; \src{render.yaml} names the
+variables and never their values. Staging runs one search at a time (\code{SEARCH_RUN_WORKERS}, \src{docs/deploy.md}),
+since every search shares the free plan's memory.
+
+\section{Coverage of this document}\label{05:sec:coverage}
+
+This section lists every item this document's brief asked for, and where it is covered.
+
+\begin{longtable}{L{0.5\linewidth} L{0.42\linewidth}}
+\caption[Coverage of this document.]{Coverage of this document: each item of the brief and where it is covered.
+Source: \src{docs/submission/05-design/body.tex}.}\label{05:tab:coverage}\\
+\toprule
+\textbf{Item} & \textbf{Covered in} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Covered in} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Use-case diagram: actors and every use case & Figure~\ref{05:fig:usecase}, Table~\ref{05:tab:usecases},
+  Section~\ref{05:sec:usecases} \\
+Class diagram: the overall contract model & Figures~\ref{05:fig:class-presearch}, \ref{05:fig:class-search},
+  \ref{05:fig:class-account}, \ref{05:fig:class-stages}; Table~\ref{05:tab:contracts} \\
+Class diagram: the decide model (rubric, product, scores, tiers) & Figure~\ref{05:fig:class-decide},
+  Section~\ref{05:sec:class-decide} \\
+Sequence: a full search & Figure~\ref{05:fig:seq-search} \\
+Sequence: one interview turn with a typed answer and a question back & Figure~\ref{05:fig:seq-interview} \\
+Sequence: the citation check through the remote service, with its fallback & Figure~\ref{05:fig:seq-citation} \\
+Sequence: sign-in and remembered answers & Figure~\ref{05:fig:seq-signin} \\
+Sequence: creating and opening a share link & Figure~\ref{05:fig:seq-share} \\
+Sequence: reconnect and resume after a dropped stream & Figure~\ref{05:fig:seq-reconnect} \\
+Sequence: a search over the search limit & Figure~\ref{05:fig:seq-limit} \\
+Activity: the whole search flow, swimlanes, every fallback, early research & Figures~\ref{05:fig:activity-presearch},
+  \ref{05:fig:activity-search-a}, \ref{05:fig:activity-search-b}; Table~\ref{05:tab:stages} \\
+State: a search run & Figure~\ref{05:fig:state-run}; Table~\ref{05:tab:named-states} \\
+State: the interview session & Figures~\ref{05:fig:state-session}, \ref{05:fig:state-question} \\
+State: a saved search and its share link & Figure~\ref{05:fig:state-share}; Table~\ref{05:tab:named-states} \\
+State: a provider's circuit breaker & Figures~\ref{05:fig:state-db-breaker}, \ref{05:fig:state-provider};
+  Table~\ref{05:tab:named-states} \\
+State: a reconnecting stream & Figure~\ref{05:fig:state-stream} \\
+State values read from the code & Table~\ref{05:tab:states} \\
+Component diagram & Figure~\ref{05:fig:component} \\
+Deployment diagram & Figure~\ref{05:fig:deployment} \\
+Every stage of the pipeline & Table~\ref{05:tab:stages}; Figures~\ref{05:fig:class-stages},
+  \ref{05:fig:activity-search-a}, \ref{05:fig:activity-search-b} \\
+Every contract class & Table~\ref{05:tab:contracts} \\
+Sources & Appendix~\ref{05:sec:sources} \\
+\end{longtable}
+
+\docinput{generated/contracts}
+
+\sourcessection\label{05:sec:sources}
+
+This appendix lists every file and commit this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item \src{backend/app/contracts/}: every contract class and its fields.
+  \item \src{backend/app/pipeline.py}, \src{backend/app/presearch.py}, \src{backend/app/early_search.py}: the runner,
+    the pre-search flow and early research.
+  \item \src{backend/app/api/presearch.py}, \src{backend/app/api/sessions.py}, \src{backend/app/api/search_runs.py},
+    \src{backend/app/api/rate_limits.py}, \src{backend/app/api/account.py}, \src{backend/app/api/share.py},
+    \src{backend/app/main.py}: the routes and the app.
+  \item \src{backend/app/interview/}: the interview stage, reply reading and remembered answers.
+  \item \src{backend/app/decide/}: the decide model.
+  \item \src{backend/app/research/}, \src{backend/app/extract/}, \src{backend/app/entities/}, \src{backend/app/verify/},
+    \src{backend/app/enrich/}, \src{backend/app/commerce/}: the stage classes and their baselines.
+  \item \src{backend/app/explain/stage.py}, \src{backend/app/explain/check.py}, \src{backend/app/explain/nli.py},
+    \src{backend/app/explain/nli_remote.py}, \src{nli_service/service.py}: the citation check.
+  \item \src{backend/app/auth/}, \src{backend/app/memory/service.py}: sign-in and memory.
+  \item \src{backend/app/db/breaker.py}, \src{backend/app/db/postgres.py}, \src{backend/app/llm/health.py}: the
+    breakers and the share columns.
+  \item \src{backend/config/}: rate limits, memory, the citation check's settings, models and the criteria fallback.
+  \item \src{frontend/src/routes}, \src{frontend/src/lib/results/}, \src{frontend/src/lib/auth/},
+    \src{frontend/src/lib/api/client.ts}, \src{frontend/vercel.json}: the browser app.
+  \item \src{supabase/migrations/20261201090000_add_search_shares.sql}: the share columns.
+  \item \src{render.yaml}, \src{docs/deploy.md}, \src{docs/database.md}, \src{docs/modules.md}: deployment, the
+    database and the stage table.
+  \item \src{backlog/stories.yaml}: the stories.
+  \item \src{docs/submission/05-design/source/use-cases.yaml}: the use cases, copied from DOC-01.
+  \item \src{docs/submission/common/sources/decision-register.md}: the decisions cited.
+  \item \src{docs/submission/tools/gen_05_design.py}: writes every number and generated table.
+  \item \src{docs/submission/05-design/diagrams/}: the Mermaid source of every figure.
+\end{sourcelist}

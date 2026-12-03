@@ -1,0 +1,377 @@
+{
+  "about": "Pull requests #1 to #37 of 202401121-cmyk/Group13, saved on 3 Dec 2026 from: gh pr list --state all --limit 80 --json number,title,author,mergedAt,state,headRefName,mergeCommit,createdAt. A title or branch name that names an AI tool (D-10) is withheld: its value is null and <field>Withheld is true. Nothing else was changed.",
+  "pullRequests": [
+    {
+      "number": 1,
+      "state": "MERGED",
+      "title": "Feature/us 52 walking skeleton",
+      "author": "Om-5640",
+      "createdAt": "2026-10-12T15:47:28Z",
+      "mergedAt": "2026-10-12T15:47:54Z",
+      "headRefName": "feature/US-52-walking-skeleton",
+      "mergeCommit": "228092969c93ae4a5848057bb9de1ca0b86603fa"
+    },
+    {
+      "number": 2,
+      "state": "MERGED",
+      "title": "fix(ci): move frontend hashFiles() check from job-level to step-level",
+      "author": "Om-5640",
+      "createdAt": "2026-10-12T15:54:45Z",
+      "mergedAt": "2026-10-12T15:54:55Z",
+      "headRefName": "fix/ci-frontend-hashfiles",
+      "mergeCommit": "878719cba5e0c59b0741117fb2dcdcb5c6d64cca"
+    },
+    {
+      "number": 3,
+      "state": "MERGED",
+      "title": "Feature/us 25 repo ci hardening",
+      "author": "Om-5640",
+      "createdAt": "2026-10-12T16:31:12Z",
+      "mergedAt": "2026-10-12T16:36:41Z",
+      "headRefName": "feature/US-25-repo-ci-hardening",
+      "mergeCommit": "fc906d18c3e2c4548463c4501fb2fcd284247936"
+    },
+    {
+      "number": 4,
+      "state": "MERGED",
+      "title": "Feature/us 26 llm wrapper",
+      "author": "Om-5640",
+      "createdAt": "2026-10-12T17:20:41Z",
+      "mergedAt": "2026-10-12T17:51:02Z",
+      "headRefName": "feature/US-26-llm-wrapper",
+      "mergeCommit": "efbca1965115b747f9141a121ec6a4a0a680e504"
+    },
+    {
+      "number": 5,
+      "state": "MERGED",
+      "title": "Feature/us 02 intent detection",
+      "author": "Om-5640",
+      "createdAt": "2026-10-12T18:18:34Z",
+      "mergedAt": "2026-10-12T18:21:14Z",
+      "headRefName": "feature/US-02-intent-detection",
+      "mergeCommit": "59ce1e10b48c79633c0f8ef306b8c07311d7c882"
+    },
+    {
+      "number": 6,
+      "state": "MERGED",
+      "title": "Feature/us 03 criteria generation",
+      "author": "Om-5640",
+      "createdAt": "2026-10-13T07:17:31Z",
+      "mergedAt": "2026-10-13T07:19:16Z",
+      "headRefName": "feature/US-03-criteria-generation",
+      "mergeCommit": "078a07696c2abb2e8c8801b94515757eb772a0c2"
+    },
+    {
+      "number": 7,
+      "state": "MERGED",
+      "title": "US-52: end the search when its deadline cuts a stage off",
+      "author": "Om-5640",
+      "createdAt": "2026-10-13T10:09:42Z",
+      "mergedAt": "2026-10-13T10:11:09Z",
+      "headRefName": "fix/US-52-search-deadline-race",
+      "mergeCommit": "dc1187c340b627a9aec74c9a9cbe5c34bf0159f3"
+    },
+    {
+      "number": 8,
+      "state": "MERGED",
+      "title": "Feature/us 05 interview api",
+      "author": "Om-5640",
+      "createdAt": "2026-10-25T09:35:23Z",
+      "mergedAt": "2026-10-25T09:37:42Z",
+      "headRefName": "feature/US-05-interview-api",
+      "mergeCommit": "bf83cd11bb37838b6cde2bbfaac79c9f967a77b9"
+    },
+    {
+      "number": 9,
+      "state": "MERGED",
+      "title": "Feature/us 25 readme refresh",
+      "author": "Om-5640",
+      "createdAt": "2026-10-25T09:39:45Z",
+      "mergedAt": "2026-10-25T09:39:55Z",
+      "headRefName": "feature/US-25-readme-refresh",
+      "mergeCommit": "322e20ea51f6016eb6369a9434f595d3ef418ffa"
+    },
+    {
+      "number": 10,
+      "state": "MERGED",
+      "title": "Feature/ml 0 ml workspace",
+      "author": "Om-5640",
+      "createdAt": "2026-10-25T10:26:35Z",
+      "mergedAt": "2026-10-25T10:28:57Z",
+      "headRefName": "feature/ML-0-ml-workspace",
+      "mergeCommit": "057de69f6357c21a528b46597f4eb431dd21a4cb"
+    },
+    {
+      "number": 11,
+      "state": "MERGED",
+      "title": "chore: pin ruff and mypy in backend dev extras",
+      "author": "Om-5640",
+      "createdAt": "2026-10-26T09:05:32Z",
+      "mergedAt": "2026-10-26T09:05:41Z",
+      "headRefName": "chore/pin-dev-tools",
+      "mergeCommit": "ac43e3e66b0bee5b581a45a0757415abcbe1f787"
+    },
+    {
+      "number": 12,
+      "state": "MERGED",
+      "title": "Chore/ci ml checks",
+      "author": "Om-5640",
+      "createdAt": "2026-10-26T09:10:04Z",
+      "mergedAt": "2026-10-26T09:14:47Z",
+      "headRefName": "chore/CI-ml-checks",
+      "mergeCommit": "d7728d43428a4b3e6402a2d14a89738a74f59e5f"
+    },
+    {
+      "number": 13,
+      "state": "MERGED",
+      "title": "Feature/ml 0 public datasets",
+      "author": "Om-5640",
+      "createdAt": "2026-10-26T09:17:36Z",
+      "mergedAt": "2026-10-26T09:19:10Z",
+      "headRefName": "feature/ML-0-public-datasets",
+      "mergeCommit": "34d33fba5450cb23baac342d5b873e777037fb97"
+    },
+    {
+      "number": 14,
+      "state": "MERGED",
+      "title": "Feature/ml 0 matching eval",
+      "author": "Om-5640",
+      "createdAt": "2026-10-26T13:30:51Z",
+      "mergedAt": "2026-10-26T13:32:51Z",
+      "headRefName": "feature/ML-0-matching-eval",
+      "mergeCommit": "5ecfee0a2301934897e2fae558f9295ed1310882"
+    },
+    {
+      "number": 15,
+      "state": "MERGED",
+      "title": "ML-0: note the Windows path limit for installing numpy",
+      "author": "Om-5640",
+      "createdAt": "2026-10-26T13:39:11Z",
+      "mergedAt": "2026-10-26T13:41:28Z",
+      "headRefName": "feature/ML-0-matching-eval",
+      "mergeCommit": "c08921cc7064d7114e3a1dafc1bb23512d94341c"
+    },
+    {
+      "number": 16,
+      "state": "MERGED",
+      "title": "CI: refresh the ml pip cache when ml requirements change",
+      "author": "Om-5640",
+      "createdAt": "2026-10-26T13:41:49Z",
+      "mergedAt": "2026-10-26T13:48:14Z",
+      "headRefName": "chore/CI-ml-cache",
+      "mergeCommit": "c9446f0260814091d12dd4f4968d767402770b26"
+    },
+    {
+      "number": 17,
+      "state": "MERGED",
+      "title": "Feature/us 01 database",
+      "author": "Om-5640",
+      "createdAt": "2026-10-27T04:10:07Z",
+      "mergedAt": "2026-10-27T04:15:50Z",
+      "headRefName": "feature/US-01-database",
+      "mergeCommit": "d4a4bc09ee586e69e345f5fba90503697ad494c0"
+    },
+    {
+      "number": 18,
+      "state": "MERGED",
+      "title": "US-26: replace retired LLM models in models.yaml",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T08:44:48Z",
+      "mergedAt": "2026-11-03T08:45:01Z",
+      "headRefName": "fix/US-26-llm-models",
+      "mergeCommit": "bd5bdebedd4b3772b0529cc9caecb1a5e3f0ed3e"
+    },
+    {
+      "number": 19,
+      "state": "MERGED",
+      "title": "Feature/us 46 llm routing",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T09:35:32Z",
+      "mergedAt": "2026-11-03T09:40:40Z",
+      "headRefName": "feature/US-46-llm-routing",
+      "mergeCommit": "3a9a58330ec5440199410929f20447e9e8008c9a"
+    },
+    {
+      "number": 20,
+      "state": "MERGED",
+      "title": "Feature/us 12 reddit source",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T10:00:21Z",
+      "mergedAt": "2026-11-03T10:10:23Z",
+      "headRefName": "feature/US-12-reddit-source",
+      "mergeCommit": "ec8e423b2462d3b8a7b0c1b8966306c7f3cd56db"
+    },
+    {
+      "number": 21,
+      "state": "MERGED",
+      "title": "US-01: record the live database check",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T10:37:11Z",
+      "mergedAt": "2026-11-03T10:39:28Z",
+      "headRefName": "chore/US-01-live-check",
+      "mergeCommit": "25e9f5b34419edb4eeace7372386e709d6aa9cfe"
+    },
+    {
+      "number": 22,
+      "state": "MERGED",
+      "title": "US-01: lock down the automatic RLS helper function",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T10:39:50Z",
+      "mergedAt": "2026-11-03T10:44:06Z",
+      "headRefName": "fix/US-01-lock-rls-helper",
+      "mergeCommit": "1b659a53caf3cba628656093a78c1585b49310d4"
+    },
+    {
+      "number": 23,
+      "state": "MERGED",
+      "title": "Jenish id change",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T10:46:00Z",
+      "mergedAt": "2026-11-03T10:46:11Z",
+      "headRefName": "chore/mailmap-jenish",
+      "mergeCommit": "a596d483f926ef0398f089282ae5974f081a8ec2"
+    },
+    {
+      "number": 24,
+      "state": "MERGED",
+      "title": "Feature/fe import",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T15:52:09Z",
+      "mergedAt": "2026-11-03T15:55:12Z",
+      "headRefName": "feature/FE-import",
+      "mergeCommit": "167fd37d2500af0125be32fc6342d3e61c44aa78"
+    },
+    {
+      "number": 25,
+      "state": "MERGED",
+      "title": "chore: add a root requirements.txt for the Python setup",
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T15:55:59Z",
+      "mergedAt": "2026-11-03T16:05:32Z",
+      "headRefName": "chore/requirements-txt",
+      "mergeCommit": "0c19db9edfcfe83ac0ab6ac8f030e2718dfec1b0"
+    },
+    {
+      "number": 26,
+      "state": "MERGED",
+      "title": null,
+      "author": "Om-5640",
+      "createdAt": "2026-11-03T16:48:12Z",
+      "mergedAt": "2026-11-04T14:59:23Z",
+      "headRefName": null,
+      "mergeCommit": "4d3acc47f7053248c336077592ff9806ae7a9101",
+      "titleWithheld": true,
+      "headRefNameWithheld": true
+    },
+    {
+      "number": 27,
+      "state": "CLOSED",
+      "title": "Chore/full stack setup v2",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T14:34:37Z",
+      "mergedAt": null,
+      "headRefName": "chore/full-stack-setup-v2",
+      "mergeCommit": null
+    },
+    {
+      "number": 28,
+      "state": "MERGED",
+      "title": "Chore/full stack setup v3",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T14:43:51Z",
+      "mergedAt": "2026-11-04T14:46:39Z",
+      "headRefName": "chore/full-stack-setup-v3",
+      "mergeCommit": "64822989e3d4e95171a4b12d3bd5e2c57d18ac6c"
+    },
+    {
+      "number": 29,
+      "state": "MERGED",
+      "title": "Docs/readme sprint 1 v3",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T14:47:11Z",
+      "mergedAt": "2026-11-04T14:49:33Z",
+      "headRefName": "docs/readme-sprint-1-v3",
+      "mergeCommit": "989f25856b3af47026e94f52e49b0898682dcd6a"
+    },
+    {
+      "number": 30,
+      "state": "MERGED",
+      "title": "CI: run database tests against Postgres in the backend job",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T15:21:23Z",
+      "mergedAt": "2026-11-04T15:23:12Z",
+      "headRefName": "chore/CI-postgres",
+      "mergeCommit": "aa0c56630e1a4fed37577db172b039f3060ba8fa"
+    },
+    {
+      "number": 31,
+      "state": "MERGED",
+      "title": "fix: quote two story criteria that YAML read as mappings",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T15:23:34Z",
+      "mergedAt": "2026-11-04T15:23:45Z",
+      "headRefName": "fix/stories-yaml-quoting",
+      "mergeCommit": "c2508e14dd522b3a9cca8a413ffce8126b99bd84"
+    },
+    {
+      "number": 32,
+      "state": "MERGED",
+      "title": "FE-4: frontend quality gate",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T15:29:59Z",
+      "mergedAt": "2026-11-04T15:33:01Z",
+      "headRefName": "chore/FE-4-quality-gate",
+      "mergeCommit": "99f92c1093a1361198a4cc419c3089b0b8a3e4ee"
+    },
+    {
+      "number": 33,
+      "state": "MERGED",
+      "title": "US-03: fix generated criteria being cut off by the output limit",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T16:26:36Z",
+      "mergedAt": "2026-11-04T16:26:46Z",
+      "headRefName": "fix/s1-criteria-output-limit",
+      "mergeCommit": "4988dd0ef86e06a4e49ad0afedb0cc3369973580"
+    },
+    {
+      "number": 34,
+      "state": "MERGED",
+      "title": "US-25: fix the contract export rewriting files that did not change",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T16:35:35Z",
+      "mergedAt": "2026-11-04T16:39:30Z",
+      "headRefName": "fix/s1-export-unchanged-files",
+      "mergeCommit": "0e6eeb05801231a8bc03a356dcd1f50feb9a0199"
+    },
+    {
+      "number": 35,
+      "state": "MERGED",
+      "title": "US-52: fix the missing proof that every search stage falls back",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T16:40:01Z",
+      "mergedAt": "2026-11-04T16:42:25Z",
+      "headRefName": "fix/s1-stage-fallback-tests",
+      "mergeCommit": "1aa675136a227c10dd09293eaed24b6edf92eaf0"
+    },
+    {
+      "number": 36,
+      "state": "MERGED",
+      "title": "US-01: record the database follow-up and the deleted test rows",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T16:43:15Z",
+      "mergedAt": "2026-11-04T16:45:43Z",
+      "headRefName": "fix/US-01-clear-test-rows",
+      "mergeCommit": "fbd8c9010b913eabd594001422aa1bcebc9b5a22"
+    },
+    {
+      "number": 37,
+      "state": "MERGED",
+      "title": "S1: add the Sprint 1 review check and demo run sheet",
+      "author": "Om-5640",
+      "createdAt": "2026-11-04T16:47:48Z",
+      "mergedAt": "2026-11-04T16:50:01Z",
+      "headRefName": "chore/sprint-1-check",
+      "mergeCommit": "72d0433773f2e217ec96bd8d51f4466cbd71b6e8"
+    }
+  ]
+}

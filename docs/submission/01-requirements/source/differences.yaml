@@ -1,0 +1,33 @@
+# Places where DOC-01's sources disagree or one replaces another (found while writing it), each with both sources.
+- topic: Wording of FR-28
+  first: 'Lab 6 file: a recent result is reused for "the same request, category and priorities".'
+  second: "The team's project plan of 20 Sep 2026: \"the same meaning, category and priorities\"."
+  here: This specification keeps the Lab 6 words.
+- topic: Whether a guest's data is saved
+  first: "Product document, security controls table: guests can search, but nothing of theirs is saved."
+  second: US-30 criterion 4 and decision D-36 save a guest's requests and searches under an anonymous session ID only.
+  here: This specification follows US-30 and D-36.
+- topic: Order of the LLM providers
+  first: US-26 criterion 6 names one fixed order.
+  second: Decision D-51 routes by data class, so the real order depends on the class of the data.
+  here: NFR-04 asks only for the move to the next configured provider.
+- topic: Training data of the promotional classifier
+  first: US-36 criterion 1 names 300 hand-labelled comments and author age.
+  second: Decision D-110 replaced them with public data labelled by people; no source gives author age.
+  here: The story is quoted as written; D-110 applies.
+- topic: Who labels the product pairs
+  first: Decision D-55 as first made says labels come only from people.
+  second: Its amendment of 10 Nov 2026 (ml/DATA.md, section 4.1) lets two machine labellers label in place of two people.
+  here: The constraint in section 2 states both. The pair labels are machine labels.
+- topic: Blocking a merge on a failed check
+  first: US-32 criterion 4 says CI blocks a merge if tests fail.
+  second: US-25 criterion 1 keeps main open by team decision, so GitHub cannot block a merge.
+  here: US-32 criterion 4 is recorded as not met.
+- topic: Repeating a search within 24 hours
+  first: US-34 criterion 3 asks for a cached answer for a repeat within 24 hours.
+  second: The code's serve limit is set shorter than a day because of decision D-53, so a repeat late in the day misses.
+  here: FR-28 keeps the criterion; the gap is noted in the traceability matrix.
+- topic: How many interview turns must be quick
+  first: US-05 criterion 5 asks that each turn responds within 5 seconds.
+  second: US-34 criterion 1 asks that 90% of turns finish within 5 seconds.
+  here: Both are kept (FR-05.d and NFR-01.a). The release check judges each story by its own criterion.

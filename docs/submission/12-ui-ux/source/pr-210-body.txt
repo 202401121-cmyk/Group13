@@ -1,0 +1,2 @@
+One row of the description of pull request #210 (gh pr view, 3 Dec 2026):
+| Browser tests (axe AA at 390 and 1440 px, light and dark) | passed | 282 passed |

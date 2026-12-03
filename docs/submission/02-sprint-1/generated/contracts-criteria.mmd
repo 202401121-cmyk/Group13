@@ -1,0 +1,49 @@
+%% Criteria and the rubric: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: CriteriaInput CriteriaSet Criterion Rubric WeightedCriterion budget category category_label criteria default_weight definition direction
+%% names: exclusions hard_rules is_value_for_money key label origin region source uncertainty unit use_case weight
+%% names: weights
+classDiagram
+  direction TB
+  namespace criteria {
+    class Criterion {
+      +key: Slug
+      +label: str
+      +definition: str
+      +direction: Direction
+      +unit: str | None
+      +default_weight: Score10
+      +is_value_for_money: bool
+    }
+    class CriteriaInput {
+      +category: Slug
+      +category_label: str
+      +use_case: str | None
+    }
+    class CriteriaSet {
+      +category: Slug
+      +use_case: str | None
+      +criteria: list~Criterion~
+      +source: generated/cached/fallback
+    }
+  }
+  namespace rubric {
+    class WeightedCriterion {
+      +key: Slug
+      +weight: Score10
+      +normali#122;ed: Fraction
+      +origin: WeightOrigin
+      +uncertainty: Fraction
+    }
+    class Rubric {
+      +category: Slug
+      +use_case: str | None
+      +region: Region
+      +budget: Budget | None
+      +hard_rules: list~HardRule~
+      +exclusions: list~Exclusion~
+      +weights: list~WeightedCriterion~
+    }
+  }
+  CriteriaSet --> Criterion : criteria
+  Rubric --> WeightedCriterion : weights

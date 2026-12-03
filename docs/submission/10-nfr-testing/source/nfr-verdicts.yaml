@@ -1,0 +1,114 @@
+# DOC-10's verdict on each NFR of Lab 6 (Harshkumar Kodavala, 3 Dec 2026), the judgement this document argues in its
+# sections. It holds no number: every figure is read from its source by docs/submission/tools/gen_10_nfr.py.
+#
+# How a verdict is reached (section 2 of the document):
+# - met: the stated behaviour is shown by tests or recorded runs, and every target the linked stories set for it is met;
+# - partly met: the behaviour is shown, but at least one target or linked criterion for it is not met or not shown;
+# - not met: the behaviour is not shown.
+#
+# `targets` names, per linked story, the acceptance criteria (by position in backlog/stories.yaml) that test this NFR.
+# `numeric` says whether any of those criteria states a number; when none does, the NFR is judged on its stated
+# behaviour. `group` is the grouped summary that discusses it.
+nfrs:
+  NFR-01:
+    verdict: met
+    group: performance
+    numeric: true
+    targets: {US-34: [1, 2, 3, 5]}
+    basis: Interview turns, full searches and cached repeats all meet the story's limits on the recorded briefs.
+  NFR-02:
+    verdict: met
+    group: performance
+    numeric: false
+    targets: {US-27: [1, 2, 3]}
+    basis: Fetches run in one fixed thread pool; total fetch time follows the slowest source.
+  NFR-03:
+    verdict: partly met
+    group: reliability
+    numeric: true
+    targets: {US-31: [1, 2, 3, 4, 5], US-50: [1, 2, 3, 4], US-53: [1, 2, 3], US-54: [1, 2]}
+    basis: Every failure handling story is met, but the team diagnostics page (US-54) was cancelled.
+  NFR-04:
+    verdict: met
+    group: reliability
+    numeric: true
+    targets: {US-26: [6, 7], US-46: [1, 2, 3, 4]}
+    basis: Calls move to the next provider and a failing provider is switched off; both stories are met.
+  NFR-05:
+    verdict: partly met
+    group: reliability
+    numeric: true
+    targets: {US-26: [7], US-48: [1, 2, 3, 4]}
+    basis: Every output is checked against its schema, but the golden case count was never checked again and a red pull request can still merge.
+  NFR-06:
+    verdict: met
+    group: security
+    numeric: false
+    targets: {US-30: [1]}
+    basis: Sign-in uses Supabase Auth with Google; the user routes refuse a missing or bad token.
+  NFR-07:
+    verdict: met
+    group: security
+    numeric: false
+    targets: {US-30: [2, 3, 4]}
+    basis: Row-level security and the API tests keep each user's rows to their owner; guests are never linked.
+  NFR-08:
+    verdict: met
+    group: security
+    numeric: false
+    targets: {US-25: [3]}
+    basis: The secret scan runs on every pull request and push and finds nothing on main.
+  NFR-09:
+    verdict: met
+    group: security
+    numeric: true
+    targets: {US-28: [1, 2, 3, 4]}
+    basis: Retrieved text is wrapped as data and the hostile test pages change nothing.
+  NFR-10:
+    verdict: partly met
+    group: accessibility
+    numeric: true
+    targets: {US-33: [1]}
+    basis: The app's own words pass the reading level check, but the test with non-technical people never ran.
+  NFR-11:
+    verdict: met
+    group: accessibility
+    numeric: true
+    targets: {US-33: [2, 3, 4]}
+    basis: Keyboard, contrast and automated accessibility checks pass, with no axe violation in the final journeys.
+  NFR-12:
+    verdict: met
+    group: maintainability
+    numeric: false
+    targets: {US-35: [3], US-52: [1, 6]}
+    basis: Every stage talks through a contract model, and every module boundary has its integration test.
+  NFR-13:
+    verdict: met
+    group: maintainability
+    numeric: false
+    targets: {US-35: [1, 2]}
+    basis: A new category runs with no code change and providers swap by configuration, shown offline.
+  NFR-14:
+    verdict: met
+    group: maintainability
+    numeric: true
+    targets: {US-29: [1, 2, 3]}
+    basis: Claims and ranking decisions are saved with their source, quote and time, and a test finds them in the database.
+  NFR-15:
+    verdict: partly met
+    group: maintainability
+    numeric: true
+    targets: {US-32: [1, 2, 3, 4]}
+    basis: Core logic is tested offline at full coverage, but the fast suite is far over its time limit and CI cannot block a merge.
+  NFR-16:
+    verdict: met
+    group: security
+    numeric: true
+    targets: {US-47: [1, 2]}
+    basis: Search and request limits answer with the wait; shown by its pull request's tests, not yet by a review check.
+  NFR-17:
+    verdict: partly met
+    group: maintainability
+    numeric: true
+    targets: {US-49: [1, 2, 3, 4, 5], US-51: [1, 2, 3, 4]}
+    basis: The replay gate and floors run on every pull request, but two recommendation metrics miss their targets and a red change can still merge.

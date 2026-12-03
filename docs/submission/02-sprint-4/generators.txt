@@ -1,0 +1,2 @@
+# The Sprint 4 chapter's generators, run in order by build.py from the repository root (docs/submission/README.md).
+gen_02_sprint_4.py

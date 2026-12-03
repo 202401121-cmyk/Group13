@@ -1,0 +1,18 @@
+% DOC-11, Requirements not completed (Om Pandya). A thin wrapper: all content is in body.tex, which DOC-15's combined
+% PDF includes with \includedoc{11-not-completed}{Requirements not completed}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{11-not-completed}
+% Terms the shared glossary lacks (keys start with 11-); see the README, section 7.
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Requirements not completed}{1.0}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{Om Pandya}
+\tableofcontents
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\end{document}

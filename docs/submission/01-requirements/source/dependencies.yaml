@@ -1,0 +1,46 @@
+# External services ShopSense depends on and what happens when each fails (DOC-01), from the acceptance criteria named,
+# docs/modules.md, docs/frontend-api.md and docs/deploy.md at tag sprint-6.
+- service: LLM providers (Groq, Gemini, Mistral, OpenRouter, Cerebras)
+  use: Read requests, make criteria, read replies, extract claims, write words
+  failure: The next configured provider is tried. With none left, each stage uses its fallback and the shopper sees a clear message.
+  basis: US-02.5, US-26.6, US-31.3
+- service: Web search provider
+  use: Find review pages and other sources
+  failure: The other sources still give results, with a coverage note.
+  basis: US-12.3, US-31.2
+- service: Reddit archive services
+  use: Community posts (never scraped)
+  failure: The other sources still give results, with a coverage note.
+  basis: US-12.3, US-31.2
+- service: YouTube Data API and Jina Reader
+  use: Review videos and pages that are hard to read
+  failure: The search goes on without them and the coverage note says so.
+  basis: US-38.5
+- service: Shopping results and store pages
+  use: Prices, availability and buy links
+  failure: The card says no price was found and links to a store search.
+  basis: US-24.5
+- service: Citation check service
+  use: Checks each explanation sentence against its quotes
+  failure: Only sentences that quote their evidence directly are shown.
+  basis: US-22.5
+- service: Embedding model
+  use: Finds remembered preferences by meaning
+  failure: The interview runs without pre-filled answers.
+  basis: US-06.6
+- service: Product matching model
+  use: Decides whether two names are one product
+  failure: Fuzzy matching runs instead and the run is logged.
+  basis: US-15.6
+- service: Database (Supabase Postgres)
+  use: Saved requests, searches and preferences
+  failure: The search still finishes and is marked not saved; account pages say the account cannot be reached.
+  basis: US-52.5
+- service: Supabase Auth with Google sign-in
+  use: Signing in
+  failure: The shopper goes on as a guest; account pages say sign-ins cannot be checked.
+  basis: US-30.1, US-30.4
+- service: Free hosting (Render, Vercel)
+  use: Runs the backend, the citation check service and the web app
+  failure: A free service may restart at any time; a backend restart loses the runs held in memory.
+  basis: US-53.2

@@ -1,0 +1,298 @@
+# The use cases of ShopSense (DOC-01), written for this specification from backlog/stories.yaml (criteria),
+# docs/frontend-api.md and docs/modules.md at tag sprint-6. DOC-05 reuses this list. Actors: guest (guest shopper),
+# user (signed-in shopper), member (team member). alt = alternative flows, exc = exception flows ([cause, response]).
+- id: UC-01
+  name: Start a search
+  goal: The shopper states a need and gets an understood intent and criteria to compare.
+  actors: [guest, user]
+  secondary: [LLM providers, Database]
+  pre: ['The web app is open.']
+  trigger: The shopper types a request and presses Continue.
+  main:
+    - The shopper types the request in one text box of up to 1,000 characters.
+    - The system starts a session, makes its session ID and saves the request.
+    - 'The system reads the category, use, budget, rules and exclusions.'
+    - 'The system shows the understood intent, which the shopper may edit.'
+    - 'The system prepares 7 to 10 criteria for the category and use, with a definition for each.'
+  alt:
+    - [A1, 'Empty or unclear text: the system asks one follow-up question, with 3 or 4 category buttons when no product type is given.']
+    - [A2, 'An ambiguous word: the system asks which kind is meant.']
+    - [A3, 'The reply is still unclear: the system shows example requests and never guesses a category.']
+  exc:
+    - [Every LLM provider fails, Keyword rules read the category and budget; saved or fixed criteria are used.]
+    - [The database is off or down, The request is not saved and the search goes on.]
+    - [The session has expired, The system says so and asks the shopper to start a new search.]
+  post: ['The category is known and criteria exist; research has not started.']
+  fr: [FR-01, FR-02, FR-03]
+  stories: [US-01, US-02, US-03]
+- id: UC-02
+  name: Answer the interview
+  goal: The shopper sets priorities and must-haves through a short interview.
+  actors: [guest, user]
+  secondary: [LLM providers, Embedding model, Database]
+  pre: ['Criteria exist for the session (UC-01).']
+  trigger: The shopper starts the questions.
+  main:
+    - The system asks one question with quick-reply buttons and a free-text box.
+    - 'The shopper answers with a button, a rough word or their own words.'
+    - 'The system records the answer, updates the weights and chooses the next question.'
+    - 'The system repeats these steps until the top criteria are settled, or after 10 questions.'
+    - 'The system shows the rubric with hard rules and weighted preferences, which the shopper may edit.'
+  alt:
+    - [A1, 'The shopper goes back to an earlier question; the new answer re-plans the later ones.']
+    - [A2, 'The shopper skips; the criterion keeps its default weight.']
+    - [A3, A signed-in shopper sees remembered answers pre-filled and can remove them.]
+    - [A4, 'The shopper types leave-outs such as no Xiaomi; they become exclusions.']
+  exc:
+    - [The ordering model raises an error, Questions continue in fixed order.]
+    - [The reply classifier fails, 'The reply is treated as an answer, which the shopper can correct.']
+    - [Embeddings or the database fail, The interview runs without pre-filled answers.]
+  post: ['A finished rubric exists for the session.']
+  fr: [FR-04, FR-05, FR-06, FR-08, FR-09, FR-10, FR-26]
+  stories: [US-04, US-05, US-06, US-08, US-09, US-10, US-39]
+- id: UC-03
+  name: Ask a question back
+  goal: The shopper understands a term or a question before answering it.
+  actors: [guest, user]
+  secondary: [LLM providers]
+  pre: ['An interview question is open.']
+  trigger: 'The shopper presses "What does this mean?", or types a question.'
+  main:
+    - The shopper asks about the current question.
+    - The system classifies the reply as a question.
+    - The system gives a short answer from the saved definition of the criterion.
+    - The system asks the same question again.
+  alt:
+    - [A1, 'The reply holds an answer and a question: the system records the answer and then answers the question.']
+    - [A2, 'The definition does not cover the question: an LLM writes the answer.']
+    - [A3, 'Off-topic text: the system redirects to the current question in one line.']
+    - [A4, 'Unclear text: the system rephrases once with buttons; after two such replies it skips the question.']
+  exc:
+    - [Every LLM provider fails, The saved definition or the rephrased question with buttons is used.]
+  post: ['The question is still open or marked skipped; no question or redirect counted as an answer.']
+  fr: [FR-07, FR-26]
+  stories: [US-07, US-39]
+- id: UC-04
+  name: View and re-rank results
+  goal: 'The shopper runs the research, reads the ranked shortlist and tries other priorities.'
+  actors: [guest, user]
+  secondary: [Search provider, Reddit archive, YouTube, Page reader, Retailers, LLM providers, Citation check service, Database]
+  pre: ['A finished rubric exists (UC-02).']
+  trigger: The shopper starts the research.
+  main:
+    - The system starts a search run and shows live progress for each stage.
+    - 'The system researches sources, extracts claims, matches products, verifies values, filters, ranks and explains.'
+    - 'The system shows ranked cards with score, coverage, confidence, reasons, prices and source links.'
+    - "The system shows the filtered-out products and the can't tell group with their reasons."
+    - The shopper moves a weight slider or changes the budget or a must-have.
+    - The system re-ranks and re-filters in the browser and says how far each product moved.
+  alt:
+    - [A1, 'The same search is repeated within 24 hours: the cached result is returned.']
+    - [A2, 'Nothing passes the hard rules: the system names the one rule whose relaxation would help most.']
+    - [A3, 'The shopper cancels the run: the current stage finishes and nothing is saved.']
+    - [A4, 'The shopper returns to their original priorities: the first ranking comes back exactly.']
+  exc:
+    - [One research source fails, Results come from the other sources with a coverage note.]
+    - [Every LLM provider fails, A clear message and a retry button are shown.]
+    - [The citation check service fails, Only sentences that quote their evidence are shown.]
+    - [Prices cannot be found, The card says so and links to a store search.]
+    - [The search reaches 150 seconds, The best result so far is shown and marked partial.]
+    - [Too many searches or all workers busy, The system says when the shopper can try again.]
+  post: ['A result is on screen; it is saved if the database is on.']
+  fr: [FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-19, FR-20, FR-21, FR-23, FR-24, FR-25, FR-27, FR-28]
+  stories: [US-12, US-13, US-38, US-42, US-36, US-14, US-15, US-16, US-40, US-17, US-18, US-19, US-20, US-22, US-23, US-41, US-24, US-34, US-47]
+- id: UC-05
+  name: Inspect evidence
+  goal: The shopper checks where a claim or a value came from.
+  actors: [guest, user]
+  secondary: [Database]
+  pre: ['A result is on screen.']
+  trigger: The shopper presses "Where this comes from" on a value.
+  main:
+    - The shopper picks a product value.
+    - The system returns the claims behind the value.
+    - 'The system shows each claim with its source name, type, date, exact quote and link.'
+  alt:
+    - [A1, 'A disputed value: both sides are listed with their sources.']
+    - [A2, "A saved search: Reddit and video viewers' words are not kept, so only the link, community and time are shown."]
+    - [A3, 'An estimated value: no claim of its own is listed.']
+  exc:
+    - [The run has left memory or the route cannot answer, The citations stored in the result are shown.]
+  post: ['Nothing changes.']
+  fr: [FR-18]
+  stories: [US-21, US-29]
+- id: UC-06
+  name: Compare products
+  goal: The shopper puts a few products side by side.
+  actors: [guest, user]
+  secondary: []
+  pre: ['A result with ranked products is on screen.']
+  trigger: The shopper picks products to compare.
+  main:
+    - The shopper picks up to 4 products.
+    - The system shows them side by side on the criteria from the data already loaded.
+  alt:
+    - [A1, 'The shopper changes a weight while comparing; the order updates in the browser.']
+  exc:
+    - [The network is lost after the result has loaded, The comparison still works because it makes no server call.]
+  post: ['Nothing is saved or changed.']
+  fr: [FR-19]
+  stories: [US-23]
+- id: UC-07
+  name: Export results
+  goal: The shopper takes a copy of the results away.
+  actors: [guest, user]
+  secondary: [Browser print dialog]
+  pre: ['A finished result is on screen.']
+  trigger: The shopper presses "Save as PDF" or "Download CSV".
+  main:
+    - 'For PDF, the system opens the browser''s print dialog and the shopper saves as PDF.'
+    - 'For CSV, the browser builds the file from the result already loaded and downloads it.'
+  alt:
+    - [A1, 'The shopper has re-ranked: the export follows the order on the page.']
+  exc:
+    - [The CSV code cannot be fetched, The system says it could not make the file and asks the shopper to try again.]
+  post: ["A file is on the shopper's device."]
+  fr: [FR-19]
+  stories: [US-37]
+- id: UC-08
+  name: Share results
+  goal: The signed-in shopper gives someone a read-only link to a saved result.
+  actors: [user]
+  secondary: [Supabase Auth, Database]
+  pre: ['The shopper is signed in and the search is saved.']
+  trigger: The shopper asks for a share link.
+  main:
+    - The system checks the sign-in and that the search belongs to the shopper.
+    - The system makes a link that works for 30 days and shows it once.
+    - A reader opens the link without an account and sees the result read-only.
+  alt:
+    - [A1, 'The shopper makes a new link; the old one stops working.']
+    - [A2, 'The shopper turns the link off; it stops at once.']
+  exc:
+    - [The database is off or down, The system says shared results cannot be reached now; searching still works.]
+    - ['The link is unknown, off or expired', The reader is told that the link does not work.]
+  post: ['The shared page shows no request text, answers, budget, user ID or session ID.']
+  fr: [FR-19]
+  stories: [US-37]
+- id: UC-09
+  name: Save and reopen searches
+  goal: The signed-in shopper keeps finished searches and opens them again.
+  actors: [user]
+  secondary: [Supabase Auth, Database]
+  pre: ['The shopper is signed in.']
+  trigger: A search finishes, or the shopper opens My searches.
+  main:
+    - The system saves each finished search under the shopper's account without being asked.
+    - 'The shopper opens My searches and sees them newest first, 20 a page.'
+    - The shopper opens one and sees the same result and evidence.
+  alt:
+    - [A1, "A guest's search is saved under its anonymous session ID only and is never linked to an account."]
+  exc:
+    - [The database is off or down, The search still finishes and the result is marked not saved.]
+    - [The sign-in has expired, The system asks the shopper to sign in again.]
+  post: ['The saved search is visible only to its owner.']
+  fr: [FR-18]
+  stories: [US-29, US-30, US-52]
+- id: UC-10
+  name: Manage memory
+  goal: The signed-in shopper sees and controls what the app remembers.
+  actors: [user]
+  secondary: [Supabase Auth, Database, Embedding model]
+  pre: ['The shopper is signed in.']
+  trigger: The shopper opens the account page.
+  main:
+    - 'The system lists every remembered weight, must-have and leave-out in plain words.'
+    - 'The shopper edits an item, switches a must-have off or presses Forget.'
+    - 'The system waits 5 seconds, offering Undo, and then deletes a forgotten item and its embedding.'
+  alt:
+    - [A1, The shopper downloads the memory as a JSON file.]
+    - [A2, The shopper chooses Forget everything and confirms.]
+  exc:
+    - [The database is off or down, The system says the memory cannot be reached and offers Try again.]
+    - [Embeddings fail during an edit, The new words are saved and a note says later searches still match the old words.]
+    - [The preference changed during the edit, Nothing is overwritten and the list is read again.]
+  post: ['The stored preferences match what the shopper sees.']
+  fr: [FR-06, FR-22]
+  stories: [US-06, US-11]
+- id: UC-11
+  name: Sign in and out
+  goal: 'The shopper signs in with Google to keep searches, and signs out.'
+  actors: [guest, user]
+  secondary: [Supabase Auth, Google sign-in]
+  pre: ['The web app is open.']
+  trigger: The shopper presses Sign in or Sign out.
+  main:
+    - The guest chooses Google sign-in.
+    - Google and Supabase Auth confirm the shopper and return to the same site.
+    - The system starts a new session ID and shows the account menu.
+    - Later the shopper signs out and a new session ID starts.
+  alt:
+    - [A1, The shopper does not sign in and searches as a guest.]
+  exc:
+    - [The signing keys cannot be fetched, The system says sign-ins cannot be checked now; searching still works.]
+    - [The token is expired or not valid, 'The shopper is a guest, and account pages ask for a new sign-in.']
+  post: ['Guest rows are not linked to the account.']
+  fr: []
+  nfr: [NFR-06, NFR-07]
+  stories: [US-30]
+- id: UC-12
+  name: Delete account
+  goal: The signed-in shopper removes the account and everything saved with it.
+  actors: [user]
+  secondary: [Supabase Auth, Database]
+  pre: ['The shopper is signed in.']
+  trigger: The shopper presses Delete your account.
+  main:
+    - The system lists what will be removed and asks the shopper to type the word delete.
+    - 'The system deletes the requests, searches, profile and remembered preferences.'
+    - 'The system reads back that no row of theirs is left, signs the shopper out and confirms.'
+  alt:
+    - [A1, 'Another word is typed: the browser refuses and sends nothing.']
+  exc:
+    - [Deleting is not set up or Supabase does not answer, Nothing is deleted and the reason is shown.]
+    - [The read-back cannot confirm, The system says so and asking again finishes the job.]
+  post: ['No data of the shopper remains.']
+  fr: [FR-22]
+  stories: [US-11]
+- id: UC-13
+  name: Recover from a dropped connection
+  goal: The shopper keeps following a search after the network drops.
+  actors: [guest, user]
+  secondary: [Network]
+  pre: ['A search run is in progress.']
+  trigger: The progress stream closes before the last event.
+  main:
+    - 'The system opens the stream again from the last event, after waits of 1, 2, 4, 8 and then 15 seconds.'
+    - 'The server sends only the events that were missed, and then live ones.'
+    - The progress and the result are shown.
+  alt:
+    - [A1, 'No event arrives for 60 seconds: the page says so and offers "Reload the result".']
+    - [A2, 'The page is reloaded: the run is read again by its search ID.']
+  exc:
+    - [Six tries in a row hear nothing, The page says the connection was lost and offers to try again.]
+    - [The run is no longer kept, The system says it could not find that search.]
+  post: ['The shopper sees the result or a clear message.']
+  fr: []
+  nfr: [NFR-03]
+  stories: [US-53]
+- id: UC-14
+  name: Check the system from the command line
+  goal: A team member runs a search or a drill to check behaviour.
+  actors: [member]
+  secondary: [LLM providers, Search provider, Database]
+  pre: ['The repository is set up.']
+  trigger: The team member runs the command-line program or follows the drill script.
+  main:
+    - The team member runs a search with the command-line program.
+    - The system prints a ranked list with sources.
+    - 'The team member breaks a key, a source or the database as the drill script says.'
+    - The team member checks the result against the script.
+  alt:
+    - [A1, The team member runs without the database.]
+  exc:
+    - [A stage fails, The pipeline applies that stage's fallback and finishes.]
+  post: ['No saved shopper data is changed.']
+  fr: []
+  nfr: [NFR-03, NFR-12]
+  stories: [US-50, US-52]

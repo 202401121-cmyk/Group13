@@ -1,0 +1,2 @@
+# The Sprint 6 chapter's generators, run in order by build.py from the repository root (see docs/submission/README.md).
+gen_02_sprint_6.py

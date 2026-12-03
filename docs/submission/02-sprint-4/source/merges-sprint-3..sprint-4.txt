@@ -1,0 +1,42 @@
+# Merge commits between tags sprint-3 and sprint-4 (git log --merges sprint-3..sprint-4), oldest first.
+# Columns: PR number | merge commit | merge time (commit time) | author of the PR's commits (git log --format=%aN merge^1..merge^2)
+114|132a01b|2026-11-15T18:47:51+05:30|paljalodara
+115|e9473be|2026-11-15T19:29:45+05:30|Jhanvi Barot
+117|31c40e1|2026-11-16T15:31:36+05:30|Rushiraj Navar
+118|7e229b1|2026-11-16T17:44:56+05:30|Om Pandya
+119|3036410|2026-11-16T17:48:01+05:30|paljalodara
+120|cdde4a2|2026-11-16T18:04:13+05:30|JenishKavad
+121|caf823f|2026-11-16T18:13:11+05:30|Yash Patel
+122|dc2f81a|2026-11-16T18:19:21+05:30|Vaishvi Mehta
+123|5239de1|2026-11-16T18:36:46+05:30|JenishKavad
+124|bcccdae|2026-11-16T18:50:14+05:30|Vaishvi Mehta
+125|13a341e|2026-11-16T21:21:13+05:30|Rushiraj Navar
+126|2d6501b|2026-11-16T22:28:00+05:30|Palak Patel
+127|dcc2791|2026-11-16T23:05:47+05:30|Jhanvi Barot
+128|6785af5|2026-11-17T10:04:15+05:30|Jhanvi Barot
+129|dd8e80e|2026-11-17T12:05:03+05:30|Om Pandya
+130|d0788bd|2026-11-17T13:13:28+05:30|Jenish Kavad
+131|a7a7788|2026-11-17T14:04:24+05:30|Harsh Kodavala
+132|19fb46b|2026-11-17T15:05:13+05:30|paljalodara
+133|d8091a0|2026-11-17T19:47:39+05:30|Manu Pardhan
+134|a5198b5|2026-11-17T20:38:51+05:30|Manu Pardhan
+135|26d8971|2026-11-17T22:37:36+05:30|Jhanvi Barot
+136|021e5d0|2026-11-18T12:43:38+05:30|JenishKavad
+137|b737044|2026-11-18T13:56:22+05:30|Manu Pardhan
+138|2710c3a|2026-11-18T14:54:56+05:30|Manu Pardhan
+139|b9dfeb4|2026-11-18T15:42:13+05:30|Harsh Kodavala
+140|ef37ec2|2026-11-18T16:28:59+05:30|paljalodara
+141|4b59b5a|2026-11-18T17:39:58+05:30|Vaishvi Mehta
+142|47dda37|2026-11-18T17:56:54+05:30|paljalodara
+143|fe80795|2026-11-18T22:35:35+05:30|Jhanvi Barot
+144|2e2d4cb|2026-11-18T23:19:31+05:30|JenishKavad
+145|b2eac63|2026-11-19T01:23:53+05:30|paljalodara
+146|2f023c9|2026-11-19T09:04:32+05:30|JenishKavad
+147|59cd8e2|2026-11-19T09:15:11+05:30|Rushiraj Navar
+148|cc6c514|2026-11-20T12:09:52+05:30|Harsh Kodavala
+149|314786e|2026-11-20T14:48:30+05:30|Jhanvi Barot
+150|70627ce|2026-11-20T16:10:48+05:30|paljalodara
+151|1139aad|2026-11-20T18:03:50+05:30|Harsh Kodavala
+152|3042ab2|2026-11-20T22:01:37+05:30|Yash Patel
+153|434384d|2026-11-20T22:08:59+05:30|Yash Patel
+154|4d17662|2026-11-21T00:00:32+05:30|Palak Patel

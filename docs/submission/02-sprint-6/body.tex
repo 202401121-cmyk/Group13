@@ -1,0 +1,333 @@
+% DOC-02, Sprint 6 (Rushiraj Navar): the Sprint 6 chapter. Every number comes from generated/values.tex or a generated
+% table, written by docs/submission/tools/gen_02_sprint_6.py. Labels start with 02-6: so they stay unique.
+% names-commit: sprint-6
+\docinput{generated/values}
+
+\section{About this chapter}\label{02-6:sec:about}
+
+This chapter covers Sprint 6 of \shopsense: what was planned, what was built, how it was reviewed, and the design
+of the code when the sprint ended. It describes the code at tag \texttt{sprint-6} (commit \texttt{8cb6d25}), which is
+\texttt{main} after pull request \#214. Sprint 6 was the last \gls{sprint} of the project.
+
+\section{Sprint goal, dates and demo}\label{02-6:sec:goal}
+
+This section gives the sprint's goal, its dates in each plan and in fact, and the demo that was shown.
+
+\subsection{Goal}
+
+The team's sprint plan (version \val{02-6-plan-version}, \val{02-6-plan-date}) named Sprint 6 ``\val{02-6-plan-theme}'', with
+\val{02-6-plan-sm} as \gls{scrummaster}. Its goal reads: ``\val{02-6-plan-goal}''
+
+The team's Plan v2 (\val{02-6-v2-date}, in the team notes) kept the name but cut the goal to the freeze week:
+``\val{02-6-v2-goal}'' It left Sprint 6 with \val{02-6-v2-points} core \gls{storypoints}: \story{US-50}, started
+in Sprint 5.
+
+\subsection{Dates}
+
+Table~\ref{02-6:tab:dates} sets the planned dates beside what happened. The original plan ran Sprint 6 from
+\val{02-6-plan-start} to \val{02-6-plan-end}, with its review on \val{02-6-plan-review}. Plan v2 started it on
+\val{02-6-v2-start} and kept the review on \val{02-6-v2-review}. In fact, its first pull request
+(\val{02-6-pr-first}) merged at \val{02-6-first-merge} and its last (\val{02-6-pr-last}) at \val{02-6-last-merge}
+(times in \gls{02s6-utc}). The \gls{releasecheck} that closed it is dated \val{02-6-check-date}. So the sprint ran
+earlier and much shorter than either plan. \decision{D-107} records why: the \gls{productowner} decided that Sprint 6
+should finish in one day, with every remaining task run in parallel where it could. \decision{D-105} had closed
+Sprint 5 the day before, carrying its failures into Sprint 6 with owners (Section~\ref{02-6:sec:carried}).
+
+\docinput{generated/dates}
+
+\subsection{The demo shown}\label{02-6:sec:demo}
+
+The original plan's review asked for this: ``\val{02-6-plan-review-plan}'' The repository holds no record of a
+review meeting for Sprint 6. What it holds is the release check's timed run of the demo script on staging, during
+which the AI providers on staging were failing (Table~\ref{02-6:tab:demo}). The request was understood only by the
+backup reader, the search ranked nothing, and the steps after the results were not run. The full script was not
+timed, and no live drill was shown (Section~\ref{02-6:sec:review}).
+
+\docinput{generated/demo}
+
+\section{Planned stories and what merged}\label{02-6:sec:planned}
+
+This section sets the stories planned for Sprint 6 against the work that merged, and gives each story's status at
+the sprint's end.
+
+\subsection{What the plans said}
+
+\src{backlog/stories.yaml} puts \val{02-6-planned-count} stories in Sprint 6, worth \val{02-6-planned-points}
+points: \val{02-6-core-points} core, \val{02-6-plus-points} Plus and \val{02-6-stretch-points} stretch. This matches
+the original plan's \val{02-6-plan-points} points. The plans disagree on what Sprint 6 should hold:
+
+\begin{itemize}
+  \item \textbf{Sprint plan \val{02-6-plan-version} and \src{backlog/stories.yaml}} hold the same stories (Table~\ref{02-6:tab:planned}).
+  \item \textbf{Plan v2} (team notes, \val{02-6-v2-date}) pulled \story{US-07} into Sprint 3 and moved \story{US-11},
+    \story{US-29}, \story{US-33}, \story{US-34}, \story{US-35} and \story{US-51} into Sprint 5. It put the Plus
+    stories in Sprint 5 only if every core story was merged, and proposed dropping the stretch story \story{US-36}
+    (proposal P-06 in the team notes). That left only \story{US-50} in Sprint 6.
+  \item \textbf{The decisions taken during Sprint 6} changed it again. \decision{D-107} first cut \story{US-36}. The
+    same day, \decision{D-109} and \decision{D-110} had it built after all, and \decision{D-110} also had the
+    Plus stories built in Sprint 6. \decision{D-111} cancelled \story{US-54}.
+  \item \textbf{The Lab 6 requirements specification} lists \val{02-6-lab6-count} requirements for Sprint 6.
+    Table~\ref{02-6:tab:requirements} shows the stories that link each one in \src{backlog/stories.yaml}.
+\end{itemize}
+
+The sources disagree on \story{US-54}. The team's decision register records \decision{D-111}, which cancels it. The
+release check says it found no written decision in the repository or the team notes (its uncertain point 8). This
+chapter uses the release check's status, ``cancelled'', which both agree on.
+
+\docinput{generated/requirements}
+
+\subsection{Against what merged}
+
+Table~\ref{02-6:tab:planned} lists the planned stories, the Sprint 6 pull requests that name each one, and the
+status the release check gives it (its section 5). Of the \val{02-6-planned-count} stories,
+\val{02-6-planned-with-prs} had Sprint 6 pull requests. The others rest on work merged in earlier sprints, as Plan v2
+moved them, or were not built (\story{US-54}). At the end, \val{02-6-planned-met} of them were met,
+\val{02-6-planned-partly} partly met and \val{02-6-planned-cancelled} cancelled. One of the met ones, \story{US-47}, is met ``on its pull request only, not re-checked''.
+
+\docinput{generated/planned}
+
+Most of Sprint 6's pull requests worked on stories planned for earlier sprints: fixes and measurements carried from
+the Sprint 5 review, the unchecked-price tier, batch prices, and the coverage work of \story{US-32}.
+Table~\ref{02-6:tab:other} lists these \val{02-6-other-count} stories.
+
+\docinput{generated/other}
+
+\section{Work merged}\label{02-6:sec:merged}
+
+This section lists every pull request merged in Sprint 6, grouped by story, and who wrote it.
+
+Between tags \texttt{sprint-5} and \texttt{sprint-6}, \val{02-6-pr-count} pull requests merged, from
+\val{02-6-pr-first} to \val{02-6-pr-last} (Table~\ref{02-6:tab:pull-requests}). Their commits were written by
+\val{02-6-author-count} of the \val{02-6-member-count} team members (Table~\ref{02-6:tab:members}). The release check
+counts \val{02-6-check-count} pull requests for Sprint 6, \val{02-6-check-first} to \val{02-6-check-last}. The
+difference is \val{02-6-after-check}: the release check's own pull request, which merged after the check was written
+and is the commit the tag points at. Each pull request has its own merge commit; none was squashed.
+
+The work falls into these groups:
+
+\begin{itemize}
+  \item \textbf{Ranking what can't be checked} (\decision{D-103}): a product held only because its price or a rule's
+    value is unknown is ranked in a labelled tier below every checked product (\#184), and the results page shows it
+    under ``Not checked yet'' (\#185). Contract fields \code{unchecked} and \code{unchecked_reasons} were added
+    to \code{RankedProduct}.
+  \item \textbf{Prices and facts} (\decision{D-104}): one category-wide shopping search prices many products at once
+    (\#186), claimed values must fit their criterion's unit (\#191, \#204), and Firecrawl is paced under its account
+    limit (\#193).
+  \item \textbf{Testing}: \story{US-32}'s coverage rows R1 to R8 brought the backend, the machine learning scripts and
+    the frontend to full coverage (\decision{D-96}, \decision{D-97}), with reasoned exclusions (\decision{D-106}) and
+    the coverage gates raised to full coverage (\#213); mutation testing was added (\#202, \decision{D-98}); the release check's final
+    journeys run on every merge (\#214).
+  \item \textbf{The Plus stories} (\decision{D-110}): per-user rate limits (\#205, \#209), progress that survives a
+    dropped connection (\#203), saving and sharing results (\#207), and reading community posts as a person would
+    (\#206).
+  \item \textbf{The stretch story} \story{US-36} (\decision{D-109}, \decision{D-110}, \decision{D-112}): a
+    promotional-risk score that down-weights and labels comments, never deletes them (\#208, \#212).
+  \item \textbf{Fixes and measurement}: the Sprint 5 research findings (\#189), sign-in on staging (\#190), the
+    evaluation code's types and floors (\#192), typed interview turns timed (\#188), the final \story{US-51} record
+    (\#199), and the redesign of every page (\#210, \#211).
+\end{itemize}
+
+The contracts' schema version went from \val{02-6-schema-before} at tag \texttt{sprint-5} to
+\val{02-6-schema-after} at tag \texttt{sprint-6}.
+
+\docinput{generated/pull-requests}
+
+\docinput{generated/members}
+
+\section{The architecture as it stood}\label{02-6:sec:arch}
+
+This section describes the system at tag \texttt{sprint-6} in one paragraph, then names what Sprint 6 added.
+
+\shopsense is a web app with a browser frontend and a Python backend. The frontend is a React app on TanStack Start
+(\src{frontend/src/}); it talks to the backend only through its \gls{api} and follows a search's progress as
+\gls{sse}. The backend is a FastAPI app (\src{backend/app/main.py}). Before a search, the pre-search stages run
+turn by turn (\src{backend/app/presearch.py}): intake, criteria and the interview. The search itself runs its stages in
+order in \code{PipelineRunner} (\src{backend/app/pipeline.py}): research, extract, match, verify, enrich, decide, explain and
+commerce. Stages talk only through the strict models in \src{backend/app/contracts/}. Each stage runs through
+\code{run_stage}, which gives it a time limit and calls its \gls{fallback} on any error or timeout. Every
+\gls{llm} call goes through one \code{LLMClient}, which picks a provider route by the data's class and moves to the
+next provider when one fails. Search runs live in memory (\code{SearchRuns}); a finished result is saved at the end
+to Postgres on \gls{supabase} through \code{DatabaseResultStore}, behind a \gls{circuitbreaker}, and the search
+finishes even with no database. The backend and the citation service run on \gls{render} and the frontend on
+\gls{vercel}. \src{docs/modules.md} lists each module's input, output, fallback and time limit at this tag.
+
+Sprint 6 added these parts:
+
+\begin{itemize}
+  \item \src{backend/app/promo/}: the promotional-risk score of community comments (\code{weigh_claims}), applied just
+    before verify;
+  \item \src{backend/app/verify/reading.py} and \src{backend/app/verify/community.py}: community claims read for negation and
+    sarcasm, and compared across communities (\code{read_communities});
+  \item \src{backend/app/api/rate_limits.py}: \code{RateLimits}, a search limit per user or guest address and a limit on all
+    requests (\code{search_allowed}, \code{RequestLimit});
+  \item \src{backend/app/api/share.py}: read-only share links (\code{ShareLink}, \code{SharedResult});
+  \item resuming a progress stream after its last event (\code{resume_from}, \code{last_event_id}) and the browser's
+    growing waits before it reconnects (\code{RECONNECT_WAITS_MS});
+  \item the unchecked tier in decide, and batch prices in enrich (\src{backend/app/enrich/batch.py}).
+\end{itemize}
+
+\section{Sequence diagram}\label{02-6:sec:sequence}
+
+This section shows the main flow that worked at the end of Sprint 6, from the shopper's request to the result.
+
+The flow is drawn in two parts. Figure~\ref{02-6:fig:sequence} goes from the typed request, through intake, criteria
+and the interview, to a started search run. Figure~\ref{02-6:fig:sequence-search} follows that run to the result on
+screen. Every participant is a module, class or route at tag \texttt{sprint-6}. The \texttt{alt} blocks are the
+fallbacks that existed then:
+
+\begin{itemize}
+  \item intake falls back to keyword rules when no \gls{llm} provider answers, and criteria to saved or fixed sets;
+  \item a search start over the limit is refused with \code{Retry-After}, and the page shows the wait;
+  \item an exact repeat is answered from \code{ResultCache} without running the stages;
+  \item a failing provider hands over to the next on its route; with none left, \code{LLMUnavailable} sends the
+    stage to its fallback;
+  \item a stage that fails or runs out of time uses its fallback, for example fuzzy matching or the template
+    explanation;
+  \item a save that fails, times out or meets an open \code{CircuitBreaker} leaves the search unsaved but finished;
+  \item a dropped progress stream is opened again after a wait, from the last event the page has.
+\end{itemize}
+
+\mermaidfigure[\linewidth]{diagrams/sequence}{Sequence diagram, part 1: from the typed request to a started search
+run, at tag sprint-6, with the fallbacks as alt blocks.}{02-6:fig:sequence}
+
+\mermaidfigure[\linewidth]{diagrams/sequence-search}{Sequence diagram, part 2: one search run, from its start to
+the result on screen, at tag sprint-6, with the fallbacks as alt blocks.}{02-6:fig:sequence-search}
+
+\section{Class diagrams}\label{02-6:sec:classes}
+
+This section shows the contracts and the main classes at tag \texttt{sprint-6}, with their fields and relations.
+
+Figure~\ref{02-6:fig:contracts} shows the main contracts. They are grouped by their file in
+\src{backend/app/contracts/}. A \code{SearchResult} holds the request, the products with their values, the decision, the explanations, the
+offers, the sources and the citations. Classes marked ``Sprint 6'' were added in the sprint, and fields marked
+``new'' were added to older classes. The diagram shows a selection of each class's fields.
+
+\mermaidfigure[\linewidth]{diagrams/class-contracts}{Class diagram, part 1: the main contracts at tag sprint-6,
+grouped by file.}{02-6:fig:contracts}
+
+Figure~\ref{02-6:fig:runtime} shows the classes that run a search. \code{SearchRuns} runs each search with a
+\code{PipelineRunner}, which holds the search's stages (\code{SearchStages}), the result store and the result cache.
+Every stage meets the \code{Stage} protocol, with its own \code{fallback}; extract, enrich and explain call the \code{LLMClient}.
+
+\mermaidfigure[\linewidth]{diagrams/class-runtime}{Class diagram, part 2: the classes that run a search at tag
+sprint-6, grouped by module.}{02-6:fig:runtime}
+
+\section{Review}\label{02-6:sec:review}
+
+This section gives the release check's verdict, the checks it ran, its drill, the failures it found and what was
+carried forward.
+
+\subsection{Verdict and checks}
+
+The Sprint 6 release check (\src{docs/reviews/sprint-6-check.md}) was written by Palak Patel on
+\val{02-6-check-date}, on \texttt{main} at commit \texttt{2f5552f} with its own branch on top. Its verdict is
+\textbf{\val{02-6-check-verdict}}. The code, its tests and every \gls{ci} job passed, and every member had merged
+pull requests. But the demo did not work on staging, because the AI providers there were failing and the search
+ranked nothing. Table~\ref{02-6:tab:checks} lists each check as the release check wrote it.
+
+\docinput{generated/checks}
+
+\subsection{The drill}
+
+The planned review drill was to break a key, a source and the database in turn, using \src{docs/drills.md}. The
+release check ran none of it: its one drill, one key off, was blocked, because the providers were already failing,
+so turning one key off would show nothing new.
+
+\subsection{Failures found}
+
+Table~\ref{02-6:tab:failures} lists the failure and the blocked item. S6-F1 is the providers failing on staging;
+S6-B1 is the signed-in search, the drill and the timed demo, which wait on S6-F1.
+
+\docinput{generated/failures}
+
+\subsection{Story status at the end}
+
+The release check judged every story in the backlog. Of the \val{02-6-story-count} stories, \val{02-6-met} are met,
+\val{02-6-partly} partly met, \val{02-6-not-met} not met and \val{02-6-cancelled} cancelled.
+Table~\ref{02-6:tab:not-completed} lists the \val{02-6-not-completed} stories that are not fully met. As Sprint 6 was
+the last sprint, these go to the final report and the list of requirements not completed, not to another sprint.
+
+\docinput{generated/not-completed}
+
+\subsection{Carried in from Sprint 5}\label{02-6:sec:carried}
+
+\decision{D-105} carried the Sprint 5 review's failures into Sprint 6. Table~\ref{02-6:tab:carried-in} shows where
+each one ended: the stories they touch stay partly met, except \story{US-41}, which the release check calls met
+although its demo item (S5-F8) still failed.
+
+\docinput{generated/carried-in}
+
+\subsection{Carried forward}
+
+The failure and the blocked item are carried forward with owners, as the release check names them: S6-F1 (Pal Jalodara for Render, Om
+Pandya for the keys) and S6-B1 (Palak Patel, with Om Pandya), which is to run the signed-in search, the drill and the
+timed demo again once a test search ranks products. The release check also lists uncertain points for the final
+report, among them that \story{US-42} and \story{US-47} rest on their pull requests alone and that \story{US-37}'s
+PDF export was not tested.
+
+\section{Retrospective}\label{02-6:sec:retro}
+
+This section reports what the repository's notes say about a Sprint 6 retrospective.
+
+No retrospective for Sprint 6 is written in the repository or in the team notes. A search of \src{docs/} at tag
+\texttt{sprint-6} for ``retrospective'' finds only \src{docs/reviews/sprint-2-demo.md}, which plans the Sprint 2
+retrospective. The team's decision register plans a review and a retrospective at the end of each sprint (\decision{D-01}),
+but no Sprint 6 retrospective notes exist. This chapter therefore says nothing about what went well or badly beyond what the release check
+records in Section~\ref{02-6:sec:review}.
+
+\section{Numbers at the sprint's end}\label{02-6:sec:numbers}
+
+This section gives the tests and coverage of the code at tag \texttt{sprint-6}, from \gls{ci} on that commit.
+
+Both workflows ran on commit \texttt{8cb6d25}: CI (run 46985233791) and Merge e2e (run 46985233743). Both passed:
+\val{02-6-ci-jobs-passed} of the \val{02-6-ci-jobs} CI jobs, and the merge job's \val{02-6-e2e-passed} browser
+journeys (Table~\ref{02-6:tab:ci-jobs}). The backend ran \val{02-6-be-tests} tests on Linux:
+\val{02-6-be-fast-tests} with coverage and \val{02-6-be-timing-tests} timing tests in their own step. Its coverage
+was \val{02-6-be-cover} of \val{02-6-be-statements} statements and \val{02-6-be-branches} branches, with
+\val{02-6-be-markers} reasoned exclusion markers, and all \val{02-6-be-gate-count} module gates passed
+(Table~\ref{02-6:tab:gates}). The same \val{02-6-be-win-tests} tests ran on Windows, \val{02-6-be-win-skipped} of
+them skipped there. The frontend ran \val{02-6-fe-tests} tests, with statements at \val{02-6-fe-stmts}, branches at
+\val{02-6-fe-branch}, lines at \val{02-6-fe-lines} and functions at \val{02-6-fe-funcs}. The machine learning job ran \val{02-6-ml-tests} tests
+(\val{02-6-ml-passed} passed, \val{02-6-ml-skipped} skipped) at \val{02-6-ml-cover} of lines and branches.
+
+The backend's test runner prints no total at this tag, so its counts come from its progress lines, one character a
+test. The same count of the machine learning job's progress lines gives its printed total exactly, and the Linux and
+Windows counts agree; the generator checks both. One figure the backlog asks for was not measured at this tag: the
+fast suite's time against \story{US-32}'s limit is \notmeasured{the release check found no time later than the Sprint 3
+check, and CI does not report the suite's own time}.
+
+\docinput{generated/ci-jobs}
+
+\docinput{generated/gates}
+
+\section{Coverage of this chapter}\label{02-6:sec:coverage}
+
+This section maps each item this chapter had to cover, and each story it covers, to where it is covered.
+
+\docinput{generated/coverage}
+
+\sourcessection\label{02-6:sec:sources}
+
+This appendix lists every file and commit this chapter used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}); the earlier tag \texttt{sprint-5} (commit \texttt{21b1b29}) bounds the sprint.
+
+\begin{sourcelist}
+  \item \src{backlog/stories.yaml}: the stories, their planned sprint, tier, points and requirement links.
+  \item \src{docs/reviews/sprint-6-check.md}: the verdict, checks, demo steps, failures, story status and owners.
+  \item \src{docs/reviews/sprint-5-check.md}: the Sprint 5 failures carried into Sprint 6.
+  \item \src{docs/reviews/sprint-2-demo.md}: the only retrospective plan in \src{docs/}.
+  \item \src{docs/modules.md}, \src{docs/drills.md}: the modules at this tag, and the drill script.
+  \item The code at tag \texttt{sprint-6}: \src{backend/app/} (\src{backend/app/pipeline.py}, \src{backend/app/presearch.py},
+    \src{backend/app/api/}, \src{backend/app/contracts/}, \src{backend/app/promo/}, \src{backend/app/verify/}) and
+    \src{frontend/src/lib/results/liveAdapter.ts}, for the diagrams.
+  \item \src{docs/submission/common/sources/team-roles.md}: the members' names.
+  \item \src{docs/submission/common/sources/decision-register.md}: \decision{D-01}, \decision{D-96} to
+    \decision{D-112}.
+  \item \src{docs/submission/02-sprint-6/source/pull-requests.json}: the pull requests merged between the tags,
+    from GitHub and \texttt{git log}.
+  \item \src{docs/submission/02-sprint-6/source/ci-run-46985233791.txt}: the CI and Merge e2e runs on commit
+    \texttt{8cb6d25}.
+  \item \src{docs/submission/02-sprint-6/source/schema-versions.json}: the contracts' schema version at both tags.
+  \item \src{docs/submission/02-sprint-6/source/plans.yaml}: Sprint 6 in the sprint plan, in Plan v2
+    (team notes, \src{project_docs/08_SPRINT_PLAN.md}) and the Lab 6 requirements specification.
+  \item \src{docs/submission/tools/gen_02_sprint_6.py}: the generator of every table and number here.
+\end{sourcelist}

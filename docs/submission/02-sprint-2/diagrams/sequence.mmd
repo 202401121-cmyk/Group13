@@ -1,0 +1,69 @@
+%% The main flow at tag sprint-2: the shopper starts research after the interview, and the result comes back.
+%% names-commit: sprint-2
+%% names: createLiveResearchService /api/search/runs start_run run_events cancel_run SearchRuns PipelineRunner run_stage
+%% names: LiveResearchStage ResearchStage ArchiveRedditSource SerperSource ReviewPages find_threads read_comments
+%% names: merge_near_duplicates score_threads build_queries cap_source SourceFailure ResearchResult
+%% names: GuardedExtractStage ExtractStage wrap_as_data WrapperLLMClient ProviderHealth LLMUnavailable ExtractionResult
+%% names: count_recommenders MatchStage VerifyStage EnrichStage DecideStage ExplainStage CommerceStage
+%% names: DatabaseResultStore without_reddit_text save_search SearchResult SearchRun SearchRunStarted ProgressEvent
+%% names: SearchCancelled EXTRACT_WORKERS
+sequenceDiagram
+    autonumber
+    actor S as Shopper
+    participant FE as Frontend<br/>createLiveResearchService
+    participant API as /api/search/runs<br/>and SearchRuns
+    participant RUN as PipelineRunner
+    participant RES as LiveResearchStage
+    participant WEB as ArchiveRedditSource,<br/>SerperSource, ReviewPages
+    participant EXT as GuardedExtractStage
+    participant LLM as WrapperLLMClient
+    participant PROV as Groq, Gemini,<br/>Mistral, OpenRouter
+    participant STUB as Placeholder stages<br/>MatchStage to CommerceStage
+    participant DB as DatabaseResultStore<br/>(Supabase Postgres)
+
+    S->>FE: Start research (interview finished)
+    FE->>API: POST (SearchRequest with the rubric)
+    API-->>FE: 202 SearchRunStarted (start_run)
+    FE->>API: GET {search_id}/events (run_events, SSE)
+    API->>RUN: run(request, progress, cancel) in a worker
+    RUN->>RES: run_stage(research)
+    par Reddit
+        RES->>WEB: find_threads, then read_comments
+        Note over RES,WEB: merge_near_duplicates and score_threads
+    and Web search and review sites
+        RES->>WEB: build_queries, Serper searches, review pages
+    end
+    WEB-->>RES: sources with URL and fetch time
+    RES-->>RUN: ResearchResult (sources capped by cap_source)
+    alt a source type fails or runs out of time
+        RES-->>RUN: a SourceFailure for that type, the others kept
+    else the research stage fails
+        RUN->>RES: fallback: the ResearchStage baseline
+    end
+    RUN-->>API: ProgressEvent at each stage start and end
+    API-->>FE: SSE progress events
+    loop each source, in parallel (EXTRACT_WORKERS)
+        RUN->>EXT: run(ExtractInput)
+        EXT->>LLM: complete(extract_claims, text inside wrap_as_data)
+        LLM->>PROV: the route for the data class
+        alt 429, server error or timeout
+            LLM->>PROV: next model or provider (ProviderHealth cools the first)
+        else no valid answer from any
+            LLM-->>EXT: LLMUnavailable, the source is dropped and counted
+        end
+        EXT-->>RUN: ExtractionResult (claims with checked quotes)
+    end
+    RUN->>RUN: count_recommenders (by code, no LLM)
+    RUN->>STUB: match, verify, enrich, decide, explain, commerce
+    STUB-->>RUN: example data, so the result is labelled a sample
+    RUN->>DB: save(result) through without_reddit_text
+    alt database off, down or too slow
+        DB-->>RUN: not committed, so saved is false
+    end
+    RUN-->>API: SearchResult
+    API-->>FE: last event, then GET {search_id} gives SearchRun
+    FE-->>S: results with the coverage note
+    opt the shopper presses Stop
+        FE->>API: DELETE {search_id} (cancel_run)
+        RUN-->>API: SearchCancelled before the next stage, nothing saved
+    end

@@ -1,0 +1,33 @@
+# Operating environment, constraints and assumptions (DOC-01), each with its source.
+environment:
+  - [Shoppers use an English web app on desktop and phone., 'Product document, Scope']
+  - ['The automated browser tests run Desktop Chrome only; other browsers are not tested in them.', frontend/playwright.config.ts]
+  - ['The backend and the citation check service run as Render free web services (0.1 CPU and 512 MB).', docs/deploy.md]
+  - [The web app runs on Vercel's Hobby plan; the database and sign-in are Supabase's free plan., docs/deploy.md]
+  - ['The backend is written for Python 3.11 and the web app for Node 24.', 'render.yaml, frontend/package.json']
+constraints:
+  - ['No money is spent: ShopSense is built and run on free tools and free API tiers. An optional $10 OpenRouter credit is a lifeline, not a requirement.', 'Product document, Constraints']
+  - ['The team works in SCRUM, with GitHub for all development (each commit by the person who did the work) and Slack for all team communication.', 'Product document, Constraints']
+  - ['Only official APIs are used; there is no scraping behind logins.', 'Product document, Constraints']
+  - ['Reddit text is read only through the allowed sources, never scraped, cached for at most 24 hours and never used for training; user names are kept only as a salted hash.', D-53]
+  - ['YouTube comments are treated as community text: one provider reads them, no commenter names are kept, they are held at most 24 hours and never saved.', D-70]
+  - ['Anything a shopper typed, and Reddit text, goes only to providers that do not train on inputs.', 'D-51, D-52']
+  - ['Labels for the product pairs were to come only from people. An amendment of 10 Nov 2026 lets two machine labellers do it, and every result that uses those labels says so.', 'D-55, ml/DATA.md section 4.1']
+  - ['The citation check pairs were written and labelled by hand by two team members. The promotional comment classifier is trained on public data labelled by people.', 'ml/DATA.md section 5, D-110']
+  - ['Filtering, scoring and ranking are plain code; the LLM never filters or ranks products.', 'Product document, Out of scope; US-17, US-20']
+assumptions:
+  - ['Ten members work about 8 hours a week each; planning capacity was 40 points a sprint.', 'Product document, Assumptions']
+  - [Free tiers stay broadly available; every provider sits behind one interface so a retired tier can be replaced by configuration., 'Product document, Assumptions']
+  - [Realistic live capacity is about 5 to 15 full searches a day; tests never use live calls., 'Product document, Assumptions']
+out_of_scope:
+  - [Checkout inside the app., Every offer links to a store; the shopper buys there.]
+  - [Logging in to retailer accounts for the user., Storing store passwords is a security risk and breaks retailer terms.]
+  - [Scraping pages behind logins or getting round site protections., It breaks terms of service and is fragile.]
+  - [Letting the LLM rank or filter products., It is inconsistent between runs and cannot be unit-tested.]
+  - [Price-drop alerts and tracking., It would use up the free search budget.]
+  - [A native mobile app., The web app is responsive and works on phones.]
+  - [A public "verified" badge for products., It would suggest a certification the project cannot stand behind.]
+  - ['Services and places, such as restaurants, hotels and repairs.', ShopSense covers physical products only.]
+  - [Sponsored or affiliate ranking., Paid placement conflicts with ranking on the shopper's own priorities.]
+  - [Search by image or barcode., A plain-language request covers the need.]
+  - [Paid APIs or a separate vector database., The project runs at zero cost.]

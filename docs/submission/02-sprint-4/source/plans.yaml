@@ -1,0 +1,46 @@
+# What the team's planning documents said about Sprint 4, copied word for word for this chapter (DOC-02, Sprint 4).
+# None of these documents is in the repository, so the parts this chapter uses are kept here as evidence.
+# Copied on 3 Dec 2026 by the chapter's author. gen_02_sprint_4.py reads this file; nothing here is typed into the
+# chapter by hand.
+
+sprint_plan:
+  source: "ShopSense Sprint Plan, version 1.0, 14 October 2026 (team document, PDF), section 7 'Sprint 4: Smarter and safer'"
+  name: "Smarter and safer"
+  planned_dates: "2 to 15 November 2026"
+  review: "Saturday 14 November 2026"
+  scrum_master: "Harshkumar Kodavala"
+  points: 36
+  goal: >-
+    Smarter and honest: an adaptive interview, confidence and ties from simulations, explanations, login with private
+    data, graceful failures and a CI quality gate.
+  stories:
+    - {id: US-04, priority: Should, points: 8, owner: "Om Pandya, with Jenish Kavad"}
+    - {id: US-19, priority: Should, points: 5, owner: "Rushiraj Navar, with Om Pandya and Manu Pardhan"}
+    - {id: US-20, priority: Must, points: 5, owner: "Jhanvi Barot, with Manu Pardhan"}
+    - {id: US-30, priority: Must, points: 5, owner: "Harshkumar Kodavala, with Vaishvi Mehta and Yashkumar Patel"}
+    - {id: US-31, priority: Must, points: 5, owner: "Pal Jalodara"}
+    - {id: US-39, priority: Must, points: 3, owner: "Jhanvi Barot, with Manu Pardhan"}
+    - {id: US-49, priority: Must, points: 5, owner: "Harshkumar Kodavala"}
+  testing_focus: "Recorded real-run replay and the CI quality gate go live; fault tests for every source and provider."
+  demonstration: >-
+    The shorter interview against the fixed questionnaire with numbers; a question asked mid-interview handled
+    correctly; ties flagged; explanations; login isolation.
+  drill: "Switch every LLM provider off; the user gets a cached result or a clear message, never a crash."
+
+plan_v2:
+  source: "Team notes, project_docs/08_SPRINT_PLAN.md ('Plan v2, proposed 3 Nov 2026'), sections 2 and 7 (not in the repository)"
+  planned_dates: "Mon 23 to Sun 29 Nov"
+  review: "Sat 28 Nov"
+  points: "36 (+10 planned pull-ins)"
+  pull_ins:
+    - {id: US-24, points: 5, owner: "Jenish"}
+    - {id: US-38, points: 5, owner: "Pal"}
+  drills: >-
+    Switch every LLM provider off, and the user gets a cached result or a clear message, never a crash; switch the
+    database off live (#60).
+
+lab6:
+  source: "ShopSense Requirements Specification (Lab 6), section 5 'Requirements by sprint' (team document, PDF)"
+  planned_dates: "2 to 15 Nov 2026"
+  requirements: [FR-04, FR-16, FR-17, FR-26, NFR-03, NFR-06, NFR-07, NFR-17]
+  count: 8

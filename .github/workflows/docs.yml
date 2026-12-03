@@ -1,0 +1,105 @@
+# The submission documents (DOC-00): builds every document under docs/submission/ with the pinned tools, runs the
+# documentation tools' tests (100% of lines and branches) and the three checks (code names, banned words, spelling),
+# and uploads the PDFs. It runs only when docs/submission/ or this file changes. Reviewer: Palak (CI).
+name: Docs
+
+on:
+  pull_request:
+    paths:
+      - "docs/submission/**"
+      - ".github/workflows/docs.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/submission/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  # Pinned on 3 Dec 2026 (docs/submission/README.md). The musl build is static, so it needs no system libraries.
+  TECTONIC_VERSION: "0.17.0"
+  TECTONIC_SHA256: "8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7"
+
+jobs:
+  documents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # check_names.py reads the code at the sprint tags with git
+      # The documents describe the code at tag sprint-6 (commit 8cb6d25, main after PR #214). The tag was made
+      # locally; this recreates it when the clone lacks it. sprint-1 to sprint-5 come with the fetch.
+      - name: Tag sprint-6 when missing
+        run: git rev-parse -q --verify refs/tags/sprint-6 || git tag sprint-6 8cb6d25
+      # Code has moved on since sprint-6. Put everything but the documents back to that commit, so the generators and
+      # their up-to-date checks read the code the documents describe.
+      - name: Put the code back to sprint-6
+        run: |
+          git restore --source=sprint-6 --staged --worktree -- . \
+            ':(exclude)docs/submission' ':(exclude).github/workflows/docs.yml'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: docs/submission/tools/requirements.txt
+      - name: Install the Python tools
+        run: pip install -r docs/submission/tools/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: docs/submission/tools/mermaid/package-lock.json
+      - name: Install the Mermaid CLI (and its headless browser)
+        working-directory: docs/submission/tools/mermaid
+        run: npm ci
+      - name: Install Tectonic
+        run: |
+          url="https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/tectonic-${TECTONIC_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/tectonic.tar.gz" "$url"
+          echo "${TECTONIC_SHA256}  $RUNNER_TEMP/tectonic.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tectonic"
+          tar -xzf "$RUNNER_TEMP/tectonic.tar.gz" -C "$RUNNER_TEMP/tectonic"
+          echo "$RUNNER_TEMP/tectonic" >> "$GITHUB_PATH"
+      - name: Cache Tectonic's TeX files
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-${{ env.TECTONIC_VERSION }}-${{ hashFiles('docs/submission/**/*.tex', 'docs/submission/common/**') }}
+          restore-keys: tectonic-${{ env.TECTONIC_VERSION }}-
+      - name: Lint and types (tools)
+        working-directory: docs/submission/tools
+        run: |
+          ruff check .
+          ruff format --check .
+          mypy .
+      - name: Tools' tests (100% of lines and branches, D-97)
+        working-directory: docs/submission/tools
+        run: python -m pytest
+      - name: Build every document
+        run: python docs/submission/tools/build.py --all
+      - name: Generated files are committed and up to date
+        run: |
+          git status --porcelain -- docs/submission
+          test -z "$(git status --porcelain -- docs/submission)"
+      - name: Code names exist at the commit each document describes
+        run: python docs/submission/tools/check_names.py docs/submission --commit sprint-6
+      - name: Banned words, addresses and keys
+        run: python docs/submission/tools/banned_words.py docs/submission
+      - name: Spelling
+        run: python -m codespell_lib --config docs/submission/tools/codespell.cfg docs/submission
+      - name: Upload the PDFs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: submission-pdfs
+          path: docs/submission/build/*.pdf
+          if-no-files-found: warn

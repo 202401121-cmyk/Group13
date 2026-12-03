@@ -1,0 +1,56 @@
+%% Intake: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: Budget Exclusion HardRule IntakeInput Intent Money always amount attribute budget category category_label
+%% names: clarification_options clarification_question currency detected_by exclusions hard_rules kind max min needs_clarification operator previous_clarification_reply
+%% names: raw_query region show_example_requests source_text unclear_attempts unit use_case value
+classDiagram
+  direction TB
+  namespace intake {
+    class HardRule {
+      +attribute: Slug
+      +operator: Operator
+      +value: float | bool | str | list~str~
+      +unit: str | None
+      +source_text: str
+    }
+    class Exclusion {
+      +kind: brand/model/feature/seller
+      +value: str
+      +always: bool
+    }
+    class Budget {
+      +min: Money | None
+      +max: Money | None
+    }
+    class IntakeInput {
+      +raw_query: str
+      +previous_clarification_reply: str | None
+      +unclear_attempts: int
+    }
+    class Intent {
+      +raw_query: str
+      +category: Slug | None
+      +category_label: str | None
+      +use_case: str | None
+      +budget: Budget | None
+      +region: Region
+      +hard_rules: list~HardRule~
+      +exclusions: list~Exclusion~
+      +needs_clarification: bool
+      +clarification_question: str | None
+      +clarification_options: list~str~
+      +show_example_requests: bool
+      +detected_by: llm/rules
+    }
+  }
+  namespace common {
+    class Money {
+      +amount: float
+      +currency: CurrencyCode
+    }
+  }
+  Budget --> Money : min
+  Budget --> Money : max
+  Intent --> Budget : budget
+  Intent --> HardRule : hard_rules
+  Intent --> Exclusion : exclusions

@@ -1,0 +1,100 @@
+%% The main classes at tag sprint-1 (commit 99f92c1), grouped by module: the pipeline runner and its result store, the pre-search API's sessions, and the real pre-search stages.
+%% Fields and methods are those in the code at that tag; only the main ones are shown.
+%% names-commit: sprint-1
+%% names: PipelineRunner SearchStages ResultStore InMemoryResultStore run_stage stages store time_limits search_time_limit_s
+%% names: research extract match verify enrich decide explain commerce results save run
+%% names: PresearchSession SessionStore InMemorySessionStore session_id request unclear_attempts intent criteria interview
+%% names: interview_step request_saved ttl_s max_sessions get put delete
+%% names: IntakeStage CriteriaStage InterviewStage CriteriaStore FileCriteriaStore InMemoryCriteriaStore llm root go_back
+%% names: LLMClient WrapperLLMClient OpenAICompatibleAdapter LLMConfig ProviderHealth DailyTokenBudget RateLimiter
+%% names: config adapters call_log health budget limiters complete candidates provider call
+%% names: RequestStore PostgresRequestStore NullRequestStore CircuitBreaker DatabaseSettings save_request
+%% names: breaker max_failures cooldown_s allow record_success record_failure url timeout_s enabled
+%% names: DbHealth SaveOutcome CallLog Provider Intent CriteriaSet InterviewState InterviewStep SearchResult
+%% names: request_text question_id max_output_tokens data_class difficulty task system user schema category use_case
+classDiagram
+  direction LR
+  namespace pipeline {
+    class PipelineRunner {
+      +stages: SearchStages
+      +store: ResultStore
+      +time_limits: dict
+      +search_time_limit_s: float
+      +run(request) SearchResult
+    }
+    class SearchStages {
+      +research
+      +extract
+      +match
+      +verify
+      +enrich
+      +decide
+      +explain
+      +commerce
+    }
+    class ResultStore {
+      <<protocol>>
+      +save(result) bool
+    }
+    class InMemoryResultStore {
+      +results: list
+      +save(result) bool
+    }
+  }
+  namespace api {
+    class PresearchSession {
+      +session_id: str
+      +request: str
+      +unclear_attempts: int
+      +intent: Intent
+      +criteria: CriteriaSet
+      +interview: InterviewState
+      +interview_step: InterviewStep
+      +request_saved: SaveOutcome
+    }
+    class SessionStore {
+      <<protocol>>
+      +get(session_id)
+      +put(session)
+      +delete(session_id)
+    }
+    class InMemorySessionStore {
+      +ttl_s: float
+      +max_sessions: int
+    }
+  }
+  namespace stages {
+    class IntakeStage {
+      +llm: LLMClient
+      +run(inp, ctx) Intent
+      +fallback(inp, ctx, error) Intent
+    }
+    class CriteriaStage {
+      +llm: LLMClient
+      +store: CriteriaStore
+      +run(inp, ctx) CriteriaSet
+      +fallback(inp, ctx, error) CriteriaSet
+    }
+    class InterviewStage {
+      +run(inp, ctx) InterviewStep
+      +go_back(state, question_id) InterviewStep
+      +fallback(inp, ctx, error) InterviewStep
+    }
+    class CriteriaStore {
+      <<protocol>>
+      +get(category, use_case)
+      +put(criteria_set)
+    }
+    class FileCriteriaStore {
+      +root: Path
+    }
+  }
+  PipelineRunner --> SearchStages : stages
+  PipelineRunner --> ResultStore : store
+  InMemoryResultStore ..|> ResultStore
+  InMemorySessionStore ..|> SessionStore
+  SessionStore --> PresearchSession : keeps
+  IntakeStage --> LLMClient : llm
+  CriteriaStage --> LLMClient : llm
+  CriteriaStage --> CriteriaStore : store
+  FileCriteriaStore ..|> CriteriaStore

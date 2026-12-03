@@ -1,0 +1,87 @@
+# The fifteen stakeholder groups of ShopSense (DOC-01), copied word for word from the team's product document
+# (shopsense-product-document.html, section 04 "Stakeholders and users", table "ID, Stakeholder, Category, Elicitation
+# techniques"). The same table is in the team's traceability notes. The Lab 6 PDF uses no stakeholder IDs.
+# personas: the product document's four personas ("Four representative users guide design decisions and acceptance
+# testing"), with the stakeholder each belongs to and what each needs, word for word. Their names are made up.
+# The sources give no separate "interests" column: the specification shows, for each stakeholder, the requirements it
+# is a source of (from lab6-requirements.yaml) and, where a persona exists, the persona's needs.
+
+stakeholders:
+  - id: ST-01
+    name: General Shopper / End User
+    category: End user
+    elicitation: Surveys; interviews; prototype evaluation
+  - id: ST-02
+    name: Frequent Online Shopper
+    category: End user
+    elicitation: Surveys; interviews; observation
+  - id: ST-03
+    name: Product / Domain Expert
+    category: Domain
+    elicitation: Expert interviews; questionnaire; focus group
+  - id: ST-04
+    name: Shopping / Research Analyst
+    category: Domain
+    elicitation: Interviews; observation; task analysis
+  - id: ST-05
+    name: System Administrator
+    category: Admin
+    elicitation: Interviews; observation; document analysis
+  - id: ST-06
+    name: ML Engineer
+    category: Internal
+    elicitation: Interviews; brainstorming; technical workshops
+  - id: ST-07
+    name: Software Developer / Engineering Team
+    category: Internal
+    elicitation: Brainstorming; technical workshops; prototyping
+  - id: ST-08
+    name: Reddit Platform
+    category: External platform
+    elicitation: API documentation analysis; API experimentation
+  - id: ST-09
+    name: Search / SERP API Provider
+    category: Third party
+    elicitation: API documentation analysis; API experimentation
+  - id: ST-10
+    name: LLM Service Provider
+    category: Third party
+    elicitation: API documentation analysis; API experimentation
+  - id: ST-11
+    name: YouTube Platform
+    category: External platform
+    elicitation: API documentation analysis; prototyping
+  - id: ST-12
+    name: Online Retailer / E-commerce Platform
+    category: Third party
+    elicitation: Website and API analysis; observation; prototyping
+  - id: ST-13
+    name: Product Manufacturer / Brand
+    category: Information provider
+    elicitation: Product documentation analysis; secondary research; expert interviews
+  - id: ST-14
+    name: Privacy / Security Representative
+    category: Security
+    elicitation: Interviews; security checklist analysis; document analysis
+  - id: ST-15
+    name: Accessibility / Usability Representative
+    category: Usability
+    elicitation: Interviews; usability testing; observation
+
+personas:
+  - name: Aarav
+    stakeholder: ST-01
+    role: Engineering student
+    needs: Plain-language request; Short interview; Clear winner or honest tie
+  - name: Neha
+    stakeholder: ST-02
+    role: Frequent online shopper
+    needs: Source quotes on every claim; Disputed facts shown; Price with “as of” time
+  - name: Kabir
+    stakeholder: ST-01
+    role: New parent, first pram
+    needs: “What does this mean?”; Hard rules and exclusions; Unseen category works
+  - name: Meera
+    stakeholder: ST-15
+    role: Keyboard-only user
+    needs: Keyboard-only flow; WCAG AA contrast; Grade 8 language

@@ -1,0 +1,22 @@
+%% A saved search and its share link at tag sprint-6 (US-37, D-110). The link's state is the three share columns of
+%% public.searches (supabase/migrations/20261201090000_add_search_shares.sql), written by backend/app/db/postgres.py
+%% and read by backend/app/api/share.py. "created" and "revoked" are transitions, not stored states: after a revoke the
+%% columns are empty again, exactly as for a search never shared.
+%% names: public.searches share_token_hash share_created_at share_expires_at share_search unshare_search shared_search
+%% names: save_search delete_account SHARE_DAYS /api/me/searches /api/share
+stateDiagram-v2
+  direction LR
+  state "saved: a row in public.searches" as saved {
+    state "no link: share columns null" as nolink
+    state "active: hash set, share_expires_at later than now" as active
+    state "expired: hash set, share_expires_at passed" as expired
+    [*] --> nolink
+    nolink --> active : POST share, created
+    active --> active : POST share again, a new token replaces the old
+    active --> nolink : DELETE share, revoked
+    active --> expired : SHARE_DAYS days pass
+    expired --> active : POST share, a new link
+    expired --> nolink : DELETE share
+  }
+  [*] --> saved : save_search at the end of a search
+  saved --> [*] : DELETE /api/me, the account and its rows go

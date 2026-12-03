@@ -1,0 +1,13 @@
+# From nli_service/ on Windows 11: python -m pytest -q --cov --cov-report=term-missing -p no:cacheprovider
+# Run for DOC-06 on 3 Dec 2026 at tag sprint-6 (commit 8cb6d25), in the backend's Python 3.11 virtual environment (pytest 9.2.0, coverage 7.18.0).
+..................................................................       [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.11.15-final-0 _______________
+Name         Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------
+memory.py       38      0      4      0   100%
+model.py       154      0     20      0   100%
+service.py     133      0     20      0   100%
+--------------------------------------------------------
+TOTAL          325      0     44      0   100%
+Required test coverage of 90.0% reached. Total coverage: 100.00%

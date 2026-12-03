@@ -1,0 +1,118 @@
+%% names-commit: sprint-5
+%% names: backend/app/contracts/intake.py, backend/app/contracts/criteria.py, backend/app/contracts/interview.py
+%% names: backend/app/contracts/rubric.py, backend/app/contracts/pipeline.py, backend/app/contracts/memory.py
+%% names: Intent, Budget, HardRule, Exclusion, CriteriaSet, Criterion, InterviewState, InterviewStep, RememberedPreference
+%% names: Rubric, WeightedCriterion, SearchRequest, PreferenceItem
+%% names: raw_query, category, use_case, budget, region, hard_rules, exclusions, needs_clarification, detected_by
+%% names: criteria, source, key, label, direction, default_weight, history, remembered, manual_weights, beliefs
+%% names: kind, message, question, rubric, state, questions_asked, ordering, preference_id, similarity, age_days
+%% names: weights, weight, origin, uncertainty, session_id, user_id, attribute, operator, value, always
+%% names: criterion_key, text, rule, exclusion, created_at
+classDiagram
+  direction TB
+  namespace intake {
+    class Intent {
+      raw_query: str
+      category: Slug
+      use_case: str
+      region: Region
+      needs_clarification: bool
+      detected_by: llm or rules
+    }
+    class Budget {
+      min: Money
+      max: Money
+    }
+    class HardRule {
+      attribute: Slug
+      operator: Operator
+      value
+      active: bool
+    }
+    class Exclusion {
+      kind: brand, model, feature, seller
+      value: str
+      always: bool
+    }
+  }
+  namespace criteria {
+    class CriteriaSet {
+      category: Slug
+      use_case: str
+      source: generated, cached, fallback
+    }
+    class Criterion {
+      key: Slug
+      label: str
+      direction: Direction
+      default_weight: Score10
+    }
+  }
+  namespace interview {
+    class InterviewState {
+      session_id: SessionId
+      manual_weights: dict
+      beliefs: dict
+    }
+    class InterviewStep {
+      kind: StepKind
+      message: str
+      questions_asked: int
+      ordering: information_gain or fixed_order
+    }
+    class RememberedPreference {
+      preference_id: UUID
+      kind: PreferenceKind
+      text: str
+      criterion_key: Slug
+      weight: Score10
+      similarity: Fraction
+      age_days: int
+    }
+  }
+  namespace rubric_and_request {
+    class Rubric {
+      category: Slug
+      use_case: str
+      region: Region
+    }
+    class WeightedCriterion {
+      key: Slug
+      weight: Score10
+      origin: WeightOrigin
+      uncertainty: Fraction
+    }
+    class SearchRequest {
+      session_id: SessionId
+      user_id: str
+      raw_query: str
+    }
+  }
+  namespace memory {
+    class PreferenceItem {
+      id: UUID
+      kind: PreferenceKind
+      category: Slug
+      criterion_key: Slug
+      text: str
+      weight: Score10
+      always: bool
+      created_at: AwareDatetime
+    }
+  }
+  Intent --> "0..1" Budget : budget
+  Intent --> "*" HardRule : hard_rules
+  Intent --> "*" Exclusion : exclusions
+  CriteriaSet --> "*" Criterion : criteria
+  InterviewState --> Intent : intent
+  InterviewState --> CriteriaSet : criteria
+  InterviewState --> "*" RememberedPreference : remembered
+  InterviewStep --> InterviewState : state
+  InterviewStep --> "0..1" Rubric : rubric
+  Rubric --> "*" WeightedCriterion : weights
+  Rubric --> "*" HardRule : hard_rules
+  Rubric --> "*" Exclusion : exclusions
+  Rubric --> "0..1" Budget : budget
+  SearchRequest --> Rubric : rubric
+  PreferenceItem --> "0..1" HardRule : rule
+  PreferenceItem --> "0..1" Exclusion : exclusion

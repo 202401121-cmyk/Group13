@@ -1,0 +1,9 @@
+# Tools for the submission documents (DOC-00). Pinned on 3 Dec 2026; see docs/submission/README.md.
+codespell==2.4.3
+PyYAML==6.0.4
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0
+ruff==0.17.2
+mypy==2.4.0
+types-PyYAML==6.0.12.20261122

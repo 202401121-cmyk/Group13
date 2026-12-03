@@ -1,0 +1,43 @@
+%% names-commit: sprint-5
+%% names: PipelineRunner, LiveResearchStage, GuardedExtractStage, ModelMatchStage, TrustVerifyStage, LLMClient
+%% names: ResearchResult, ExtractionResult, MatchResult, VerifyResult, Source, Claim, Product, ResolvedValue
+%% names: backend/app/research/, backend/app/extract/, backend/app/entities/, backend/app/verify/
+sequenceDiagram
+  autonumber
+  participant PR as PipelineRunner
+  participant Re as LiveResearchStage<br/>(app/research)
+  participant W as Web services<br/>(Serper, Reddit archive,<br/>YouTube, Jina, Firecrawl)
+  participant Ex as GuardedExtractStage<br/>(app/extract)
+  participant L as LLMClient<br/>(Groq, Gemini, ...)
+  participant Ma as ModelMatchStage<br/>(app/entities)
+  participant V as TrustVerifyStage<br/>(app/verify)
+  PR->>Re: research (40 s)
+  Re->>W: web search, Reddit archive, YouTube, page readers
+  alt a source fails
+    Re->>Re: skipped and named in the coverage note
+  end
+  alt the stage fails
+    Re-->>PR: fallback: one query, no sources
+  else
+    Re-->>PR: ResearchResult with its Source list
+  end
+  PR->>Ex: extract (15 s a source)
+  loop each source, wrapped as data
+    Ex->>L: claims with exact quotes (public or Reddit route)
+    alt the call fails
+      Ex->>Ex: that source gives no claims, the others are still read
+    end
+  end
+  Ex-->>PR: ExtractionResult (Claim and mention lists)
+  PR->>Ma: match (5 s)
+  alt the trained matcher fails
+    Ma-->>PR: fuzzy matching, else every name kept apart
+  else
+    Ma-->>PR: MatchResult with its Product list
+  end
+  PR->>V: verify (2 s)
+  alt trust weighting fails
+    V-->>PR: tier order instead
+  else
+    V-->>PR: VerifyResult with its ResolvedValue list
+  end

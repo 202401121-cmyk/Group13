@@ -1,0 +1,22 @@
+%% Where each machine-learning component sits in a search, at tag sprint-6 (docs/modules.md and the code).
+%% Each ML part has its baseline beside it as the fallback ("replace, never rewrite").
+%% names: backend/app/presearch.py backend/app/pipeline.py
+%% names: AdaptiveInterviewStage backend/app/interview/beliefs.py MemoryService backend/app/memory/embedder.py
+%% names: ModelMatchStage FuzzyMatchStage _promo_weighted weigh_claims backend/app/promo/
+%% names: TrustVerifyStage learn_weights simulate backend/app/decide/simulation.py
+%% names: sentence_probabilities backend/app/explain/nli.py
+flowchart TB
+  subgraph pre["Before the search (presearch.py)"]
+    direction LR
+    intake --> criteria --> interview["interview<br/>US-04 smart planner (AdaptiveInterviewStage)<br/>US-06 preference memory (MemoryService)"]
+  end
+  subgraph run["The search (pipeline.py)"]
+    direction LR
+    research --> extract --> match["match<br/>US-15 matcher (ModelMatchStage)<br/>fallback and default: FuzzyMatchStage"]
+    match --> promo["before verify: US-36 promotional risk<br/>(_promo_weighted, weigh_claims)<br/>fallback: the US-13 rules"]
+    promo --> verify["verify<br/>US-16 learned trust (TrustVerifyStage)<br/>fallback: tier order"]
+    verify --> enrich --> decide["decide<br/>US-19 1,000 seeded simulations (simulate)<br/>fallback: plain weighted score"]
+    decide --> explain["explain<br/>US-22 NLI citation check (sentence_probabilities)<br/>fallback: the 6-word quote rule"]
+    explain --> commerce
+  end
+  pre -- "then" --> run

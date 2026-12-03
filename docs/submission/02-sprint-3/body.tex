@@ -1,0 +1,305 @@
+% DOC-02, Sprint 3 (Jenish Kavad). The chapter's content; main.tex wraps it, and DOC-15 includes it as a chapter.
+% Every number comes from generated/values.tex or a generated table (tools/gen_02_sprint_3.py). Every label starts 02s3:.
+% names-commit: sprint-3
+\docinput{generated/values}
+
+% A Mermaid diagram on its own page, turned to landscape so that its labels stay readable. It is \mermaidfigure turned
+% by 90 degrees: the same PDF that build.py draws beside the .mmd, and the caption ends with the .mmd's path.
+\providecommand{\sprintthreefigure}[3]{%
+  \begin{figure}[p]
+    \centering
+    \includegraphics[width=0.9\textheight,height=\linewidth,keepaspectratio,angle=90]{\docfile{#1}.pdf}
+    \caption[#2]{#2 Source: \src{docs/submission/02-sprint-3/#1.mmd}.}\label{#3}
+  \end{figure}}
+
+\section{Sprint goal, dates and demo}\label{02s3:sec:goal}
+
+This section gives the goal of Sprint 3, when it really ran and what its review was meant to show. The chapter
+describes the code at tag \texttt{sprint-3}, which is commit \texttt{ef2007e}, the merge of the last pull request of
+the sprint. Code names in this chapter are checked against that tag, not against the final code.
+
+\paragraph{Goal.} The team's Sprint Plan (version 1.0) sets this goal: ``\val{02s3-goal}'' The Scrum Master was
+\val{02s3-scrum-master}. Plan v2 keeps the same goal.
+
+\paragraph{Dates.} Sprint 3 ran from the first merge, \gls{pr}~\val{02s3-first-pr} on \val{02s3-first-merge}, to
+the last, \val{02s3-last-pr} on \val{02s3-last-merge}. The review check was run on \val{02s3-review-date}. Decision
+\decision{D-68} agrees: it records that ``Sprint 3 ran \val{02s3-d68-range}''. The plans gave other dates, because the
+calendar moved:
+\begin{itemize}
+  \item the Sprint Plan v1.0 planned \val{02s3-v1-start} to \val{02s3-v1-end}, with the review on
+        \val{02s3-v1-review}, and the Lab~6 requirements file gives \val{02s3-lab6-dates} dates;
+  \item Plan v2, written when Sprint 1 ran late, planned \val{02s3-v2-start} to \val{02s3-v2-end}, with the review on
+        \val{02s3-v2-review};
+  \item the sprint really ran earlier than Plan v2: \decision{D-64} records the Sprint 3 plan as one set of prompts,
+        decided on the day of the first merge, and \decision{D-68}, which moved Sprint 4 earlier in the same way,
+        says the plan's dates no longer fitted the pace.
+\end{itemize}
+
+\paragraph{Demonstration.} The plan's demonstration for the review was: ``\val{02s3-demo}'' Its live drill was:
+``\val{02s3-drill}'' The repository holds no run sheet for a Sprint 3 demonstration: \src{docs/reviews/} has a demo
+file for Sprints 1 and 2 only. The closest record of what was shown is the review check's live walk (run R1, every
+screen with the database on) and its two drills, in Section~\ref{02s3:sec:review}.
+
+\section{Planned stories and what merged}\label{02s3:sec:stories}
+
+This section lists the stories planned for Sprint 3 and the ones added during it, and gives each one's state at the end
+of the sprint. Table~\ref{02s3:tab:stories} shows, for each story, its points from \src{backlog/stories.yaml}, the
+owner the plan named, the pull requests that merged for it, what the review check found for its acceptance criteria,
+and its final status in the Sprint 6 release check.
+
+The Sprint Plan v1.0 lists \val{02s3-v1-story-count} stories worth \val{02s3-v1-points} points. The backlog's
+\texttt{sprint} field gives \val{02s3-yaml-story-count} stories for Sprint 3, worth \val{02s3-yaml-points} points:
+\val{02s3-yaml-agrees} stories. These stories were also worked on:
+\begin{itemize}
+  \item \story{US-07} was pulled in by Plan v2, which gives the sprint \val{02s3-v2-points} points. The backlog still
+        gives \story{US-07} sprint \val{02s3-US-07-sprint}.
+  \item \story{US-38}'s page half (criteria 3, 4 and the page part of 5) was pulled in by \decision{D-64}. Its YouTube
+        half stayed for later. The backlog gives it sprint \val{02s3-US-38-sprint}.
+  \item \story{US-46} gained DeepSeek as a public-text fallback and a cap on Groq's public share (\decision{D-63},
+        prompt S3-1). The backlog gives it sprint \val{02s3-US-46-sprint}, when its own criteria were built.
+\end{itemize}
+
+The Lab~6 file plans \val{02s3-lab6-count} requirements for Sprint 3: \val{02s3-lab6-reqs}. The requirement links of
+the planned stories in the backlog cover \val{02s3-req-agrees} set.
+
+Every planned story merged in the sprint. The ``Review check'' column counts the results of each story's acceptance
+criteria in check C1 (Section~\ref{02s3:sec:review}). A ``not met yet'' result waits on labelled data or on a later
+story, and the check did not count it as a failure.
+
+\docinput{generated/stories}
+
+\section{Work merged}\label{02s3:sec:prs}
+
+This section lists every pull request merged into \texttt{main} during Sprint 3. Table~\ref{02s3:tab:prs} shows all
+\val{02s3-pr-count} of them, grouped by the story their branch names. GitHub cut \val{02s3-titles-cut} long titles
+short and moved the rest into the description, after an ellipsis; the table gives those titles whole, joined again
+from the two parts. The author column gives the commit author of the branch's own commits, from
+\texttt{git log}. GitHub shows all of these pull requests as opened from \val{02s3-gh-author-count} account, the
+Product Owner's. The Sprint 2 check recorded this as finding F-7, and the Sprint 3 check records it as settled by
+decision D-05 (the exported decision register has no row for D-05). Every one of the \val{02s3-author-count} team
+members wrote at least one merged branch. As \src{docs/submission/common/sources/team-roles.md} records, the Product Owner merges.
+
+\docinput{generated/prs}
+
+\section{The architecture at the end of Sprint 3}\label{02s3:sec:architecture}
+
+This section describes how the code was built at tag \texttt{sprint-3}. The backend is one Python service
+(\src{backend/app/main.py}). Its pre-search routes (\src{backend/app/api/presearch.py}) take the shopper from a typed
+request to a brief: \code{IntakeStage} reads the request, \code{CriteriaStage} gives the category's criteria and
+\code{InterviewStage} asks one question at a time, with no \gls{llm} call. Sprint 3 added the rubric editor's route,
+which applies the shopper's edits with \code{apply_edits}, and the route that reads typed exclusions. The search-run
+routes (\src{backend/app/api/search_runs.py}) start a search in a worker thread, stream its progress as \gls{sse}, and
+serve the finished result. Sprint 3 added the evidence route, which returns the claims and quotes behind any value
+(\story{US-21}).
+
+A search runs its stages in a fixed order in \code{PipelineRunner}: research, extract, match, verify, enrich, decide,
+explain and commerce. Each stage runs through \code{run_stage}, which gives it a time limit and calls its fallback on
+an error or a timeout. Sprint 3 made three stages real:
+\begin{itemize}
+  \item match: \code{FuzzyMatchStage}, then \code{ModelMatchStage}, which asks the trained matcher (served through
+        \gls{onnx}) about the pairs the rules leave open and falls back to fuzzy matching (\story{US-15});
+  \item verify: \code{TrustVerifyStage}, which combines claims by learned source trust and falls back to tier order
+        (\story{US-16}), and drops products no source names (\story{US-40});
+  \item decide: \code{WeightedDecideStage}, which filters on the budget, hard rules and exclusions in code, then ranks
+        by the weighted score (\story{US-17}, \story{US-18}).
+\end{itemize}
+Enrich, explain and commerce were still stubs: \code{EnrichStage} adds nothing, and \code{ExplainStage} and
+\code{CommerceStage} return example data (the review check's failure S3-F3). Every \gls{llm} call goes through
+\code{LLMClient}. Saving is optional: \code{DatabaseResultStore} saves through \code{PostgresRequestStore}, which a
+\code{CircuitBreaker} guards, and a search finishes with the database off. Product aliases are saved for later
+searches in the \texttt{product\_aliases} table. The frontend is a set of pages under \src{frontend/src/routes/}.
+Section~\ref{02s3:sec:sequence} shows the flow, and Section~\ref{02s3:sec:class} the classes.
+
+\section{Sequence diagram}\label{02s3:sec:sequence}
+
+This section shows the main flow that worked at the end of Sprint 3, from the shopper's request to the result. It is
+drawn in two parts, so that each stays readable. Every participant is a module, class or page that existed at tag
+\texttt{sprint-3}, and each \texttt{alt} block is a fallback that existed then.
+
+Figure~\ref{02s3:fig:sequence-presearch} covers the pre-search part: the request, the criteria, the interview and the
+rubric edits. The intake and criteria stages each have a fallback that needs no \gls{llm}, and saving the request never
+stops the flow.
+
+\sprintthreefigure{diagrams/sequence-presearch}{Sequence diagram, part 1: from the shopper's request to
+the brief, at tag sprint-3.}{02s3:fig:sequence-presearch}
+
+Figure~\ref{02s3:fig:sequence-search} covers the search: the stages, the save and the evidence route. The
+fallbacks shown are research's single query, a source with no valid answer, fuzzy matching, tier order, the example
+ranking and a save that fails.
+
+\sprintthreefigure{diagrams/sequence-search}{Sequence diagram, part 2: from the confirmed brief to the ranked,
+sourced result, at tag sprint-3.}{02s3:fig:sequence-search}
+
+\section{Class diagrams}\label{02s3:sec:class}
+
+This section shows the contracts and the main classes at tag \texttt{sprint-3}, grouped by module. It is drawn in three
+parts. Only the main fields are shown; the full models are in \src{backend/app/contracts/} at the tag. In parts 1 and 2, a
+filled diamond means the model holds the other, and an arrow means it refers to the other by ID. In part 3, a dashed
+arrow with an open head means the class implements the interface, and a plain arrow means it uses the other class.
+
+Figure~\ref{02s3:fig:class-contracts-request} shows the contracts of a search request, its result and the evidence
+route. \code{Rubric} holds the hard rules, the exclusions and the weights that Sprint 3's \story{US-09} and
+\story{US-10} made editable, and \code{EvidenceResponse} is the evidence route's answer.
+
+\sprintthreefigure{diagrams/class-contracts-request}{Class diagram, part 1: the contracts of a search request,
+its result and the evidence route, at tag sprint-3.}{02s3:fig:class-contracts-request}
+
+Figure~\ref{02s3:fig:class-contracts-stages} shows the contracts the stages pass on: sources and claims, matched
+products, resolved values and the decision.
+
+\sprintthreefigure{diagrams/class-contracts-stages}{Class diagram, part 2: the contracts the search stages pass
+on, at tag sprint-3.}{02s3:fig:class-contracts-stages}
+
+Figure~\ref{02s3:fig:class-runtime} shows the classes that run a search. Each stage class keeps the class it replaced
+as its fallback: \code{ModelMatchStage} keeps \code{FuzzyMatchStage}, and \code{WeightedDecideStage} keeps
+\code{DecideStage}. A class marked \texttt{stub} returns example data or nothing.
+
+\sprintthreefigure{diagrams/class-runtime}{Class diagram, part 3: the main classes that run a search, at tag
+sprint-3.}{02s3:fig:class-runtime}
+
+\section{Review}\label{02s3:sec:review}
+
+This section gives the Sprint 3 review check: its verdict, the checks it ran, the drills, the failures and what was
+carried into Sprint 4. The check is \src{docs/reviews/sprint-3-check.md}, with its evidence in
+\src{docs/reviews/sprint-3-check/}. \val{02s3-checked-by} ran it on \val{02s3-review-date}, on \texttt{main} at
+\texttt{\val{02s3-check-commit}}, where \gls{ci} run \val{02s3-check-ci-run} had passed.
+
+\paragraph{Verdict.} ``\val{02s3-verdict}.'' Across all checks, \val{02s3-pass} results passed, \val{02s3-fail}
+failed and \val{02s3-blocked} was blocked. A further \val{02s3-not-met} criteria were ``not met yet, as it stands'':
+they wait on labelled data or on a later story, so they were shown but not counted (Table~\ref{02s3:tab:review-summary}).
+
+\docinput{generated/review-summary}
+
+\paragraph{The checks run.} The check had these parts:
+\begin{itemize}
+  \item C1, every acceptance criterion of the sprint's stories, by tests and, where a shopper sees it, by a live run
+        (Table~\ref{02s3:tab:criteria});
+  \item C2, finding B-2 from Sprint 2: the core logic runs in tests with no network;
+  \item C3, \gls{ci} on \texttt{main} and every suite again in fresh environments (Table~\ref{02s3:tab:checks},
+        Section~\ref{02s3:sec:numbers});
+  \item C4, the live flow from request to results, with the database on and off;
+  \item C5, the drills;
+  \item C6, the staging deploy, which was blocked.
+\end{itemize}
+
+\docinput{generated/criteria}
+
+The \val{02s3-not-met} ``not met yet'' criteria were \story{US-10} criterion 3 (saving an ``always'' exclusion needs login, which
+is \story{US-30}), \story{US-15} criteria 2 and 5 (the trained matcher had not yet been shown to beat fuzzy matching,
+so fuzzy matching stayed the default), and \story{US-16} criterion 8 (only part of the seeded conflicts were entered).
+
+\paragraph{The drills.} The plan's drill, switching Reddit off, passed. The check added a second drill from the plan's
+review-check task, T-46: forcing the matcher to fail to show the fuzzy fallback. It passed too (Table~\ref{02s3:tab:drills}).
+
+\docinput{generated/drills}
+
+\paragraph{Failures found.} Table~\ref{02s3:tab:failures} lists the failures. S3-F1 and S3-F4 are \story{US-07}'s: most technical
+questions had no ``What does this mean?'' link in a live run, and the explanations were not in plain language. The
+live end-to-end test failed with the database on, because no product was scored. Live results carried the stubs'
+example explanations and offers. Staging could not be checked, because the hosted services were not created yet.
+
+\docinput{generated/failures}
+
+The check also listed finding F-1 from Sprint 2, the fast test suite's time, under C3. It had been accepted at
+Sprint 2's time and was now much slower (Table~\ref{02s3:tab:checks}, last row).
+
+\paragraph{Carried forward.} Decision \decision{D-66} closed Sprint 3 with its failures and gaps carried to Sprint 4,
+``nothing weakened'': S3-F2 and S3-F3 to prompts S4-1, S4-2, S4-8, S4-14 and S4-16; S3-F1 and S3-F4 to S4-22; S3-B1 to
+S4-20 and the by-hand guide; and the ``not met yet'' gaps to S4-16 and S4-23 to S4-25. It did not accept the fast
+suite under F-1: S4-21 was to time it on \gls{ci}. The same decision kept the product alias row the live runs saved,
+and set tag \texttt{sprint-3} on commit \texttt{ef2007e}. The Sprint 4 check later recorded the carried gap (a live
+search that ranks a product with a score) as closed (\src{docs/reviews/sprint-4-check.md}).
+
+\section{Retrospective}\label{02s3:sec:retro}
+
+This section says what the repository records about a Sprint 3 retrospective. It records none. The team's plan has a
+retrospective at the end of every sprint, but \src{docs/} holds no retrospective notes for Sprint 3, and no other file
+in the repository writes down what went well or badly in it. This chapter therefore states no retrospective findings.
+The nearest written record is the review check's own observations (section 7 of \src{docs/reviews/sprint-3-check.md}),
+which are a tester's notes, not a team retrospective.
+
+\section{Numbers at the end of the sprint}\label{02s3:sec:numbers}
+
+This section gives the test counts and coverage at the end of Sprint 3, from \gls{ci} at the tag.
+\gls{ci} ran on commit \texttt{ef2007e}, tag \texttt{sprint-3}, and \val{02s3-ci-jobs-ok} of its \val{02s3-ci-jobs}
+jobs passed (Table~\ref{02s3:tab:ci}). The backend job ran \val{02s3-ci-backend-passed} test cases, with the database
+tests, and measured line coverage of \val{02s3-ci-backend-coverage}. The backend job prints no summary line, so its
+count is the number of progress marks pytest printed, one per test case. Only the backend job's log reports coverage; for
+the other jobs coverage is \notmeasured{CI does not report it for these jobs}.
+
+\docinput{generated/ci}
+
+The review check ran the same suites by hand on commit \texttt{\val{02s3-check-commit}}, the commit before the tag;
+the tag adds only the check's own report and evidence in \src{docs/reviews/} (Table~\ref{02s3:tab:checks}). Where its numbers differ from \gls{ci}'s,
+both are given here:
+\begin{itemize}
+  \item backend coverage: the check ran without a database and skipped the database cases, and its coverage
+        figure is lower than that of \gls{ci}, which ran them;
+  \item the \gls{ml} job: the check reports more passing tests than \gls{ci}, which skipped a test.
+\end{itemize}
+The frontend's browser suite in mock mode is not part of \gls{ci}; its only count at the sprint's end is the check's.
+
+\docinput{generated/checks}
+
+\section{Coverage of this chapter}\label{02s3:sec:coverage}
+
+This section maps each part the chapter must cover to where it is covered.
+
+\begin{longtable}{L{0.42\linewidth} L{0.5\linewidth}}
+\caption{Coverage of this chapter.}\label{02s3:tab:coverage}\\
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Sprint goal, dates and the demonstration & Section~\ref{02s3:sec:goal} \\
+Planned stories against what merged, with each story's state & Section~\ref{02s3:sec:stories},
+  Table~\ref{02s3:tab:stories} \\
+Every story of the sprint: \story{US-09}, \story{US-10}, \story{US-15}, \story{US-16}, \story{US-17}, \story{US-18},
+  \story{US-21}, \story{US-40}, and the added \story{US-07}, \story{US-38}, \story{US-46} & Tables~\ref{02s3:tab:stories}
+  and~\ref{02s3:tab:criteria} \\
+Every pull request merged in the sprint, by story & Section~\ref{02s3:sec:prs}, Table~\ref{02s3:tab:prs} \\
+The architecture at the tag & Section~\ref{02s3:sec:architecture} \\
+Sequence diagram with fallbacks & Section~\ref{02s3:sec:sequence}, Figures~\ref{02s3:fig:sequence-presearch}
+  and~\ref{02s3:fig:sequence-search} \\
+Class diagram, grouped by module & Section~\ref{02s3:sec:class}, Figures~\ref{02s3:fig:class-contracts-request},
+  \ref{02s3:fig:class-contracts-stages} and~\ref{02s3:fig:class-runtime} \\
+Review: verdict, checks, drills, failures, carried forward & Section~\ref{02s3:sec:review},
+  Tables~\ref{02s3:tab:review-summary} to~\ref{02s3:tab:failures} \\
+Retrospective & Section~\ref{02s3:sec:retro} (none recorded) \\
+Tests and coverage at the sprint's end & Section~\ref{02s3:sec:numbers}, Tables~\ref{02s3:tab:ci}
+  and~\ref{02s3:tab:checks} \\
+Sources & Appendix~\ref{02s3:sec:sources} \\
+\end{longtable}
+
+\sourcessection\label{02s3:sec:sources}
+
+This appendix lists every file and commit this chapter used. The code is read at tag \texttt{sprint-3} (commit
+\texttt{ef2007e}); the backlog, the release check and the team files are read at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item The code at tag \texttt{sprint-3}: \src{backend/app/} (the pipeline, the stages, \src{backend/app/api/},
+        \src{backend/app/contracts/}, \src{backend/app/db/}) and \src{frontend/src/routes/}, for the architecture and
+        the diagrams.
+  \item \src{docs/reviews/sprint-3-check.md} and \src{docs/reviews/sprint-3-check/}: the review check.
+  \item \src{docs/reviews/sprint-4-check.md}: the carried gap closed.
+  \item \src{docs/reviews/sprint-6-check.md}, section 5: each story's final status.
+  \item \src{backlog/stories.yaml}: titles, points, sprints and requirement links.
+  \item \src{docs/submission/02-sprint-3/source/plan-sprint-3.yaml}: the plan, transcribed from the team's Sprint Plan
+        v1.0 (14 Oct 2026), its Plan v2 (3 Nov 2026) and the Lab~6 requirements file.
+  \item \src{docs/submission/02-sprint-3/source/prs-81-113.json}: the merged pull requests, from \texttt{gh pr list}.
+  \item \src{docs/submission/02-sprint-3/source/merges-sprint-2..sprint-3.tsv}: the merges between tags
+        \texttt{sprint-2} and \texttt{sprint-3} and their commit authors, from \texttt{git log}.
+  \item \src{docs/submission/02-sprint-3/source/ci-run-43708504101.txt}: \gls{ci} at tag \texttt{sprint-3}, from
+        \texttt{gh run view}.
+  \item \src{docs/submission/common/sources/decision-register.md}: \decision{D-05}, \decision{D-63}, \decision{D-64},
+        \decision{D-66} and \decision{D-68}.
+  \item \src{docs/submission/common/sources/team-roles.md}: members' names.
+  \item \src{docs/submission/tools/gen_02_sprint_3.py}: the generator of every table and number here.
+\end{sourcelist}

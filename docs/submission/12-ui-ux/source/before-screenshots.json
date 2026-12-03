@@ -1,0 +1,10 @@
+{
+ "_note": "Screenshots in the repository taken before the redesign (PR #210), found with `git log --diff-filter=A --format='%h %ad' --date=short -- <file>` on 3 Dec 2026 for DOC-12. Neither file changed after the commit that added it.",
+ "screens": [
+  {"file": "docs/images/request.png", "commit": "bb4330b", "date": "2026-11-18", "mode": "mock", "after": "request-1440-light"},
+  {"file": "docs/images/interview.png", "commit": "bb4330b", "date": "2026-11-18", "mode": "mock", "after": "questions-1440-light"},
+  {"file": "docs/reviews/sprint-5-check/c2-r1-researching.png", "commit": "a46da80", "date": "2026-11-30", "mode": "live", "after": "research-progress-1440-light"},
+  {"file": "docs/images/results.png", "commit": "bb4330b", "date": "2026-11-18", "mode": "mock", "after": "results-1440-light"},
+  {"file": "docs/images/sources.png", "commit": "bb4330b", "date": "2026-11-18", "mode": "mock", "after": null}
+ ]
+}

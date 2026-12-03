@@ -1,0 +1,436 @@
+{
+  "repo": "202401121-cmyk/Group13",
+  "how": "gh run view <id> --json ... and gh run view <id> --log, 3 Dec 2026",
+  "runs": [
+    {
+      "workflow": "CI",
+      "run_id": 46985233791,
+      "event": "push",
+      "head_sha": "8cb6d2549e944c923befb4c5c8b297cd5ab9ded2",
+      "conclusion": "success",
+      "created_at": "2026-12-02T22:27:59Z",
+      "jobs": [
+        {
+          "name": "frontend",
+          "conclusion": "success",
+          "started_at": "2026-12-02T22:28:02Z",
+          "completed_at": "2026-12-02T22:30:48Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run if [ -f package.json ]; then echo \"exists=true\" >> \"$GITHUB_OUTPUT\"",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run lint",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npx tsc --noEmit",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm test -- --coverage",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "secrets",
+          "conclusion": "success",
+          "started_at": "2026-12-02T22:28:02Z",
+          "completed_at": "2026-12-02T22:28:14Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Scan for leaked keys",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "backend-windows",
+          "conclusion": "success",
+          "started_at": "2026-12-02T22:28:02Z",
+          "completed_at": "2026-12-02T22:38:06Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "conclusion": "success"
+            },
+            {
+              "name": "Tests (no live APIs)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Shared contracts are up to date",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "backend",
+          "conclusion": "success",
+          "started_at": "2026-12-02T22:28:02Z",
+          "completed_at": "2026-12-02T22:39:13Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint",
+              "conclusion": "success"
+            },
+            {
+              "name": "Types",
+              "conclusion": "success"
+            },
+            {
+              "name": "Tests with coverage (no live APIs, no timing tests)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Timing tests (no coverage)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Coverage gates (100% on every core module and on app/decide/)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Every coverage exclusion has its reason, and the list is up to date",
+              "conclusion": "success"
+            },
+            {
+              "name": "Citation service (nli_service/)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Shared contracts are up to date",
+              "conclusion": "success"
+            },
+            {
+              "name": "Re-rank parity cases are up to date",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "quality-gate",
+          "conclusion": "success",
+          "started_at": "2026-12-02T22:28:02Z",
+          "completed_at": "2026-12-02T22:28:33Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "conclusion": "success"
+            },
+            {
+              "name": "Main's last record",
+              "conclusion": "success"
+            },
+            {
+              "name": "Replay gate (no network)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Every floor",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "ml",
+          "conclusion": "success",
+          "started_at": "2026-12-02T22:28:02Z",
+          "completed_at": "2026-12-02T22:28:42Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint",
+              "conclusion": "success"
+            },
+            {
+              "name": "Types",
+              "conclusion": "success"
+            },
+            {
+              "name": "Tests (100% of lines and branches of ml/scripts)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Smoke runs",
+              "conclusion": "success"
+            },
+            {
+              "name": "No raw data or model files tracked",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "Merge e2e",
+      "run_id": 46985233743,
+      "event": "push",
+      "head_sha": "8cb6d2549e944c923befb4c5c8b297cd5ab9ded2",
+      "conclusion": "success",
+      "created_at": "2026-12-02T22:27:59Z",
+      "jobs": [
+        {
+          "name": "merge-e2e",
+          "conclusion": "success",
+          "started_at": "2026-12-02T22:28:02Z",
+          "completed_at": "2026-12-02T22:31:41Z",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the backend",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install the frontend",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install Chromium for Playwright",
+              "conclusion": "success"
+            },
+            {
+              "name": "Request to results, and the final journeys, in a browser",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "summary_lines": [
+    {
+      "job": "frontend",
+      "line": "Test Files  135 passed (135)"
+    },
+    {
+      "job": "frontend",
+      "line": "Tests  2527 passed (2527)"
+    },
+    {
+      "job": "backend",
+      "line": "Success: no issues found in 265 source files"
+    },
+    {
+      "job": "backend",
+      "line": "Required test coverage of 100.0% reached. Total coverage: 100.00%"
+    },
+    {
+      "job": "backend",
+      "line": "Coverage gates passed: 100% on core modules, 100% on app/decide/."
+    },
+    {
+      "job": "backend: citation service",
+      "line": "Success: no issues found in 3 source files"
+    },
+    {
+      "job": "backend: citation service",
+      "line": "Required test coverage of 90.0% reached. Total coverage: 95.12%"
+    },
+    {
+      "job": "ml",
+      "line": "Required test coverage of 100% reached. Total coverage: 100.00%"
+    },
+    {
+      "job": "ml",
+      "line": "868 passed, 1 skipped in 10.62s"
+    },
+    {
+      "job": "merge-e2e",
+      "line": "6 passed (1.5m)"
+    }
+  ]
+}

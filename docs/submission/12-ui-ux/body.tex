@@ -1,0 +1,615 @@
+% DOC-12 body: UI/UX design and wireframes. Every number comes from generated/values.tex or a generated table
+% (docs/submission/tools/gen_12_ui_ux.py). Paths to this folder's files go through \docinput and \docfile.
+\docinput{generated/values}
+
+% A screen at two widths: the desktop shot (left) and the phone shot (right), both cut to the top of the page.
+\providecommand{\screenpair}[4]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.40\textheight,width=0.66\linewidth,keepaspectratio]{\docfile{screens/#1.jpg}}\hspace{5mm}%
+    \includegraphics[height=0.40\textheight,width=0.28\linewidth,keepaspectratio]{\docfile{screens/#2.jpg}}
+    \caption[#3]{#3 Left: \val{12-desk-width}\,px wide; right: \val{12-phone-width}\,px wide. Sources:
+      \src{docs/design/ui/#1.webp}, \src{docs/design/ui/#2.webp}.}\label{#4}
+  \end{figure}}
+% A screen before the redesign (left) and after it (right), each the first screen of the page at desktop width.
+\providecommand{\beforeafter}[5]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.48\linewidth]{\docfile{screens/#1.jpg}}\hfill
+    \includegraphics[width=0.48\linewidth]{\docfile{screens/#2.jpg}}
+    \caption[#3]{#3 Left: before (\src{#4}); right: after (\src{docs/design/ui/#5.webp}).}\label{12:fig:ba-#1}
+  \end{figure}}
+
+\section{About this document}\label{12:sec:about}
+
+This section says what the document covers and where its facts come from. It describes the design of
+\shopsense's \gls{ui} and \gls{ux}: the goals behind it, the design system, the paths a shopper takes, a
+\gls{12-wireframe} of each main screen, the final screens, the accessibility and layout choices, and what the
+redesign changed. It describes the code at tag \texttt{sprint-6} (commit \texttt{8cb6d25}).
+
+The redesign belongs to \story{US-33}, ``\val{12-us33-title}'': \emph{\val{12-us33-front}} Its acceptance criteria
+are in Table~\ref{12:tab:us33}. The Sprint 6 release check calls \story{US-33} \emph{\val{12-us33-status}}.
+This document does not change that status; it records the design.
+
+\docinput{generated/us33}
+
+The main sources are \src{docs/frontend-design.md} (the design record of task S6-26), the screenshots in
+\src{docs/design/ui/} with their notes, and the frontend's own files: the tokens in \src{frontend/src/styles.css},
+the routes in \src{frontend/src/routes/} and the components in \src{frontend/src/components/}. Every number in the
+text and the tables is written by \src{docs/submission/tools/gen_12_ui_ux.py} from those files. The design record
+compares the pages with a reference site the team studied; this document keeps that site unnamed, as the record does,
+and describes the design in \shopsense's own terms.
+
+\section{Design goals and principles}\label{12:sec:goals}
+
+This section sets out what the design is for. \shopsense turns a plain-English shopping request into a ranked,
+explained and sourced shortlist, so the screens must make that evidence easy to see and easy to trust. These goals
+shape every page.
+
+\paragraph{Trust through visible evidence.} Every value on a result card links to where it came from. A reason
+shows its source chips and a ``Where this comes from'' link, which opens the source drawer with the exact quote, the
+source and when it was read (Section~\ref{12:sec:wf-drawer}). A value no source gave says so in words and is never
+shown as zero. The home page's two pictures are labelled ``Example result'' and ``Illustration · not a live
+search'', and the evidence picture shows no figures, so no picture can be mistaken for a real result
+(\src{docs/frontend-design.md}, section 3).
+
+\paragraph{Live progress.} A search takes time, so the shopper sees each stage as it happens. The research view is a
+console panel with one step card per stage, each waiting, running or done, driven only by the events the server
+streams. A stage the screen saw start shows the time it took; sources tick in as stat pills
+(Section~\ref{12:sec:wf-research}).
+
+\paragraph{Plain language.} Labels, notices and explanations are short sentences in everyday words, written for
+the reading level the first criterion of \story{US-33} sets (Table~\ref{12:tab:us33}). State is never shown by colour alone: every state
+has its word (``Done'', ``Running'', ``Known'', ``Disputed'').
+
+\paragraph{Accessibility.} The design follows the team's frontend quality budgets, \decision{D-45}:
+\gls{wcag}~2.2 AA with no serious or critical automated finding, a keyboard-only path from start to end, touch targets
+of at least \val{12-button-min}\,px, and text contrast checked by a test of the colour tokens.
+Section~\ref{12:sec:a11y} lists how the design meets each one.
+
+\section{Design system}\label{12:sec:system}
+
+This section lists the parts every page is built from: colours, type, space, corners, shadows, motion and the shared
+components. The values are \glspl{12-token}, \gls{12-css} variables in one file, \src{frontend/src/styles.css}, so a
+change there reaches every page.
+
+\subsection{Colour}\label{12:sec:colour}
+
+This subsection gives each colour token and its value in light and dark mode. The stylesheet writes each colour in
+\gls{12-oklch}; Table~\ref{12:tab:tokens} shows the \val{12-token-count} tokens the pages use most, with the hex
+value worked out from the oklch numbers in the \gls{12-srgb} colour space.
+
+The light theme is a neutral canvas (\val{12-bg-light}) with near-black text (\val{12-fg-light}). One blue
+(\val{12-primary-light}) marks links and the focus ring. The solid action button is near-black
+(\val{12-cta-light}). A cyan accent (\val{12-glow-light}) draws lines, dots and meters, and never text. Green, amber
+and red mark a stage that is done, running or failed, always with a word as well. The dark theme keeps the same roles
+on a near-black canvas (\val{12-bg-dark}), with a lighter blue for links (\val{12-primary-dark}). The deep bands (the
+closing call to action and the footer) use the ink colour in both themes.
+
+\begin{ssnote}[Where two sources differ]
+The stylesheet's comments also give hex values for \val{12-comment-hex-count} tokens. For \val{12-comment-hex-differ}
+of them the value worked out here differs by one step in one channel: for \texttt{-{}-primary} the comment says
+\val{12-primary-comment} and the worked-out value is \val{12-primary-light}. The oklch value is the one the browser
+uses; the comments are rounded notes. \src{docs/frontend-design.md} uses the comment values.
+\end{ssnote}
+
+\docinput{generated/tokens}
+
+\subsection{Contrast}\label{12:sec:contrast}
+
+This subsection shows that every text colour and every control edge is readable on the surfaces it sits on. The test
+\src{frontend/src/test/contrast.test.ts} checks \val{12-pair-count} pairs of tokens in both themes,
+\val{12-check-count} checks in all. Text needs at least \val{12-need-text} and a control's edge (a field's border, the
+focus ring, a checked box) at least \val{12-need-edge}, the \gls{wcag} AA levels. Table~\ref{12:tab:contrast} repeats
+the test's sums with the same method: oklch to linear \gls{12-srgb}, clipped to the gamut, then the \gls{wcag}
+relative luminance.
+
+At tag \texttt{sprint-6}, \val{12-failing} checks fall short. The lowest text ratio is \val{12-low-text-light} in light
+mode and \val{12-low-text-dark} in dark mode; the lowest control edge is \val{12-low-edge-light} in light mode and
+\val{12-low-edge-dark} in dark mode. The pairs include the small capital labels on the hero's wash at its darkest
+(\texttt{-{}-wash-top}), the step states and the solid button.
+
+\docinput{generated/contrast}
+
+\subsection{Typography}\label{12:sec:type}
+
+This subsection names the fonts, their licences and the sizes the pages use. Every font is
+self-hosted from the app's own files (\src{frontend/src/fonts.css}). The pages use these families:
+
+\begin{itemize}
+  \item \textbf{\val{12-serif-after}}, a serif, for headings, prices and the hero lines. Its italic sets part of some page headlines. It replaced \val{12-serif-before} in the redesign (Section~\ref{12:sec:before}).
+  \item \textbf{Geist}, a sans-serif, for body text, labels and buttons.
+  \item \textbf{Geist Mono}, for the small capital labels (the \gls{12-eyebrow}).
+\end{itemize}
+
+All three are under the SIL Open Font License, version 1.1. The licence text and the copyright lines (``The
+Newsreader Project Authors'' and ``The Geist Project Authors'') are in \src{frontend/src/assets/fonts/LICENSE.txt}.
+The design record explains why the reference's own display serif was not used: it is a paid typeface, and serving a
+copy would break its licence; four open serifs were compared at hero size and Newsreader matched best
+(\src{docs/frontend-design.md}, section 1). \src{frontend/scripts/subset_fonts.py} cuts the small subset files.
+
+Table~\ref{12:tab:typescale} lists every serif heading size in the code. Headings start smaller on a phone and grow at
+wider breakpoints (\texttt{sm}, \texttt{md}, \texttt{xl}); larger headings get tighter letter spacing. The
+\gls{12-eyebrow} is the mono font at \val{12-eyebrow-size}\,px in capitals, tracked out by \val{12-eyebrow-track}.
+Button text runs from \val{12-button-text-sm}\,px to \val{12-button-text-lg}\,px (\code{pillButton}).
+
+\docinput{generated/typescale}
+
+\subsection{Space and layout}\label{12:sec:space}
+
+This subsection gives the page grid and the spacing rules. Content sits in one container, \texttt{page-container}, at
+most \val{12-container}\,px wide. Its side margins are \val{12-pad-phone}\,px on a phone, \val{12-pad-tablet}\,px from
+\val{12-bp-tablet}\,px wide and \val{12-pad-desktop}\,px from \val{12-bp-desktop}\,px wide. Spacing uses the steps of
+the stylesheet framework's scale (multiples of a quarter of the root font size); the design record lists the steps in use.
+
+Each band of a page sits in a frame (\texttt{section-frame}): a hairline across its top and, from
+\val{12-bp-desktop}\,px wide, a hairline down each side, \val{12-frame-inset}\,px in from the window, so the page
+reads as one drawing. Below that width the side rules go, as they would crowd a phone. The navigation bar is
+\val{12-nav-height}\,px tall, full width, with a hairline under it (\code{Navbar}).
+
+\subsection{Corners and elevation}\label{12:sec:corners}
+
+This subsection gives the corner radii and the shadows. The base radius (\texttt{-{}-radius}) is \val{12-radius}\,px,
+used on buttons and inputs. The derived steps are \val{12-radius-sm}\,px, \val{12-radius-md}\,px (badges and pills),
+\val{12-radius-xl}\,px (cards) and \val{12-radius-2xl}\,px (large panels). Borders are one-pixel hairlines.
+Elevation is kept light: a card's only shadow is \texttt{-{}-shadow-lift}, and buttons are flat apart from a faint
+\texttt{-{}-shadow-soft}. Table~\ref{12:tab:elevation} lists every shadow token; dark mode deepens the shadows so they
+still show on a dark canvas.
+
+\docinput{generated/elevation}
+
+\subsection{Motion}\label{12:sec:motion}
+
+This subsection lists what moves, for how long, and what happens when the shopper asks for less motion. Entrances
+and fills use one easing curve, \texttt{-{}-ease-out}, \texttt{\val{12-ease-out}}: a quick start and a long settle.
+Hovers use the browser's plain \texttt{ease}, and the running light moves at an even speed.
+A springier curve, \texttt{-{}-ease-spring} (\texttt{\val{12-ease-spring}}), is also defined.
+Table~\ref{12:tab:motion} lists the motion classes in \src{frontend/src/styles.css}.
+
+These rules apply to every movement:
+\begin{itemize}
+  \item \textbf{Nothing that holds text fades.} Text at part opacity fails contrast while it fades, so every entrance
+    only moves. \src{frontend/src/test/no-text-fades.test.ts} and \src{frontend/e2e/quality/first-frame.spec.ts}
+    enforce this (\src{docs/frontend-design.md}, section 1).
+  \item \textbf{Loops run only on screen.} A decorative loop carries \texttt{data-motion-loop} and pauses when it is
+    off screen; \src{frontend/e2e/quality/motion.spec.ts} checks this.
+  \item \textbf{Reduced motion stops everything.} Under \texttt{prefers-reduced-motion: reduce} a global rule cuts
+    every animation and transition to almost nothing, and the main classes are also switched off by
+    name (the last column of Table~\ref{12:tab:motion}).
+\end{itemize}
+
+\docinput{generated/motion}
+
+\subsection{Reusable components}\label{12:sec:components}
+
+This subsection lists the shared components the pages are built from, as \src{docs/frontend-design.md} (section 2)
+records them; each name is checked against the code.
+
+\begin{sloppypar}
+\begin{itemize}
+  \item \textbf{Buttons:} \code{pillButton}, in primary (solid near-black), outline, ghost and link variants, every
+    size at least \val{12-button-min}\,px tall (\src{frontend/src/components/shopsense/pill-button.ts}).
+  \item \textbf{Text and cards:} \code{Badge} (the \gls{12-eyebrow}), \code{SectionHeading} (the serif section
+    heading), \code{Card} and \code{BrandMark} (\src{frontend/src/components/shopsense/ui.tsx}).
+  \item \textbf{Sections:} \code{FramedSection}, \code{StatStrip}, \code{FeatureList}, \code{ChipRow},
+    \code{PromiseGrid} and \code{BadgeRow} (\src{frontend/src/components/shopsense/sections.tsx}).
+  \item \textbf{Live panel:} \code{StepCard} and \code{StateBadge}
+    (\src{frontend/src/components/shopsense/live-panel.tsx}), and \code{StepDemo}, the home page's labelled
+    illustration of a search, which runs once and then stays finished.
+  \item \textbf{Page frame:} \code{PageShell}, \code{Navbar}, \code{Footer} and \code{PageHero}.
+  \item \textbf{Result parts:} \code{Notice}, \code{StatusBadge}, \code{Meter}, \code{ConfidenceIndicator} and
+    \code{Disclosure} (\src{frontend/src/components/results/primitives.tsx}), used by \code{ResultsView},
+    \code{ResultCard}, \code{SourceDrawer}, \code{RerankPanel}, \code{CompareView} and \code{ExportBar}.
+\end{itemize}
+\end{sloppypar}
+
+\section{User flows}\label{12:sec:flows}
+
+This section shows how a shopper moves from the home page to results, and on to sharing and the account. Both
+figures are drawn from the links and \code{navigate} calls in \src{frontend/src/routes/} and
+\src{frontend/src/components/}; each arrow is labelled with the button or link that makes the move.
+
+\begin{sloppypar}
+Figure~\ref{12:fig:user-flow} shows the search. The main path (solid arrows) is: describe the need on
+\code{/research}, check what was understood, see the \gls{criteria}, answer the \gls{interview}, then confirm the
+\gls{brief} and start research. The search then runs on \code{/s/\$sessionId/results}, and the same page shows the
+results when the run ends. The dashed arrows are the ways back: most steps have a link to the one before.
+\end{sloppypar}
+
+\mermaidfigure[0.62\linewidth]{diagrams/user-flow}{The search, from the home page to the results.}{12:fig:user-flow}
+
+From the results, the shopper can open the source drawer for any value, change what matters and compare products
+(both in the page, with no new search), print or save the results as a \gls{pdf}, or download a \gls{csv} file.
+
+Figure~\ref{12:fig:account-flow} shows sharing and the account. Every finished search is saved under its
+\gls{sessionid} (\decision{D-36}); a signed-in shopper also finds it in My searches, opens it, and can make a share
+link. Anyone with that link sees the read-only shared page. The account page lets the shopper see and change what the
+app remembers, sign out, or delete the account. A \gls{guest} can search without signing in.
+
+\mermaidfigure[\linewidth]{diagrams/account-flow}{Signing in, saved searches, sharing and the account.}{12:fig:account-flow}
+
+Some addresses are not on the main path. \code{/criteria} is an older link target: it moves a confirmed brief to its
+session's criteria page, or says ``No brief yet''. A results address whose session is gone shows ``We couldn't find
+this search'' with a way back to \code{/research}.
+
+\section{Wireframes}\label{12:sec:wireframes}
+
+This section gives a simplified wireframe of each main screen, drawn from the real layout in the code and the
+screenshots. Each wireframe is a grid of the screen's parts at desktop width, top to bottom: a wide main column and a
+narrow side column where the screen has one. On a phone the columns stack (Section~\ref{12:sec:a11y}). Grey rows are
+the site's own frame (navigation bar and footer).
+
+\subsection{Landing page}\label{12:sec:wf-landing}
+
+The home page opens with a hero on a cool wash: a small capital label, the serif headline, a lead paragraph and two
+buttons, beside a labelled example picture. A stat strip, the steps of a search beside the live panel illustration,
+framed feature rows, a promise grid and a dark closing band with the request box follow
+(Figure~\ref{12:fig:wf-landing}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-landing}{Wireframe of the landing page.}{12:fig:wf-landing}
+
+\subsection{Request and what we understood}\label{12:sec:wf-request}
+
+The request screen is one large card with the text box, the Continue button and example requests. The brief side
+card fills in as details are understood. After Continue, the same route shows what the app understood, one hairline
+row per field, each with Edit or Add (Figure~\ref{12:fig:wf-request}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-request}{Wireframe of the request and understanding screens.}{12:fig:wf-request}
+
+\subsection{Criteria}\label{12:sec:wf-criteria}
+
+The criteria screen lists what the shopper will be asked about, one hairline row each with a one-line meaning, and
+the button that starts the questions (Figure~\ref{12:fig:wf-criteria}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-criteria}{Wireframe of the criteria screen.}{12:fig:wf-criteria}
+
+\subsection{Interview and brief}\label{12:sec:wf-interview}
+
+The interview shows one question card at a time, with answer buttons, an exact value and a skip. A typed answer box
+sits under the answers so far. When the questions end, the brief page shows the must-haves, a slider with its own
+number box for each criterion, and what to leave out, then the Start research button
+(Figure~\ref{12:fig:wf-interview}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-interview}{Wireframe of the interview and the brief.}{12:fig:wf-interview}
+
+\subsection{Live research}\label{12:sec:wf-research}
+
+While the search runs, the results route shows the console panel: one step card per stage, done, running or waiting,
+then the sources found and a Stop research button that asks first (Figure~\ref{12:fig:wf-research};
+\code{ResearchProgress}, \code{StopResearchDialog}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-research}{Wireframe of the live research view.}{12:fig:wf-research}
+
+\subsection{Results}\label{12:sec:wf-results}
+
+The finished results show a notice about saving, the export and re-rank tools, the best match and the other options.
+Each result card holds the score and its meter, how sure the app is, why the product ranks there, the main reasons
+with their sources, and store offers with the time each price was checked (Figure~\ref{12:fig:wf-results}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-results}{Wireframe of the results.}{12:fig:wf-results}
+
+\subsection{Source drawer}\label{12:sec:wf-drawer}
+
+``Where this comes from'' opens the source drawer, a modal dialog on the right with the results dimmed behind it.
+It names the product and the criterion, shows the value's state, and lists each source with what it says, the exact
+quote and a link to open it. A disputed value shows both sides (Figure~\ref{12:fig:wf-drawer}). Focus starts on Close,
+and Escape closes it (\code{SourceDrawer}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-drawer}{Wireframe of the source drawer.}{12:fig:wf-drawer}
+
+\subsection{Sign-in and account}\label{12:sec:wf-account}
+
+Sign-in is one centred card split in two halves. My searches is a filterable list grouped by day. The account page
+has a profile header, cards for the shopper's searches, data and browser, the list of what the app remembers, and a
+delete button that opens a dialog (Figure~\ref{12:fig:wf-account}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-account}{Wireframe of sign-in, My searches and the account page.}{12:fig:wf-account}
+
+\subsection{Saved and shared result}\label{12:sec:wf-shared}
+
+A saved search shows the results layout under a card saying when it was saved, with the share panel above the
+results (\code{SharePanel}). The shared page shows the same cards, read-only, under a note saying who shared them and
+until when the link works (Figure~\ref{12:fig:wf-shared}).
+
+\mermaidfigure[\linewidth]{diagrams/wf-shared}{Wireframe of a saved search and a shared result.}{12:fig:wf-shared}
+
+\section{Every screen}\label{12:sec:screens}
+
+This section shows the final screens and says what each one shows and why. \src{docs/design/ui/} holds
+\val{12-screenshot-count} screenshots of \val{12-screen-count} screens, each at \val{12-desk-width}\,px and
+\val{12-phone-width}\,px wide in light and dark. The spec \src{frontend/e2e/design/screens.spec.ts} took them in mock
+mode, so every product, store and source on them is made up (``Sample laptop A'', ``Sample Tech Reviews'') and no
+real review text appears. The desktop shots are saved at half size. For this document each shot was converted to a
+\textsc{jpeg} file in \src{docs/submission/12-ui-ux/screens/} and cut to the top of the page; the full pages are in
+\src{docs/design/ui/}. Most figures show the light theme; Figures~\ref{12:fig:scr-home-dark},
+\ref{12:fig:scr-progress-dark} and \ref{12:fig:scr-results-dark} show the dark theme.
+
+These views have no saved screenshot: the source drawer, the compare view, the older \code{/criteria} link and
+\code{/account/deleted}. Their layout is described by the wireframes and the text above.
+
+\subsection{Information pages}\label{12:sec:scr-info}
+
+These pages explain the product and call no backend service.
+
+\paragraph{Home.} The hero states what \shopsense does and offers two ways in. The stat strip's values come from the
+app's own rules, and both pictures are labelled as examples (Figures~\ref{12:fig:scr-home}
+and~\ref{12:fig:scr-home-dark}).
+
+\screenpair{home-1440-light}{home-390-light}{The home page, light.}{12:fig:scr-home}
+\screenpair{home-1440-dark}{home-390-dark}{The home page, dark.}{12:fig:scr-home-dark}
+
+\paragraph{About, Features, Questions and answers, Contact, Privacy.} Each opens with a page hero on the wash (small
+capital label, serif title, lead), then framed bands. About states what the product holds to; Features walks through
+the steps; the questions page is a bordered accordion whose chevron turns; Contact points to the project's public
+repository; Privacy says what is saved, for a guest and for a signed-in shopper (Figures~\ref{12:fig:scr-about}
+to~\ref{12:fig:scr-privacy}).
+
+\screenpair{about-1440-light}{about-390-light}{The About page.}{12:fig:scr-about}
+\screenpair{features-1440-light}{features-390-light}{The Features page.}{12:fig:scr-features}
+\screenpair{faq-1440-light}{faq-390-light}{The questions and answers page.}{12:fig:scr-faq}
+\screenpair{contact-1440-light}{contact-390-light}{The Contact page.}{12:fig:scr-contact}
+\screenpair{privacy-1440-light}{privacy-390-light}{The Privacy page.}{12:fig:scr-privacy}
+
+\paragraph{Not found.} An unknown address shows the lost page under the navigation bar, with a way back
+(Figure~\ref{12:fig:scr-not-found}).
+
+\screenpair{not-found-1440-light}{not-found-390-light}{The not-found page.}{12:fig:scr-not-found}
+
+\subsection{The search, from request to brief}\label{12:sec:scr-search}
+
+These screens take the shopper from a sentence to a confirmed brief.
+
+\paragraph{Request.} One large bordered card with a field that has \val{12-radius-xl}\,px corners and a blue focus
+ring; example requests sit below as chips. The empty brief card on the right says what will appear there
+(Figure~\ref{12:fig:scr-request}).
+
+\screenpair{request-1440-light}{request-390-light}{The request screen.}{12:fig:scr-request}
+
+\paragraph{What we understood.} Each field is a hairline row with a small capital label and an Edit or Add button, so
+the shopper can fix anything the app got wrong before going on (Figure~\ref{12:fig:scr-understood}).
+
+\screenpair{understood-1440-light}{understood-390-light}{The understanding screen.}{12:fig:scr-understood}
+
+\paragraph{Criteria.} The criteria as hairline rows, each with a one-line meaning in plain words; the side card
+lists them under ``Comparing on'' with their state (Figure~\ref{12:fig:scr-criteria}).
+
+\screenpair{criteria-1440-light}{criteria-390-light}{The criteria screen.}{12:fig:scr-criteria}
+
+\paragraph{Questions.} A question card with outline answer buttons and a thin progress track. The chosen answer turns
+solid near-black with a check, so it is not shown by colour alone (Figure~\ref{12:fig:scr-questions}).
+
+\screenpair{questions-1440-light}{questions-390-light}{The interview.}{12:fig:scr-questions}
+
+\paragraph{Brief.} Bordered sections with hairline rows and the solid start button. Each slider keeps its number box,
+as \story{US-33} requires (Figure~\ref{12:fig:scr-brief}).
+
+\screenpair{brief-1440-light}{brief-390-light}{The brief.}{12:fig:scr-brief}
+
+\subsection{Research and results}\label{12:sec:scr-results}
+
+These screens show the search running and its outcome in every state.
+
+\paragraph{Research progress.} The console panel: one step card per stage. Only stages the stream reported change
+state; a time shows only for a stage the screen saw start; sources tick in as pills
+(Figures~\ref{12:fig:scr-progress} and~\ref{12:fig:scr-progress-dark}).
+
+\screenpair{research-progress-1440-light}{research-progress-390-light}{Research progress, light.}{12:fig:scr-progress}
+\screenpair{research-progress-1440-dark}{research-progress-390-dark}{Research progress, dark.}{12:fig:scr-progress-dark}
+
+\paragraph{Results.} Result cards with tile meters that fill once on arrival, groups that slide in, and bordered
+notices (Figures~\ref{12:fig:scr-results} and~\ref{12:fig:scr-results-dark}).
+
+\screenpair{results-1440-light}{results-390-light}{The results, light.}{12:fig:scr-results}
+\screenpair{results-1440-dark}{results-390-dark}{The results, dark.}{12:fig:scr-results-dark}
+
+\paragraph{Change what matters.} The button turns to ``Hide what matters'' and the panel opens above the results. In
+both saved screenshots the panel was still loading (``Loading\ldots''), so no screenshot of the open panel is kept
+(Figure~\ref{12:fig:scr-rerank}).
+
+\screenpair{results-rerank-1440-light}{results-rerank-390-light}{Results with ``Change what matters'' opened.}{12:fig:scr-rerank}
+
+\paragraph{Disputed, couldn't check and nothing matched.} The same cards and notices, each state with its word as well
+as its colour: a ``Disputed'' badge on a value whose sources disagree, a ``Couldn't check'' group for products the
+app could not test against the must-haves, and a plain sentence when no option matched
+(Figures~\ref{12:fig:scr-disputed} to~\ref{12:fig:scr-empty}). For the ``Couldn't check'' screen the figure shows the
+part of the page that holds that group, lower down.
+
+\screenpair{results-disputed-1440-light}{results-disputed-390-light}{Results with a disputed value.}{12:fig:scr-disputed}
+\screenpair{results-couldnt-check-1440-light}{results-couldnt-check-390-light}{Results with a group the app couldn't check.}{12:fig:scr-couldnt}
+\screenpair{results-empty-1440-light}{results-empty-390-light}{Results when nothing matched.}{12:fig:scr-empty}
+
+\paragraph{Search gone.} A results address whose session no longer exists shows the lost page with ``Describe what
+you need'' (Figure~\ref{12:fig:scr-gone}).
+
+\screenpair{results-gone-1440-light}{results-gone-390-light}{A search that can't be found.}{12:fig:scr-gone}
+
+\subsection{Account, saved and shared}\label{12:sec:scr-account}
+
+These screens belong to a signed-in shopper, except the shared page, which anyone with the link can open.
+
+\paragraph{Sign in.} A centred bordered card on the wash: the evidence picture and the app's promises on one side,
+sign-in and ``Search as a guest'' on the other. The sign-in provider's name and logo are covered with grey
+bars (Figure~\ref{12:fig:scr-sign-in}).
+
+\screenpair{sign-in-1440-light}{sign-in-390-light}{Sign in.}{12:fig:scr-sign-in}
+
+\paragraph{My searches and account.} A page header with a small capital label, framed cards and hairline lists
+(Figures~\ref{12:fig:scr-my-searches} and~\ref{12:fig:scr-account}). The name shown is the mock service's
+made-up test user; its made-up address and the sign-in provider's name are covered with a grey bar.
+
+\screenpair{my-searches-1440-light}{my-searches-390-light}{My searches.}{12:fig:scr-my-searches}
+\screenpair{account-1440-light}{account-390-light}{The account page.}{12:fig:scr-account}
+
+\paragraph{Saved search.} The results layout under a bordered ``Saved'' card, then the share panel: a bordered card
+with small controls, hidden when printed (Figure~\ref{12:fig:scr-saved}).
+
+\screenpair{saved-search-1440-light}{saved-search-390-light}{A saved search with its share panel.}{12:fig:scr-saved}
+
+\paragraph{Shared result.} The results layout with a bordered note that the results are read-only, in the same
+container and headings as a saved search. The figure shows the dark theme: the light desktop screenshot caught the
+page while it was still opening (``Opening the shared results\ldots''), before the results arrived
+(Figure~\ref{12:fig:scr-shared}).
+
+\screenpair{shared-1440-dark}{shared-390-dark}{A shared result, dark.}{12:fig:scr-shared}
+
+\section{Accessibility and responsive decisions}\label{12:sec:a11y}
+
+This section lists the choices that make the pages usable by everyone and on every screen size, and the tests that
+hold them.
+
+\begin{sloppypar}
+\begin{itemize}
+  \item \textbf{Contrast.} Every text and control pair is at the AA level in both themes, checked by
+    \src{frontend/src/test/contrast.test.ts} (Section~\ref{12:sec:contrast}).
+  \item \textbf{Automated checks.} \src{frontend/e2e/quality/a11y-matrix.spec.ts} runs axe (\gls{wcag} 2.0, 2.1 and
+    2.2, A and AA) on every route in every state, in light and dark mode, with no rule turned off.
+  \item \textbf{Keyboard.} The whole search can be done with the keyboard alone
+    (\src{frontend/e2e/quality/keyboard.spec.ts}, \src{frontend/e2e/quality/keyboard-flows.spec.ts}). Every focused
+    element gets a solid outline in the ring colour, set just off its edge, and the page keeps focused elements clear
+    of the sticky header. The source drawer and the dialogs are native modal dialogs: focus stays inside and
+    Escape closes them.
+  \item \textbf{Touch targets.} Every button is at least \val{12-button-min}\,px tall (\code{pillButton}).
+  \item \textbf{State in words.} Badges and step cards always carry a word as well as a colour; the chosen answer gets
+    a check mark.
+  \item \textbf{Sliders.} Every slider has a number box beside it, so a weight can be typed.
+  \item \textbf{Motion.} No text fades in; loops run only on screen; reduced motion stops all of it
+    (Section~\ref{12:sec:motion}). The home page's step picture runs once and then holds, so it needs no pause
+    control (\gls{wcag} success criterion 2.2.2).
+  \item \textbf{Zoom and reflow.} \src{frontend/e2e/quality/zoom.spec.ts} checks that every screen reflows when
+    zoomed in, without sideways scrolling, and that nothing is cut off with wider text spacing.
+  \item \textbf{Plain words.} \src{frontend/src/test/readability.test.ts} and
+    \src{frontend/e2e/quality/reading-level.spec.ts} check the reading level of the app's text.
+\end{itemize}
+\end{sloppypar}
+
+The responsive decisions follow one rule: the content stays in one column on a phone and gains a side column on wider
+screens.
+
+\begin{itemize}
+  \item Below \val{12-bp-tablet}\,px the navigation links fold into a menu button; the theme switch stays in the bar.
+  \item The brief side card sits beside the main column on wide screens and moves below the results on a phone.
+  \item The section frame's side rules show only from \val{12-bp-desktop}\,px wide.
+  \item On screens narrower than \val{12-bp-desktop}\,px the interview's answer box is fixed to the bottom of the
+    screen, and the page keeps focus clear of it.
+  \item Headings start smaller on a phone and step up at wider breakpoints (Table~\ref{12:tab:typescale}).
+  \item Printing (``Save as \gls{pdf}'') keeps the results, scores, notes and evidence in black on white and leaves out
+    the header, footer, buttons and open panels.
+\end{itemize}
+
+\src{frontend/e2e/quality/viewport.spec.ts} checks the screens at several sizes. Continuous integration does not run
+these browser specs. The redesign's pull request records a full browser run as passed
+(\src{docs/submission/12-ui-ux/source/pr-210-body.txt}). This document did not run them again
+(\notmeasured{the browser suites were not run for this document}).
+
+\section{Before and after the redesign}\label{12:sec:before}
+
+This section shows what the redesign changed. The redesign is task S6-26 of \story{US-33}, merged in pull request
+\#\val{12-pr-number} on \val{12-pr-merged} (merge commit \texttt{\val{12-pr-commit}}). It changed
+\val{12-pr-files} files, adding \val{12-pr-added} lines and removing \val{12-pr-removed} (images counted as files
+only). The design record says it changed no \gls{api} call, adapter, stream, sign-in, re-rank or parity logic; the
+one file it changed under \src{frontend/src/lib/} is \src{frontend/src/lib/fonts.ts}, the font list.
+
+\paragraph{The screenshots before.} The design record keeps no screenshots from before the
+redesign, and none of the reference site. The repository does hold some earlier screenshots, listed in
+Table~\ref{12:tab:before-screens}: the project README's, taken in mock mode, and one from the Sprint 5 review, taken
+during a live search. They show the look before the redesign, but they were added some days before it (the Added
+column), so they may miss smaller changes made in between. There is no earlier screenshot of the information pages,
+sign-in, account, My searches, saved and shared pages, or the results states.
+
+\docinput{generated/before-screens}
+
+\beforeafter{before-request}{after-request-1440-light}{The request screen.}{docs/images/request.png}{request-1440-light}
+\beforeafter{before-interview}{after-questions-1440-light}{The interview.}{docs/images/interview.png}{questions-1440-light}
+\beforeafter{before-research-progress}{after-research-progress-1440-light}{Research progress.}{docs/reviews/sprint-5-check/c2-r1-researching.png}{research-progress-1440-light}
+\beforeafter{before-results}{after-results-1440-light}{The results.}{docs/images/results.png}{results-1440-light}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{\docfile{screens/before-sources.jpg}}
+  \caption[The source drawer before the redesign.]{The source drawer before the redesign; no screenshot of it after
+    the redesign is kept. Source: \src{docs/images/sources.png}.}\label{12:fig:ba-before-sources}
+\end{figure}
+
+\paragraph{What changed.} Table~\ref{12:tab:before-after} compares the main tokens before and after, and the figures
+above show the effect.
+
+\begin{itemize}
+  \item \textbf{Colour.} The warm ivory canvas, deep forest green text and natural green buttons (the names in the
+    old stylesheet's comments) gave way to a neutral canvas, near-black text, one blue for links and a near-black
+    solid action button, a token that did not exist before (\texttt{-{}-cta}).
+  \item \textbf{Type.} The heading serif changed from \val{12-serif-before} to \val{12-serif-after}; Geist stayed for
+    the interface.
+  \item \textbf{Shape.} The base radius dropped from the old value to \val{12-radius}\,px (Table~\ref{12:tab:before-after}),
+    and the fully rounded pill buttons became buttons with small corners.
+  \item \textbf{Navigation and frame.} The floating, rounded navigation bar became a full-width bar with a hairline
+    under it, and each band of a page now sits in the hairline frame.
+  \item \textbf{Live progress.} The progress list of check marks and status words became the console panel of step
+    cards, each with a state badge, a coloured edge and, where the screen saw the stage start, its time.
+  \item \textbf{What stayed.} The before and after pairs show the same headings, fields and buttons; the routes
+    and the order of the steps did not change.
+\end{itemize}
+
+\docinput{generated/before-after}
+
+\section{Coverage of this document}\label{12:sec:coverage}
+
+This section shows that the document covers every route and every item its task asked for.
+Table~\ref{12:tab:routes} lists all \val{12-route-count} routes in \src{frontend/src/routeTree.gen.ts}, the
+screenshots kept of each and the sections that cover it; the generator stops if a route in the code is missing from
+the table, or a named screenshot is missing from \src{docs/design/ui/}.
+
+\docinput{generated/routes}
+
+\begin{table}[htbp]
+  \centering
+  \caption{The task's contents and where this document covers them.}\label{12:tab:contents}
+  \begin{tabular}{L{0.55\linewidth} L{0.35\linewidth}}
+    \toprule
+    \textbf{Item} & \textbf{Section} \\
+    \midrule
+    Design goals and principles & \ref{12:sec:goals} \\
+    Colour tokens with hex values and contrast ratios & \ref{12:sec:colour}, \ref{12:sec:contrast} \\
+    Fonts with their licences, type scale & \ref{12:sec:type} \\
+    Spacing, radius, elevation & \ref{12:sec:space}, \ref{12:sec:corners} \\
+    Motion durations and easings, reduced motion & \ref{12:sec:motion} \\
+    Reusable components & \ref{12:sec:components} \\
+    User flow from landing to results, sharing and account & \ref{12:sec:flows} \\
+    Wireframes: landing, criteria, interview, live research, results, source drawer, account, shared result &
+      \ref{12:sec:wireframes} \\
+    Every screen, desktop and phone, light and dark & \ref{12:sec:screens} \\
+    Accessibility and responsive decisions & \ref{12:sec:a11y} \\
+    Before and after the redesign & \ref{12:sec:before} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\sourcessection\label{12:sec:sources}
+
+This appendix lists every file and commit the document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sloppypar}
+\begin{sourcelist}
+  \item \src{docs/frontend-design.md}: the design record (goals, measured values, components, page patterns).
+  \item \src{docs/design/ui/README.md} and the screenshots in \src{docs/design/ui/}: the final screens.
+  \item \src{frontend/src/styles.css}: colour, shadow, radius, layout and motion tokens.
+  \item \src{frontend/src/test/contrast.test.ts}: the contrast pairs and the method.
+  \item \src{frontend/src/fonts.css}, \src{frontend/src/assets/fonts/LICENSE.txt}: the fonts and their licence.
+  \item \src{frontend/src/routeTree.gen.ts}, \src{frontend/src/routes/}: the routes and the links between them.
+  \item \src{frontend/src/components/}: the components (\src{frontend/src/components/shopsense/},
+    \src{frontend/src/components/results/}, \src{frontend/src/components/account/SharePanel.tsx}).
+  \item \src{frontend/e2e/design/screens.spec.ts} and the specs in \src{frontend/e2e/quality/}: how the screenshots
+    were taken and what the browser tests check.
+  \item \src{backlog/stories.yaml}: \story{US-33}; \src{docs/reviews/sprint-6-check.md}, section 5: its status.
+  \item \src{docs/submission/common/sources/decision-register.md}: \decision{D-45}.
+  \item Before the redesign: \src{docs/images/} (commit \texttt{bb4330b}) and
+    \src{docs/reviews/sprint-5-check/c2-r1-researching.png} (commit \texttt{a46da80}).
+  \item \src{docs/submission/12-ui-ux/source/styles-before-pr210.css}: \src{frontend/src/styles.css} at commit
+    \texttt{ac1382a}, \texttt{main} just before the redesign was merged (spell-check marks added to three lines).
+  \item \src{docs/submission/12-ui-ux/source/pr-210.json}: pull request \#\val{12-pr-number} from \texttt{gh pr view}, saved
+    3 Dec 2026; \src{docs/submission/12-ui-ux/source/pr-210-numstat.txt}: \texttt{git diff --numstat} from
+    \texttt{ac1382a} to the merge commit.
+  \item \src{docs/submission/12-ui-ux/source/before-screenshots.json}: the earlier screenshots and their commits.
+  \item \src{docs/submission/tools/gen_12_ui_ux.py}: the generator of every number and table.
+\end{sourcelist}
+\end{sloppypar}

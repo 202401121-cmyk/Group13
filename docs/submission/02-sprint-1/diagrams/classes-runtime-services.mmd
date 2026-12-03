@@ -1,0 +1,65 @@
+%% The main classes at tag sprint-1 (commit 99f92c1), grouped by module: the LLM wrapper and the request store.
+%% Fields and methods are those in the code at that tag; only the main ones are shown.
+%% names-commit: sprint-1
+%% names: PipelineRunner SearchStages ResultStore InMemoryResultStore run_stage stages store time_limits search_time_limit_s
+%% names: research extract match verify enrich decide explain commerce results save run
+%% names: PresearchSession SessionStore InMemorySessionStore session_id request unclear_attempts intent criteria interview
+%% names: interview_step request_saved ttl_s max_sessions get put delete
+%% names: IntakeStage CriteriaStage InterviewStage CriteriaStore FileCriteriaStore InMemoryCriteriaStore llm root go_back
+%% names: LLMClient WrapperLLMClient OpenAICompatibleAdapter LLMConfig ProviderHealth DailyTokenBudget RateLimiter
+%% names: config adapters call_log health budget limiters complete candidates provider call
+%% names: RequestStore PostgresRequestStore NullRequestStore CircuitBreaker DatabaseSettings save_request
+%% names: breaker max_failures cooldown_s allow record_success record_failure url timeout_s enabled
+%% names: DbHealth SaveOutcome CallLog Provider Intent CriteriaSet InterviewState InterviewStep SearchResult
+%% names: request_text question_id max_output_tokens data_class difficulty task system user schema category use_case
+classDiagram
+  direction LR
+  namespace llm {
+    class LLMClient {
+      <<protocol>>
+      +complete(task, system, user, schema)
+    }
+    class WrapperLLMClient {
+      +config: LLMConfig
+      +adapters: dict
+      +call_log: CallLog
+      +health: ProviderHealth
+      +budget: DailyTokenBudget
+      +limiters: dict
+      +candidates(data_class, difficulty) list
+      +complete(task, system, user, schema)
+    }
+    class OpenAICompatibleAdapter {
+      +provider: Provider
+      +call(model, system, user, max_output_tokens, timeout_s)
+    }
+  }
+  namespace db {
+    class RequestStore {
+      <<protocol>>
+      +save_request(session_id, request_text, intent) SaveOutcome
+      +health() DbHealth
+    }
+    class PostgresRequestStore {
+      +breaker: CircuitBreaker
+    }
+    class NullRequestStore
+    class CircuitBreaker {
+      +max_failures: int
+      +cooldown_s: float
+      +allow() bool
+      +record_success()
+      +record_failure() bool
+    }
+    class DatabaseSettings {
+      +url: str
+      +timeout_s: float
+      +enabled: bool
+    }
+  }
+  WrapperLLMClient ..|> LLMClient
+  WrapperLLMClient --> OpenAICompatibleAdapter : adapters
+  PostgresRequestStore ..|> RequestStore
+  NullRequestStore ..|> RequestStore
+  PostgresRequestStore --> CircuitBreaker : breaker
+  PostgresRequestStore ..> DatabaseSettings : built from

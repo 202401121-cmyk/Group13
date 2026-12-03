@@ -1,0 +1,4 @@
+# DOC-14's generators, run in order by build.py from the repository root.
+gen_14_guide.py
+# The source package: the ZIP goes to a folder outside the repository (give --out and --record to keep a build).
+gen_14_source_zip.py --tag sprint-6

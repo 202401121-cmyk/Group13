@@ -1,0 +1,7 @@
+# DOC-04's generators, run in order by build.py from the repository root (see docs/submission/README.md).
+# gen_04_inspect.py is not here: it needs the backend's own Python and writes source/interfaces.json, which is
+# committed. Run it from backend/ with: PYTHONUTF8=1 python ../docs/submission/tools/gen_04_inspect.py
+gen_04_contracts.py
+gen_04_modules.py
+gen_04_packages.py
+gen_04_frontend.py

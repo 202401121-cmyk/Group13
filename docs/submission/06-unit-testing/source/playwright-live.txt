@@ -1,0 +1,5 @@
+# From frontend/: npx playwright test --list -c e2e/live/playwright.live.config.ts
+# Saved for DOC-06 on 3 Dec 2026, from the code at tag sprint-6 (commit 8cb6d25). Listed, not run.
+Listing tests:
+  [chromium] › full-flow.spec.ts:16:1 › @live a shopper goes from a typed request to ranked results with sources
+Total: 1 test in 1 file
