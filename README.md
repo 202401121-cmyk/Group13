@@ -1,341 +1,406 @@
+<div align="center">
+
 # ShopSense
 
-Tell it what you need in plain words; it researches, ranks and explains a shortlist, with a source behind every claim.
+### Tell it what you need in plain words. Get a ranked shortlist with a source behind every claim.
 
 [![CI](https://github.com/202401121-cmyk/Group13/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/202401121-cmyk/Group13/actions/workflows/ci.yml)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Tests 14,000+](https://img.shields.io/badge/tests-14%2C000%2B-2ea44f)
+![Backend coverage 100%](https://img.shields.io/badge/backend%20coverage-100%25-2ea44f)
+![Core mutation score 97.9%](https://img.shields.io/badge/core%20mutation%20score-97.9%25-2ea44f)
 
-IT314 Software Engineering · Group 13
+[**What it does**](#what-it-does) · [**Screens**](#a-search-screen-by-screen) · [**How it works**](#how-a-search-works) ·
+[**Architecture**](#architecture) · [**Quality**](#engineering-quality) · [**Quick start**](#quick-start) ·
+[**Status**](#where-the-project-stands) · [**Team**](#team)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.jpg">
+  <img src="docs/images/hero-light.jpg" alt="The ShopSense home page: find the right product, with evidence" width="900">
+</picture>
+
+<sub>IT314 Software Engineering · Group 13 · 10 students · six sprints</sub>
+
+</div>
+
+---
 
 ## What it does
 
-You describe what you want, such as "laptop for coding under ₹70,000", and answer a few short questions about what
-matters to you. ShopSense reads Reddit, YouTube, review sites and web search, and gives you a ranked shortlist with the
-reasons each product fits, how sure it is, the source behind every claim, and a current price where it finds one.
+Choosing a laptop or a phone means jumping between review sites, Reddit threads, videos and store pages that
+disagree with each other. ShopSense does that reading for you.
 
-What makes it different:
+> **"A laptop for coding under ₹70,000, at least 16 GB RAM, no gaming brands."**
 
-- **A source behind every claim.** Every fact keeps its link, its exact quote and when it was read. A product no source
-  mentions is never shown.
-- **Honest confidence and ties.** The ranking is simulated 1,000 times, each weight and score varied within its
-  uncertainty, so it can say how likely each product is to be first, and "too close to call" when two are.
-- **Must-haves are never broken.** A product over your budget or against a rule you set is held back, with the reason.
-- **Code decides, not the AI.** A large language model (LLM), the AI text service, reads and writes text; plain code
-  filters, scores and ranks.
-- **Private text stays private.** What you type goes only to a provider that does not train on it.
-- **It keeps working when a service fails.** Every stage has a time limit and a fallback (a simpler backup way to do
-  the job), and the result says what is missing.
+1. It reads your request and picks the criteria that matter for that product.
+2. It asks a few short questions, one at a time, and stops once your priorities are clear.
+3. It researches web pages, Reddit and YouTube while you watch each step.
+4. It ranks the products with plain code, says how sure it is, and explains why.
+5. Every value opens to the **exact quote**, its **link** and **when it was read**.
 
-Not everything is finished yet; the [known limits](#what-works-today) come first in "What works today".
+## Why it is different
 
-## Screenshots
+<table>
+<tr>
+<td width="33%" valign="top">
 
-The app in mock mode, with built-in sample data only (no real products, people or prices).
+### 🔗 Every claim has a receipt
 
-| Your request | One question at a time |
+Each fact keeps its link, its exact words and the time it was read. A product no source mentions is never shown.
+
+</td>
+<td width="33%" valign="top">
+
+### 🧮 Code decides, not the AI
+
+A large language model (LLM) reads and writes text. Plain Python filters, scores and ranks, so the same facts give the
+same order.
+
+</td>
+<td width="33%" valign="top">
+
+### 🎲 Honest confidence
+
+The ranking is simulated 1,000 times. It says each product's chance of being first, and "too close to call" when two are.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🚧 Must-haves are never broken
+
+Over budget or against your rules? The product is held back, with the reason in plain words.
+
+</td>
+<td valign="top">
+
+### 🔒 Your words stay private
+
+What you type goes only to AI services that do not train on it. A test proves this for every AI task.
+
+</td>
+<td valign="top">
+
+### 🛟 It does not fall over
+
+Every stage has a time limit and a fallback. When a service fails, the search goes on and says what is missing.
+
+</td>
+</tr>
+</table>
+
+Unknown is never treated as bad: a missing value is looked up, or estimated from similar products and labelled
+**estimated**. When sources disagree, you see **both values, each with its source**.
+
+## A search, screen by screen
+
+Screens from the app in mock mode, with built-in sample data (no real products, people or prices).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/request-light.jpg" alt="The request box with a plain-English shopping request"></td>
+<td width="50%"><img src="docs/images/questions-light.jpg" alt="One interview question with quick reply buttons"></td>
+</tr>
+<tr>
+<td align="center"><b>1. Say what you need</b></td>
+<td align="center"><b>2. Answer a few short questions</b></td>
+</tr>
+<tr>
+<td><img src="docs/images/brief-light.jpg" alt="The brief: budget, must-haves and a weight for each criterion"></td>
+<td><img src="docs/images/progress-light.jpg" alt="Live research progress, one card per stage"></td>
+</tr>
+<tr>
+<td align="center"><b>3. Check your brief and weights</b></td>
+<td align="center"><b>4. Watch the research live</b></td>
+</tr>
+<tr>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/results-dark.jpg"><img src="docs/images/results-light.jpg" alt="The best match with its score, confidence and reasons"></picture></td>
+<td><img src="docs/images/sources-light.jpg" alt="The source drawer with the exact quote behind a value"></td>
+</tr>
+<tr>
+<td align="center"><b>5. A best match, with reasons and confidence</b></td>
+<td align="center"><b>6. The exact quote behind each value</b></td>
+</tr>
+<tr>
+<td><img src="docs/images/compare-light.jpg" alt="Two products compared side by side"></td>
+<td><img src="docs/images/disputed-light.jpg" alt="A disputed value shown with both sources"></td>
+</tr>
+<tr>
+<td align="center"><b>Compare side by side</b></td>
+<td align="center"><b>See both sides when sources disagree</b></td>
+</tr>
+</table>
+
+<div align="center">
+
+<img src="docs/images/phone-home-light.jpg" alt="The home page on a phone" width="23%">
+<img src="docs/images/phone-brief-light.jpg" alt="The brief on a phone" width="23%">
+<img src="docs/images/phone-progress-light.jpg" alt="Research progress on a phone" width="23%">
+<img src="docs/images/phone-results-dark.jpg" alt="Results on a phone, in the dark theme" width="23%">
+
+<sub>Built for phones too, in light and dark, and checked for accessibility.
+Every screen at two widths: <a href="docs/design/ui/README.md">docs/design/ui</a>.</sub>
+
+</div>
+
+## Everything it can do
+
+| | Features |
 | --- | --- |
-| ![The request page with a sample request typed in](docs/images/request.png) | ![An interview question with quick-reply buttons](docs/images/interview.png) |
-| **The ranked results** | **Where a claim comes from** |
-| ![The results page with the best match and its reasons](docs/images/results.png) | ![The source drawer open beside a result](docs/images/sources.png) |
+| **Understanding you** | Plain-English requests · category, use, budget and rules detected · criteria made for that product · "What does this mean?" for technical terms · must-haves kept apart from preferences · brands and features ruled out |
+| **A smart interview** | One question at a time, the most telling first · rough answers like "medium" understood · questions, skips and off-topic replies handled |
+| **Research** | Web search, review sites, Reddit archives and YouTube in parallel · hard-to-read pages read through fallback readers · promotional and repeated comments scored down |
+| **Evidence** | Claims with exact quotes · one product matched across names and variants · sources weighted by trust · disputed and unknown values marked · missing facts looked up for the top products |
+| **Results** | Must-have filtering · ranking on your weights · chance of being first, and ties · explanations checked against their evidence · compare and instant re-rank · current price and buy link for the top picks |
+| **Your account** | Optional sign-in · saved searches · read-only share links · what the app remembers, which you can see and clear · download your data or delete your account · PDF and CSV export |
 
 ## How a search works
 
 ```mermaid
 flowchart LR
-    U[Understand] --> A[Ask] --> R[Research] --> D[Decide] --> X[Buy]
+    subgraph Understand
+        I[intake] --> C[criteria]
+    end
+    subgraph Ask
+        Q[interview]
+    end
+    subgraph Research
+        R[research] --> E[extract] --> M[match] --> V[verify] --> N[enrich]
+    end
+    subgraph Decide
+        D[decide] --> X[explain]
+    end
+    subgraph Buy
+        B[commerce]
+    end
+    C --> Q --> R
+    N --> D
+    X --> B
 ```
 
-The five steps are made of 11 stages: Understand is intake and criteria; Ask is the interview; Research covers
-research (searching), extract, match, verify and enrich; Decide is decide and explain; Buy is commerce. Each stage has
-a typed input and output, a time limit and a fallback, so one failure never stops the search. The limits are
-`STAGE_TIME_LIMITS_S` in [backend/app/contracts/common.py](backend/app/contracts/common.py). A US- number is a user
-story in [backlog/stories.yaml](backlog/stories.yaml).
-
-| # | Stage | What it does | Today | Fallback | Limit |
-| --- | --- | --- | --- | --- | --- |
-| 1 | intake | Reads the product type, use, budget, must-haves and exclusions | Built (US-01, US-02) | Keyword rules | 5 s |
-| 2 | criteria | Picks 6 to 10 criteria for that product and use, each with a plain definition | Built (US-03, US-07) | A fixed set for the category or its product family | 10 s |
-| 3 | interview | Asks one question at a time, the most telling first, and stops once your top priorities are clear (at most 10) | Built (US-04, US-05, US-08, US-39) | The fixed question order | 5 s a turn |
-| 4 | research | Searches Reddit archives, web search, review sites and YouTube in parallel | Built (US-12, US-13, US-27, US-28, US-38) | No sources, said in the result | 40 s |
-| 5 | extract | Pulls product mentions and claims, each with its exact quote | Built (US-14, US-28) | Nothing taken from that source | 15 s a source |
-| 6 | match | Groups different names and variants of the same product | Built (US-15): matching names spelled a little differently; a trained matcher can be switched on (`MATCHER=model`) | Every name kept apart | 5 s |
-| 7 | verify | Settles one value per product and criterion, weighing sources by trust; marks disputed and unknown | Built (US-16, US-40) | Sources ranked by site type | 2 s |
-| 8 | enrich | Looks up missing facts for the top products | **Not built yet** (US-41, Sprint 5) | Looks nothing up | 20 s |
-| 9 | decide | Filters by must-haves and budget, ranks by your priorities, measures confidence | Built (US-17, US-18, US-19) | The plain weighted ranking if the simulations fail; a built-in example ranking, marked as an example, if the stage fails | 2 s |
-| 10 | explain | Says why each top product fits, citing its claims | Built (US-20) | Fixed-wording sentences from the same facts | 15 s |
-| 11 | commerce | Finds a current price and buy link for the top 3 products | Built (US-24) | A store search link, no offers | 15 s |
-
-A whole search stops after 150 seconds (`SEARCH_TIME_LIMIT_S`) and returns the best result so far, marked as partial.
-The pipeline keeps its state in memory and never needs the database to finish.
-
-## What works today
-
-**Known limits first.**
-
-- **Every live result is still labelled "sample results".** The enrich stage is a placeholder, and any placeholder
-  adds the note "These are sample results while live research is being built. They are not real recommendations."
-  (`SAMPLE_NOTE` in [backend/app/pipeline.py](backend/app/pipeline.py); seen live in the
-  [Sprint 3 check](docs/reviews/sprint-3-check.md)). Enrich, which looks up missing facts, is US-41 in Sprint 5.
-- **Live searches have not yet ranked products.** In the Sprint 4 live baseline (17 Nov), four of five test searches
-  ran and ranked nothing (the fifth stopped to ask a question): all 49 products found were held back because no
-  price was found, and extraction was limited by the providers' per-minute capacity
-  ([docs/evaluation/sprint-4-live.md](docs/evaluation/sprint-4-live.md)). The extraction fix since then (#135) has
-  not been measured in a recorded live run yet.
-- **There is no login yet.** Every search runs as a guest (US-30).
-
-Everything below is on `main`, with the story or task that asked for it and the pull requests that built it
-(`https://github.com/202401121-cmyk/Group13/pull/<number>`). FE-, DEP- and ML- are team tasks, not stories.
-
-| Area | Feature | Story | Pull requests |
-| --- | --- | --- | --- |
-| Understanding the shopper | Your request read into product type, use, budget, must-haves and exclusions; one question when it is unclear | US-01, US-02 | #5, #17, #40 |
-| | Criteria for that product and use, each with a plain-English definition | US-03, US-07 | #6, #137, #138 |
-| | One question at a time; rough answers like "medium", questions, skips and off-topic replies understood | US-05, US-08, US-39 | #8, #55, #56, #67, #128 |
-| | A smart interview: the most telling question first, stopping once your top priorities are clear (at most 10 questions). Its target, 30% fewer questions than the fixed order, is not met yet | US-04 | #129, #130 |
-| | "What does this mean?" for every technical term, in plain words | US-07 | #97, #137 |
-| | Must-haves kept apart from preferences, brands ruled out, and your criteria and their weights editable | US-09, US-10 | #93, #94, #102, #122, #123 |
-| Research and evidence | Reddit, web search, review sites and YouTube searched in parallel | US-12, US-27, US-38 | #20, #57, #60, #61, #92, #132 |
-| | Reddit posts scored for quality, and each person counted once | US-13 | #64, #68 |
-| | Claims taken out with their exact quotes | US-14 | #63, #65, #109, #112, #115 |
-| | Web text treated as data, never as instructions | US-28 | #62 |
-| | Different names for the same product matched (a trained matcher is ready, switched off by default) | US-15 | #82, #88, #89, #90, #105, #117 |
-| | Sources weighted by trust; disputed and unknown values marked | US-16 | #59, #87, #104 |
-| | A product with no source is never shown | US-40 | #98 |
-| Ranking and results | Products that break a must-have or the budget are held back, with the reason | US-17 | #86, #96, #111 |
-| | Ranking on your priorities, with how much evidence each score has | US-18 | #110 |
-| | Each product's chance of being first, and ties | US-19 | #125 |
-| | Why each top product fits, in plain words | US-20 | #127 |
-| | Click any claim to see its source | US-21 | #95, #99 |
-| | Current price and buy link for the top 3 products | US-24 | #120, #136 |
-| | The results and interview screens | FE-0, FE-4 | #24, #43, #133, #134 |
-| Platform and safety | The pipeline runner, its time limits and the command-line tool | US-52 | #1, #7, #41, #42 |
-| | One LLM wrapper: tries the next provider when one fails, and cuts long text to fit what the model can read | US-26 | #4, #18 |
-| | Each kind of text goes only to providers allowed to see it; a failing provider is paused and the next one used | US-46 | #19, #52, #75, #78, #91, #135 |
-| | One retry for every outside call; failing sites skipped; outages said plainly | US-31 | #119 |
-| | An optional database for requests and results, and tables ready for accounts (login itself is not merged yet) | US-01, US-30 | #17, #21, #22, #36, #124 |
-| | CI on every pull request, and secret scanning | US-25 | #3, #12, #30, #126 |
-| | Configuration and a guide for a staging copy on Render and Vercel | DEP-1 | #106, #107 |
-| Quality | Core logic tested offline, with coverage gates | US-32 | #54 |
-| | Golden tests: broken LLM output never crashes a stage | US-48 | #71 |
-| | Measured minimum scores for quality and safety, checked by hand with `python -m evals.thresholds --check` (not in CI yet) | US-49 | #108, #131 |
-| | Labelling tools, the matching evaluation and an interview simulator with an accuracy floor | ML-0, ML-1 | #10, #13, #14, #58, #72, #73, #85, #118 |
-
-## Project status
-
-The sprints as they really ran. Sprint 1 ran past its planned end (4 Oct), and the later sprints were re-planned to fit;
-some stories planned for Sprints 5 and 6 were built early (US-07, US-24, US-38). Sprints 1 to 3 each have a review
-check by the QA engineer against their stories' acceptance criteria, with evidence, in [docs/reviews/](docs/reviews/).
-
-| Sprint | Dates (2026) | Theme | State | Review check |
+| # | Stage | What it does | If it fails | Limit |
 | --- | --- | --- | --- | --- |
-| 1 | 21 Sep – 8 Nov | The whole path runs end to end and understands the shopper | Ended | [Check](docs/reviews/sprint-1-check.md) of the 21 exit rows: 16 passed after a re-check. [Verification](docs/reviews/sprint-1-verification.md) of the 45 acceptance criteria: "Not yet: 18 failures" (both 4 Nov) |
-| 2 | 8 – 11 Nov | Real research and evidence, with the test safety net | Ended | [Check](docs/reviews/sprint-2-check.md): verified on re-check; the Product Owner accepted F-1, F-2 and F-7 to F-10 as they stand (10 Nov) |
-| 3 | 11 – 15 Nov | Matched products, verified claims, filtering and ranking | Ended | [Check](docs/reviews/sprint-3-check.md): "Not yet: 5 failures" (15 Nov); two of them, S3-F1 and S3-F4, addressed in #137 and #138 |
-| 4 | 15 – 19 Nov | Smart interview, confidence, explanations, failure handling, login, the quality gate | In progress | Not run yet |
-| 5 | Dates set at Sprint 5 planning | Memory, missing facts, checked citations, compare | Planned | |
-| 6 | Dates set at Sprint 5 planning | Worst-case tests, measurement, presentation | Planned | |
+| 1 | intake | Reads the product type, use, budget, must-haves and exclusions | Keyword rules | 5 s |
+| 2 | criteria | Picks the criteria for that product and use, each with a plain definition | A saved or fixed set | 10 s |
+| 3 | interview | Asks the most telling question first and stops once your priorities are clear | A fixed question order | 5 s a turn |
+| 4 | research | Searches the web, review sites, Reddit archives and YouTube in parallel | The failed source is named in the result | 40 s |
+| 5 | extract | Pulls out products and claims, each with its exact quote | That source is skipped | 15 s a source |
+| 6 | match | Groups the different names and variants of one product | Close spellings only, or names kept apart | 5 s |
+| 7 | verify | Settles one value per criterion by source trust; marks disputed and unknown | Sources ranked by site type | 2 s |
+| 8 | enrich | Looks up missing facts for the top products | Nothing added | 20 s |
+| 9 | decide | Filters by must-haves, ranks by your weights, measures confidence | A labelled example ranking | 2 s |
+| 10 | explain | Says why each top product fits, citing its claims | Fixed sentences from the same facts | 15 s |
+| 11 | commerce | Finds a current price and buy link for the top products | A store search link | 15 s |
 
-The original six-sprint calendar and the Sprint 1 and 2 detail stay in git history and in the review checks.
+A whole search stops after 150 seconds and returns the best result so far, marked as partial. The full table of
+inputs, outputs and settings is generated from the code: [docs/modules.md](docs/modules.md).
 
-## What is next
+## Architecture
 
-From the Sprint 5 and 6 stories in [backlog/stories.yaml](backlog/stories.yaml):
+```mermaid
+flowchart TB
+    U([Shopper]) --> W["Web app<br/>TanStack Start · React 19 · Tailwind"]
+    W -- "HTTPS and live progress" --> A["API<br/>FastAPI"]
+    A --> P["Pipeline<br/>11 typed stages"]
+    P --> L["One LLM wrapper<br/>routing · fallback · context fitting"]
+    P --> S["Research<br/>Serper · Reddit archives · YouTube<br/>Jina Reader · Firecrawl"]
+    P --> K["Citation check<br/>its own small service"]
+    P -. optional .-> DB[("Supabase<br/>Postgres and sign-in")]
+    L --> X["xAI Grok<br/>leads"]
+    L --> F["Groq · Gemini · Mistral<br/>fallbacks"]
+```
 
-- Remember preferences across searches, and let you see and clear them (US-06, US-11).
-- Look up missing facts for the top products (US-41).
-- Check every explanation sentence against its evidence, and trace every claim (US-22, US-29).
-- Compare products side by side and re-rank instantly (US-23).
-- A worst-case test suite, and measures of consistency, personalisation and popularity bias (US-50, US-51).
-- Plain language and accessible controls everywhere, and faster answers (US-33, US-34).
+- **Typed contracts.** Stages talk only through strict, frozen Pydantic models in
+  [backend/app/contracts/](backend/app/contracts/), exported to JSON Schema in [shared/contracts/](shared/contracts/)
+  and from there to the frontend's TypeScript types.
+- **One door to AI.** Every LLM call states what kind of text it carries. Private and Reddit text go only to providers
+  that do not train on it, and the app refuses to start with a setting that breaks this
+  ([backend/config/models.yaml](backend/config/models.yaml), [docs/api-setup.md](docs/api-setup.md)).
+- **The database is optional.** The pipeline keeps its state in memory and saves at the end.
+- **Web text is data.** Pages, posts and comments are wrapped as data, and only schema-shaped answers come back.
+
+| Data in the prompt | AI providers, tried in order |
+| --- | --- |
+| What you typed (private) | xAI Grok, then Groq |
+| Reddit text | xAI Grok, then Groq |
+| Public pages, short tasks | xAI Grok, Mistral, Groq |
+| Public pages, long tasks | xAI Grok, Gemini, Mistral, Groq |
+
+A failing provider is paused and the next one used. With no key at all, intake uses keyword rules and the app still
+runs.
+
+## Engineering quality
+
+| What | Measured at release `sprint-6` (December 2026) |
+| --- | --- |
+| Automated tests | Over 14,000 across backend, frontend, machine learning, citation service and browser |
+| Coverage | Backend and ML scripts: 100% of lines and branches, every exclusion explained |
+| Mutation testing of the ranking and checking code | 97.9% of 5,538 planted bugs caught ([report](docs/testing/mutation-report.md)) |
+| Accessibility | 34 browser checks with 0 violations |
+| Speed on 20 test briefs | All 183 interview turns and all 20 full searches inside their limits ([measure](docs/evaluation/us34-cache-speed.md)) |
+
+Each sprint ends with a QA review of the stories' acceptance criteria, with evidence: [docs/reviews/](docs/reviews/).
+
+### Machine learning, measured honestly
+
+| Part | Result |
+| --- | --- |
+| Promotion-risk classifier | Held-out F1 0.960, against 0.764 for hand-written rules |
+| Citation check | Caught every bad sentence in its test sheet; wrongly rejected 16.7% of good ones |
+| Adaptive interview | 12.3% fewer questions in simulation; the 30% target is not met |
+| Product matcher | F1 0.25 against 0.40 for fuzzy matching, so fuzzy matching stays the default |
+
+Data, models and their cards: [ml/](ml/) and [ml/MODELS.md](ml/MODELS.md).
 
 ## Quick start
 
-The full guide, with every setting, the drills and troubleshooting, is [docs/setup.md](docs/setup.md). Keys:
-[docs/api-setup.md](docs/api-setup.md). The database: [docs/database.md](docs/database.md).
-
-### Prerequisites
-
-- Git, Python 3.11 or newer, and Node 24 (CI and Vercel use 24 too).
-- On Windows, use Git Bash or PowerShell, and run `git config core.autocrlf false` after cloning. Keep the clone in a
-  short path, such as `C:\dev\Group13`: installing numpy fails under long paths ([ml/README.md](ml/README.md)).
-
-### Backend
+You need Git, Python 3.11 or newer and Node 24. **No API keys are needed** to run the app or its tests.
 
 ```bash
 git clone https://github.com/202401121-cmyk/Group13.git
-cd Group13/backend
-python -m venv .venv
-source .venv/Scripts/activate    # Windows, Git Bash  (macOS and Linux: source .venv/bin/activate)
-                                 # Windows, PowerShell: .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-cp ../.env.example ../.env       # optional: add only the keys you need
-python -m app.cli "best laptop for coding under 70k"   # one search in the terminal
-uvicorn app.main:app --port 8000                       # the API on http://localhost:8000
+cd Group13
 ```
 
-You need no API keys to develop. Without keys, intake uses its keyword rules and criteria use the fixed sets; without
-`DATABASE_URL` nothing is saved. The command-line tool, the API and every test still work.
-
-### Frontend
-
-In a second terminal, from the repository root:
+**The fastest look: the web app with sample data**
 
 ```bash
 cd frontend
-npm ci              # also generates the contract types
-npm run dev         # http://localhost:3000, mock mode: built-in sample data, nothing sent anywhere
+npm ci
+npm run dev          # http://localhost:3000
 ```
 
-For live mode against your local backend, copy `frontend/.env.example` to `frontend/.env.local`. Or, from the root
-with the backend's virtual environment active, `python scripts/dev.py` starts both (`--no-db` without the database,
-`--mock` for the frontend alone), and `python scripts/doctor.py` checks your machine and prints fixes. The ML
-workspace has its own steps in [ml/README.md](ml/README.md).
+**The full app: backend and frontend**
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/Scripts/activate        # Windows Git Bash (macOS and Linux: source .venv/bin/activate)
+pip install -e ".[dev]"
+cp ../.env.example ../.env           # add only the keys you have
+cd ../frontend && npm ci && cd ..
+python scripts/dev.py                # starts both; add --no-db without a database
+```
+
+**One search in the terminal**
+
+```bash
+cd backend
+python -m app.cli "best laptop for coding under 70k" --no-db
+```
+
+`python scripts/doctor.py` checks your machine and prints fixes. The full guide is [docs/setup.md](docs/setup.md).
 
 ## Tests and checks
-
-These are the commands CI runs ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), plus the frontend's build and
-browser tests, which you run by hand. The tests CI runs never call a live API.
 
 ```bash
 # backend (from backend/)
 ruff check . && ruff format --check .
 mypy app evals scripts
-pytest -q -m "not live and not timing" --cov   # 100% of lines and branches
-pytest -q -m "timing and not live"             # the tests that time themselves, without coverage
-python -m scripts.check_coverage               # 100% on each core module and on app/decide/
-python -m scripts.coverage_exclusions --check  # every line left out has its reason (docs/testing/coverage-exclusions.md)
+pytest -q -m "not live and not timing" --cov
+pytest -q -m "timing and not live"
+python -m scripts.check_coverage
+python -m scripts.coverage_exclusions --check
 python -m scripts.export_contracts && git diff --exit-code -- ../shared/contracts
 
 # frontend (from frontend/)
 npm ci && npm run lint && npm run typecheck && npm test -- --coverage
-npm run build
-npx playwright install chromium        # once
-npm run test:e2e                       # the whole flow in mock mode, with an accessibility check on every page
+npm run build && npm run test:e2e     # once first: npx playwright install chromium
 
-# ml (from the root)
+# machine learning (from the root)
 pip install -e "backend[dev]" -r ml/requirements.txt
-python -m pytest ml/tests -q --cov=ml/scripts --cov-branch --cov-config=backend/pyproject.toml --cov-fail-under=100
+python -m pytest ml/tests -q
 ```
 
-| CI job | Runs on | Checks |
-| --- | --- | --- |
-| `backend` | Ubuntu, Python 3.11, with a throwaway Postgres 17 | Lint and format, strict types, tests (including the database tests) with 100% coverage, then the timing tests, the coverage gates and the exclusions list, contracts up to date |
-| `backend-windows` | Windows, Python 3.13 | Tests, contracts up to date |
-| `ml` | Ubuntu, Python 3.11 | Lint, strict types, tests with 100% coverage, the labelling and agreement scripts, no raw data or model files tracked |
-| `secrets` | Ubuntu | TruffleHog scan of each push's and pull request's commits for leaked keys |
-| `frontend` | Ubuntu, Node 24 | Install, lint, type check and tests with coverage thresholds |
+CI runs on every pull request: the backend on Ubuntu (with a real Postgres) and on Windows, the frontend, the ML
+workspace, the quality gate and a secret scan ([ci.yml](.github/workflows/ci.yml)). The main browser journeys run on
+every merge ([merge-e2e.yml](.github/workflows/merge-e2e.yml)). Tests never call a live service.
 
-The badge at the top shows whether `main` is green. The measured minimum scores are checked by hand, from `backend/`:
-`python -m evals.thresholds --check`.
-
-Backend tests are in `backend/tests/`: unit, contract, golden (broken LLM output), faults (each fallback),
-integration (a real Postgres) and live (real services, only with `RUN_LIVE_TESTS=1`, never in CI). The frontend's are
-in `frontend/src/test/` and `frontend/e2e/`, and the ML workspace's in `ml/tests/`.
-
-## Layout
-
-Stages talk to each other only through contracts: strict, frozen Pydantic models in `backend/app/contracts/`, exported
-to JSON Schema in `shared/contracts/` and from there to TypeScript for the frontend. The ten build rules are in
-[CONTRIBUTING.md](CONTRIBUTING.md#the-ten-build-rules).
+## Project layout
 
 ```text
 .
-├── backend/             # FastAPI app and the 11 search stages (app/), configs, evals, scripts and tests
-├── frontend/            # the web app: TanStack Start, Vite, React and Tailwind, with mock and live modes
-├── ml/                  # labelling tools, how to get the public datasets, the matching evaluation and model cards
-├── shared/contracts/    # JSON Schemas and example data exported from the backend's contracts
-├── supabase/            # database migrations
-├── scripts/             # dev.py, doctor.py, the saved-request check, contract type generation
-├── docs/                # set-up, keys, the database, deployment, reviews, evaluation, decisions
-├── backlog/             # stories.yaml: all 51 user stories with points, sprint and tier
-└── .github/             # the CI workflow and the pull request template
+├── backend/          # FastAPI app, the 11 stages (app/), settings, evaluations, scripts and tests
+├── frontend/         # the web app: TanStack Start, React 19, Tailwind, with mock and live modes
+├── nli_service/      # the citation check's own small service
+├── ml/               # data, labelling tools, training and model cards
+├── shared/contracts/ # JSON Schemas and examples exported from the backend
+├── supabase/         # database migrations, with row level security
+├── scripts/          # dev.py, doctor.py and helpers
+├── docs/             # guides, designs, evaluations, reviews and decisions
+└── backlog/          # stories.yaml: the user stories and their acceptance criteria
 ```
-
-## Deployment
-
-A staging copy runs from `main`: the backend on Render's free plan and the frontend on Vercel's Hobby plan. Every push
-to `main` redeploys the frontend; the backend redeploys when a commit changes `backend/` and its CI checks pass. How it
-is set up, and its limits, are in [docs/deploy.md](docs/deploy.md). Its addresses are shared within the team only
-until login is merged.
 
 ## Privacy and data rules
 
-- **What a shopper types goes to one LLM provider only,** one that does not train on what it is sent
-  (`routes.private` in [backend/config/models.yaml](backend/config/models.yaml)).
-- **Reddit text and YouTube comments are kept less than 24 hours** and are removed from a saved search; product names,
-  and short values such as "about 8 hours", may stay ([docs/database.md](docs/database.md)). Reddit usernames are kept
-  only as a salted hash (a scrambled code that can't be turned back into the name), and YouTube commenters are never
-  named.
-- **No keys are in the repository.** Keys live only in each person's own `.env` and in the hosting dashboards, and CI
-  scans each change for leaks.
-- **Nothing is paid for.** Each service runs on a free plan or a granted free credit
-  ([docs/api-setup.md](docs/api-setup.md)).
-- **A guest's search is never linked to an account,** and never used to remember preferences.
+- What a shopper types goes only to AI providers that do not train on it.
+- Reddit text and YouTube comments are kept for less than 24 hours. Reddit usernames are kept only as a salted hash.
+- A guest's search is never linked to an account, and never used to remember preferences.
+- A signed-in shopper can see and clear what is remembered, download their data and delete their account.
+- No keys are in the repository; CI scans every change for leaks.
+- Services run on free plans, with one paid exception the Product Owner chose: xAI, with a daily cap in our settings.
 
-Services used: LLM providers as `models.yaml` lists them (Groq, Gemini, OpenRouter, Mistral and DeepSeek; Cerebras is
-listed but switched off), Serper web search, the Arctic Shift and PullPush Reddit archives (services that keep copies
-of public Reddit posts), the YouTube Data API, Jina Reader and Firecrawl (page readers), Hugging Face (the trained
-matcher, when switched on), Supabase, Render and Vercel.
+## Where the project stands
+
+Of the 51 stories in the backlog, at release `sprint-6` **38 are met** (2 of them on their pull requests only),
+**12 are partly met** and **1 was cancelled**; 228 of 246 acceptance criteria pass. Each gap is written down in the
+[Sprint 6 release check](docs/reviews/sprint-6-check.md).
+
+Known limits:
+
+- **Live results depend on outside services.** On free AI plans, the release check's search of the hosted site ranked
+  nothing because the providers did not answer. A paid lead provider was added afterwards, and a search run locally
+  then ranked products with sources and store prices. The hosted site has not been checked again since.
+- **Prices are not found for every product,** so some are listed as not checked yet.
+- **Some model targets are not met** (see the machine learning table above).
+
+| Sprint | Merged (2026) | Pull requests | Stories met |
+| --- | --- | --- | --- |
+| 1: the whole path runs end to end | 12 Oct – 4 Nov | 31 | 6 of 7 |
+| 2: real research and evidence | 4 – 11 Nov | 48 | 7 of 9 |
+| 3: matched products, checked claims, ranking | 11 – 15 Nov | 33 | 6 of 8 |
+| 4: smart interview, confidence, sign-in | 15 – 20 Nov | 40 | 5 of 7 |
+| 5: memory, missing facts, checked citations | 20 – 29 Nov | 29 | 5 of 7 |
+| 6: hardening, measurement, release | 29 Nov – 2 Dec | 31 | 9 of 13 |
 
 ## Team
 
 | Member | Role | Main areas |
 | --- | --- | --- |
-| Om Pandya | ML Engineer, Product Owner, group leader | The backlog, reviews and merges; product matching, the adaptive interview, preference memory |
+| Om Pandya | ML Engineer, Product Owner, group leader | Backlog, reviews and merges; product matching, the adaptive interview, preference memory |
 | Rushiraj Navar | ML Engineer | Source trust, ranking confidence, the citation check, evaluation runners |
 | Jhanvi Barot | AI Engineer (LLM integration) | The LLM wrapper, intent detection, criteria, claim extraction, explanations |
-| Harshkumar Kodavala | Data & Evaluation Engineer | Test data, recorded-run replay and the quality gate, login and data isolation, metrics |
+| Harshkumar Kodavala | Data & Evaluation Engineer | Test data, recorded-run replay and the quality gate, sign-in and data isolation, metrics |
 | Palak Patel | QA Engineer | CI, golden tests, the worst-case suite, sprint review checks |
 | Pal Jalodara | Backend Engineer | The walking skeleton, untrusted content, the rubric, failure handling, caching |
-| Vaishvi Mehta | Backend Engineer | The database and migrations, Reddit quality, filtering and ranking, rate limits |
-| Jenish Kavad | Backend Engineer | The interview and pre-search API, research and fetching, exclusions, the evidence API, prices |
-| Yashkumar Patel | Frontend Engineer | The app shell, request box, research progress, results page, login, compare |
-| Manu Pardhan | Frontend Engineer & Testing | The interview chat, rubric editor, confidence and explanation views, accessibility |
+| Vaishvi Mehta | Backend Engineer | Database and migrations, Reddit quality, filtering and ranking, rate limits |
+| Jenish Kavad | Backend Engineer | Interview and pre-search API, research and fetching, exclusions, evidence API, prices |
+| Yashkumar Patel | Frontend Engineer | App shell, request box, research progress, results page, sign-in, compare |
+| Manu Pardhan | Frontend Engineer & Testing | Interview chat, rubric editor, confidence and explanation views, accessibility |
 
-Scrum Master rotates each sprint: 1 Jhanvi Barot · 2 Yashkumar Patel · 3 Vaishvi Mehta · 4 Harshkumar Kodavala ·
-5 Pal Jalodara · 6 Palak Patel.
-
-## How we work
-
-- **One branch per story or task:** `feature/US-xx-short-name` for a story, `fix/...`, `chore/...` or `docs/...` for the
-  rest, always from a fresh `main`.
-- **Commit messages start with the story ID or the task prefix,** for example `US-12: build queries from the rubric` or
-  `docs: ...`.
-- **Credit goes to the commit author.** The person who did the work is the commit author, under their own name.
-- **Every change goes through a pull request,** opened from its author's own GitHub account, with CI green. Om merges.
-  `main` is not protected, by team decision, but nobody pushes to it directly.
-- **Contract changes are team decisions:** the model, the exported schemas and the regenerated frontend types go in one
-  pull request.
-- **Nobody commits keys or `.env` files.**
-- **The Definition of Done and the review checklist** are in [CONTRIBUTING.md](CONTRIBUTING.md).
+**How we work:** one branch per story, the author's own name on every commit, a pull request for every change with CI
+green, and a QA review at the end of each sprint. The ten build rules and the Definition of Done are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 
-- [docs/setup.md](docs/setup.md): install, every setting, run everything, check your machine, drills, troubleshooting
-- [docs/api-setup.md](docs/api-setup.md): every outside service, its key, free limits, terms and fallback
-- [docs/database.md](docs/database.md): the optional database, its tables, security and live check
-- [docs/deploy.md](docs/deploy.md): the staging copy on Render and Vercel, and its free-tier limits
-- [docs/frontend-api.md](docs/frontend-api.md): every route the backend serves the frontend
-- [docs/api/presearch.md](docs/api/presearch.md): the pre-search routes in detail, with examples
-- [docs/evaluation/](docs/evaluation/): the measured baselines for Sprints 3 and 4
-- [docs/reviews/](docs/reviews/): each sprint's review check, demo plan and evidence
-- [docs/decisions/](docs/decisions/): recorded decisions, such as the frontend's stack
-- [docs/elicitation/](docs/elicitation/) and [docs/elicitation-kit.md](docs/elicitation-kit.md): the elicitation
-  findings, and the survey, interview and observation templates
-- [docs/frontend-quality-report.md](docs/frontend-quality-report.md) and
-  [docs/ci-frontend-e2e-proposal.md](docs/ci-frontend-e2e-proposal.md): the frontend's Sprint 1 quality report, and a
-  proposal to run the browser tests in CI
-- [docs/sprint-1-kickoff.md](docs/sprint-1-kickoff.md): the Sprint 1 checklist and planning agenda
-- [docs/images/](docs/images/): the screenshots on this page
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to build a story, the ten build rules, the review checklist, the Definition of
-  Done
-- [frontend/README.md](frontend/README.md), [ml/README.md](ml/README.md) and [ml/MODELS.md](ml/MODELS.md): the
-  frontend, the ML workspace and its model cards
-- [supabase/migrations/README.md](supabase/migrations/README.md): how to add a database migration
-- [backlog/stories.yaml](backlog/stories.yaml): every user story and its acceptance criteria
+Start at the **[documentation index](docs/README.md)**.
 
-## Collaboration
+| To… | Read |
+| --- | --- |
+| Set up and run everything | [docs/setup.md](docs/setup.md) |
+| Get keys and see each service's terms and limits | [docs/api-setup.md](docs/api-setup.md) |
+| Understand the modules | [docs/modules.md](docs/modules.md) |
+| Use the API | [docs/frontend-api.md](docs/frontend-api.md) |
+| Use the database or deploy | [docs/database.md](docs/database.md) · [docs/deploy.md](docs/deploy.md) |
+| See the measurements and reviews | [docs/evaluation/](docs/evaluation/) · [docs/testing/](docs/testing/) · [docs/reviews/](docs/reviews/) |
+| Contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
-All code, issues and pull requests live on GitHub. All communication happens on Slack: `#general` for
-announcements and the project plan, `#standup` for the daily thread, `#dev` for technical questions and proposed
-contract changes, `#elicitation` for survey and interview results, and `#ceremonies` for sprint planning, reviews and
-team decisions.
+---
+
+<div align="center">
+<sub>A student project for IT314 Software Engineering, Group 13.</sub>
+</div>

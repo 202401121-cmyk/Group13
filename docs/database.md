@@ -60,7 +60,7 @@ One row per finished search, in `public.searches` (US-52):
   hours less that, less the longest search (150 seconds), one tick of the backend's own timer (10 minutes) and a
   60-second margin. The timer deletes expired copies within those 10 minutes, search or no search, so a run and a
   Reddit file are gone before 24 hours ([api-setup.md](api-setup.md), "Keeping Reddit data").
-- **Guests (decision D-36):** there is no sign-in yet, so every row is a guest's. A guest's request and search are
+- **Guests (decision D-36):** a shopper who is not signed in is a guest. A guest's request and search are
   stored only under the anonymous session ID, are never linked to an account, and are never used to remember
   preferences.
 

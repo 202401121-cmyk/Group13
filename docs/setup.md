@@ -57,17 +57,19 @@ no `DATABASE_URL` nothing is saved. Where each key comes from: [api-setup.md](ap
 |---|---|---|---|---|
 | `FRONTEND_ORIGINS` | `backend/app/main.py` (CORS) | optional | `http://localhost:3000` | no |
 | `FRONTEND_ORIGIN` | `backend/app/main.py` (the older one-origin name) | optional | — | no |
-| `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY` | the LLM wrapper (`backend/app/llm/`, names in `backend/config/models.yaml`); the smoke test | optional (without any, keyword rules and fixed criteria) | — | **yes** |
+| `XAI_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY` | the LLM wrapper (`backend/app/llm/`, names in `backend/config/models.yaml`); the smoke test | optional (without any, keyword rules and fixed criteria) | — | **yes** |
 | `MISTRAL_MODEL`, `MISTRAL_RPM`, `MISTRAL_RPS`, `MISTRAL_TPM`, `MISTRAL_DAILY_TOKENS` | `backend/app/llm/config.py` | optional (empty keeps models.yaml's value) | `ministral-8b-latest`; models.yaml has 2 requests and 40,000 tokens a minute, no limit a second, `1000000` a day | no |
-| `GROQ_DAILY_TOKENS`, `GEMINI_DAILY_TOKENS`, `OPENROUTER_DAILY_TOKENS`, `CEREBRAS_DAILY_TOKENS` | `backend/app/llm/config.py` | optional (empty keeps models.yaml's value) | see "Daily token budgets" in [api-setup.md](api-setup.md) | no |
-| `SERPER_API_KEY`, `YOUTUBE_API_KEY`, `JINA_API_KEY`, `HF_TOKEN` | `backend/scripts/smoke_apis.py` (the stages that use them come in later sprints) | optional | — | **yes** |
+| `XAI_DAILY_TOKENS`, `GROQ_DAILY_TOKENS`, `GEMINI_DAILY_TOKENS`, `OPENROUTER_DAILY_TOKENS`, `CEREBRAS_DAILY_TOKENS` | `backend/app/llm/config.py` | optional (empty keeps models.yaml's value) | see "Daily token budgets" in [api-setup.md](api-setup.md) | no |
+| `SERPER_API_KEY`, `YOUTUBE_API_KEY`, `JINA_API_KEY`, `HF_TOKEN` | `backend/scripts/smoke_apis.py` (research, enrich and commerce use them too) | optional | — | **yes** |
 | `REDDIT_SOURCE`, `REDDIT_ARCHIVES`, `ARCTIC_SHIFT_BASE_URL`, `PULLPUSH_BASE_URL` | `backend/app/research/reddit/settings.py` | optional | `archive`, `arctic_shift,pullpush`, the two archive URLs | no |
 | `REDDIT_USER_SALT` | `backend/app/research/reddit/settings.py` | optional (no salt: no author hash is kept) | — | **yes** |
 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USER_AGENT` | `backend/app/research/reddit/settings.py`; the smoke test | only with `REDDIT_SOURCE=official` | — | ID and secret: **yes** |
 | `DATABASE_URL` | `backend/app/db/settings.py`; `scripts/doctor.py`; `scripts/check_request_saved.py` | optional (empty: the database is off) | the Session pooler string, see [database.md](database.md) | **yes** |
 | `DB_TIMEOUT_SECONDS` | `backend/app/db/settings.py` | optional | `2` | no |
 | `DB_SAVE_TIMEOUT_SECONDS` | `backend/app/db/settings.py`; the Reddit cache's `serve_limit()` | optional (a finished search's save only, 2 to 15 seconds, after the search's 150: P-38) | `15` | no |
-| `APP_ENV`, `LOG_LEVEL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | nothing yet (kept for later stories, such as login in Sprint 4) | no | — | service-role key: **yes** |
+| `SUPABASE_URL` | `backend/app/auth/` (sign-in) | optional (empty: sign-in is off and everyone is a guest) | — | no |
+| `SUPABASE_SECRET_KEY` | `backend/app/auth/` (deleting an account) | optional (empty: account deletion answers 503) | — | **yes** |
+| `APP_ENV`, `LOG_LEVEL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | nothing yet (kept for later) | no | — | service-role key: **yes** |
 | `VITE_API_BASE_URL` | `frontend/src/lib/api/client.ts` | optional | `http://localhost:8000` | no (it reaches the browser) |
 | `VITE_API_MODE` | `frontend/src/lib/api/client.ts` | optional | `mock` (default) or `live` | no |
 | `GIT_BASH` | `frontend/scripts/contract-types.mjs` | optional (Windows only, if Git Bash is not found) | path to `bash.exe` | no |

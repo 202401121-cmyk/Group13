@@ -1,6 +1,7 @@
 # Proposal: run the frontend end-to-end and quality checks in CI
 
-- **Status:** proposed, not in `.github/` yet. Palak Patel owns CI and decides whether, when and how to add it.
+- **Status:** partly done. [merge-e2e.yml](../.github/workflows/merge-e2e.yml) runs the main browser journeys on every
+  merge to `main` (US-50). The FE-4 quality specs are still run by hand. The text below is the original proposal.
 - **From:** FE-4, the frontend quality gate for Sprint 1 (Manu Pardhan)
 - **Related:** [frontend-quality-report.md](frontend-quality-report.md), `frontend/playwright.config.ts`,
   `frontend/e2e/`

@@ -85,7 +85,7 @@ These shape how staging behaves. Check them again before the demo: free plans ch
   LLM providers' daily token budgets are kept in memory, so a restart resets them as well.
   - On staging the limits therefore hold only between two spin-downs. The Serper total of 2,400 can't build up, and
     each start allows another day's worth: 60 Serper queries and 300 Firecrawl credits.
-  - Staging has no login, so anyone with the address can start searches that spend the team's keys.
+  - Searching needs no sign-in, so anyone with the address can start searches that spend the team's keys.
   - So:
     - give staging its own Serper key if you can;
     - leave `JINA_API_KEY` empty on staging (plain page reads still work). `FIRECRAWL_API_KEY` is now the team's
