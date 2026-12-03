@@ -17,7 +17,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { pillButton } from "@/components/shopsense/pill-button";
 import { asOfText, coverageText, ordinal, type TieGroup } from "@/lib/results/view";
-import { listInWords } from "@/lib/text";
+import { listInWords, namesInShort } from "@/lib/text";
 import { ConfidenceIndicator, Disclosure, StatusBadge, ValueStateBadge } from "./primitives";
 import { PillCheckbox } from "./PillCheckbox";
 import type { SentenceSources, SourceTarget } from "./SourceDrawer";
@@ -44,7 +44,7 @@ export function TooCloseToCall({ tie }: { tie: TieGroup }) {
     >
       <h3 className="font-serif text-xl">Too close to call</h3>
       <p className="mt-2 text-sm">
-        {listInWords(tie.products.map((p) => p.name))} are tied for {ordinal(tie.rank)}.
+        {namesInShort(tie.products.map((p) => p.name))} are tied for {ordinal(tie.rank)}.
       </p>
       <p className="mt-1 text-sm">
         {tie.criteria.length > 0 ? (
@@ -511,7 +511,7 @@ export function ResultCard({
                 {gap} points behind the top score
               </span>
             )}
-            {tied && <StatusBadge variant="tie">Tied with {listInWords(tiedWith)}</StatusBadge>}
+            {tied && <StatusBadge variant="tie">Tied with {namesInShort(tiedWith)}</StatusBadge>}
             {move && (
               <span data-move className="text-sm font-semibold text-foreground">
                 <span className="sr-only">Since your original priorities: </span>

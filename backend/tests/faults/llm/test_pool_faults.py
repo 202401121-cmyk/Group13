@@ -116,10 +116,10 @@ def test_private_and_reddit_tasks_never_reach_a_training_member_or_cerebras(
         client.complete(task, "x", "y", Answer, data_class=data_class, difficulty=difficulty)
 
     called = {p for p, a in adapters.items() if isinstance(a, FakeAdapter) and a.calls}
-    assert called == {Provider.GROQ}
-    groq = adapters[Provider.GROQ]
-    assert isinstance(groq, FakeAdapter)
+    xai, groq = adapters[Provider.XAI], adapters[Provider.GROQ]
+    assert isinstance(xai, FakeAdapter) and isinstance(groq, FakeAdapter)
     if task in client.config.fastest:  # D-101: one attempt on one model, never a second (test_fastest.py)
-        assert len(groq.calls) == 1 and groq.calls[0].model in set(_groq_models(client))
+        assert called == {Provider.XAI} and len(xai.calls) == 1
     else:
+        assert called == {Provider.XAI, Provider.GROQ}  # the lead, then Groq: neither trains on inputs
         assert {c.model for c in groq.calls} == set(_groq_models(client))

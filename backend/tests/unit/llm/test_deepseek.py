@@ -22,13 +22,13 @@ from app.llm.errors import NoCredit, ProviderTimeout, RateLimited, ServerError
 from app.llm.health import ProviderHealth
 from app.llm.limits import DailyTokenBudget
 from app.llm.pool import ModelPool
-from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route
+from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route, without_lead
 
 
 def load_llm_config() -> LLMConfig:
     """S4-31: these tests predate D-76. They check rules that didn't change, on the public route DeepSeek and
     OpenRouter were on, with the Reddit lane at a whole minute (test_reddit_lane.py and test_routing.py cover D-76)."""
-    return with_lane_share(with_public_route(decided_llm_config()))
+    return without_lead(with_lane_share(with_public_route(decided_llm_config())))
 
 
 OK = '{"product": "Nova Book 14"}'
@@ -112,11 +112,11 @@ def test_the_routes_are_the_decided_ones() -> None:
     """D-76 (18 Nov 2026): DeepSeek is on no route, as it needs a paid balance; its entry stays, unused."""
     config = decided_llm_config()
     p = Provider
-    assert config.chain(DataClass.PUBLIC, Difficulty.SHORT) == [p.MISTRAL, p.GROQ]
-    assert config.chain(DataClass.PUBLIC, Difficulty.MEDIUM) == [p.MISTRAL, p.GEMINI, p.GROQ]
-    assert config.chain(DataClass.PUBLIC, Difficulty.LONG) == [p.GEMINI, p.MISTRAL, p.GROQ]
+    assert config.chain(DataClass.PUBLIC, Difficulty.SHORT) == [p.XAI, p.MISTRAL, p.GROQ]
+    assert config.chain(DataClass.PUBLIC, Difficulty.MEDIUM) == [p.XAI, p.MISTRAL, p.GEMINI, p.GROQ]
+    assert config.chain(DataClass.PUBLIC, Difficulty.LONG) == [p.XAI, p.GEMINI, p.MISTRAL, p.GROQ]
     for data_class in (DataClass.PRIVATE, DataClass.REDDIT):
-        assert all(config.chain(data_class, d) == [p.GROQ] for d in Difficulty)
+        assert all(config.chain(data_class, d) == [p.XAI, p.GROQ] for d in Difficulty)
     assert config.provider(p.DEEPSEEK).base_url == "https://api.deepseek.com"  # kept for a team decision
 
 

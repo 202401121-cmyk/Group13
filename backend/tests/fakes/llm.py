@@ -39,6 +39,17 @@ def with_public_route(
     return LLMConfig.model_validate(data)
 
 
+def without_lead(config: LLMConfig) -> LLMConfig:
+    """The config with the lead provider (xAI, US-46) off every route, for tests of the other providers' own order
+    and rules. tests/unit/llm/test_lead_provider.py covers the lead."""
+    data = config.model_dump()
+    data["routes"] = {
+        data_class: {size: [p for p in chain if p is not Provider.XAI] for size, chain in by_size.items()}
+        for data_class, by_size in data["routes"].items()
+    }
+    return LLMConfig.model_validate(data)
+
+
 def with_lane_share(config: LLMConfig, share: float = 1.0) -> LLMConfig:
     """The config with another Reddit lane share. 1.0 lets Reddit-class calls use a whole minute, for tests of other
     rules (tests/unit/llm/test_reddit_lane.py covers the lane, D-76)."""

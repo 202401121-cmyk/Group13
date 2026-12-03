@@ -54,6 +54,8 @@ class ProviderSettings(BaseModel):
     # Bulk work takes turns across the providers that rotate (US-46). False keeps a provider in its routes as the
     # fallback after them, never taking a turn: OpenRouter's free models allow 50 requests a day and answer slowly.
     rotates: bool = True
+    # True = tried before every other provider on its routes, for every task. The others stay behind it, in order.
+    leads: bool = False
     # False = skip it with no call, for example while the account answers HTTP 402. Its row and flags stay.
     available: bool = True
     unavailable_reason: str | None = None

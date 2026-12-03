@@ -35,16 +35,17 @@ from tests.fakes.llm import FakeAdapter
 
 G, GE, OR, M = Provider.GROQ, Provider.GEMINI, Provider.OPENROUTER, Provider.MISTRAL
 DS = Provider.DEEPSEEK
+X = Provider.XAI  # the paid lead, first on every route (US-46)
 TRAINING = {GE, OR, M, DS}
 EXPECTED_ROUTES = {
-    DataClass.PRIVATE: {Difficulty.SHORT: [G], Difficulty.MEDIUM: [G], Difficulty.LONG: [G]},
-    DataClass.REDDIT: {Difficulty.SHORT: [G], Difficulty.MEDIUM: [G], Difficulty.LONG: [G]},
+    DataClass.PRIVATE: {Difficulty.SHORT: [X, G], Difficulty.MEDIUM: [X, G], Difficulty.LONG: [X, G]},
+    DataClass.REDDIT: {Difficulty.SHORT: [X, G], Difficulty.MEDIUM: [X, G], Difficulty.LONG: [X, G]},
     DataClass.PUBLIC: {
         # D-76 (18 Nov 2026): free capacity only. DeepSeek (needs a paid balance) and OpenRouter (no free model answered
         # a page in time) left; Groq is the last resort for public pages (F-6), with room kept by the Reddit lane.
-        Difficulty.SHORT: [M, G],
-        Difficulty.MEDIUM: [M, GE, G],
-        Difficulty.LONG: [GE, M, G],
+        Difficulty.SHORT: [X, M, G],
+        Difficulty.MEDIUM: [X, M, GE, G],
+        Difficulty.LONG: [X, GE, M, G],
     },
 }
 OK = '{"product": "Nova Book 14"}'
@@ -193,7 +194,7 @@ def test_intake_sends_the_shoppers_words_only_to_non_training_providers() -> Non
     client = _client(adapters)
     intent = IntakeStage(client).run(IntakeInput(raw_query="gaming laptop under 80k for my bad back"), CTX)
     assert intent.detected_by == "rules"  # every allowed provider failed, so the keyword rules answered
-    assert [r[0] for r in _records(client)] == [G] * 6  # Groq's 3 models, each retried once after a 5xx
+    assert [r[0] for r in _records(client)] == [X] * 2 + [G] * 6  # the lead, then Groq's 3 models, each tried twice
     assert all(adapters[p].calls == [] for p in TRAINING)
 
 
@@ -244,13 +245,13 @@ def test_criteria_with_a_use_case_is_private_and_without_one_is_public() -> None
     stage = CriteriaStage(client, InMemoryCriteriaStore())
 
     stage.run(CriteriaInput(category="laptop", category_label="Laptop", use_case="video editing"), CTX)
-    assert {r[0] for r in _records(client)} == {G}
+    assert {r[0] for r in _records(client)} == {X}
     assert isinstance(client.call_log, InMemoryCallLog)
     assert {r.data_class for r in client.call_log.records} == {DataClass.PRIVATE}
 
     client.call_log.records.clear()
     stage.run(CriteriaInput(category="laptop", category_label="Laptop"), CTX)
-    assert {r[0] for r in _records(client)} == {M}
+    assert {r[0] for r in _records(client)} == {X}
     assert {r.data_class for r in client.call_log.records} == {DataClass.PUBLIC}
 
 

@@ -249,7 +249,12 @@ class WrapperLLMClient:
         Reddit pool, the last resort for public pages) sit where the route puts them. Taking no turn, they move no
         rotation.
         """
-        models = self.candidates(data_class, difficulty)
+        routed = self.candidates(data_class, difficulty)
+        lead = [m for m in routed if self.config.provider(m.provider).leads]
+        return [*lead, *self._order_followers(task, data_class, [m for m in routed if m not in lead])]
+
+    def _order_followers(self, task: LLMTask, data_class: DataClass, models: list[ModelLimits]) -> list[ModelLimits]:
+        """The order of the models behind the lead provider."""
         if task in self.config.fastest:
             return self._quickest_first(task, models)
         if task not in BULK_TASKS:

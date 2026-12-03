@@ -21,6 +21,7 @@ its terms, then update this page.
 
 | Service | What ShopSense uses it for | Env var(s) | Terms verdict (3 Nov 2026) | Smoke test (3 Nov 2026) |
 |---|---|---|---|---|
+| xAI (Grok) | The paid LLM tried first for every kind of text | `XAI_API_KEY` | OK: paid (the Product Owner's choice, 3 Dec 2026) | ok (3 Dec 2026) |
 | [Groq](#groq) | LLM for private, Reddit and public text | `GROQ_API_KEY` | OK with limits | ok |
 | [Gemini](#gemini) | LLM for public text only | `GEMINI_API_KEY` | OK as planned | ok |
 | [OpenRouter](#openrouter) | Nothing: on no route since D-76 (no free model answered a page in time) | `OPENROUTER_API_KEY` | OK as planned | see [OpenRouter](#openrouter) |
@@ -809,9 +810,12 @@ fine-tune any model of ours either.
 
 | Data class | short | medium | long |
 |---|---|---|---|
-| private | groq | groq | groq |
-| reddit | groq | groq | groq |
-| public | mistral, groq | mistral, gemini, groq | gemini, mistral, groq |
+| private | xai, groq | xai, groq | xai, groq |
+| reddit | xai, groq | xai, groq | xai, groq |
+| public | xai, mistral, groq | xai, mistral, gemini, groq | xai, gemini, mistral, groq |
+
+xAI (Grok) is paid and leads every route (`leads: true`): it is tried first for every task, and the providers after
+it are the fallbacks. The Product Owner chose it on 3 December 2026, as the one exception to D-11.
 
 Free capacity only (D-76, approved 17 Nov 2026): DeepSeek and OpenRouter are on no route (see their sections). Groq's free tier
 has a small daily token allowance, so public work goes to Mistral and Gemini first, and Groq is kept for private and
@@ -897,6 +901,7 @@ A member's limits sit in `pool:`, not on its `models:` row, because that row is 
 
 | Provider | Trains? | Source (the `terms_url` in models.yaml) |
 |---|---|---|
+| xAI (paid API) | no | docs.x.ai/developers/faq/security (read 3 Dec 2026): inputs and outputs are not used for training without explicit permission, and are kept 30 days. Data sharing for credits must stay off in its console |
 | Groq | no | console.groq.com/docs/your-data: does not keep inference data by default; the services agreement (4.2) does not let Groq train on inputs or outputs |
 | Cerebras | no | cerebras.ai/terms-of-service: no right to use our content for training; the privacy policy (6) says inputs and outputs are not kept |
 | Gemini (free) | **yes** | aistudio.google.com/docs/terms, unpaid services: prompts may be used to improve Google's products and machine learning, and people may read them |
@@ -951,6 +956,7 @@ is the team's choice, and the row says how it was set. For Gemini and OpenRouter
 
 | Provider | Tokens a day | Where it comes from | Override |
 |---|---|---|---|
+| xAI | 3,000,000 | The team's choice (3 Dec 2026): a cap on spend, as this provider is paid | `XAI_DAILY_TOKENS` |
 | Groq | 600,000 | 3 models × 200,000, [rate limits](https://console.groq.com/docs/rate-limits), 7 Nov 2026. Each model also keeps its own 200,000 in `pool:` | `GROQ_DAILY_TOKENS` |
 | Gemini | 2,500,000 | The team's choice: no token limit is published; 500 requests a day ([AI Studio](https://aistudio.google.com/rate-limit), 9 Nov 2026) × 5,000 | `GEMINI_DAILY_TOKENS` |
 | OpenRouter | 250,000 | The team's choice: no token limit is published; 50 requests a day ([limits](https://openrouter.ai/docs/api-reference/limits), 3 Nov 2026) × 5,000 | `OPENROUTER_DAILY_TOKENS` |

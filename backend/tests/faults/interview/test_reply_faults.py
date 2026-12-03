@@ -22,6 +22,7 @@ from app.interview.replies import HEADROOM_S
 from app.llm import InMemoryCallLog, WrapperLLMClient, load_llm_config
 from app.llm.errors import ProviderTimeout
 from app.pipeline import run_stage
+from tests.fakes.llm import without_lead
 from tests.unit.interview.test_stage import state_for
 
 
@@ -110,7 +111,8 @@ def test_when_both_groq_models_hang_the_reply_is_still_an_answer_inside_the_turn
     gpt-oss-20b at 1.5 s with what is left. When both hang there is no third model and no retry: the reply counts as
     an answer inside the turn (criterion 11), never a skipped question."""
     adapters = {p: _Hangs(p) for p in Provider}
-    client = WrapperLLMClient(load_llm_config(), dict(adapters), InMemoryCallLog(), limiters={})
+    config = without_lead(load_llm_config())  # Groq's own hedge (US-39); test_lead_provider.py covers the lead
+    client = WrapperLLMClient(config, dict(adapters), InMemoryCallLog(), limiters={})
     _, turn = _turn("it is sort of whatever, maybe")
     started = time.monotonic()
     out, report = run_stage(InterviewStage(llm=client), turn, StageContext(search_id="srch_replyfault5"), 5.0)

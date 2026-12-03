@@ -45,9 +45,9 @@ BUILDERS = {
 
 
 def test_the_schema_is_1_15_0_everywhere() -> None:
-    assert C.SCHEMA_VERSION == "1.15.0"
-    assert ex.search_result().schema_version == "1.15.0"
-    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == "1.15.0"
+    assert C.SCHEMA_VERSION == "1.16.0"
+    assert ex.search_result().schema_version == "1.16.0"
+    assert (SHARED / "VERSION").read_text(encoding="utf-8").strip() == "1.16.0"
 
 
 @pytest.mark.parametrize("name", LABELLED)

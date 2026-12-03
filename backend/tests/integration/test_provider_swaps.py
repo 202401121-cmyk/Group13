@@ -81,8 +81,8 @@ def _criteria_call(config: LLMConfig) -> list[Provider]:
 
 def test_the_public_route_as_written_reaches_its_first_provider() -> None:
     config = load_llm_config()
-    assert config.chain(DataClass.PUBLIC, Difficulty.SHORT)[0] is Provider.MISTRAL
-    assert _criteria_call(config)[0] is Provider.MISTRAL
+    assert config.chain(DataClass.PUBLIC, Difficulty.SHORT)[0] is Provider.XAI
+    assert _criteria_call(config)[0] is Provider.XAI
 
 
 def test_a_new_categorys_criteria_go_only_where_private_text_may(tmp_path: Path) -> None:
@@ -94,7 +94,7 @@ def test_a_new_categorys_criteria_go_only_where_private_text_may(tmp_path: Path)
     client, journal = _client(load_llm_config(_models_copy(tmp_path, mistral_everywhere_public)))
     inp = CriteriaInput(category=pw.SLUG, category_label=pw.LABEL)
     CriteriaStage(client, InMemoryCriteriaStore()).run(inp, StageContext(search_id="presearch", time_limit_s=10))
-    assert journal and set(journal) == {Provider.GROQ}
+    assert journal and set(journal) == {Provider.XAI}
 
 
 def test_a_route_reordered_in_models_yaml_reaches_the_new_first_provider(tmp_path: Path) -> None:
