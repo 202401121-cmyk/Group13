@@ -46,8 +46,3 @@ The [project README](../README.md) shows what ShopSense does. Everything else is
 - [ml/README.md](../ml/README.md) and [ml/MODELS.md](../ml/MODELS.md): the machine learning work and its model cards
 - [supabase/migrations/README.md](../supabase/migrations/README.md): adding a database change
 - [backlog/stories.yaml](../backlog/stories.yaml): every user story and its acceptance criteria
-
-## History
-
-[sprint-1-kickoff.md](sprint-1-kickoff.md) and [ci-frontend-e2e-proposal.md](ci-frontend-e2e-proposal.md) are kept as
-they were written.
