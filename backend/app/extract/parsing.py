@@ -146,6 +146,62 @@ def brand_only(name: str, vocabulary: Vocabulary | None = None, kinds: Iterable[
     return bool(parsed.brands) and parsed.is_vague
 
 
+_AMOUNT = re.compile(r"\d+(?:\.\d+)?\s*-?\s*(?:gb|tb|mb|inch(?:es)?|in\b|cm|hz|ghz|mah|wh|w\b|mp|\")", re.IGNORECASE)
+_PART_WORDS = frozenset(
+    [
+        "ram",
+        "rom",
+        "ssd",
+        "hdd",
+        "emmc",
+        "nvme",
+        "storage",
+        "memory",
+        "display",
+        "screen",
+        "panel",
+        "processor",
+        "cpu",
+        "gpu",
+        "graphics",
+        "chip",
+        "battery",
+        "intel",
+        "amd",
+        "nvidia",
+        "qualcomm",
+        "mediatek",
+        "ddr4",
+        "ddr5",
+        "lpddr5",
+        "lpddr5x",
+        "pcie",
+        "fhd",
+        "uhd",
+        "qhd",
+        "hd",
+        "oled",
+        "amoled",
+        "ips",
+        "lcd",
+        "led",
+        "windows",
+        "with",
+        "and",
+        "of",
+    ]
+)
+
+
+def part_only(name: str) -> bool:
+    """Is this name only a specification or a part, such as "16GB RAM", "SSD", "Intel" or "14 inches"?
+
+    Nobody can buy it as the product searched for. A name with any other word, such as "HP 15" or "iPhone 15",
+    is kept."""
+    rest = _AMOUNT.sub(" ", name.translate(_MARKS))
+    return all(word in _PART_WORDS for word in re.findall(r"[a-z0-9]+", rest.casefold()))
+
+
 def _brand_check(category: str) -> Callable[[str], bool]:
     """brand_only() for one source's names, with its search's category, each name parsed once."""
     known = load_vocabulary()
@@ -155,7 +211,7 @@ def _brand_check(category: str) -> Callable[[str], bool]:
     def check(name: str) -> bool:
         key = _name_key(name)
         if key not in seen:
-            seen[key] = brand_only(name, known, kinds)
+            seen[key] = part_only(name) or brand_only(name, known, kinds)
         return seen[key]
 
     return check

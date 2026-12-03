@@ -925,6 +925,9 @@ class _Search:
         answered = bool(self.claims or self.mentions)  # any claim or product named means a provider answered
         self.llm_unavailable = not answered and every_llm_call_failed(counts, timed_out)
         self.extract_note = self._stage_note(self.stages.extract)
+        if 0 < timed_out < len(done):
+            slow = "1 source was" if timed_out == 1 else f"{timed_out} sources were"
+            self.extract_note = " ".join(filter(None, [self.extract_note, f"{slow} too slow to read."]))
         self.recommender_counts = self._counted_recommenders()
         if not done:
             return _skipped(StageName.EXTRACT, "the search stopped before any source was read")
@@ -1608,8 +1611,12 @@ def _takes(method: Callable[..., object], parameter: str) -> bool:
 
 def _merge(stage: StageName, reports: list[StageReport], elapsed_ms: int) -> StageReport:
     """One report for a stage that ran several times at once (extract runs once per source), and the time it took."""
-    worst = max(reports, key=lambda r: _SEVERITY[r.status])
-    reasons = list(dict.fromkeys(r.fallback_reason for r in reports if r.fallback_reason))
+    judged = reports
+    if any(r.status is StageStatus.OK for r in reports):
+        # Some sources ran out of time and others were read: the stage did its work, and its note counts the slow ones.
+        judged = [r for r in reports if r.status is not StageStatus.TIMEOUT]
+    worst = max(judged, key=lambda r: _SEVERITY[r.status])
+    reasons = list(dict.fromkeys(r.fallback_reason for r in judged if r.fallback_reason))
     problems = sum(r.status is not StageStatus.OK for r in reports)
     notes = [f"tried {len(reports)} sources"] + ([f"{problems} of them fell back"] if problems else [])
     return StageReport(
