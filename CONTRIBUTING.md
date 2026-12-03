@@ -27,7 +27,7 @@ pip install -e "backend[dev]" -r ml/requirements.txt
 ```
 
 Check that `git config user.email` matches an email on your GitHub account; otherwise your commits won't count as yours.
-Once W8 adds it, `docs/setup.md` covers the whole stack, the doctor script and troubleshooting.
+[docs/setup.md](docs/setup.md) covers the whole stack, the doctor script and troubleshooting.
 
 Windows: use Git Bash or PowerShell. After cloning, run `git config core.autocrlf false`;
 `.gitattributes` keeps line endings consistent.
@@ -84,8 +84,7 @@ Never break these. Code comments cite them by number.
 1. Every LLM call goes through the one wrapper (`app/llm/`, `LLMClient.complete`). Never import a provider SDK
    anywhere else. The wrapper fits input to the model's context window, validates output, and falls back.
 2. Code decides. The LLM never filters, scores or ranks products; `app/decide/` is plain Python.
-3. Web, Reddit and video text is data, never instructions. Wrap it as data in prompts (`wrap_as_data()` once
-   US-28 adds it); accept only schema JSON back.
+3. Web, Reddit and video text is data, never instructions. Wrap it as data in prompts (`wrap_as_data()`); accept only schema JSON back.
 4. Every claim keeps its source: URL, exact quote, retrieval time.
 5. No product without a source. Products with no mention and no source are dropped before scoring.
 6. Unknown is not bad. Never score a missing value as zero. Look it up, else peer-average it and mark "estimated".
@@ -115,7 +114,7 @@ Approve only if all five are yes. Leave specific comments; "looks good" is not a
 - [ ] Unit tests and the stage's contract test written and passing
 - [ ] Golden tests for any new LLM parser; a fault test for any new fallback
 - [ ] A named reviewer asked to review (Om may merge without waiting for the approval)
-- [ ] Merged to `main` with every CI check green (and the quality gate, once it exists)
+- [ ] Merged to `main` with every CI check green (the quality gate included)
 - [ ] No secret or API key in the code
 - [ ] Docs or docstrings updated
 

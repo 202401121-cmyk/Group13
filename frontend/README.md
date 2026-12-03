@@ -1,7 +1,7 @@
 # ShopSense frontend
 
-The ShopSense web app: the request box, "what we understood", the criteria, the interview, the brief and the
-results. Yash Patel and Manu Pardhan built it in a prototype builder, and it was imported here as FE-0. Why this stack:
+The ShopSense web app: the request box, "what we understood", the criteria, the interview, the brief, live research,
+the results with their sources and comparison, sign-in, saved searches and share links. Yash Patel and Manu Pardhan built it in a prototype builder, and it was imported here as FE-0. Why this stack:
 [docs/decisions/0001-frontend-tanstack-start.md](../docs/decisions/0001-frontend-tanstack-start.md).
 
 ## Stack
@@ -94,6 +94,7 @@ src/
     index.tsx             home page
     research.tsx          the request and "what we understood"
     s.$sessionId.*.tsx    criteria, questions, brief and results for one session
+    sign-in.tsx, account*.tsx, my-searches.*.tsx, shared.$token.tsx   accounts, saved and shared searches
     privacy.tsx, about.tsx, contact.tsx, faq.tsx, features.tsx, criteria.tsx (an older link)
   components/
     shopsense/            shared UI: page shell, navigation, buttons, typewriter
@@ -123,8 +124,8 @@ These came with the prototype. They explain why the code is laid out as it is.
   (409), the live adapter reads the session again and shows the current question with a notice.
 - **Research and results** (F3) live in `src/lib/results/`: a pure reducer keyed by run ID (`machine.ts`), an
   in-memory controller per session, and `getResearchService()`. The page holds results in memory only, so a reload
-  shows an honest "these results aren't here any more" state. The backend stores each finished search, but nothing
-  loads one back yet. `saved: false` shows the "not saved" notice.
+  shows an honest "these results aren't here any more" state. A signed-in shopper can open a saved search again
+  from My searches. `saved: false` shows the "not saved" notice.
 - **Theme** is a `.dark` class on `<html>`, set before the first paint by a small script in `__root.tsx`. Every colour
   comes from the tokens in `src/styles.css`: change the tokens there, never add colours to one component. Secondary
   text keeps at least 4.5:1 contrast on every surface; `src/test/contrast.test.ts` checks it.
@@ -153,9 +154,3 @@ These came with the prototype. They explain why the code is laid out as it is.
   - The one entrance effect is that reveal: a section moves up into place. Nothing that holds text ever fades,
     because text at part opacity fails contrast on the frames it is shown, and reduced motion turns all motion off.
     `e2e/quality/first-frame.spec.ts` runs axe the moment each state shows, with motion on.
-
-## Done in the prototype
-
-- A labelled, animated workflow picture and reveals when sections scroll into view.
-- Gentler background movement, card and button effects, and product preview motion.
-- Checked on desktop and mobile, with reduced motion, typing and the existing interactions (27 tests passed).
