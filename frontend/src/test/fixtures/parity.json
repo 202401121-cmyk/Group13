@@ -16797,13 +16797,6 @@
      ]
     },
     {
-     "product_id": "prd_windows",
-     "group": "cant_tell",
-     "reasons": [
-      "We couldn't find its price"
-     ]
-    },
-    {
      "product_id": "prd_working_from_home",
      "group": "cant_tell",
      "reasons": [
@@ -17716,15 +17709,6 @@
      "from_names": 0
     },
     {
-     "product_id": "prd_windows",
-     "attribute": "price_inr",
-     "state": "unknown",
-     "values": [],
-     "unit": null,
-     "any_version": false,
-     "from_names": 0
-    },
-    {
      "product_id": "prd_working_from_home",
      "attribute": "price_inr",
      "state": "unknown",
@@ -18306,13 +18290,6 @@
       },
       {
        "product_id": "prd_video_editing",
-       "group": "cant_tell",
-       "reasons": [
-        "We couldn't find its price"
-       ]
-      },
-      {
-       "product_id": "prd_windows",
        "group": "cant_tell",
        "reasons": [
         "We couldn't find its price"
@@ -18959,13 +18936,6 @@
        ]
       },
       {
-       "product_id": "prd_windows",
-       "group": "cant_tell",
-       "reasons": [
-        "We couldn't find its price"
-       ]
-      },
-      {
        "product_id": "prd_working_from_home",
        "group": "cant_tell",
        "reasons": [
@@ -19534,13 +19504,6 @@
        ]
       },
       {
-       "product_id": "prd_windows",
-       "group": "cant_tell",
-       "reasons": [
-        "We couldn't find its price"
-       ]
-      },
-      {
        "product_id": "prd_working_from_home",
        "group": "cant_tell",
        "reasons": [
@@ -19650,7 +19613,6 @@
       "prd_samsung_galaxy_book_6_ultra",
       "prd_ultimus_apex_pro_nu14u8inb43sn_cs_laptop",
       "prd_video_editing",
-      "prd_windows",
       "prd_working_from_home"
      ],
      "held": [],
@@ -24660,13 +24622,6 @@
      ]
     },
     {
-     "product_id": "prd_ssd",
-     "group": "cant_tell",
-     "reasons": [
-      "We couldn't find its price"
-     ]
-    },
-    {
      "product_id": "prd_swiss_military_power_bank",
      "group": "cant_tell",
      "reasons": [
@@ -25172,15 +25127,6 @@
      "from_names": 0
     },
     {
-     "product_id": "prd_ssd",
-     "attribute": "price_inr",
-     "state": "unknown",
-     "values": [],
-     "unit": null,
-     "any_version": false,
-     "from_names": 0
-    },
-    {
      "product_id": "prd_swiss_military_power_bank",
      "attribute": "price_inr",
      "state": "unknown",
@@ -25543,13 +25489,6 @@
       },
       {
        "product_id": "prd_smartwatch",
-       "group": "cant_tell",
-       "reasons": [
-        "We couldn't find its price"
-       ]
-      },
-      {
-       "product_id": "prd_ssd",
        "group": "cant_tell",
        "reasons": [
         "We couldn't find its price"
@@ -25922,13 +25861,6 @@
        ]
       },
       {
-       "product_id": "prd_ssd",
-       "group": "cant_tell",
-       "reasons": [
-        "We couldn't find its price"
-       ]
-      },
-      {
        "product_id": "prd_swiss_military_power_bank",
        "group": "cant_tell",
        "reasons": [
@@ -26277,13 +26209,6 @@
        ]
       },
       {
-       "product_id": "prd_ssd",
-       "group": "cant_tell",
-       "reasons": [
-        "We couldn't find its price"
-       ]
-      },
-      {
        "product_id": "prd_swiss_military_power_bank",
        "group": "cant_tell",
        "reasons": [
@@ -26376,7 +26301,6 @@
       "prd_smart_watch",
       "prd_smartphone",
       "prd_smartwatch",
-      "prd_ssd",
       "prd_swiss_military_power_bank",
       "prd_tablet_accessories",
       "prd_tablets",

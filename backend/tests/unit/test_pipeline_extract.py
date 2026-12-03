@@ -178,9 +178,36 @@ def test_one_source_timing_out_lets_the_others_finish() -> None:
     finally:
         release.set()
     assert [c.source_id for c in spy.claims] == [fine.id, also_fine.id]
-    assert _report(result).status is C.StageStatus.TIMEOUT
+    assert _report(result).status is C.StageStatus.OK  # the others were read, so the step did its work
+    assert "1 source was too slow to read." in (result.coverage_note or "")
     assert result.partial is False
     assert result.decision is not None  # the search went on
+
+
+@pytest.mark.parametrize(
+    "slow, status, note",
+    [
+        (("a", "b"), C.StageStatus.OK, "2 sources were too slow to read."),
+        (("a", "b", "c"), C.StageStatus.TIMEOUT, "Extract took too long"),
+    ],
+)
+def test_the_step_is_late_only_when_no_source_was_read_in_time(
+    slow: tuple[str, ...], status: C.StageStatus, note: str
+) -> None:
+    sources = [_web(name) for name in ("a", "b", "c")]
+    late = {_web(name).id for name in slow}
+    release = threading.Event()
+
+    def behave(source: Source) -> None:
+        if source.id in late:
+            release.wait(5)
+
+    try:
+        result, _ = _search(ClaimsPerSource(behave), *sources, time_limits={C.StageName.EXTRACT: 0.2})
+    finally:
+        release.set()
+    assert _report(result).status is status
+    assert note in (result.coverage_note or "")
 
 
 def test_one_source_raising_lets_the_others_finish() -> None:

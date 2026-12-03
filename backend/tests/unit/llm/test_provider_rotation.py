@@ -36,14 +36,14 @@ from app.llm.errors import RateLimited, ServerError
 from app.llm.health import ProviderHealth
 from app.llm.limits import DailyTokenBudget, RateLimiter
 from app.llm.pool import ModelPool
-from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route
+from tests.fakes.llm import FakeAdapter, with_lane_share, with_public_route, without_lead
 from tests.fakes.research import review_source
 
 
 def load_llm_config() -> LLMConfig:
     """S4-31: these tests predate D-76. They check rules that didn't change, on the public route DeepSeek and
     OpenRouter were on, with the Reddit lane at a whole minute (test_reddit_lane.py and test_routing.py cover D-76)."""
-    return with_lane_share(with_public_route(decided_llm_config()))
+    return without_lead(with_lane_share(with_public_route(decided_llm_config())))
 
 
 SYSTEM = "Extract claims."
@@ -462,6 +462,7 @@ def test_no_private_or_reddit_call_reaches_gemini_mistral_or_openrouter() -> Non
 # --- F-4: a daily token counter for every provider -------------------------------------------------
 
 DAILY = {
+    Provider.XAI: 3_000_000,
     Provider.GROQ: 600_000,
     Provider.GEMINI: 2_500_000,
     Provider.OPENROUTER: 250_000,
@@ -470,6 +471,7 @@ DAILY = {
     Provider.DEEPSEEK: 500_000,  # D-63
 }
 NAMES = {
+    Provider.XAI: "xAI",
     Provider.GROQ: "Groq",
     Provider.GEMINI: "Gemini",
     Provider.OPENROUTER: "OpenRouter",
@@ -543,7 +545,8 @@ def test_openrouter_is_paced_at_its_published_limit() -> None:
     assert (openrouter.requests_per_minute, openrouter.limits_checked) == (20, date(2026, 11, 3))
     assert default_limiters(config)[Provider.OPENROUTER].requests_per_minute == 20
     assert (openrouter.requests_per_day, openrouter.rotates) == (50, False)
-    assert [p.name for p in config.providers if not p.rotates] == [Provider.OPENROUTER, Provider.DEEPSEEK]  # D-63
+    fixed = [p.name for p in config.providers if not p.rotates]
+    assert fixed == [Provider.XAI, Provider.OPENROUTER, Provider.DEEPSEEK]  # the lead (US-46), then D-63
     docs = (ROOT / "docs" / "api-setup.md").read_text(encoding="utf-8")
     assert "`requests_per_day: 50`" in docs
     assert "https://openrouter.ai/docs/api-reference/limits" in docs

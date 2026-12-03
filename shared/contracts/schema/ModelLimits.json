@@ -3,6 +3,7 @@
     "Provider": {
       "enum": [
         "groq",
+        "xai",
         "gemini",
         "openrouter",
         "cerebras",

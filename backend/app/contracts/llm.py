@@ -14,6 +14,7 @@ T = TypeVar("T", bound=BaseModel)
 
 class Provider(StrEnum):
     GROQ = "groq"
+    XAI = "xai"  # 1.16.0: the lead provider for every class, with the others behind it
     GEMINI = "gemini"
     OPENROUTER = "openrouter"
     CEREBRAS = "cerebras"

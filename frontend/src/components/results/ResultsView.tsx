@@ -41,7 +41,7 @@ import type {
   ProductResult,
   ResearchResult,
 } from "@/lib/results/types";
-import { keyInWords, listInWords } from "@/lib/text";
+import { keyInWords, listInWords, namesInShort } from "@/lib/text";
 
 // US-23: loaded only when opened, so the results page's first load stays within budget (D-45).
 const RerankPanel = lazy(() => import("@/components/results/RerankPanel"));
@@ -53,6 +53,8 @@ const NOT_SCORED = "Not scored for these priorities. Run the search again to sco
 const CONFIDENCE_LINE = "Confidence was worked out for your original priorities.";
 const ORIGINAL_DETAILS = "So were each product's reasons, points and data coverage.";
 const NOT_CHECKED_TITLE = "Not checked yet";
+/** How many unchecked products show before the shopper asks for the rest. */
+const TIER_SHOWN = 5;
 const NOT_CHECKED_LINE =
   "We couldn't check these against all your must-haves, so they're ranked below the rest. Each says what we couldn't check.";
 
@@ -163,6 +165,7 @@ export function ResultsView({
   const [picked, setPicked] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [pickNote, setPickNote] = useState("");
+  const [tierOpen, setTierOpen] = useState(false);
   const changeButton = useRef<HTMLButtonElement>(null);
   const compareButton = useRef<HTMLButtonElement>(null);
   const view = outcome && result.rerank ? changedView(result, outcome) : null;
@@ -181,7 +184,8 @@ export function ResultsView({
   // never the best match.
   const scored = checked.some((p) => p.score != null);
   const best = scored ? checked[0] : undefined;
-  const ties = tieGroups(products);
+  // Only checked products are called tied: in the tier too little is known to compare them.
+  const ties = tieGroups(checked);
   // A tie for first has no single best match, so every tied product stands together at the top.
   const firstTie = ties.find((t) => t.products[0] === best);
   const leaders = firstTie?.products ?? (best ? [best] : []);
@@ -312,7 +316,7 @@ export function ResultsView({
       result.llmUnavailable
         ? "The search couldn't finish."
         : firstTie
-          ? `${count}. ${listInWords(leaders.map((p) => p.name))} are too close to call.`
+          ? `${count}. ${namesInShort(leaders.map((p) => p.name))} are too close to call.`
           : best
             ? `${count}, best match ${best.name}.`
             : tier.length > 0 && checked.length === 0
@@ -332,7 +336,7 @@ export function ResultsView({
         {tie && <TooCloseToCall tie={tie} />}
         <ResultCard
           product={p}
-          tiedWith={tiesFor(products, p)}
+          tiedWith={isUnchecked(p) ? [] : tiesFor(checked, p)}
           featured={featured}
           index={index}
           onShowSources={showSources}
@@ -580,8 +584,20 @@ export function ResultsView({
             start={checked.length + 1}
             aria-label={NOT_CHECKED_TITLE}
           >
-            {tier.map((p, i) => ranked(p, checked.length + i, false))}
+            {tier
+              .slice(0, tierOpen ? tier.length : TIER_SHOWN)
+              .map((p, i) => ranked(p, checked.length + i, false))}
           </ol>
+          {tier.length > TIER_SHOWN && (
+            <button
+              type="button"
+              className="mt-4 min-h-11 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground"
+              aria-expanded={tierOpen}
+              onClick={() => setTierOpen((open) => !open)}
+            >
+              {tierOpen ? "Show fewer" : `Show all ${tier.length} not checked yet`}
+            </button>
+          )}
         </section>
       )}
 

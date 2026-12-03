@@ -45,7 +45,7 @@ def test_viewers_comments_never_reach_a_provider_that_trains_on_them() -> None:
     asked = {provider for provider, adapter in adapters.items() if adapter.prompts}
     assert asked
     assert not [p for p in asked if config.provider(p).trains_on_inputs]
-    assert asked <= {Provider.GROQ}  # the reddit route is Groq only (config/models.yaml)
+    assert asked <= {Provider.XAI, Provider.GROQ}  # the reddit route's two providers (config/models.yaml)
 
 
 # --- the same quote rule as every source (criterion 3) ---------------------------------------------------------------

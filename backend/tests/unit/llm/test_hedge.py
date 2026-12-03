@@ -13,15 +13,21 @@ import pytest
 from pydantic import BaseModel
 
 from app.contracts import DataClass, Difficulty, LLMTask, LLMUnavailable, Provider
-from app.llm import InMemoryCallLog, WrapperLLMClient, load_llm_config
+from app.llm import InMemoryCallLog, WrapperLLMClient
+from app.llm import load_llm_config as decided_llm_config
 from app.llm.config import LLMConfig
 from app.llm.errors import ProviderTimeout
 from app.llm.providers import RawCompletion
 from app.llm.usage import TokenMeter
-from tests.fakes.llm import FakeAdapter
+from tests.fakes.llm import FakeAdapter, without_lead
 
 BIG, SMALL, QWEN = "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"
 SPENT_S = 1.0  # the interview's headroom: the classifier's deadline is 4 s of the turn's 5 s
+
+
+def load_llm_config() -> LLMConfig:
+    """The hedge between two Groq models, as US-39 set it: the lead provider is off the routes here."""
+    return without_lead(decided_llm_config())
 
 
 class Answer(BaseModel):

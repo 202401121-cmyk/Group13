@@ -15,12 +15,12 @@ reach coverage) and marked in the code with the reason it can't be reached. Each
 | `backend/app/intake/parsing.py` | 150 | the line | the words are [a-z0-9]+ joined by _, which always matches |
 | `backend/app/interview/parsing.py` | 168 | the line | its only caller checks for None first |
 | `backend/app/interview/rubric_builder.py` | 218 | one branch | RubricEdit lets only the four kinds through |
-| `backend/app/llm/client.py` | 523 | the line | the loop returns as soon as unread is empty |
-| `backend/app/llm/client.py` | 946 | the line | only a 401 or 402 switches one off, never retried |
-| `backend/app/llm/client.py` | 949 | the line | only for a 401 or 402 |
-| `backend/app/llm/config.py` | 332 | one branch | a validated config gives every provider a model |
+| `backend/app/llm/client.py` | 528 | the line | the loop returns as soon as unread is empty |
+| `backend/app/llm/client.py` | 951 | the line | only a 401 or 402 switches one off, never retried |
+| `backend/app/llm/client.py` | 954 | the line | only for a 401 or 402 |
+| `backend/app/llm/config.py` | 334 | one branch | a validated config gives every provider a model |
 | `backend/app/llm/fitting.py` | 93 | one branch | _blocks never returns an empty list |
-| `backend/app/pipeline.py` | 1493 | one branch | an empty cited makes all([]) true, so this is never entered |
+| `backend/app/pipeline.py` | 1496 | one branch | an empty cited makes all([]) true, so this is never entered |
 | `backend/app/research/capping.py` | 26 | one branch | if all fit, line 23 already returned |
 | `backend/app/research/cleaning.py` | 136 | one branch | callers check the tag is open, so the stack never empties |
 | `backend/app/research/reddit/archive.py` | 398 | the line | every archive answers, fails or returned above |
@@ -34,9 +34,9 @@ reach coverage) and marked in the code with the reason it can't be reached. Each
 | `frontend/src/components/account/MemorySection.tsx` | 279 | the if branch | both callers check busy first |
 | `frontend/src/components/results/CompareView.tsx` | 113 | the next node | the button renders only when claims has items |
 | `frontend/src/components/results/RerankPanel.tsx` | 84 | the lines to the stop | the budget boxes show only while both budgets are set |
-| `frontend/src/components/results/ResultsView.tsx` | 195 | the next node | picks only come from the cards |
-| `frontend/src/components/results/ResultsView.tsx` | 287 | the lines to the stop | the drawer closes only through closeSources, which cancels first |
-| `frontend/src/components/results/ResultsView.tsx` | 297 | the next node | the drawer closes only through closeSources, so it is open here |
+| `frontend/src/components/results/ResultsView.tsx` | 199 | the next node | picks only come from the cards |
+| `frontend/src/components/results/ResultsView.tsx` | 291 | the lines to the stop | the drawer closes only through closeSources, which cancels first |
+| `frontend/src/components/results/ResultsView.tsx` | 301 | the next node | the drawer closes only through closeSources, so it is open here |
 | `frontend/src/components/results/StopResearchDialog.tsx` | 36 | the else branch | Radix calls onOpenChange(true) only from a Trigger, and this dialog has none |
 | `frontend/src/components/rubric/RubricEditor.tsx` | 144 | the if branch | generation changes only in a queued save's catch, and saves run one at a time |
 | `frontend/src/components/shopsense/Navbar.tsx` | 50 | the lines to the stop | the menu panel is gone only between drawing the closed menu and removing this listener |

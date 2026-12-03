@@ -20,6 +20,21 @@
 force_ipv4: true
 
 providers:
+  # The paid lead provider (3 Dec 2026, the Product Owner's choice, replacing D-11's free tiers only for it).
+  # Its security FAQ says it does not train on API inputs or outputs without explicit permission and keeps them
+  # 30 days. Keep data sharing for credits OFF in its console, or it may not take private text. The daily token
+  # budget is our own cap on spend.
+  - name: xai
+    base_url: https://api.x.ai/v1
+    api_key_env: XAI_API_KEY
+    request_timeout_s: 30
+    trains_on_inputs: false
+    terms_url: https://docs.x.ai/developers/faq/security
+    terms_checked: 2026-12-03
+    json_mode: true
+    daily_tokens: 3000000
+    rotates: false
+    leads: true
   # "Groq does not retain customer data for inference requests"; its services agreement (section 4.2) does not
   # permit using inputs or outputs for training.
   # Daily tokens (F-4): 3 models x 200,000 a day each (console.groq.com/docs/rate-limits, 7 Nov 2026). Each model is also
@@ -132,6 +147,12 @@ providers:
     rotates: false
 
 models:
+  # From the provider's models page, 3 Dec 2026: $1.25 in and $2.50 out per million tokens, 1M context.
+  - provider: xai
+    model: grok-4.20-0309-non-reasoning
+    context_window_tokens: 1000000
+    max_output_tokens: 8192
+    trains_on_free_tier: false
   # The llama-3.3-70b models and gemini-2.5-flash stopped working for us by 3 Nov 2026 (HTTP 404: retired, or not
   # offered to new keys). Windows below come from each provider's model list on that date. The reasoning models
   # (gpt-oss, nemotron) spend some output tokens thinking before they answer, hence the 8192 output budget.
@@ -257,13 +278,13 @@ hedge:
 
 routes:
   private:
-    short: [groq]
-    medium: [groq]
-    long: [groq]
+    short: [xai, groq]
+    medium: [xai, groq]
+    long: [xai, groq]
   reddit:
-    short: [groq]
-    medium: [groq]
-    long: [groq]
+    short: [xai, groq]
+    medium: [xai, groq]
+    long: [xai, groq]
   # Public bulk work takes turns between the providers that rotate and are not Groq (Gemini and Mistral). Groq's models
   # are the private and Reddit pool, so a public page goes to them last: only if a Groq model has room right now, outside
   # the shopper's reserve (F-6, 10 Nov 2026), and only within pool.public_daily_share. Groq always keeps room for it,
@@ -272,9 +293,9 @@ routes:
   # free model answered a public page in time. A task that isn't bulk work keeps the route's order as written; only
   # extraction uses public long today.
   public:
-    short: [mistral, groq]
-    medium: [mistral, gemini, groq]
-    long: [gemini, mistral, groq]
+    short: [xai, mistral, groq]
+    medium: [xai, mistral, gemini, groq]
+    long: [xai, gemini, mistral, groq]
 
 # Each member paces itself to its own limits, so a call waits for a slot instead of earning a 429. The token count is
 # the input the wrapper measures plus the requested output, so one call can never be bigger than tokens_per_minute.

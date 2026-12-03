@@ -60,7 +60,8 @@ def test_cerebras_is_unavailable_but_keeps_its_flag() -> None:
 
 def test_the_loader_refuses_an_unavailable_provider_without_a_reason(tmp_path: Path) -> None:
     data = _raw()
-    data["providers"][3].pop("unavailable_reason")  # type: ignore[index]
+    cerebras = next(p for p in data["providers"] if p["name"] == "cerebras")  # type: ignore[attr-defined]
+    cerebras.pop("unavailable_reason")
     with pytest.raises(LLMConfigError, match="unavailable_reason"):
         load_llm_config(_write(tmp_path, data))
 
@@ -147,6 +148,7 @@ def test_env_overrides_keep_the_pool() -> None:
 def test_the_real_config_loads() -> None:
     config = load_llm_config()
     assert [p.name for p in config.providers] == [
+        Provider.XAI,
         Provider.GROQ,
         Provider.GEMINI,
         Provider.OPENROUTER,
@@ -172,6 +174,7 @@ def test_the_trains_on_inputs_flags_match_the_terms_we_read() -> None:
     config = load_llm_config()
     trains = {p.name: p.trains_on_inputs for p in config.providers}
     assert trains == {
+        Provider.XAI: False,  # its security FAQ, read 3 Dec 2026
         Provider.GROQ: False,
         Provider.CEREBRAS: False,
         Provider.GEMINI: True,

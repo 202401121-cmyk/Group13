@@ -21,6 +21,12 @@ export function listInWords(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
+/** Names in a sentence, in short when there are many: "A, B, C and 12 others". */
+export function namesInShort(items: string[], shown = 3): string {
+  if (items.length <= shown + 1) return listInWords(items);
+  return `${items.slice(0, shown).join(", ")} and ${items.length - shown} others`;
+}
+
 /** A slug such as "battery_life" as words: "Battery life". Used only when the backend sends no label. */
 export function keyInWords(key: string): string {
   const words = key.replace(/[_-]+/g, " ").trim();

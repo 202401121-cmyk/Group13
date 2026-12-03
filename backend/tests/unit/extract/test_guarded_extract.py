@@ -32,7 +32,7 @@ from app.llm.data_block import outside_data
 from app.llm.errors import ProviderError
 from app.pipeline import made_by_placeholder
 from app.research.reddit.archive import add_comments
-from tests.fakes.llm import FakeAdapter, FakeLLMClient, with_lane_share, with_public_route
+from tests.fakes.llm import FakeAdapter, FakeLLMClient, with_lane_share, with_public_route, without_lead
 from tests.fakes.obedient import ObedientAdapter
 from tests.fakes.prompt_checks import assert_only_in_data_block
 from tests.fakes.reddit import NOW
@@ -42,7 +42,7 @@ from tests.fakes.research import review_source, thread
 def load_llm_config() -> LLMConfig:
     """S4-31: these tests predate D-76. They check rules that didn't change, on the public route DeepSeek and
     OpenRouter were on, with the Reddit lane at a whole minute (test_reddit_lane.py and test_routing.py cover D-76)."""
-    return with_lane_share(with_public_route(decided_llm_config()))
+    return without_lead(with_lane_share(with_public_route(decided_llm_config())))
 
 
 CTX = StageContext(search_id="srch_test")

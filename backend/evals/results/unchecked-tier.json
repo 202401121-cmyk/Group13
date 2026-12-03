@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30",
+ "generated": "2026-12-03",
  "runner": "python -m evals.unchecked_tier (offline: decide rerun on recorded decide inputs, before and with the tier)",
  "story": "US-31 (S6-1, D-103)",
  "sources": [
@@ -624,7 +624,7 @@
     "scored": 0,
     "checked": 17,
     "tier": 0,
-    "cant_tell": 73,
+    "cant_tell": 72,
     "filtered_out": 7,
     "top": null
    },
@@ -633,7 +633,7 @@
     "scored": 0,
     "checked": 17,
     "tier": 0,
-    "cant_tell": 73,
+    "cant_tell": 72,
     "filtered_out": 7,
     "top": null
    }
@@ -676,7 +676,7 @@
     "scored": 10,
     "checked": 10,
     "tier": 0,
-    "cant_tell": 47,
+    "cant_tell": 46,
     "filtered_out": 0,
     "top": {
      "id": "prd_amazfit_balance",
@@ -690,7 +690,7 @@
     "scored": 10,
     "checked": 10,
     "tier": 0,
-    "cant_tell": 47,
+    "cant_tell": 46,
     "filtered_out": 0,
     "top": {
      "id": "prd_amazfit_balance",
@@ -707,7 +707,7 @@
    "scored": 30,
    "checked": 48,
    "tier": 0,
-   "cant_tell": 263,
+   "cant_tell": 261,
    "with_a_pick": 3,
    "searches": 5
   },
@@ -716,7 +716,7 @@
    "scored": 64,
    "checked": 48,
    "tier": 34,
-   "cant_tell": 229,
+   "cant_tell": 227,
    "with_a_pick": 3,
    "searches": 5
   }
