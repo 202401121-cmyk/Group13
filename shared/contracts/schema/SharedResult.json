@@ -895,7 +895,7 @@
   "description": "A saved search as its share link shows it, read-only and without signing in (US-37, D-110): the shown products\nwith their values, scores and confidence, the claims behind those values and their sources, the store prices, and\nthe coverage note. Nothing the shopper typed or answered, nothing remembered, no user id and no session.",
   "properties": {
     "schema_version": {
-      "default": "1.15.0",
+      "default": "1.16.0",
       "title": "Schema Version",
       "type": "string"
     },

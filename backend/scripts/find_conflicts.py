@@ -541,6 +541,7 @@ class OverBudget(httpx.TransportError):
 
 
 LLM_HOSTS = (
+    "api.x.ai",
     "api.groq.com",
     "generativelanguage.googleapis.com",
     "openrouter.ai",

@@ -37,7 +37,7 @@
     }
   ],
   "result": {
-    "schema_version": "1.15.0",
+    "schema_version": "1.16.0",
     "search_id": "srch_5f2c9a1e7b3d4860a1c2e3f4",
     "request": {
       "session_id": "sess_demo0001",

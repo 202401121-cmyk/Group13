@@ -71,10 +71,11 @@ PUBLIC_VIDEO_ID = "jNQXAC9IVRw"  # "Me at the zoo", the first video on YouTube: 
 JINA_TEST_PAGE = "https://example.com"
 REDDIT_LISTING = "https://oauth.reddit.com/r/laptops/new"
 
-LLM_SERVICES = ("groq", "gemini", "openrouter", "cerebras", "mistral", "deepseek")
+LLM_SERVICES = ("xai", "groq", "gemini", "openrouter", "cerebras", "mistral", "deepseek")
 SERVICES = (*LLM_SERVICES, "serper", "reddit", "youtube", "jina", "huggingface")
 OPT_IN = {"serper": "pass --include serper to run it (each run uses one of 2,500 free queries)"}
 KEY_NAMES = (
+    "XAI_API_KEY",
     "GROQ_API_KEY",
     "GEMINI_API_KEY",
     "OPENROUTER_API_KEY",

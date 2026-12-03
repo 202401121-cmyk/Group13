@@ -24,6 +24,8 @@ services:
         value: "3.11.15"  # a build setting, not a secret: CI runs 3.11, and Render's default is now 3.14
       - key: FRONTEND_ORIGINS
         sync: false
+      - key: XAI_API_KEY
+        sync: false
       - key: GROQ_API_KEY
         sync: false
       - key: GEMINI_API_KEY
