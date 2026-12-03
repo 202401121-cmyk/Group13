@@ -1,0 +1,22 @@
+% DOC-15, the final report on its own (Om Pandya): a standalone wrapper of body.tex. main.tex is the combined PDF.
+% Build from this folder, after build.py 15-final-report has run the generators and drawn the diagram:
+%   tectonic --keep-logs --outdir build -Z search-path=../common report.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{15-final-report}
+\setlength{\emergencystretch}{3em}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Final project report}{1.0}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{Om Pandya}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

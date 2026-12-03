@@ -1,0 +1,64 @@
+%% A full search at tag sprint-6, from the typed request to the results page. The interview turns are drawn in their
+%% own figure; the citation check inside explain in its own figure too.
+%% names: frontend/src/lib/request/liveAdapter.ts frontend/src/lib/results/liveAdapter.ts frontend/src/lib/results/controller.ts
+%% names: /api/presearch/intake /api/presearch /api/search/runs /events
+%% names: backend/app/api/presearch.py backend/app/api/search_runs.py backend/app/pipeline.py backend/app/presearch.py
+%% names: start_request make_criteria save_request IntakeResponse CriteriaSet InterviewStep PresearchSession
+%% names: search_allowed SearchRuns.start SearchRunStarted PipelineRunner.run run_stage ProgressEvent StageReport
+%% names: DatabaseResultStore save_search SearchRun LLMClient.complete DETECT_INTENT GENERATE_CRITERIA claim
+%% names: start_saving lookup keep
+sequenceDiagram
+  autonumber
+  actor S as Shopper
+  participant B as Browser app
+  participant P as Pre-search API
+  participant R as Search runs API
+  participant W as Worker thread: PipelineRunner
+  participant L as LLMClient
+  participant X as Sources
+  participant D as Database
+
+  S->>B: types the request
+  B->>P: POST /api/presearch/intake
+  P->>L: complete(DETECT_INTENT), private class
+  L-->>P: Intent, or keyword rules if no provider answers
+  P->>D: save_request (never waits past its limit)
+  P-->>B: IntakeResponse with session_id and Intent
+  B->>P: POST /api/presearch/{session_id}/criteria
+  P->>L: complete(GENERATE_CRITERIA) unless saved criteria exist
+  P-->>B: CriteriaSet
+  B->>P: POST .../interview/start, then a reply for each question
+  P-->>B: InterviewStep, until kind is finished with the Rubric
+  S->>B: presses Start research
+  B->>P: GET /api/presearch/{session_id}
+  P-->>B: PresearchSession with the finished rubric
+  B->>R: POST /api/search/runs with a SearchRequest
+  R->>R: search_allowed counts the start
+  R->>R: SearchRuns.start claims any early job, takes a worker
+  R-->>B: 202 SearchRunStarted with search_id
+  B->>R: GET /api/search/runs/{search_id}/events
+  R->>W: run(request, progress, cancel, early)
+  W->>W: cache lookup of an exact repeat
+  loop research, extract, match, verify, enrich, decide, explain, commerce
+    W->>R: ProgressEvent started
+    R-->>B: event progress
+    W->>W: run_stage with the stage's time limit
+    opt research, enrich, commerce
+      W->>X: searches and page reads
+      X-->>W: sources, or a failure named in the note
+    end
+    opt extract, enrich, explain
+      W->>L: complete(...), public or reddit class
+      L-->>W: schema JSON, or LLMUnavailable
+    end
+    W->>R: ProgressEvent done, fallback or failed
+    R-->>B: event progress
+  end
+  W->>W: CancelFlag start_saving
+  W->>D: DatabaseResultStore.save after the search's limit
+  D-->>W: committed, or not saved
+  W-->>R: SearchResult, run ends done or partial
+  R-->>B: event run, the final SearchRun
+  B->>R: GET /api/search/runs/{search_id}
+  R-->>B: SearchRun with its SearchResult
+  B-->>S: results page: ranked products, sources, prices

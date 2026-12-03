@@ -1,0 +1,42 @@
+%% Creating and opening a share link at tag sprint-6 (US-37, D-110).
+%% names: frontend/src/components/account/SharePanel.tsx frontend/src/lib/share/liveAdapter.ts
+%% names: frontend/src/routes/shared.$token.tsx backend/app/api/share.py backend/app/db/postgres.py
+%% names: share_search unshare_search shared_search open_shared new_token token_hash share_of without_reddit_text
+%% names: ShareLink SharedResult SHARED_HEADERS SHARE_DAYS share_token_hash share_expires_at saved_search
+%% names: /api/me/searches /share /api/share
+sequenceDiagram
+  autonumber
+  actor O as Signed-in shopper
+  participant B as Browser app
+  participant H as Share routes
+  participant D as Database
+  actor V as Anyone with the link
+
+  O->>B: Share, on a saved search
+  B->>H: POST /api/me/searches/{search_id}/share with the token
+  H->>D: saved_search for this user and id
+  D-->>H: the saved result, or none: 404
+  H->>H: new_token, a random token, expiry SHARE_DAYS days on
+  H->>H: share_of the result: it must read back, else 422
+  H->>D: share_search stores token_hash and the dates, replacing any old link
+  H-->>B: 201 ShareLink with path /shared/token, shown once
+  B-->>O: the link to copy
+  O-->>V: sends the link
+  V->>B: opens /shared/token
+  B->>H: GET /api/share/{token}, no sign-in
+  H->>H: a token of the wrong shape is 404 at once
+  H->>D: shared_search by token_hash, only while share_expires_at is later than now
+  alt found
+    D-->>H: the saved result and its expiry
+    H->>H: without_reddit_text, then share_of: no request, answers, user or session
+    H-->>B: SharedResult with no-store and noindex headers
+    B-->>V: read-only results
+  else unknown, turned off or expired
+    H-->>B: 404, all alike
+  else database off or down
+    H-->>B: 503
+  end
+  O->>B: Turn the link off
+  B->>H: DELETE /api/me/searches/{search_id}/share
+  H->>D: unshare_search clears the hash and dates
+  H-->>B: 204

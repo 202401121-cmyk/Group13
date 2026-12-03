@@ -1,0 +1,19 @@
+%% Wireframe of the live research view of the results route, from frontend/src/components/results/ResearchProgress.tsx and docs/design/ui/research-progress-*.webp.
+block-beta
+  columns 12
+  nav["Navigation bar"]:12
+  h1["Serif heading: Researching laptops for you"]:8 brief["Your brief (folds open)"]:4
+  lead["How long it can take; the page can stay in the background"]:8 space:4
+  panel["Console panel: What ShopSense is doing, with the time so far"]:8 space:4
+  s1["Step card, done: number, stage name, what it found, Done badge, time taken"]:8 space:4
+  s2["Step card, running: amber edge, a light sweeping its top, Running badge"]:8 space:4
+  s3["Step card, waiting: a quiet card, Waiting badge"]:8 space:4
+  src["Sources found: a stat pill per kind of source"]:8 space:4
+  stop["Stop research (outline button; asks first)"]:8 space:4
+  footer["Footer on ink"]:12
+  classDef chrome fill:#e4e4e4,stroke:#666
+  classDef done fill:#f5fde6,stroke:#7fa84a
+  classDef run fill:#fdf3e0,stroke:#d9a441
+  class nav,footer chrome
+  class s1 done
+  class s2 run

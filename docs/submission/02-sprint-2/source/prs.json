@@ -1,0 +1,581 @@
+{
+  "description": "Every pull request merged between tags sprint-1 and sprint-2 (git log --merges sprint-1..sprint-2), as GitHub reports it. Fetched on 3 Dec 2026 with: gh pr view <n> --repo 202401121-cmyk/Group13 --json number,title,author,mergedAt,headRefName,mergeCommit,commits. Kept: number, title, head branch, the name of the account that opened it, merge time (UTC), merge commit, and the names of its commit authors. Dropped: e-mail addresses and commit messages. A title or branch that names an AI tool is withheld (null), by D-10.",
+  "pull_requests": [
+    {
+      "number": 33,
+      "title": "US-03: fix generated criteria being cut off by the output limit",
+      "branch": "fix/s1-criteria-output-limit",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-04T16:26:46Z",
+      "merge_commit": "4988dd0",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 2
+    },
+    {
+      "number": 34,
+      "title": "US-25: fix the contract export rewriting files that did not change",
+      "branch": "fix/s1-export-unchanged-files",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-04T16:39:30Z",
+      "merge_commit": "0e6eeb0",
+      "commit_authors": [
+        "Palak Patel"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 35,
+      "title": "US-52: fix the missing proof that every search stage falls back",
+      "branch": "fix/s1-stage-fallback-tests",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-04T16:42:25Z",
+      "merge_commit": "1aa6751",
+      "commit_authors": [
+        "paljalodara"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 36,
+      "title": "US-01: record the database follow-up and the deleted test rows",
+      "branch": "fix/US-01-clear-test-rows",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-04T16:45:43Z",
+      "merge_commit": "fbd8c90",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 37,
+      "title": "S1: add the Sprint 1 review check and demo run sheet",
+      "branch": "chore/sprint-1-check",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-04T16:50:01Z",
+      "merge_commit": "72d0433",
+      "commit_authors": [
+        "Palak Patel"
+      ],
+      "commits": 2
+    },
+    {
+      "number": 38,
+      "title": "Chore/sprint 1 verification",
+      "branch": "chore/sprint-1-verification",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T06:53:17Z",
+      "merge_commit": "d077448",
+      "commit_authors": [
+        "Palak Patel"
+      ],
+      "commits": 2
+    },
+    {
+      "number": 39,
+      "title": "Fix/s1 api fixes",
+      "branch": "fix/s1-api-fixes",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:00:03Z",
+      "merge_commit": "120c116",
+      "commit_authors": [
+        "JenishKavad"
+      ],
+      "commits": 4
+    },
+    {
+      "number": 40,
+      "title": "Fix/us 02 intent edits",
+      "branch": "fix/US-02-intent-edits",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:02:39Z",
+      "merge_commit": "f01a3a1",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 2
+    },
+    {
+      "number": 41,
+      "title": "Feature/us 52 searches table",
+      "branch": "feature/US-52-searches-table",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:04:45Z",
+      "merge_commit": "178fa40",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ],
+      "commits": 4
+    },
+    {
+      "number": 42,
+      "title": "Fix/us 52 save results",
+      "branch": "fix/US-52-save-results",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:09:10Z",
+      "merge_commit": "dcede70",
+      "commit_authors": [
+        "paljalodara"
+      ],
+      "commits": 5
+    },
+    {
+      "number": 43,
+      "title": "Fix/fe results states",
+      "branch": "fix/FE-results-states",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:14:42Z",
+      "merge_commit": "28882ef",
+      "commit_authors": [
+        "Yash Patel"
+      ],
+      "commits": 7
+    },
+    {
+      "number": 44,
+      "title": "Fix/fe copy a11y",
+      "branch": "fix/FE-copy-a11y",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:20:09Z",
+      "merge_commit": "5a2b36c",
+      "commit_authors": [
+        "Manu Pardhan"
+      ],
+      "commits": 7
+    },
+    {
+      "number": 45,
+      "title": "Fix/fe performance",
+      "branch": "fix/FE-performance",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:22:47Z",
+      "merge_commit": "0665e4d",
+      "commit_authors": [
+        "Manu Pardhan"
+      ],
+      "commits": 8
+    },
+    {
+      "number": 46,
+      "title": "Docs/s1 doc fixes",
+      "branch": "docs/s1-doc-fixes",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:27:53Z",
+      "merge_commit": "5d05659",
+      "commit_authors": [
+        "Rushiraj Navar"
+      ],
+      "commits": 5
+    },
+    {
+      "number": 47,
+      "title": "Docs/s1 elicitation findings",
+      "branch": "docs/s1-elicitation-findings",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:30:26Z",
+      "merge_commit": "aff4b58",
+      "commit_authors": [
+        "Harsh Kodavala"
+      ],
+      "commits": 3
+    },
+    {
+      "number": 48,
+      "title": "docs: stop and ask when the permission system refuses a command",
+      "branch": null,
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:33:53Z",
+      "merge_commit": "6eab7d7",
+      "commit_authors": [
+        "Om Pandya"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 49,
+      "title": "US-25: record that main stays open and an approval is not required to…",
+      "branch": "docs/US-25-main-stays-open",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T07:36:01Z",
+      "merge_commit": "441b504",
+      "commit_authors": [
+        "Om Pandya"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 50,
+      "title": "docs: keep local developer settings out of the repository and tidy wo…",
+      "branch": "chore/repo-tidy",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T10:47:39Z",
+      "merge_commit": "43dc1ae",
+      "commit_authors": [
+        "Om Pandya"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 51,
+      "title": "S2: add the Sprint 2 contracts for research, rough answers and search…",
+      "branch": "chore/sprint-2-contracts",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T12:02:52Z",
+      "merge_commit": "729a6cd",
+      "commit_authors": [
+        "paljalodara"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 52,
+      "title": "US-46: rotate bulk work across a paced pool of Groq models",
+      "branch": "feature/US-46-rotation-capacity",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-07T15:47:27Z",
+      "merge_commit": "37c1363",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 53,
+      "title": "fix: connect to LLM providers over IPv4 by default",
+      "branch": "fix/llm-ipv4",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T05:46:08Z",
+      "merge_commit": "5063869",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 54,
+      "title": "US-32: run the core tests offline, on recorded replies, with per-modu…",
+      "branch": "feature/US-32-offline-tests",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T05:53:24Z",
+      "merge_commit": "82b4eac",
+      "commit_authors": [
+        "Harsh Kodavala"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 55,
+      "title": "US-08: understand rough answers and switch to an exact value at any time",
+      "branch": "feature/US-08-rough-answers",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T05:56:01Z",
+      "merge_commit": "4fe78f8",
+      "commit_authors": [
+        "paljalodara"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 56,
+      "title": "US-08: offer Good enough as a button, and update the frontend notes o…",
+      "branch": "feature/US-08-rough-answers",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T06:14:43Z",
+      "merge_commit": "7811601",
+      "commit_authors": [
+        "paljalodara"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 57,
+      "title": "US-12: start a search in the background, stream its progress, resume …",
+      "branch": "feature/US-12-search-runs",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T17:58:53Z",
+      "merge_commit": "94645cd",
+      "commit_authors": [
+        "JenishKavad"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 58,
+      "title": "ML-1: collect listings, make seeded pair batches, label them at the k…",
+      "branch": "feature/ML-1-labelling-tools",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T18:01:21Z",
+      "merge_commit": "40ad96d",
+      "commit_authors": [
+        "Om Pandya"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 59,
+      "title": "US-16: measure majority vote and tier order on seeded conflicts, and …",
+      "branch": "feature/US-16-trust-eval",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T18:22:58Z",
+      "merge_commit": "6e9b763",
+      "commit_authors": [
+        "Rushiraj Navar"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 60,
+      "title": "US-12: research several sources in parallel from queries built out of…",
+      "branch": "feature/US-12-research-sources",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T18:26:58Z",
+      "merge_commit": "be7909b",
+      "commit_authors": [
+        "JenishKavad"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 61,
+      "title": "US-12: keep the shopper's words out of search queries, and every copy…",
+      "branch": "feature/US-12-research-sources",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T18:51:30Z",
+      "merge_commit": "149933c",
+      "commit_authors": [
+        "JenishKavad"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 62,
+      "title": "US-28: treat retrieved text as untrusted, from cleaning through to th…",
+      "branch": "feature/US-28-untrusted-content",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-08T20:23:21Z",
+      "merge_commit": "de5d9b1",
+      "commit_authors": [
+        "paljalodara"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 63,
+      "title": "US-14: read each source into claims with checked quotes, typed by code",
+      "branch": "feature/US-14-claims",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T06:06:35Z",
+      "merge_commit": "a8d3321",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 64,
+      "title": "US-13: score Reddit threads and comments, and count distinct recommen…",
+      "branch": "feature/US-13-reddit-quality",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T06:14:37Z",
+      "merge_commit": "8f512bc",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 65,
+      "title": "US-14: stop reading search snippets, set reasoning per model, and boo…",
+      "branch": "feature/US-14-extraction-quota",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T09:27:57Z",
+      "merge_commit": "908b4eb",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 66,
+      "title": "US-12: read comments for the top 8 threads by score, and let a cached…",
+      "branch": "feature/US-12-reddit-time",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T09:34:56Z",
+      "merge_commit": "0b67a92",
+      "commit_authors": [
+        "JenishKavad"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 67,
+      "title": "US-08: add rough-answer buttons and an exact-value box to the interview",
+      "branch": "feature/US-08-answer-buttons",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T10:53:44Z",
+      "merge_commit": "bb49b07",
+      "commit_authors": [
+        "Manu Pardhan"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 68,
+      "title": "US-13: wait less on Arctic Shift's 422, count only real products, and…",
+      "branch": "feature/US-13-live-polish",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T11:07:22Z",
+      "merge_commit": "34ff078",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 69,
+      "title": "US-12: show a real search's progress stage by stage, with stop, reloa…",
+      "branch": "feature/US-12-progress-screen",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T13:38:54Z",
+      "merge_commit": "3c54d4f",
+      "commit_authors": [
+        "Yash Patel"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 70,
+      "title": "US-12: keep every Reddit title, comment and quote out of saved results",
+      "branch": "feature/US-12-reddit-retention",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-09T18:01:59Z",
+      "merge_commit": "f24b073",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 71,
+      "title": "US-48: prove every parser safe against broken output, and make new pa…",
+      "branch": "feature/US-48-golden-tests",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-10T07:39:24Z",
+      "merge_commit": "06c7802",
+      "commit_authors": [
+        "Palak Patel"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 72,
+      "title": "ML-1: own listings, agree-1 batch, labelling rules and seeded conflicts",
+      "branch": "feature/ML-1-own-data",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-10T07:55:49Z",
+      "merge_commit": "10e8a50",
+      "commit_authors": [
+        "Om Pandya"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 73,
+      "title": "ML-1: label agree-1 and five solo batches with two machine labellers",
+      "branch": "feature/ML-1-machine-labels",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-10T08:35:08Z",
+      "merge_commit": "b6ec081",
+      "commit_authors": [
+        "Om Pandya"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 74,
+      "title": "S2: record the Sprint 2 review check, with 10 failures and 4 blocked …",
+      "branch": "chore/sprint-2-check",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-10T10:44:06Z",
+      "merge_commit": "483d8f2",
+      "commit_authors": [
+        "Palak Patel"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 75,
+      "title": "US-46: rotate public bulk work between Gemini and Mistral, count ever…",
+      "branch": "fix/US-46-provider-rotation",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-10T17:01:51Z",
+      "merge_commit": "7e804a6",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 76,
+      "title": "fix: measure the typing frame rate only once the home page has settled",
+      "branch": "fix/FE-typing-frame-rate",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-10T17:11:14Z",
+      "merge_commit": "a9bbc59",
+      "commit_authors": [
+        "Manu Pardhan"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 77,
+      "title": "S2: settle the four blocked items of the Sprint 2 review check",
+      "branch": "chore/sprint-2-blocked-items",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-10T17:15:13Z",
+      "merge_commit": "0c22d59",
+      "commit_authors": [
+        "Palak Patel"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 78,
+      "title": "US-46: send public pages to Groq as the last resort when Gemini and M…",
+      "branch": "fix/US-46-public-last-resort",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-11T05:35:28Z",
+      "merge_commit": "322a45a",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 79,
+      "title": "S2: record the Sprint 2 re-check after the Fix Pack: verified, with F…",
+      "branch": "chore/sprint-2-recheck",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-11T05:39:35Z",
+      "merge_commit": "8338a42",
+      "commit_authors": [
+        "Palak Patel"
+      ],
+      "commits": 1
+    },
+    {
+      "number": 80,
+      "title": "docs: add the Sprint 2 review run sheet and the README's Sprint 2 status",
+      "branch": "docs/sprint-2-close",
+      "opened_by": "Om Pandya",
+      "merged_at": "2026-11-11T05:43:05Z",
+      "merge_commit": "4d4ba11",
+      "commit_authors": [
+        "Yash Patel"
+      ],
+      "commits": 1
+    }
+  ]
+}

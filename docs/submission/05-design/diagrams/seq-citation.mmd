@@ -1,0 +1,33 @@
+%% The citation check through its own service, with its fallback, at tag sprint-6 (NLI=remote, as on staging).
+%% names: backend/app/explain/stage.py backend/app/explain/check.py backend/app/explain/nli.py
+%% names: backend/app/explain/nli_remote.py nli_service/service.py
+%% names: ExplainStage RemoteHolder RemoteNli NliUnavailable WRITE_EVIDENCE checked_by_model checked_by_quotes
+%% names: sentence_probabilities entailment_within entailment X-NLI-Secret /check /health
+%% names: llm_checked llm_unchecked threshold quoted_words start _wake MAX_PAIRS CALL_TIMEOUT_S WAKE_EVERY_S
+sequenceDiagram
+  autonumber
+  participant W as PipelineRunner
+  participant E as ExplainStage
+  participant H as RemoteHolder
+  participant L as LLMClient
+  participant N as shopsense-nli service
+
+  W->>E: builds the stage for this search
+  E->>H: start
+  H-)N: GET /health in its own thread, never waited for, at most once per WAKE_EVERY_S
+  W->>E: run(ExplainInput) after decide
+  E->>L: complete(WRITE_EVIDENCE), public class: product names and public quotes only
+  L-->>E: draft evidence sentences, each citing quotes
+  E->>E: code's rules drop drafts that break them
+  E->>H: get, the scorer
+  H-->>E: RemoteNli
+  E->>E: checked_by_model takes code's own numbers out of each sentence
+  E->>N: POST /check with X-NLI-Secret, at most MAX_PAIRS pairs a call
+  alt the service answers in time with probabilities per pair
+    N-->>E: labels and probabilities
+    E->>E: keep a sentence at or above the threshold, method llm_checked
+  else timeout past CALL_TIMEOUT_S, not 200, wrong labels or wrong shape
+    N--xE: NliUnavailable
+    E->>E: checked_by_quotes: keep a sentence that quotes quoted_words words in a row, method llm_unchecked
+  end
+  E-->>W: ExplainResult: code's paragraph plus the sentences kept

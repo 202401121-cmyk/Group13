@@ -1,0 +1,149 @@
+% The shared glossary (DOC-00): every acronym and project term the submission documents use.
+% Use \gls{key} in text: an acronym is spelled out at its first use in a document and shortened after that, and the
+% document's glossary (\printnoidxglossary) lists only the entries the document used. Keys are lower case.
+% A missing term: ask for a DOC-00 follow-up; meanwhile a document may define it in its own glossary-additions.tex
+% (see docs/submission/README.md). Descriptions follow docs/, config/ and the code at tag sprint-6.
+
+% ---------------------------------------------------------------- acronyms
+\newacronym{api}{API}{application programming interface}
+\newacronym{ci}{CI}{continuous integration}
+\newacronym{cli}{CLI}{command-line interface}
+\newacronym{csv}{CSV}{comma-separated values}
+\newacronym{dod}{DoD}{Definition of Done}
+\newacronym{dr}{DR}{data requirement}
+\newacronym{er}{ER}{entity-relationship}
+\newacronym{e2e}{E2E}{end-to-end}
+\newacronym{fr}{FR}{functional requirement}
+\newacronym{http}{HTTP}{Hypertext Transfer Protocol}
+\newacronym{inp}{INP}{Interaction to Next Paint}
+\newacronym{json}{JSON}{JavaScript Object Notation}
+\newacronym{jwt}{JWT}{JSON Web Token}
+\newacronym{lcp}{LCP}{Largest Contentful Paint}
+\newacronym{llm}{LLM}{large language model}
+\newacronym{ml}{ML}{machine learning}
+\newacronym{nfr}{NFR}{non-functional requirement}
+\newacronym{nli}{NLI}{natural language inference}
+\newacronym{onnx}{ONNX}{Open Neural Network Exchange}
+\newacronym{pdf}{PDF}{Portable Document Format}
+\newacronym{pr}{PR}{pull request}
+\newacronym{rls}{RLS}{row-level security}
+\newacronym{sql}{SQL}{Structured Query Language}
+\newacronym{srs}{SRS}{software requirements specification}
+\newacronym{sse}{SSE}{Server-Sent Events}
+\newacronym{tfidf}{TF-IDF}{term frequency--inverse document frequency}
+\newacronym{ui}{UI}{user interface}
+\newacronym{uml}{UML}{Unified Modeling Language}% the standard's own name; codespell:ignore modeling
+\newacronym{url}{URL}{uniform resource locator}
+\newacronym{ux}{UX}{user experience}
+\newacronym{wcag}{WCAG}{Web Content Accessibility Guidelines}
+\newacronym{yaml}{YAML}{YAML Ain't Markup Language}
+
+% ---------------------------------------------------------------- IDs used across the documents
+\newglossaryentry{usxx}{name={US-xx},sort={US-xx},description={A user story in \texttt{backlog/stories.yaml},
+  numbered US-01 to US-54. Each has a front (``As a \ldots{} I want \ldots{} so that \ldots'') and acceptance criteria}}
+\newglossaryentry{dxx}{name={D-xx},sort={D-xx},description={A decision the team took, numbered D-01 onwards, with its
+  reason, in the decision register (\texttt{docs/submission/common/sources/decision-register.md})}}
+\newglossaryentry{pxx}{name={P-xx},sort={P-xx},description={A proposal in the team's planning notes, numbered P-01
+  onwards. A proposal is in force only once the Product Owner approves it}}
+\newglossaryentry{frxx}{name={FR-xx, NFR-xx, DR-xx},sort={FR-xx},description={Functional, non-functional and data
+  requirements, numbered in the requirements specification}}
+\newglossaryentry{tcxxx}{name={TC-xxx},sort={TC-xxx},description={A test case in the system testing document}}
+\newglossaryentry{ucxx}{name={UC-xx},sort={UC-xx},description={A use case in the requirements specification}}
+
+% ---------------------------------------------------------------- the app's own words
+\newglossaryentry{brief}{name={brief},description={What the shopper wants, as the app understood it and the shopper
+  confirmed it: the product, what it is for, the budget, the region, the must-haves and what to leave out}}
+\newglossaryentry{criteria}{name={criteria},description={The 7 to 10 things that matter when comparing one kind of
+  product, such as battery life for earbuds, each with a one-line definition. Value for money is always one}}
+\newglossaryentry{interview}{name={interview},description={The short chat after the brief: one question at a time
+  about how much each criterion matters to the shopper}}
+\newglossaryentry{rubric}{name={rubric},description={The result of the interview: each criterion's weight from 0 to 10,
+  plus the hard rules, the budget and the exclusions. Hard rules filter products; weights order them}}
+\newglossaryentry{hardrule}{name={hard rule},description={A must-have. Hard rules only filter products: a product
+  that breaks one is left out, and the rules never change the order}}
+\newglossaryentry{claim}{name={claim},description={One statement about one product, always with its exact quote, the
+  page it came from and when it was read}}
+\newglossaryentry{evidence}{name={evidence},description={The quotes and sources behind a claim or a sentence of an
+  explanation, which the shopper can open from the result}}
+\newglossaryentry{tier}{name={tier},description={A word with three uses in this project. A story's tier is core, plus
+  or stretch (\texttt{backlog/stories.yaml}). A source's tier is the kind of site it is: manufacturer, lab,
+  editorial, community or retailer (\texttt{backend/config/trust.yaml}). The unchecked tier holds the products that
+  break no rule but have a value the app could not check, such as a missing price; they rank below every checked
+  product (D-103)}}
+\newglossaryentry{sourcetrust}{name={source trust},description={How far each site is trusted, from 0 to 100, before
+  the learned method adjusts it by how often the site agrees with others (\texttt{backend/config/trust.yaml})}}
+\newglossaryentry{citationcheck}{name={citation check},description={The check that each evidence sentence of an
+  explanation is backed by the quote it cites, by an NLI model when it is on; a sentence that fails is dropped}}
+\newglossaryentry{earlyresearch}{name={early research},description={Research and extraction that start while the
+  shopper is still answering the interview, so results are ready sooner (\texttt{backend/app/early\_search.py})}}
+\newglossaryentry{fallback}{name={fallback},description={What a stage does when it fails or runs out of time, so the
+  search still finishes. Every stage has one}}
+\newglossaryentry{circuitbreaker}{name={circuit breaker},description={A guard that stops calling a service after
+  repeated failures and tries again after a pause}}
+\newglossaryentry{goldentest}{name={golden test},description={A test that feeds saved, often broken, model output to a
+  parser and checks the result against a stored answer}}
+\newglossaryentry{walkingskeleton}{name={walking skeleton},description={The whole pipeline running end to end from
+  the first sprint, from request to result, before each stage was finished (US-52)}}
+\newglossaryentry{worstcase}{name={worst-case suite},description={The tests with one test for each row of the
+  worst-case table: what happens when each outside service or stage fails}}
+\newglossaryentry{drill}{name={drill},description={A rehearsed failure, such as switching a key off, run on purpose to
+  see the app recover (\texttt{docs/drills.md})}}
+\newglossaryentry{releasecheck}{name={release check},description={The review at the end of a sprint that checks
+  every story against its acceptance criteria (\texttt{docs/reviews/})}}
+\newglossaryentry{sessionid}{name={session ID},description={The ID the backend gives each shopping session:
+  \texttt{sess\_} followed by 24 hexadecimal characters (\texttt{backend/app/api/sessions.py})}}
+\newglossaryentry{guest}{name={guest},description={A shopper who has not signed in. A guest's search is saved under its
+  session ID and is never linked to an account}}
+\newglossaryentry{dataclass}{name={data class},description={How private a piece of text is: private (anything the
+  shopper typed), reddit (Reddit text) or public (other web text). It decides which AI providers may see it}}
+
+% ---------------------------------------------------------------- process words
+\newglossaryentry{scrum}{name={Scrum},description={The way the team worked: six sprints, each with planning, a review
+  and a retrospective}}
+\newglossaryentry{sprint}{name={sprint},description={A fixed stretch of work that ends with a review. ShopSense had
+  six}}
+\newglossaryentry{epic}{name={EPIC},description={A group of related stories. The backlog has six}}
+\newglossaryentry{storypoints}{name={story points},description={The team's estimate of a story's size, by planning
+  poker on 1, 2, 3, 5, 8 and 13}}
+\newglossaryentry{productowner}{name={Product Owner},description={The person who orders the backlog and accepts or
+  rejects stories. For ShopSense, Om Pandya}}
+\newglossaryentry{scrummaster}{name={Scrum Master},description={The person who runs a sprint's ceremonies; the role
+  rotated each sprint}}
+
+% ---------------------------------------------------------------- services, tools and platforms
+\newglossaryentry{supabase}{name={Supabase},description={The hosted Postgres database and sign-in service the app uses}}
+\newglossaryentry{pgvector}{name={pgvector},description={A Postgres extension that stores vectors and finds the
+  nearest ones; used for remembered preferences}}
+\newglossaryentry{render}{name={Render},description={The hosting service that runs the backend and the citation
+  service}}
+\newglossaryentry{vercel}{name={Vercel},description={The hosting service that serves the frontend}}
+\newglossaryentry{serper}{name={Serper},description={A web search service. The app uses it for search results that link
+  to review sites, Reddit threads and videos, and for shopping results}}
+\newglossaryentry{jina}{name={Jina Reader},description={A page-reading service: the second step of the page reader
+  chain, for a page a plain fetch cannot read}}
+\newglossaryentry{firecrawl}{name={Firecrawl},description={A page-reading and search service: the last step of the
+  page reader chain, a backup for Serper and the store-page search}}
+\newglossaryentry{arcticshift}{name={Arctic Shift},description={A public archive of Reddit posts and comments; the
+  first Reddit source the app asks}}
+\newglossaryentry{pullpush}{name={PullPush},description={A second public Reddit archive, asked when Arctic Shift has no
+  answer}}
+\newglossaryentry{groq}{name={Groq},description={An AI service the app calls for language-model answers}}
+\newglossaryentry{gemini}{name={Gemini},description={An AI service the app calls for language-model answers; its free
+  tier may train on inputs, so it gets public text only}}
+\newglossaryentry{mistral}{name={Mistral},description={An AI service the app calls for language-model answers; its free
+  plan may train on inputs, so it gets public text only}}
+\newglossaryentry{openrouter}{name={OpenRouter},description={A service that gives access to several language models;
+  its free models may train on inputs, so they get public text only}}
+\newglossaryentry{cerebras}{name={Cerebras},description={An AI service the app calls for language-model answers}}
+\newglossaryentry{huggingface}{name={Hugging Face},description={A site that hosts machine-learning models and datasets;
+  the app downloads its pinned models from it}}
+\newglossaryentry{playwright}{name={Playwright},description={The browser-testing tool for the frontend's end-to-end
+  tests}}
+\newglossaryentry{axe}{name={axe},description={An accessibility checker run inside the browser tests}}
+\newglossaryentry{pytest}{name={pytest},description={The test runner for the Python code}}
+\newglossaryentry{vitest}{name={Vitest},description={The test runner for the frontend code}}
+\newglossaryentry{mutmut}{name={mutmut},description={The mutation-testing tool for the Python code}}
+\newglossaryentry{stryker}{name={Stryker},description={The mutation-testing tool for the frontend code}}
+\newglossaryentry{tectonic}{name={Tectonic},description={The \LaTeX{} engine that builds these documents}}
+\newglossaryentry{mermaid}{name={Mermaid},description={A text format for diagrams; its command-line tool draws them as
+  PDF for these documents}}

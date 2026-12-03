@@ -1,0 +1,481 @@
+% DOC-09, mutation testing (Palak Patel). The body of the document: DOC-15's combined PDF includes it.
+% Every number comes from docs/submission/tools/gen_09_mutation.py (generated/values.tex and the tables).
+% Paths to this folder's files go through \docinput and \docfile; every label starts with 09:.
+\docinput{generated/values}
+
+\section{What mutation testing measures}\label{09:sec:what}
+
+This section says what \gls{09-mutationtesting} measures, how the score is counted, and why it adds to code
+coverage.
+
+\subsection{The idea}\label{09:sec:idea}
+
+Mutation testing tests the tests. A tool makes a small change to the code, such as turning \texttt{>} into
+\texttt{>=}, \texttt{and} into \texttt{or}, or a text into an empty one. Each changed copy is a \gls{09-mutant}. The tool
+then runs the tests against each mutant, one at a time:
+\begin{itemize}
+  \item \textbf{killed}: at least one test fails, so the tests noticed the change;
+  \item \textbf{survived}: every test passed, so no test noticed it (a \gls{09-survivor});
+  \item \textbf{timed out}: the tests ran past the tool's time limit, which usually means the change made the code
+    loop or wait. Both tools used here count a timeout as caught;
+  \item \textbf{other}: the tool could not judge it (for example, a mutant that does not compile). None of the runs
+    in this document has one.
+\end{itemize}
+
+A survivor is not always a gap. Some mutants cannot change what the code does: an \gls{09-equivalent} only
+rewrites the code into another form of the same thing. No test can kill one, so each is recorded with the reason
+instead.
+
+\subsection{The score}\label{09:sec:score}
+
+The \gls{09-score} is the share of mutants the tests caught. The project's report counts it as both tools do
+(\src{backend/scripts/mutation_report.py}, \code{tally}):
+\[
+  \text{score} = \frac{\text{killed} + \text{timed out}}{\text{killed} + \text{survived} + \text{timed out}}
+\]
+Mutants of the kind ``other'' are left out of both sides.
+
+\subsection{Why it adds to coverage}\label{09:sec:why}
+
+Code coverage says which lines and branches the tests ran. It does not say whether any test checked what those lines
+did. A test that calls a function and checks nothing gives full coverage and kills no mutant. Mutation testing
+closes that gap: a mutant survives exactly where the code ran but no assertion depended on it. So the two measures
+answer different questions. Coverage asks ``did the tests reach this code?''; mutation testing asks ``would the tests
+notice if this code were wrong?''.
+
+\shopsense's code that decides and checks is where a silent mistake costs the shopper most: a wrong filter, score or
+match gives a wrong shortlist with no error. That is why the project added mutation testing there in Sprint~6 as
+task S6-6 under \story{US-32}, as \decision{D-98} asked.
+
+\begin{ssnote}[The runs this document uses]
+Mutation runs take hours on a laptop, so this document runs no tool itself. It uses these records:
+\begin{itemize}
+  \item \textbf{the first run}: S6-6's run before any new test, kept in \src{docs/testing/mutation-first-run.json};
+  \item \textbf{the final run}: S6-6's run with the new tests, in \src{docs/testing/mutation-report.md}, measured on
+    commit \val{09-measured-commit} (PR~\#202);
+  \item \textbf{the nightly run}: run \val{09-nightly-id} of the nightly workflow on GitHub Actions, on
+    \val{09-nightly-date} at commit \val{09-nightly-commit}. Its report and timings are saved in this document's
+    \src{source/} folder.
+\end{itemize}
+No mutation run used the code at tag \texttt{sprint-6} itself. Section~\ref{09:sec:results} says what changed in the
+mutated files between these commits and the tag.
+\end{ssnote}
+
+\section{Tools and set-up}\label{09:sec:setup}
+
+This section names the tools and their versions, the modules they mutate and why, the tests each run used, how long
+the runs took, and how the report is made.
+
+\subsection{The tools}\label{09:sec:tools}
+
+The backend is Python, so it uses \gls{mutmut}; the frontend is TypeScript, so it uses \gls{stryker} with its
+\gls{vitest} runner. Both are free and pinned to an exact version (Table~\ref{09:tab:tools}): mutmut
+\val{09-mutmut-version} and Stryker \val{09-stryker-version}. The local how-to, \src{docs/testing/mutation.md},
+names the same versions.
+
+\docinput{generated/tools}
+
+Two settings matter for reading the results:
+\begin{itemize}
+  \item \textbf{Stryker runs in place} (\code{inPlace} in \src{frontend/stryker.config.json}). The frontend's tests
+    reach the shared contracts through a relative path, which Stryker's usual copy of the project, one folder deeper,
+    would break. So Stryker changes the real files while it runs and puts them back when it ends.
+  \item \textbf{Stryker never fails on a low score} (\code{thresholds} with \code{break} set to \texttt{null}).
+    The score is reported, never a gate (Section~\ref{09:sec:aim}).
+\end{itemize}
+
+\subsection{What is mutated, and why}\label{09:sec:modules}
+
+\decision{D-98} asked for mutation testing of the backend's decide, verify and matching code and of the frontend's
+client-side scoring. The report groups the mutated files into \val{09-module-count} modules
+(Table~\ref{09:tab:modules}): each decide file on its own, the whole verify package as one module, the matching file,
+and the browser's two scoring files.
+
+\docinput{generated/modules}
+
+Each was chosen because a mistake in it changes the shortlist without any error:
+\begin{itemize}
+  \item \textbf{\code{app/decide/}} (rules, scoring, decision, variants) is the plain code that filters and ranks
+    products. As \code{decision.py}'s own description says, the \gls{llm} never filters or ranks (\req{DR-01}), so
+    these files carry the whole decision.
+  \item \textbf{\code{app/verify/}} weighs each \gls{claim} by how far its sources are trusted and combines the
+    claims about a product into the value it is judged on (\code{combine.py}).
+  \item \textbf{\code{app/commerce/matching.py}} decides whether a store listing is for the exact model. Its rule
+    is never fuzzy, so that a refusal costs only a store search link, never a wrong price.
+  \item \textbf{\code{rerank.ts} and \code{refilter.ts}} (in \code{frontend/src/lib/results/}) work out the
+    shopper's changes in the browser: a new weight re-ranks the products, and a new budget or rule filters them
+    again. \code{refilter.ts} is a port of decide's rules, with the same reason sentences, so it must give the same
+    answer as the backend.
+\end{itemize}
+
+The verify package grew after S6-6. \code{community.py} and \code{reading.py} were added to it by \story{US-42}
+(commit \texttt{cf971ba}), after S6-6's final run and before the nightly run. Their mutants are in the nightly run
+only.
+
+\subsection{The tests each run used}\label{09:sec:tests}
+
+Each tool runs only the tests for the code it mutates, so a run ends in reasonable time
+(Table~\ref{09:tab:tests-used}). mutmut runs the unit tests of decide and verify and the matching tests. Stryker runs
+the Vitest tests, but only those that reach each mutant: it records which tests cover which code first.
+
+\docinput{generated/tests-used}
+
+A few tests are left out of the mutmut run only, and still run in \gls{ci} (Table~\ref{09:tab:left-out}). The trust
+evaluation's tests read the repository's \code{ml/} files by path, which mutmut's copy of the backend does not hold.
+The speed tests measure time, not results, so mutmut's tracing and a busy machine fail them with no mutant in play.
+
+\docinput{generated/left-out}
+
+S6-6 then added new test files to kill the survivors (Table~\ref{09:tab:new-tests}): \val{09-py-tests} Python tests,
+and \val{09-ts-tests} Vitest cases plus \val{09-ts-tables} table-driven groups that run one case per table row. The
+counts are taken from the files at tag \texttt{sprint-6}, and match PR~\#202's own figures. PR~\#202 also says no
+mutant exposed a bug, so no production code changed.
+
+\docinput{generated/new-tests}
+
+\subsection{Run times}\label{09:sec:times}
+
+Table~\ref{09:tab:run-times} gives each tool's time in each run. S6-6's final run was on a Windows laptop: it
+took \val{09-final-mutmut-s} seconds for mutmut (about \val{09-final-mutmut-min} minutes) and
+\val{09-final-stryker-s} seconds for Stryker (about \val{09-final-stryker-min} minutes). The nightly run on a Linux
+machine of GitHub Actions took \val{09-nightly-mutmut-s} seconds for mutmut (about \val{09-nightly-mutmut-min}
+minutes) and \val{09-nightly-stryker-s} seconds for Stryker (about \val{09-nightly-stryker-min} minutes). mutmut took
+about \val{09-speed-ratio} times as long on the laptop, though the nightly run had more mutants to test
+(Section~\ref{09:sec:results}). The nightly job may run for at most \val{09-nightly-timeout-min} minutes
+(\src{.github/workflows/nightly.yml}). The first run's times come from PR~\#202's description, which does not name
+the machine or the commit; the nightly times are the step times of the run, which match its report.
+
+\docinput{generated/run-times}
+
+\subsection{How the report is made}\label{09:sec:flow}
+
+Neither tool writes the project's report. Figure~\ref{09:fig:report-flow} shows how it is made.
+\src{backend/scripts/mutation_report.py} reads only what the tools wrote: mutmut's \texttt{.meta} files (each
+mutant's exit code) and Stryker's JSON report. It counts each module (\code{tally}) and lists every survivor of the
+first run, and any new one, with the class people gave it in \src{docs/testing/mutation-classes.yaml}
+(\code{survivor_rows}). It checks each class against the latest run: a survivor said to be killed that still
+survives, or one called equivalent that a test now kills, is shown as such, never hidden. The nightly workflow's
+\texttt{mutation} job runs both tools and the script, and uploads the report with both tools' raw results.
+
+\mermaidfigure[\linewidth]{diagrams/report-flow}{How a mutation run becomes the report.}{09:fig:report-flow}
+
+\section{Results}\label{09:sec:results}
+
+This section gives each module's counts and score in the first run, the final run and the nightly run.
+
+\subsection{First run}\label{09:sec:first}
+
+The first run (Table~\ref{09:tab:first-run}) tested \val{09-first-mutants} mutants with the tests as they were.
+\val{09-first-survived} survived, for an overall score of \val{09-first-score}. The lowest module was
+\val{09-first-lowest} at \val{09-first-lowest-score}.
+
+\docinput{generated/first-run}
+
+\subsection{Final run}\label{09:sec:final}
+
+The final run (Table~\ref{09:tab:final-run}) tested the same \val{09-final-mutants} mutants with the new tests in
+place. Only \val{09-final-survived} survived, and every one of them is classed equivalent
+(Section~\ref{09:sec:survivors}). The overall score rose to \val{09-final-score}; the lowest module,
+\val{09-final-lowest}, scored \val{09-final-lowest-score}.
+
+The final run also had many timeouts (\val{09-final-timed-out} in all; the first run had
+\val{09-first-timed-out}). On Windows, mutmut starts a new process for each mutant, and a slow start can pass the time
+limit before the failing test is reached. The clearest case is \code{app/commerce/matching.py}:
+\val{09-matching-timed-out} of its \val{09-matching-mutants} mutants timed out on the laptop, and
+\val{09-matching-nightly-timed-out} in the nightly run on Linux. PR~\#202 says one of them was checked by hand and its
+test fails as it should. But a timeout counts as caught even when the mutant would have survived, so many timeouts can
+raise a score. In the nightly run \val{09-matching-nightly-survived} mutants of that file survived; both are classed
+equivalent. Section~\ref{09:sec:raw} shows the same effect for Stryker.
+
+\docinput{generated/final-run}
+
+\subsection{Nightly run}\label{09:sec:nightly}
+
+The nightly run (Table~\ref{09:tab:nightly-run}) is the only run of the workflow's mutation job on record: the run
+list holds \val{09-nightly-runs-after} nightly run after PR~\#202 merged on \val{09-pr202-merged}. It measured
+commit \val{09-nightly-commit}, which already held \story{US-42}'s changes to verify and to
+\code{app/decide/decision.py}. So it tested \val{09-nightly-mutants} mutants in all, and \val{09-nightly-verify-mutants}
+in verify against \val{09-final-verify-mutants} in the final run. Every module still met the aim; the lowest,
+\val{09-nightly-lowest}, scored \val{09-nightly-lowest-score}, because the new verify code has survivors that no
+new test or reason covers yet (Section~\ref{09:sec:nightly-classes}).
+
+\docinput{generated/nightly-run}
+
+\begin{ssnote}[The code at tag sprint-6]
+The score of the code at tag \texttt{sprint-6} is \notmeasured{no mutation run used that commit; the nightly run on
+the tag's commit had not happened when this document was written}. Between the nightly run's commit and the tag,
+the only change to a mutated file came from PR~\#213 (commit \texttt{9f8618d}). In the Python files and in
+\code{rerank.ts} it added comments only, which cannot change a mutant's result. In \code{refilter.ts} it rewrote the
+function \code{and} from one conditional expression into an \texttt{if} and a \texttt{return} with the same
+behaviour; Stryker may make slightly different mutants of the new form.
+\end{ssnote}
+
+\subsection{The raw results behind the reports}\label{09:sec:raw}
+
+This subsection checks the reports against the raw tool results that still exist. The nightly run's artifact holds
+mutmut's \texttt{.meta} files and Stryker's JSON report. The laptop of the final run still held a Stryker JSON report
+(git does not keep it); its counts match the final report. The generator counts them with the report script's own
+rules and stops if a module differs (Table~\ref{09:tab:raw-check}). The counts, with a checksum of each Stryker
+file, are saved in \src{docs/submission/09-mutation-testing/source/raw-counts.json}.
+
+\docinput{generated/raw-check}
+
+The two Stryker reports hold the same \val{09-stryker-mutants} mutants, so they can be compared one by one
+(Table~\ref{09:tab:laptop-nightly}). Of the mutants that timed out on the laptop, \val{09-timeout-killed} were killed
+on Linux and \val{09-timeout-survived} survived there. The nightly report classes every Stryker survivor as
+equivalent, so no missed test was hidden. Still, the laptop's frontend scores are a little higher than the nightly
+ones for this reason.
+
+\docinput{generated/laptop-nightly}
+
+\section{Survivors}\label{09:sec:survivors}
+
+This section classes every survivor, shows how the new tests kill them, gives worked examples of killed and
+equivalent mutants, and says what the nightly run changed.
+
+\subsection{Every survivor, by class}\label{09:sec:classes}
+
+The report lists every survivor of the first run and any new one: \val{09-survivor-rows} in the final run, of which
+\val{09-new-survivors} first survived in a later run. Each has a class, written by people in
+\src{docs/testing/mutation-classes.yaml}: killed by a new test, with the test named, or equivalent, with the reason.
+Table~\ref{09:tab:classes-final} counts them by module:
+\begin{itemize}
+  \item \val{09-killed-new} are killed by a named new test, each checked by the final run;
+  \item \val{09-equivalent-all} are equivalent: \val{09-equivalent} still survive, as an equivalent mutant must,
+    and \val{09-equivalent-timed-out} timed out in the final run. PR~\#202 says those were checked and their class
+    stands;
+  \item none is left not classified, named as killed but still surviving, or killed with no test named.
+\end{itemize}
+
+\docinput{generated/classes-final}
+
+Table~\ref{09:tab:killers} shows which test files do the killing. The class file holds \val{09-class-entries}
+entries (\val{09-class-killed-by} killed by a test, \val{09-class-equivalent} equivalent). That is more than the
+final report's rows: \val{09-class-no-row} entries name mutants that have no row there. A later run shows rows for
+some of them, when they survive in it.
+
+\docinput{generated/killers}
+
+\subsection{Worked examples: killed by a new test}\label{09:sec:killed-examples}
+
+Table~\ref{09:tab:examples-killed} shows survivors of the first run and the new test that now kills each.
+
+\docinput{generated/examples-killed}
+
+\begin{enumerate}
+  \item \textbf{An edition word at the start of a title} (\code{app/commerce/matching.py}, \code{_another_edition}).
+    The code refuses a listing when an edition word, such as ``pro'', comes straight after one of the model's own
+    words, because that names another edition. It skips the first word, which has nothing before it. The mutant also
+    looks at the first word. In Python, the word ``before'' the first is the last word of the title, so a title that
+    starts with an edition word and ends with the model number is wrongly refused. The new test gives exactly such a
+    title for a made-up phone and checks that the listing is accepted.
+  \item \textbf{A yes-or-no value in a reason} (\code{app/decide/rules.py}, \code{_value_text}). When a rule cannot
+    compare a yes-or-no value, the reason shows the value as ``yes'' or ``no''. The mutant adds \texttt{and False}, so
+    every value reads ``no''. No earlier test checked this reason's words for a yes-or-no value, so the mutant
+    survived. The new test runs once with yes and once with no, and checks the whole reason sentence; the yes case
+    fails against the mutant.
+  \item \textbf{Cutting a long hint} (\code{refilter.ts}, \code{relaxationHint}). When nothing passes the shopper's
+    rules, the page suggests one rule to drop, and cuts a hint that is too long, ending it with dots. The mutant
+    cuts it a little later instead of a little earlier. The new test builds a long hint with a space just where the
+    code cuts it, followed by a second long word, and checks the exact text: the mutant keeps part of that word, so
+    the text differs.
+\end{enumerate}
+
+\subsection{Worked examples: equivalent mutants}\label{09:sec:equivalent-examples}
+
+Table~\ref{09:tab:examples-equivalent} shows survivors that no test can kill, with the reason recorded for each.
+
+\docinput{generated/examples-equivalent}
+
+\begin{enumerate}
+  \item \textbf{A longer search range} (\code{app/commerce/matching.py}, \code{_find}). The function looks for a
+    phrase in a title's words. The mutant tries one more starting place, past the last place where the phrase could
+    still fit. There, fewer words are left than the phrase has, so the slice can never equal the phrase, and the first
+    match found is the same.
+  \item \textbf{\texttt{None} in place of \texttt{False}} (\code{app/decide/decision.py}, \code{decide_with_notes}).
+    The flag \code{chance_zero} is only ever read by an \texttt{if}. In Python, \texttt{None} and \texttt{False} are
+    both false in an \texttt{if}, so the code takes the same path.
+  \item \textbf{A starting value that is never read} (\code{refilter.ts}, \code{relaxationHint}). The mutant changes
+    the starting text of \code{bestWords}. But the function returns early when no rule would help, and whenever it
+    goes on, the loop has already replaced \code{bestWords}. So the starting text is never shown.
+\end{enumerate}
+
+\subsection{What the nightly run changed}\label{09:sec:nightly-classes}
+
+The nightly run measured newer code, so the report's own checks found new work
+(Table~\ref{09:tab:classes-nightly}). Of its \val{09-nightly-rows} survivor rows:
+\begin{itemize}
+  \item \val{09-nightly-unclassified} are not classified. Most are in verify: its two new files,
+    \code{community.py} and \code{reading.py}, alone have \val{09-new-file-survivors} survivors in the raw results,
+    and no class could exist for them. The others are in verify's other files, in decide's \code{decision.py}, which
+    \story{US-42} also changed, and one in \code{rules.py}, which did not change between the two runs (why it
+    survived only here is not recorded). No new test or reason has been written for any of them: the class file was
+    last changed by S6-6 itself (commit \texttt{3bd2d70});
+  \item \val{09-nightly-not-run} were not run this time. All are in \code{decision.py}: mutmut names a mutant by
+    its function and a number, and the changed functions no longer have mutants under those names;
+  \item \val{09-nightly-disputed} are classed equivalent, but a test killed them (Table~\ref{09:tab:disputed}).
+\end{itemize}
+
+\docinput{generated/classes-nightly}
+
+The disputed pair is a real disagreement between two sources. The class file says the mutated line in verify's
+weighted median cannot be reached; the nightly run says a test fails when it is changed. \code{combine.py} did not
+change between the two runs. Both cannot be right for the
+same code, so at least one of the two needs a fresh look. This document reports both and does not decide between
+them.
+
+\docinput{generated/disputed}
+
+\section{Against the aim}\label{09:sec:aim}
+
+This section sets each module's score against the project's aim.
+
+The aim is a score of \val{09-target} or more for each module. It was proposed as P-60 and approved in
+\decision{D-108}. It is reported, never a gate: no build or merge fails on it, and \code{mutation_report.py} only
+writes ``met'' or ``not met'' beside each score. Table~\ref{09:tab:aim} shows every module in every run.
+
+\docinput{generated/aim}
+
+\begin{itemize}
+  \item \textbf{First run:} \val{09-first-met} of \val{09-module-count} modules met the aim. Only
+    \val{09-first-lowest} missed it, at \val{09-first-lowest-score}.
+  \item \textbf{Final run:} all \val{09-final-met} modules met it, the lowest at \val{09-final-lowest-score}.
+  \item \textbf{Nightly run:} all \val{09-nightly-met} modules still met it on the newer code, the lowest at
+    \val{09-nightly-lowest-score}.
+  \item \textbf{At tag sprint-6:} \notmeasured{no run used that commit; see Section~\ref{09:sec:nightly}}.
+\end{itemize}
+
+Mutation testing is not one of \story{US-32}'s acceptance criteria, which are about offline tests, coverage, the fast
+suite's time and blocking a merge. The Sprint~6 release check rates \story{US-32} (``\val{09-us32-title}'') as
+\val{09-us32-status}, for reasons outside this document (\src{docs/reviews/sprint-6-check.md}, section~5).
+
+\section{How to run it, and its limits}\label{09:sec:run}
+
+This section gives the commands to run both tools and make the report, and the limits of the method as used here.
+
+\subsection{Commands}\label{09:sec:commands}
+
+These are the commands of \src{docs/testing/mutation.md}. The nightly workflow runs the same ones.
+
+\begin{lstlisting}[language=bash,caption={Running both tools and writing the report.},label={09:lst:run}]
+# Backend, from backend/ (config: [tool.mutmut] in pyproject.toml)
+pip install -e ".[dev]"
+rm -rf mutants        # a fresh run: mutmut keeps earlier results
+mutmut run            # on Windows it starts a process a mutant
+mutmut results        # the survivors
+mutmut show <mutant name>
+
+# Frontend, from frontend/ (config: stryker.config.json)
+npm ci
+npx stryker run       # results in frontend/reports/mutation/
+git status src/       # after a stopped run, check no file is left changed
+
+# The report, from backend/, after both
+python -m scripts.mutation_report --mutmut-seconds <s> --stryker-seconds <s>
+python -m scripts.mutation_report --first-run   # only to start a new baseline
+\end{lstlisting}
+
+\subsection{Limits}\label{09:sec:limits}
+
+\begin{itemize}
+  \item \textbf{Time.} A full run takes hours on a laptop (Table~\ref{09:tab:run-times}), so it runs nightly, never
+    on a pull request.
+  \item \textbf{Windows is slow and blurs timeouts.} mutmut starts a process for each mutant on Windows, which is the
+    slow part, and a slow start can turn a kill into a timeout (Section~\ref{09:sec:final}). It can also turn a
+    survivor into a timeout, which counts as caught (Section~\ref{09:sec:raw}). mutmut's \texttt{-{}-max-children} option sets how many processes run at once.
+  \item \textbf{Stryker changes files in place.} If a run is stopped, a mutated file may be left behind; check with
+    \texttt{git status} before committing anything.
+  \item \textbf{mutmut keeps old results.} It reuses results for code that has not changed, so a fresh run must
+    start by removing \src{backend/mutants/}.
+  \item \textbf{Only the chosen code is mutated.} The rest of the backend and frontend has coverage gates but no
+    mutation score.
+  \item \textbf{Some tests are left out of the mutmut run} (Table~\ref{09:tab:left-out}); a mutant only they would
+    kill shows as a survivor.
+  \item \textbf{Classes are written by people.} An equivalent class is an argument, not a proof. The script checks
+    every class against the latest run, which is how the nightly run found the disputed pair.
+  \item \textbf{mutmut names a mutant by function and number.} When a function changes, as in \code{decision.py},
+    a class kept under an old name may no longer describe the mutant that now has it.
+  \item \textbf{Raw results are not all kept.} Those of the first run, and mutmut's of the final run, could not be
+    read (Table~\ref{09:tab:raw-check}).
+  \item \textbf{New code needs new classes.} Survivors in code added after S6-6 stay ``not classified'' until
+    someone writes a test or a reason for each (Section~\ref{09:sec:nightly-classes}).
+\end{itemize}
+
+\section{Coverage of this document}\label{09:sec:coverage}
+
+This section lists each item this document had to cover and where it is covered.
+
+\begin{longtable}{L{0.55\linewidth} L{0.37\linewidth}}
+\caption{Each item in scope and the section that covers it.}\label{09:tab:coverage}\\
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+What mutation testing measures, and why it adds to coverage & Section~\ref{09:sec:what} \\
+Tools and versions: mutmut, Stryker & Section~\ref{09:sec:tools}, Table~\ref{09:tab:tools} \\
+Module \code{app/decide/rules.py} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Module \code{app/decide/scoring.py} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Module \code{app/decide/decision.py} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Module \code{app/decide/variants.py} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Module \code{app/verify/} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Module \code{app/commerce/matching.py} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Module \code{src/lib/results/rerank.ts} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Module \code{src/lib/results/refilter.ts} & Tables~\ref{09:tab:modules}, \ref{09:tab:first-run}--\ref{09:tab:nightly-run}, \ref{09:tab:aim} \\
+Why these modules & Section~\ref{09:sec:modules} \\
+The tests each run used, and the new tests & Section~\ref{09:sec:tests} \\
+Run times & Section~\ref{09:sec:times}, Table~\ref{09:tab:run-times} \\
+Results per module, first run and final run & Section~\ref{09:sec:results} \\
+The raw tool results & Section~\ref{09:sec:raw}, Tables~\ref{09:tab:raw-check}, \ref{09:tab:laptop-nightly} \\
+Survivors by class & Section~\ref{09:sec:classes} \\
+Worked examples of killed mutants & Section~\ref{09:sec:killed-examples} \\
+Worked examples of equivalent mutants & Section~\ref{09:sec:equivalent-examples} \\
+Against the aim (P-60, \decision{D-108}) & Section~\ref{09:sec:aim} \\
+How to run it & Section~\ref{09:sec:commands} \\
+Limits (time, Windows slowness) & Section~\ref{09:sec:limits} \\
+The S6-6 tests (PR~\#202) and the coverage tests of PR~\#201 & Sections~\ref{09:sec:tests} and \ref{09:sec:sources} \\
+Sources & Appendix~\ref{09:sec:sources} \\
+\end{longtable}
+
+\sourcessection\label{09:sec:sources}
+
+This appendix lists every file and record this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}) unless an item says otherwise.
+
+\begin{sourcelist}
+  \item \src{docs/testing/mutation-report.md}: the final run's counts, run times and survivors, with each class
+    (written by \src{backend/scripts/mutation_report.py}; last changed in commit \texttt{3bd2d70}, S6-6).
+  \item \src{docs/testing/mutation-first-run.json}: the first run's counts and survivors.
+  \item \src{docs/testing/mutation-classes.yaml}: the class of each survivor.
+  \item \src{docs/testing/mutation.md}: how to run the tools.
+  \item \src{backend/scripts/mutation_report.py}: how the report counts and classes mutants (Figure~\ref{09:fig:report-flow}).
+  \item \src{backend/pyproject.toml} (\texttt{[tool.mutmut]} and the pinned mutmut), \src{frontend/package.json}
+    (the pinned Stryker packages), \src{frontend/stryker.config.json}, \src{.github/workflows/nightly.yml} (the
+    \texttt{mutation} job).
+  \item The new test files of S6-6, listed in Table~\ref{09:tab:new-tests}, and the mutated modules' own
+    descriptions (Table~\ref{09:tab:modules}).
+  \item \src{docs/submission/09-mutation-testing/source/pr-202.json}: PR~\#202 (S6-6), its description, saved with
+    \texttt{gh pr view}: the first runs' times, the laptop's workers, the measured commit, the timeout check and ``no
+    bug found''.
+  \item \src{docs/submission/09-mutation-testing/source/pr-201.json}: PR~\#201, coverage tests for the frontend's
+    \src{frontend/src/lib/}, merged on \val{09-pr201-merged}, before PR~\#202. PR~\#202 says its scores were
+    measured without PR~\#201's tests, so any of them that reach the mutated files count in the nightly run only.
+  \item \src{docs/submission/09-mutation-testing/source/nightly-46930330636-run.json} and\newline
+    \src{docs/submission/09-mutation-testing/source/nightly-runs.json}: the nightly run and the run list, saved with
+    \texttt{gh run view} and \texttt{gh run list}.
+  \item \src{docs/submission/09-mutation-testing/source/nightly-46930330636-mutation-report.md}: the report the
+    nightly run uploaded (artifact \texttt{mutation-46930330636}).
+  \item \src{docs/submission/09-mutation-testing/source/raw-counts.json}: counts of the raw results: the nightly
+    artifact's \texttt{.meta} files and Stryker report, and the Stryker report left in \src{frontend/reports/mutation/}
+    on the laptop of the final run (file dated 1~Dec 2026; git-ignored).
+  \item \src{docs/submission/common/sources/decision-register.md}: \decision{D-98} and \decision{D-108}.
+  \item \src{backlog/stories.yaml} and \src{docs/reviews/sprint-6-check.md}, section~5: \story{US-32}'s title and
+    status.
+  \item Git history: commits \texttt{3bd2d70} (S6-6), \texttt{cf971ba} (\story{US-42}, new verify files),
+    \texttt{9f8618d} (PR~\#213, the last change to mutated files before the tag).
+\end{sourcelist}

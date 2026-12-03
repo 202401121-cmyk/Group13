@@ -1,0 +1,1866 @@
+{
+  "info": {
+    "title": "ShopSense",
+    "version": "1.15.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Api Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/me": {
+      "delete": {
+        "description": "Delete the signed-in shopper's account and everything saved with it. Needs the word \"delete\" in the body.\n\nThe database must answer first: without it nothing is deleted (503), since the result couldn't be checked. Then the\nuser is deleted through Supabase's Auth admin API with the backend's secret key, and the foreign keys remove every\nrequest, search, profile and preference of theirs. 204 only after a read-back finds none of their rows; any left\nmeans the user wasn't really deleted, so it is 503, never 204. No secret key: 503, and nothing is deleted.",
+        "operationId": "delete_account_api_me_delete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AccountDelete"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "422": {
+            "description": "To delete your account, type \"delete\" to confirm. This can't be undone."
+          },
+          "503": {
+            "description": "We couldn't delete your account just now. Nothing was deleted. Please try again in a minute."
+          }
+        },
+        "summary": "Delete Account",
+        "tags": [
+          "account"
+        ]
+      },
+      "get": {
+        "description": "Who the browser is signed in as. A guest needs no database; a signed-in user's profile is made once.",
+        "operationId": "me_api_me_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "Me",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/me/preferences": {
+      "delete": {
+        "description": "Forget everything remembered for the signed-in shopper.",
+        "operationId": "delete_preferences_api_me_preferences_delete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "Delete Preferences",
+        "tags": [
+          "account"
+        ]
+      },
+      "get": {
+        "description": "Everything remembered for the signed-in shopper, newest first. Never an embedding, a user id or an email.",
+        "operationId": "my_preferences_api_me_preferences_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenceList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "My Preferences",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/me/preferences/export": {
+      "get": {
+        "description": "Everything remembered, as a JSON file to download: the same items as the list, and when it was made.",
+        "operationId": "export_preferences_api_me_preferences_export_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenceExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "Export Preferences",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/me/preferences/{preference_id}": {
+      "delete": {
+        "description": "Delete one remembered preference, and its embedding with it (the same row).",
+        "operationId": "delete_preference_api_me_preferences__preference_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preference_id",
+            "required": true,
+            "schema": {
+              "title": "Preference Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "404": {
+            "description": "We couldn't find that remembered preference."
+          },
+          "409": {
+            "description": "This preference changed while you were editing it. Please look at it again and retry."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "Delete Preference",
+        "tags": [
+          "account"
+        ]
+      },
+      "patch": {
+        "description": "Change one remembered preference: its words, a weight's weight, or a must-have on or off. New words get a new\nembedding; if that can't be made now, the row keeps its old one and the X-Memory-Note header says so.",
+        "operationId": "edit_preference_api_me_preferences__preference_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preference_id",
+            "required": true,
+            "schema": {
+              "title": "Preference Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenceEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenceItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "404": {
+            "description": "We couldn't find that remembered preference."
+          },
+          "409": {
+            "description": "This preference changed while you were editing it. Please look at it again and retry."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "Edit Preference",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/me/searches": {
+      "get": {
+        "description": "One page of the user's saved searches, newest first. Ask again with next_cursor for the next page.",
+        "operationId": "my_searches_api_me_searches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedSearchList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "422": {
+            "description": "That page link doesn't work. Please start again from the first page."
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "My Searches",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/me/searches/{search_id}": {
+      "get": {
+        "description": "One saved result, only the owner's. Another user's id, a guest's or a made-up one all answer 404.",
+        "operationId": "my_search_api_me_searches__search_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "404": {
+            "description": "We couldn't find that saved search."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "My Search",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/me/searches/{search_id}/evidence": {
+      "get": {
+        "description": "The claims behind one value of a saved result, from its saved row alone (US-29): the same answer as the run's\nevidence route, with no Reddit words (D-53). Only the owner's: another user's id, a guest's or a made-up one all\nanswer 404, as the saved result does. A search saved before 1.11.0 answers 404 for a value, saying why.",
+        "operationId": "my_search_evidence_api_me_searches__search_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of the saved result's products",
+            "in": "query",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "description": "One of the saved result's products",
+              "minLength": 1,
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A criterion or hard-rule attribute with a value for it",
+            "in": "query",
+            "name": "criterion_key",
+            "required": true,
+            "schema": {
+              "description": "A criterion or hard-rule attribute with a value for it",
+              "minLength": 1,
+              "title": "Criterion Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "404": {
+            "description": "We couldn't find that saved search. Or that value's sources can't be shown"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "My Search Evidence",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/me/searches/{search_id}/share": {
+      "delete": {
+        "description": "Turn the link off: it answers 404 from now on. A search with no link is left as it is.",
+        "operationId": "unshare_search_api_me_searches__search_id__share_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "404": {
+            "description": "We couldn't find that saved search."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "Unshare Search",
+        "tags": [
+          "share"
+        ]
+      },
+      "post": {
+        "description": "Make a read-only link to one of the owner's saved searches, for 30 days. A new link turns the old one off.\nThe search is read back first, as its link would show it: one that can't be shown is refused (422), never shared.",
+        "operationId": "share_search_api_me_searches__search_id__share_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLink"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Your sign-in has expired or isn't valid. Please sign in again."
+          },
+          "404": {
+            "description": "We couldn't find that saved search."
+          },
+          "422": {
+            "description": "This saved search can't be shared: it was saved in a form we can no longer show. Run the search again."
+          },
+          "503": {
+            "description": "Your account can't be reached right now. Searching still works; please try again in a minute."
+          }
+        },
+        "summary": "Share Search",
+        "tags": [
+          "share"
+        ]
+      }
+    },
+    "/api/presearch/exclusions/parse": {
+      "post": {
+        "description": "The exclusions in the text (\"no Xiaomi or Realme, not touchscreen\"), and anything not understood, as typed.",
+        "operationId": "parse_api_presearch_exclusions_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExclusionParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExclusionParseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Parse",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/intake": {
+      "post": {
+        "description": "A new request, or the reply to our clarification question (US-01, US-02).\n\nA new request is saved once with its session ID, and a signed-in user's with their id too (US-30); a guest's\nnever is (D-36). A clarification reply is the same request, so no new row.\nBlank text is not a request: it gets our question, nothing is saved, and the next text is the request.",
+        "operationId": "intake_api_presearch_intake_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Intake",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}": {
+      "get": {
+        "description": "Everything about the session, so a page reload can carry on where it left off.\n\nWhile the shopper's edits leave every weight at 0, `note` carries the rubric route's note, so a reload shows it too\n(1.10.0). It is worked out from the edits each time, never stored, so it can't go stale. The X-Rubric-Note header\ncarries it as well, for one more sprint (S4-17, S5-0).",
+        "operationId": "get_session_api_presearch__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresearchSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Session",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}/criteria": {
+      "post": {
+        "description": "The criteria for the detected category and use (US-03). Starting again clears any interview.\n\nFor a signed-in shopper, memory's model starts loading here, so it is ready when the interview starts (US-06).",
+        "operationId": "criteria_api_presearch__session_id__criteria_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CriteriaSet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Criteria",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}/intent": {
+      "put": {
+        "description": "The user's edits to what we understood (US-02 'shown back to the user, who can edit it').\n\nUnder the session's lock, as it reads and writes the shopper's rubric edits (US-09).",
+        "operationId": "edit_intent_api_presearch__session_id__intent_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntentEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Intent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Intent",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}/interview/back": {
+      "post": {
+        "description": "Ask an earlier question again; the next reply changes that answer and the later questions update. A remembered\nanswer (US-06) can be asked again the same way: one click to change it.",
+        "operationId": "go_back_api_presearch__session_id__interview_back_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewStep"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Go Back",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}/interview/forget": {
+      "post": {
+        "description": "Forget one remembered preference in this interview (US-06): a weight is then asked like any other, a must-have\nor a leave-out leaves the rubric. The memory itself is kept; the memory screen deletes it (US-11).\n\nAnswers the interview's next step: the current question, a new one, or the finished rubric. 404 if this interview\nholds no remembered preference with that id.",
+        "operationId": "forget_remembered_api_presearch__session_id__interview_forget_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewStep"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forget Remembered",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}/interview/reply": {
+      "post": {
+        "description": "The user's reply to the current question: the next question, a rephrase, or the finished rubric.\n\nWith question_id a repeated reply is safe (docs/api/presearch.md). The check and the change happen under one\nlock, so two identical replies at the same moment apply once.",
+        "operationId": "reply_api_presearch__session_id__interview_reply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewStep"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reply",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}/interview/start": {
+      "post": {
+        "description": "The first question (US-05). Calling it again restarts the interview.\n\nA signed-in shopper's interview starts with what is remembered (US-06): up to 5 past preferences, each marked\n\"remembered\" in InterviewState.remembered. A guest's never does (D-36). Memory that fails or is slow leaves the\ninterview exactly as it is without it.",
+        "operationId": "start_interview_api_presearch__session_id__interview_start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewStep"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Interview",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/presearch/{session_id}/rubric": {
+      "post": {
+        "description": "The shopper's rubric edits (US-09): switch a must-have to a preference or back, add or remove an exclusion, or\nset a weight from 0 to 10. They are stored on the session and applied last, so any later rebuild keeps them.\n\nAnswers the rebuilt rubric. An unknown rule id or criterion key answers 422 and names it, and nothing is stored.\nWhen the edits leave every weight at 0, the defaults are used and `note` says so, as does the X-Rubric-Note header\n(kept one more sprint, S4-17, S5-0). A reload carries it in PresearchSession.note.",
+        "operationId": "edit_rubric_api_presearch__session_id__rubric_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RubricEditRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RubricEditResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Rubric",
+        "tags": [
+          "pre-search"
+        ]
+      }
+    },
+    "/api/search": {
+      "post": {
+        "operationId": "search_api_search_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "You've started a lot of searches in the last minute. Please wait a little, then try again."
+          }
+        },
+        "summary": "Search"
+      }
+    },
+    "/api/search/runs": {
+      "post": {
+        "operationId": "start_run_api_search_runs_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRunStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "You've started a lot of searches in the last minute. Please wait a little, then try again."
+          },
+          "503": {
+            "description": "ShopSense is busy with other searches right now. Please try again in a moment."
+          }
+        },
+        "summary": "Start Run",
+        "tags": [
+          "search runs"
+        ]
+      }
+    },
+    "/api/search/runs/{search_id}": {
+      "delete": {
+        "operationId": "cancel_run_api_search_runs__search_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "202": {
+            "description": "Asked to stop before its next stage"
+          },
+          "404": {
+            "description": "We couldn't find that search. Finished searches are only kept for a while."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Run",
+        "tags": [
+          "search runs"
+        ]
+      },
+      "get": {
+        "operationId": "run_state_api_search_runs__search_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "We couldn't find that search. Finished searches are only kept for a while."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run State",
+        "tags": [
+          "search runs"
+        ]
+      }
+    },
+    "/api/search/runs/{search_id}/events": {
+      "get": {
+        "operationId": "run_events_api_search_runs__search_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ID of the last event the client has, for a stream it opens again itself (US-53)",
+            "in": "query",
+            "name": "last_event_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The ID of the last event the client has, for a stream it opens again itself (US-53)",
+              "title": "Last Event Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "last-event-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "properties": {
+                    "data": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "204": {
+            "description": "The run has ended and the client has every event"
+          },
+          "404": {
+            "description": "We couldn't find that search. Finished searches are only kept for a while."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Events",
+        "tags": [
+          "search runs"
+        ]
+      }
+    },
+    "/api/search/runs/{search_id}/evidence": {
+      "get": {
+        "description": "The claims behind one value of a finished run, with their sources (US-21). A missing parameter is a plain 422.",
+        "operationId": "run_evidence_api_search_runs__search_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of the result's products",
+            "in": "query",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "description": "One of the result's products",
+              "minLength": 1,
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A criterion or hard-rule attribute with a value for it",
+            "in": "query",
+            "name": "criterion_key",
+            "required": true,
+            "schema": {
+              "description": "A criterion or hard-rule attribute with a value for it",
+              "minLength": 1,
+              "title": "Criterion Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "We couldn't find that search. / This search has expired. Run it again to see its sources. / This search has no results to show sources for. / This search didn't keep that product. / That product has no value for that criterion. / The sources for this value are no longer kept."
+          },
+          "409": {
+            "description": "This search hasn't finished yet."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Evidence",
+        "tags": [
+          "search runs"
+        ]
+      }
+    },
+    "/api/share/{token}": {
+      "get": {
+        "description": "A saved search as its link shows it, read-only, with no sign-in. Whoever asks is never looked at.",
+        "operationId": "open_shared_api_share__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "This shared link doesn't work. It may have been turned off, or it is more than 30 days old."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "Shared results can't be opened right now. Please try again in a minute."
+          }
+        },
+        "summary": "Open Shared",
+        "tags": [
+          "share"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+# Extract of: gh run view 46985233743 --repo 202401121-cmyk/Group13 --log (Merge e2e on 8cb6d25, tag sprint-6), saved 3 Dec 2026.
+# Only the lines that name the browser, the axe rows and the test results are kept, unchanged.
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:02.3280475Z Chrome for Testing 156.0.8078.4 (playwright chromium v1248) downloaded to /home/runner/.cache/ms-playwright/chromium-1248
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:02.9972017Z FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:06.5317217Z Chrome Headless Shell 156.0.8078.4 (playwright chromium-headless-shell v1248) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1248
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:16.5796684Z Running 6 tests using 1 worker
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:18.6992412Z [a11y] a, home | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:19.7896637Z [a11y] a, home | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:21.1101792Z [a11y] a, what we understood | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:21.8670381Z [a11y] a, what we understood | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:22.9308316Z [a11y] a, criteria | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:23.6556569Z [a11y] a, criteria | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:24.7707592Z [a11y] a, questions | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:25.5369465Z [a11y] a, questions | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:27.6146830Z [a11y] a, brief | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:28.4169736Z [a11y] a, brief | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:33.2569614Z [a11y] a, results | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:34.9487566Z [a11y] a, results | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:36.3168921Z [a11y] a, where this comes from | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:37.5406658Z [a11y] a, where this comes from | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:40.0953353Z [a11y] a, change what matters | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:41.8994433Z [a11y] a, change what matters | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:42.3849681Z   ✓  1 [chromium] › e2e/merge/final-journeys.spec.ts:90:1 › a: a guest goes from a typed request to results, re-weighs them and sees a comment that may be promotional (25.1s)
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:48.6809226Z [a11y] b, my searches | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:49.2876678Z [a11y] b, my searches | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:50.7820844Z [a11y] b, a saved search | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:52.4136644Z [a11y] b, a saved search | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:54.3064165Z [a11y] b, share panel with a link | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:55.8430637Z [a11y] b, share panel with a link | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:58.1039380Z [a11y] b, shared page, signed out | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:59.5280414Z [a11y] b, shared page, signed out | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:00.6469174Z [a11y] b, shared link turned off | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:01.1974173Z [a11y] b, shared link turned off | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:01.6809696Z   ✓  2 [chromium] › e2e/merge/final-journeys.spec.ts:142:1 › b: a saved search downloads as CSV and shares a link that works signed out until it is turned off (19.3s)
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:08.4268720Z [a11y] c, questions with remembered answers | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:09.2872509Z [a11y] c, questions with remembered answers | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:10.4186691Z [a11y] c, account, what we remember | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:11.2638053Z [a11y] c, account, what we remember | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:16.7013617Z   ✓  3 [chromium] › e2e/merge/final-journeys.spec.ts:207:1 › c: a signed-in shopper's answers fill in on the next search of the same kind, and one is deleted (15.0s)
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:17.7345358Z [a11y] d, my searches, database down | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:18.3219482Z [a11y] d, my searches, database down | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:24.7641344Z [a11y] d, results not saved | light | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:26.4485641Z [a11y] d, results not saved | dark | pass
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:26.9042980Z   ✓  4 [chromium] › e2e/merge/final-journeys.spec.ts:263:1 › d: with the database down, saved searches say so plainly and searching still works (10.2s)
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:32.3453424Z   ✓  5 [chromium] › e2e/merge/reconnect.spec.ts:107:1 › a progress stream dropped mid-search is opened again from its last event, and the result shows (5.4s)
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:37.7273209Z   ✓  6 [chromium] › e2e/merge/request-to-results.spec.ts:18:1 › a shopper goes from a typed request through the interview to results (5.4s)
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:37.8615702Z   6 passed (1.5m)

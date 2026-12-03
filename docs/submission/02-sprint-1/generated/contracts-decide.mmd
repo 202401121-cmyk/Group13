@@ -1,0 +1,51 @@
+%% Deciding: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: Contribution DecideInput DecideResult FilteredProduct RankedProduct chance_first community confidence contribution contributions coverage criterion_key
+%% names: filtered gap_to_leader group label method normalized_weight product_id products rank ranked reasons relaxation_hint
+%% names: rubric rule_attribute score seed separating_criterion state tied_with values
+classDiagram
+  direction TB
+  namespace decide {
+    class DecideInput {
+      +rubric: Rubric
+      +products: list~Product~
+      +values: list~ResolvedValue~
+      +community: list~CommunitySignal~
+      +seed: int
+    }
+    class FilteredProduct {
+      +product_id: ProductId
+      +group: filtered_out/cant_tell
+      +reasons: list~str~
+      +rule_attribute: Slug | None
+    }
+    class Contribution {
+      +criterion_key: Slug
+      +score: Score10 | None
+      +normalized_weight: Fraction
+      +contribution: float
+      +state: ValueState
+    }
+    class RankedProduct {
+      +product_id: ProductId
+      +rank: int
+      +score: float
+      +contributions: list~Contribution~
+      +coverage: Fraction
+      +chance_first: Fraction | None
+      +confidence: high/medium/low
+      +label: best_match/runner_up | None
+      +gap_to_leader: float
+      +tied_with: list~ProductId~
+      +separating_criterion: Slug | None
+    }
+    class DecideResult {
+      +ranked: list~RankedProduct~
+      +filtered: list~FilteredProduct~
+      +relaxation_hint: str | None
+      +method: monte_carlo/weighted
+    }
+  }
+  RankedProduct --> Contribution : contributions
+  DecideResult --> RankedProduct : ranked
+  DecideResult --> FilteredProduct : filtered

@@ -1,0 +1,145 @@
+%% names-commit: sprint-5
+%% names: backend/app/contracts/pipeline.py, backend/app/contracts/research.py, backend/app/contracts/claims.py
+%% names: backend/app/contracts/entities.py, backend/app/contracts/verify.py, backend/app/contracts/decide.py
+%% names: backend/app/contracts/explain.py, backend/app/contracts/commerce.py, backend/app/contracts/evidence.py
+%% names: backend/app/contracts/common.py
+%% names: SearchRun, ProgressEvent, SearchResult, SearchRequest, StageReport, ProductSummary, Product, ResolvedValue
+%% names: Source, Claim, Citation, DecideResult, RankedProduct, Explanation, ExplanationSentence, CommerceResult, Offer
+%% names: search_id, status, started_at, finished_at, progress, result, event_id, stage, at, message, sources_found
+%% names: schema_version, partial, coverage_note, saved, llm_unavailable, cached, cached_at, products, decision
+%% names: explanations, commerce, sources, citations, stage_reports, duration_ms, fallback_reason, notes
+%% names: url, tier, data_class, via, fetched_at, source_id, source_url, product_mention, criterion_key, quote
+%% names: claim_type, polarity, retrieved_at, claim_id, brand, recommender_count, supporting_claim_ids, confidence
+%% names: ranked, filtered, method, rank, score, coverage, chance_first, tied_with, trade_off, unverified, claim_ids
+%% names: supported, offers, no_offer, store, price, as_of, title_matched, over_budget, product_id, state
+classDiagram
+  direction TB
+  namespace runs {
+    class SearchRun {
+      search_id: SearchRunId
+      status: SearchRunStatus
+      started_at: AwareDatetime
+      finished_at: AwareDatetime
+    }
+    class ProgressEvent {
+      event_id: int
+      stage: StageName
+      status: started, done, fallback, failed
+      at: UtcDatetime
+      sources_found: dict
+    }
+    class SearchResult {
+      schema_version: str
+      search_id: SearchId
+      partial: bool
+      coverage_note: str
+      saved: bool
+      llm_unavailable: bool
+      cached: bool
+      cached_at: AwareDatetime
+    }
+    class StageReport {
+      stage: StageName
+      status: StageStatus
+      duration_ms: int
+      fallback_reason: str
+    }
+    class ProductSummary
+  }
+  namespace evidence {
+    class Source {
+      id: SourceId
+      url: HttpUrl
+      tier: SourceTier
+      data_class: SourceDataClass
+      via: api, direct, jina, search_snippet, firecrawl
+      fetched_at: UtcDatetime
+    }
+    class Claim {
+      id: ClaimId
+      source_id: SourceId
+      product_mention: str
+      criterion_key: Slug
+      quote: str
+      polarity
+      retrieved_at: UtcDatetime
+    }
+    class Citation {
+      claim_id: ClaimId
+      source_id: SourceId
+      quote: str
+      retrieved_at: UtcDatetime
+    }
+  }
+  namespace products {
+    class Product {
+      id: ProductId
+      name: str
+      brand: str
+      recommender_count: int
+    }
+    class ResolvedValue {
+      product_id: ProductId
+      criterion_key: Slug
+      state: ValueState
+      score: Score10
+      confidence: Fraction
+      supporting_claim_ids: list
+    }
+  }
+  namespace decide_explain_commerce {
+    class DecideResult {
+      method: monte_carlo or weighted
+    }
+    class RankedProduct {
+      product_id: ProductId
+      rank: int
+      score: float
+      coverage: Fraction
+      chance_first: Fraction
+      confidence: high, medium, low
+      tied_with: list
+    }
+    class Explanation {
+      product_id: ProductId
+      trade_off: str
+      unverified: list
+      method: llm_checked, llm_unchecked, template
+    }
+    class ExplanationSentence {
+      text: str
+      claim_ids: list
+      supported: bool
+    }
+    class CommerceResult {
+      no_offer: dict
+    }
+    class Offer {
+      product_id: ProductId
+      store: str
+      url: HttpUrl
+      price: Money
+      as_of: AwareDatetime
+      title_matched: bool
+      over_budget: bool
+    }
+  }
+  SearchRun --> "*" ProgressEvent : progress
+  SearchRun --> "0..1" SearchResult : result
+  SearchResult --> SearchRequest : request
+  SearchResult --> "*" ProductSummary : products
+  SearchResult --> "0..1" DecideResult : decision
+  SearchResult --> "*" Explanation : explanations
+  SearchResult --> "0..1" CommerceResult : commerce
+  SearchResult --> "*" Source : sources
+  SearchResult --> "*" Citation : citations
+  SearchResult --> "*" StageReport : stage_reports
+  ProductSummary --> Product : product
+  ProductSummary --> "*" ResolvedValue : values
+  ResolvedValue ..> Claim : supporting_claim_ids
+  Claim ..> Source : source_id
+  Citation ..> Claim : claim_id
+  DecideResult --> "*" RankedProduct : ranked
+  Explanation --> "*" ExplanationSentence : sentences
+  ExplanationSentence ..> Claim : claim_ids
+  CommerceResult --> "*" Offer : offers

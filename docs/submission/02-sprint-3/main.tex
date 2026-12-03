@@ -1,0 +1,20 @@
+% DOC-02, Sprint 3 (Jenish Kavad): a thin wrapper. All content lives in body.tex, which DOC-15's combined PDF includes
+% with \includedoc{02-sprint-3}{Sprint 3}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{02-sprint-3}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Sprint 3: Trustworthy end to end}{1.0}{3 Dec 2026}{tag sprint-3 (commit ef2007e); repository at tag sprint-6 (commit 8cb6d25)}{Jenish Kavad}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

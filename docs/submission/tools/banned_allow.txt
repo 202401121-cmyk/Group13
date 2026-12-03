@@ -1,0 +1,4 @@
+# False positives of banned_words.py's email, credential-URL and key checks: one exact string per line, as the check
+# matched it. Each line needs a reason in the comment above it. Never list a real secret, and never an AI tool's name
+# (that part of the check has no allow-list). A git commit hash or a sha256 sum is not flagged unless a key-ish label
+# such as "token:" stands before it; list it here only then.

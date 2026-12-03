@@ -1,0 +1,409 @@
+% DOC-11, Requirements not completed (Om Pandya). The content; main.tex is the thin wrapper.
+% Every number comes from docs/submission/tools/gen_11_not_completed.py, through \val{...} or a generated table.
+% Paths to this document's own files go through \docinput{...}; every label starts with 11:.
+\docinput{generated/values}
+
+\section{Summary}\label{11:sec:summary}
+
+This section gives the counts of stories met, partly met, not met and cancelled, and the requirements the unfinished
+stories trace to.
+
+The source for every status is the Sprint 6 \gls{releasecheck}, \src{docs/reviews/sprint-6-check.md}, section 5. Palak
+Patel ran it on \val{11-rc-date}, on \texttt{main} at commit \texttt{\val{11-rc-commit}}, and its verdict is
+``\val{11-rc-verdict}''. This document uses its status words exactly as written and never softens them. It describes the
+code at tag \texttt{sprint-6} (commit \texttt{8cb6d25}), which is that commit plus the check's own pull request
+(\gls{pr}), \#214.
+
+Of the \val{11-stories} stories in \src{backlog/stories.yaml}, the check calls \val{11-met} met, \val{11-partly} partly
+met, \val{11-not-met} not met and \val{11-cancelled} cancelled. Of the met stories, \val{11-met-note} carry a note:
+\val{11-met-pr-only} are met on their pull request only, and \val{11-met-changed} is met with a criterion changed by a
+decision. The partly met stories miss
+\val{11-unmet-criteria} acceptance criteria between them, by the check's own ``N of M'' counts.
+Table~\ref{11:tab:status-counts} gives the counts and Table~\ref{11:tab:not-completed} names each story not completed.
+The generator stops the build if these counts ever differ from the check's own count line.
+
+\docinput{generated/status-counts}
+
+\docinput{generated/not-completed}
+
+The unfinished stories trace to \val{11-requirements} requirements, listed in Table~\ref{11:tab:requirements}. The
+links come from each story's \texttt{req} field in \src{backlog/stories.yaml}, the same IDs as the Lab~6 requirements
+specification (\gls{fr}, \gls{nfr} and \gls{dr} IDs). A requirement listed here is not wholly unmet: it lists every
+requirement that one of these stories helps to meet.
+
+\docinput{generated/requirements}
+
+The release check also leaves \val{11-open-items} open items of its own: on staging the AI providers failed, so the
+demo search ranked nothing (S6-F1), and the signed-in staging search and the one-key-off drill were blocked by it
+(S6-B1). Section~\ref{11:sec:open} covers both. Every number in this document is written by
+\src{docs/submission/tools/gen_11_not_completed.py} from the file named beside it.
+
+\section{Criteria not met}\label{11:sec:unmet}
+
+This section takes each partly met story in backlog order and gives each criterion it misses: the criterion word for
+word, its target, the measured result with its date and source, why it fell short, what was tried, and what would
+close it.
+
+Each entry starts with a generated part: the owner and status from the release check, the story and its criterion
+quoted from \src{backlog/stories.yaml}, the measured result, and the release check's own evidence, quoted. The
+measures use a few terms: the \gls{11-f1}, the \gls{11-spearman}, and \gls{nli}, the model behind the
+\gls{citationcheck}. Merges to \texttt{main} run continuous integration (\gls{ci}).
+
+\docinput{generated/story-US-04}
+
+\paragraph{Why it fell short.} In the belief model of \decision{D-69} each criterion's belief moves on its own, so the
+adaptive interview orders its questions as the fixed order does and asks as many (\src{ml/MODELS.md}, card~3). The
+product-aware stop of \decision{D-75} asks fewer, but only a little: its share must stay above one half, or two products
+tied at the top would stop the interview. Even the lowest share tried on the tuning seed asked more than the target and
+lost accuracy (\src{ml/MODELS.md}, card~3; PR \#170).
+
+\paragraph{What was tried.} \decision{D-69} set the belief model. \decision{D-75} kept the target unchanged, shipped
+the tuned planner (same questions and accuracy as the fixed order), and tried a stop that looks at the products, on the
+simulator only. PR \#170 measured it and, as \decision{D-75} requires, shipped nothing in \src{backend/app/}.
+\decision{D-81} and \decision{D-105} carried the failure into Sprints 5 and 6 without weakening it.
+
+\paragraph{What would close it.} A product-aware stop can only run live if the interview has products. \Gls{earlyresearch}
+(\src{backend/app/early_search.py}) now starts research while the shopper answers, which was the first need PR \#170
+named. The stop would still need a contract change (\decision{D-23}) and would spend searches and model calls on
+interviews people leave, against the daily caps (PR \#170). It was never tried live.
+
+\docinput{generated/story-US-07}
+
+\paragraph{Why it fell short.} The team's rule for ``plain language'' is a reading grade at or under the line, checked
+in code (PR \#137). In the live run, the plainer rewrite of Storage Speed was not taken, so its first sentence showed;
+Laptop Weight also stayed above the line (PR \#137).
+
+\paragraph{What was tried.} The Sprint 3 check failed criteria 1 and 2 (S3-F1, S3-F4). PR \#137 gave every technical
+question its link and checked each explanation's words in code; PR \#138 followed it. Criterion 1 then held in the live
+run.
+
+\paragraph{What would close it.} A check run of criterion 2 on a fresh live search, after adding words such as
+``storage speed'' to the plain-words list with a plain rewrite, as PR \#137 suggests.
+
+\docinput{generated/story-US-15}
+
+\paragraph{Why it fell short.} The team's own held-out pairs hold few true matches, labelled by machine
+(\src{ml/results/matcher_v1.json}). At the threshold chosen for precision, the model calls almost nothing a match, so
+its precision rests on one pair and its F1 is below fuzzy matching's (\src{ml/MODELS.md}, card~1). The comment in
+\src{backend/config/matcher.yaml} keeps fuzzy as the default for that reason, so criterion 2 (the model decides each
+pair) is not met in use either.
+
+\paragraph{What was tried.} The matcher was fine-tuned, exported to the Open Neural Network Exchange format (\gls{onnx})
+and pinned by revision (S3-4); the match stage can load it (S3-15). \decision{D-61} moved the Sprint 2 machine-learning
+items into Sprint 3 without cutting them. No later pull request changed it.
+
+\paragraph{What would close it.} A larger, people-labelled test part with more true matches. If the model shows the
+precision target there while beating fuzzy, the \texttt{default} in \src{backend/config/matcher.yaml} switches to the
+model, as its comment says, and criteria 2 and 5 can be checked again.
+
+\docinput{generated/story-US-16}
+
+\paragraph{Why it fell short.} Only a few of the seeded conflicts were ever entered in
+\src{ml/labelling/conflicts.csv}. On those few, learned trust beats majority voting but only ties the fixed tier order,
+and a handful of conflicts cannot show the target. The release check finds it unchanged since
+\val{11-us16-date}.
+
+\paragraph{What was tried.} Learned source weights, measured by \src{backend/scripts/eval_trust.py} against majority
+voting and the fixed tier order (\src{ml/results/trust_learned.json}). \decision{D-61} moved the conflict work into
+Sprint 3.
+
+\paragraph{What would close it.} Entering the rest of the seeded conflicts and running
+\src{backend/scripts/eval_trust.py} again.
+
+\docinput{generated/story-US-19}
+
+\paragraph{Why it fell short.} On the close brief, a weight change of the size the criterion names reorders products that the app itself already
+marks ``too close to call'' (\decision{D-90}). The other briefs never reorder, because their products are far apart.
+
+\paragraph{What was tried.} \decision{D-74} added the close brief so the check could fail at all. \decision{D-90}
+(proposal P-45, PR \#171) reports a second number, with each tie group as one position, beside the full one; that
+number meets the target. \decision{D-90} also says the full number, its floor and ``not met'' stay.
+
+\paragraph{What would close it.} Under \decision{D-90} the full number is the criterion's measure, so the criterion is
+met only if ranking becomes steadier on close products, or if the \gls{productowner} rewords the criterion. The release
+check notes that the Sprint 5 check does not say whether the tie-aware number was accepted as the measure (its uncertain
+point 7).
+
+\docinput{generated/story-US-22}
+
+\paragraph{Why it fell short.} At its threshold, the pinned \gls{nli} model (\decision{D-86}) still rejects some right
+sentences. The threshold was set on separate tuning pairs and was not moved to meet the target on the held-out pairs
+(PR \#162), so the result is honest. With only \val{11-us22-right} right pairs held out, the likely range is wide.
+
+\paragraph{What was tried.} \decision{D-86} chose the model and the tuning method. \decision{D-91} changed how
+explanations are written so the check can keep them, with its own measure on a second sheet of
+\val{11-us22-sheet2-n} sentences: it kept \val{11-us22-sheet2-kept} of the supported ones and caught
+\val{11-us22-sheet2-caught} of the unsupported (\src{backend/evals/results/citation-evidence-2.json},
+\val{11-us22-sheet2-date}). That keeps the check on by default, but it is not this criterion's measure.
+\decision{D-93} put the same model on staging as its own service (PR \#182).
+
+\paragraph{What would close it.} More held-out pairs, to narrow the range, and a threshold or model chosen on fresh
+tuning pairs and then reported once on the held-out ones.
+
+\docinput{generated/story-US-24}
+
+\paragraph{Why it fell short.} \gls{serper}'s shopping results for India give only Google Shopping links (PR \#173).
+The search for a store's own page rarely finds small stores' pages, and some checks ran out of the stage's time before
+they ended (PR \#173). The Google Safe Browsing key was not set in that run, so that check was skipped (PR \#173).
+
+\paragraph{What was tried.} \decision{D-67} mapped five known stores. \decision{D-99} replaced it with any store, behind
+code checks (PR \#173). \decision{D-104} added category-wide price searches (PR \#186): more products got prices, but
+its run opened no store page.
+
+\paragraph{What would close it.} A page search that finds small stores' own pages, and enough stage time for the
+checks to finish; then a live run where links open the store's own page.
+
+\docinput{generated/story-US-25}
+
+\paragraph{Why it fell short.} The team decided that a pull request merges with \gls{ci} green and needs no approval,
+and that \texttt{main} has no branch protection (\decision{D-08}). Criterion 1 was reworded under decision D-19, which
+the exported register leaves out; it is named in \src{docs/reviews/sprint-2-check.md}. GitHub records a requested
+reviewer on few pull requests. A request removed before merge would not show, so the count may be low (uncertain
+point 6). Criterion 5 was blocked in Sprint 1 and never confirmed.
+
+\paragraph{What was tried.} Reviewers were asked for on some pull requests; \decision{D-08} names who to ask for a
+second look.
+
+\paragraph{What would close it.} A named reviewer on every pull request, and the owner confirming the Slack channels
+and the Projects board with evidence.
+
+\docinput{generated/story-US-32}
+
+\paragraph{Why it fell short.} The fast suite grew: the Sprint 2 check measured \val{11-s3-fast-s2} s on Python 3.11,
+and one test file, \src{backend/tests/unit/test_imports.py}, alone took \val{11-s3-fast-imports} s by the Sprint 3
+check. Criterion 4 fails by the same team decision as \story{US-25}: \texttt{main} is unprotected (\decision{D-08}).
+
+\paragraph{What was tried.} The \gls{productowner} accepted the time limit as failing in Sprint 2 (F-1). In Sprint 3,
+\decision{D-66} did not accept the slower time under F-1 and asked for a new timing on \gls{ci}; the Sprint 4 check
+reports none. PR \#213 raised the coverage gates to \val{11-rc-gates} and moved the timing tests into their own step.
+
+\paragraph{What would close it.} A new timing of the fast suite, which has \notmeasured{no later time is recorded in the
+checks or in later pull requests}, and a faster import test. Criterion 4 needs branch protection, which the team decided against, so it
+stays failed unless it is reworded.
+
+\docinput{generated/story-US-33}
+
+\paragraph{Why it fell short.} The usability test needs the non-technical testers the criterion names, each tested alone (by-hand job 8
+in the Sprint 5 check). It never ran: PR \#165 lists it as ``Not run yet''. The redesign (PR \#210) and the new icon
+(PR \#211) do not change that.
+
+\paragraph{What was tried.} The method and an empty results table are in \src{docs/usability-test.md}. The reading-level
+half passes.
+
+\begin{sloppypar}\paragraph{What would close it.} Running the test with that method and copying its table into
+\src{docs/usability-test.md}.
+\end{sloppypar}
+
+\begin{ssnote}[Two uses of ``by-hand job 8'']
+The Sprint 5 check calls \story{US-33}'s usability test ``by-hand job 8''. The decision register uses the same name for
+\story{US-36}'s hand labels (\decision{D-109}), and \decision{D-110} cancels ``by-hand job 8''. This document reads that
+cancellation as about \story{US-36}'s labels only, because \decision{D-110} is about hand labelling for \story{US-36}.
+The two sources do not say this outright.
+\end{ssnote}
+
+\docinput{generated/story-US-48}
+
+\paragraph{Why it fell short.} Criterion 4 fails for the same reason as \story{US-32}: a red pull request can still
+merge (\decision{D-08}). Criterion 1 is shown above because it is counted met only from the release check's own count
+of case folders, not from a check (its uncertain point 5); that count is a lowest number, not a count for each parser.
+
+\paragraph{What was tried.} \Gls{goldentest} case folders for each parser, and a test that fails \gls{ci} when a new
+parser has too few cases (Sprint 2 check).
+
+\paragraph{What would close it.} A check run of criterion 1. Criterion 4, like \story{US-32}'s, stays failed unless
+\texttt{main} is protected or the criterion is reworded.
+
+\docinput{generated/story-US-51}
+
+\paragraph{Why it fell short.} The live searches scored too few products to compare. In the final run of
+\val{11-us51-date} (commit \texttt{\val{11-us51-commit}}), most paraphrase pairs had a side with no scored pick, and the
+persona search scored no product at all (\src{backend/evals/results/final_report.md}). PR \#199 names the causes: few
+sources reached a model; \gls{groq} had no room for \val{11-pr199-groq-full} more requests and refused
+\val{11-pr199-groq-429} with a 429; \gls{mistral} was switched off; and with \gls{serper} at \val{11-study-serper} a
+search, store-price look-ups had no searches left, so commerce fell back.
+
+\paragraph{What was tried.} \decision{D-102} widened the fact look-ups (PR \#176). \decision{D-103} ranks products
+whose price is unknown in a labelled ``price not checked'' group below the checked ones (PR \#184).
+\decision{D-104} added category-wide price searches (PR \#186). The final record was then measured again (PR \#199).
+No target was changed.
+
+\paragraph{What would close it.} More products scored in each live search: more model capacity than the free tiers
+give, and more room for price look-ups. Then the same pairs and personas run again.
+
+\section{Met, with a recorded shortfall}\label{11:sec:caveats}
+
+This section covers the stories the release check calls met where it, or the story's own records, name a gap. Their
+status stays as the check gives it.
+
+\docinput{generated/story-US-36}
+
+\paragraph{Notes.} \decision{D-107} first cut this story when Sprint 6 had one day left; \decision{D-109} and
+\decision{D-110} then had it built the same day (Section~\ref{11:sec:us36cut}). PR \#212 shows flagged comments with a
+``May be promotional'' label and their reason, and deletes none (criterion 3). The speed target and the weight for
+honest comments with a link are gaps PR \#208 names; neither is a backlog criterion.
+
+\docinput{generated/story-US-41}
+
+\paragraph{Notes.} The criterion asks only that coverage be measured, so the story is met. The gain is small because
+price look-ups use most of the searches (PR \#176). \decision{D-101} and \decision{D-102} were tried to raise it.
+
+\docinput{generated/story-US-42}
+
+\paragraph{Notes.} PR \#206 names sarcasm without a common marker as a gap. Both this story and \story{US-47} rest on
+their pull requests alone (the check's uncertain point 1).
+
+\docinput{generated/story-US-37}
+
+\paragraph{Notes.} The release check's journey ran the \gls{csv} download and the read-only share link, signed out,
+then revoked it. It did not test the \gls{pdf} export, which uses the browser's print; PR \#207's own tests cover it
+under print emulation.
+
+\docinput{generated/story-US-47}
+
+\subsection{The release check's uncertain points}\label{11:sec:uncertain}
+
+This subsection quotes the \val{11-uncertain} points the release check leaves open for the final report.
+
+\docinput{generated/uncertain}
+
+Point 8 and the decision register disagree: the register holds \decision{D-111}, which cancels \story{US-54}
+(Section~\ref{11:sec:cut}). Point 7 is answered in part by \decision{D-90}, which keeps the full number's ``not met''.
+
+\section{Cancelled and cut items}\label{11:sec:cut}
+
+This section covers the story that was cancelled and the work that \decision{D-107} cut when Sprint 6 had one day
+left, with the reasons.
+
+\docinput{generated/story-US-54}
+
+\paragraph{Why.} \decision{D-111} cancels it and lists it as not completed; the register gives no reason beyond the
+Product Owner's call. The release check says it found no written decision; the exported register, dated after the
+check, holds \decision{D-111}. The two sources disagree, and this document follows the register.
+\src{backlog/stories.yaml} still lists the story with no cancel note.
+
+\subsection{S6-7's staging timings}\label{11:sec:s67}
+
+This subsection covers the staging measurement \decision{D-107} cut. S6-7 (PR \#193) had two parts. Its code part,
+pacing \gls{firecrawl} below the account's limit, merged. Its staging part ran on \val{11-s67-date}, before that change
+was deployed: \val{11-s67-searches} searches on staging, where every \gls{citationcheck} that ran was remote
+(\val{11-s67-remote}, with \val{11-s67-fallbacks} fallbacks). The time of each stage and the Firecrawl calls and 429s
+of each search were \notmeasured{the time per stage was not kept, and the Firecrawl counts sit in Render's log, which
+the run did not read; D-107 cut the re-measure after deployment}.
+
+\subsection{The promotional classifier}\label{11:sec:us36cut}
+
+This subsection covers the second item \decision{D-107} cut. \decision{D-107} cut the promotional classifier
+(\story{US-36}) and listed it as not completed. On the same day, \decision{D-109} and \decision{D-110} had it built
+after all, on public, people-labelled data with no hand labelling. The release check then called it met, with
+criterion 1 as changed by \decision{D-110}. The register and the check therefore disagree with \decision{D-107}'s
+``not completed''; this document follows the later decisions and the check (Section~\ref{11:sec:US-36}).
+
+\section{Open items}\label{11:sec:open}
+
+This section covers the release check's two open items and the Sprint 5 items carried into Sprint 6.
+
+Table~\ref{11:tab:open-items} quotes the two open items. Elsewhere the check passed: all \val{11-rc-journeys} tests of the four final
+journeys passed twice in a row on the fake stack, every \gls{ci} job on \texttt{main} passed, and
+staging's health answered with the database ``ok''. That last result also closes S5-B2.
+
+\docinput{generated/open-items}
+
+The guest search on staging, timed against the demo script, is quoted in Table~\ref{11:tab:staging-steps}. The timed
+part took \val{11-rc-staging-time} from typing the request to the results page, but nothing was ranked:
+\val{11-rc-staging-unchecked} products were held as ``Couldn't check'', none priced, and \val{11-rc-staging-unread}
+sources could not be read because the AI services were busy. The whole script was not timed, so ``under 10 minutes'' is
+\notmeasured{steps 3, 10 and 11 were blocked by S6-F1}.
+
+\docinput{generated/staging-steps}
+
+\subsection{Sprint 5 items carried into Sprint 6}\label{11:sec:carried}
+
+This subsection follows the Sprint 5 check's failures and blocked items, which \decision{D-105} carried into Sprint 6
+with owners. Table~\ref{11:tab:carried} gives where each one ended. The release check does not report the full mock
+browser suite (S5-F7) again. PR \#210's own run reports \val{11-pr210-browser} browser tests passed on its branch; that
+is the pull request's run, not a check.
+
+\docinput{generated/carried}
+
+\section{Known limitations of the running app}\label{11:sec:limits}
+
+This section lists the limits of the app as it runs today, each with its evidence.
+
+\subsection{Little is ranked when prices can't be checked}\label{11:sec:lim-ranked}
+
+This subsection covers the largest limit: most live searches rank few products, or none. In the 20-brief study of
+\val{11-us51-date} (Table~\ref{11:tab:study}), all \val{11-study-briefs} briefs finished, but only
+\val{11-study-ranked-briefs} had a ranked product. Of \val{11-study-found} products found, \val{11-study-priced} were
+priced and \val{11-study-checked} ranked with a checked price, all in one brief. The group for unchecked prices
+(\decision{D-103}) ranked \val{11-study-unchecked} more below them. Every ranked product had low confidence
+(\val{11-study-low} low, \val{11-study-high} high). On staging the demo search ranked nothing (S6-F1).
+
+\docinput{generated/study}
+
+\subsection{Free-tier provider limits}\label{11:sec:lim-providers}
+
+This subsection covers the limits of the free AI and search services the app calls. In the study, only \gls{groq}
+(\val{11-study-groq} requests) and \gls{gemini} (\val{11-study-gemini}) answered. \gls{gemini}'s free cap is
+\val{11-rc-gemini-cap} requests a day, and the release check names it as part of S6-F1. \gls{groq} had no room for
+\val{11-pr199-groq-full} more requests and refused \val{11-pr199-groq-429} (PR \#199). \gls{mistral}'s account answers
+with an \gls{http} error, \val{11-pr199-mistral}, because it needs credits (PR \#199; the Sprint 5 check, O6).
+\gls{firecrawl} allows \val{11-fc-minute} requests a minute for the whole account; the app paces itself at
+\val{11-fc-pace} a minute, shared only between processes on one machine (PR \#193). The study gave \gls{serper}
+\val{11-study-serper} searches a brief, and commerce fell back in \val{11-study-commerce-fell} briefs.
+
+\subsection{Off-topic products}\label{11:sec:lim-offtopic}
+
+This subsection covers products from pages about other things. In PR \#181's run for a new category
+(\val{11-pr181-date}), \val{11-pr181-off} of the \val{11-pr181-pages} review pages were about other things
+(\val{11-pr181-topics}). The price words in the search query found them, and their products made the shortlist.
+
+\subsection{Two interface faults read from the code}\label{11:sec:lim-code}
+
+This subsection gives two faults found by reading the frontend at tag \texttt{sprint-6}. Neither was measured or tried
+in a browser for this document. The release check lists two walk-through sessions of 2 Dec 2026 (section 3), but
+neither it nor the description or comments of PR \#210 records their findings, so none is reported from them.
+
+\begin{itemize}
+  \item \textbf{A doubled ``s'':} the results page writes ``Researching \{category\}s for you''
+    (\src{frontend/src/routes/s.$sessionId.results.tsx}). The category is the intake's label
+    (\src{frontend/src/lib/request/liveAdapter.ts}), and some labels, such as ``\val{11-label-plural}''
+    (\src{backend/config/categories.yaml}), already end in ``s''.
+  \item \textbf{Focus at the end of the interview:} the page moves keyboard focus after an answer only after ``Forget'',
+    or back to the answer box while questions go on (\src{frontend/src/routes/s.$sessionId.questions.tsx}). No such
+    step moves it to the new ``Your brief is ready'' panel when the interview ends.
+\end{itemize}
+
+\section{Coverage of this document}\label{11:sec:coverage}
+
+This section lists every item in scope and the section that covers it: every story the release check does not call
+plainly met, and every other item the prompt names.
+
+\docinput{generated/coverage}
+
+\sourcessection\label{11:sec:sources}
+
+This appendix lists every file and commit this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}). Pull request descriptions were read with \texttt{gh pr view} on 3 Dec 2026; those that give a
+number are saved under \src{docs/submission/11-not-completed/source/}, with email addresses removed.
+
+{\raggedright
+\begin{sourcelist}
+  \item \src{docs/reviews/sprint-6-check.md}: every status, the open items, the staging run and the uncertain points.
+  \item \src{docs/reviews/sprint-2-check.md}, \src{docs/reviews/sprint-3-check.md}, \src{docs/reviews/sprint-4-check.md},
+    \src{docs/reviews/sprint-5-check.md}: earlier failures and their measures.
+  \item \src{backlog/stories.yaml}: each story, its criteria (quoted) and its requirement links.
+  \item \src{docs/submission/common/sources/decision-register.md}: the decisions named (D-08 to D-111).
+  \item \src{backend/evals/results/}: \texttt{interview-sim-stop.json}, \texttt{interview-sim-fixed.json},
+    \texttt{us19-stability.json}, \texttt{citation.json}, \texttt{citation-evidence-2.json},
+    \texttt{us24-batch-prices.json}, \texttt{us41-enrich-coverage.json}, \texttt{us42-community-reading.json},
+    \texttt{promo-risk.json}, \texttt{final\_report.json} and \texttt{final\_report.md}.
+  \item \src{ml/results/matcher_v1.json}, \src{ml/results/trust_learned.json}, \src{ml/MODELS.md} (cards 1 to 3).
+  \item \src{backend/config/matcher.yaml}, \src{backend/config/categories.yaml}, \src{backend/app/early_search.py},
+    \src{frontend/src/routes/s.$sessionId.results.tsx}, \src{frontend/src/routes/s.$sessionId.questions.tsx},
+    \src{frontend/src/lib/request/liveAdapter.ts}, \src{docs/usability-test.md}.
+  \item Pull request descriptions (\texttt{gh pr view}): \#137, \#181, \#193, \#199, \#208 and \#210, saved in
+    \src{docs/submission/11-not-completed/source/}; \#162, \#165, \#170, \#171, \#173, \#176, \#182, \#184, \#186,
+    \#206, \#207, \#212 and \#213, read for reasons and gaps.
+  \item \src{docs/submission/11-not-completed/source/entries.yaml}: which criterion each entry covers, and where each
+    number is read from.
+\end{sourcelist}\par}

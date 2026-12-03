@@ -1,0 +1,58 @@
+% DOC-15, the combined submission PDF (Om Pandya): every submission document as a chapter, with one contents list,
+% one glossary, one reference list and continuous page numbers. The final report itself is the first chapter.
+% To rebuild after any document changes, from the repository root:
+%   python docs/submission/tools/build.py <that document>
+%   python docs/submission/tools/gen_15_final_report.py --collect
+%   python docs/submission/tools/build.py 15-final-report --pdf-name ShopSense_Final_Submission.pdf
+\documentclass[11pt,a4paper]{report}
+\usepackage[combined]{shopsense}
+% Every document's glossary additions, one printed entry per term (written by gen_15_final_report.py).
+\input{generated/glossary-combined}
+\setcounter{tocdepth}{1}
+% Chapters and sections reach two digits, so the contents and the lists need wider number columns.
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{1.5em}{3.2em}}
+\renewcommand*\l@figure{\@dottedtocline{1}{1.5em}{3.4em}}
+\renewcommand*\l@table{\@dottedtocline{1}{1.5em}{3.4em}}
+\renewcommand*\@pnumwidth{2.2em}
+\renewcommand*\@tocrmarg{3.2em}
+\makeatother
+% Section numbers are one level longer here than in a standalone document: give lines room to stretch, and set long
+% chapter titles ragged so they never run past the margin.
+\setlength{\emergencystretch}{4em}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{ssaccent}\raggedright}{\large\chaptertitlename\ \thechapter}{0.5em}{\huge}
+
+\begin{document}
+\sstitlepage{Final submission}{1.0}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{IT314 Group 13}
+\setcounter{page}{2}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\includedoc{15-final-report}{Final project report}
+\includedoc{01-requirements}{Requirements specification}
+\includedoc{02-sprint-1}{Sprint 1: the walking skeleton}
+\includedoc{02-sprint-2}{Sprint 2: research and the safety net}
+\includedoc{02-sprint-3}{Sprint 3: trustworthy end to end}
+\includedoc{02-sprint-4}{Sprint 4: smarter and safer}
+\includedoc{02-sprint-5}{Sprint 5: feature-complete}
+\includedoc{02-sprint-6}{Sprint 6: worst-case proof and presentation}
+\includedoc{03-system-design}{System design}
+\includedoc{04-object-design}{Object design}
+\includedoc{05-design}{Design document: UML diagrams}
+\includedoc{12-ui-ux}{UI/UX design and wireframes}
+\includedoc{06-unit-testing}{Unit testing (white box)}
+\includedoc{07-system-testing}{System testing: black-box and acceptance test cases}
+\includedoc{08-gui-testing}{GUI testing}
+\includedoc{09-mutation-testing}{Mutation testing}
+\includedoc{10-nfr-testing}{Non-functional testing}
+\includedoc{13-ml}{Machine learning: evaluation report, model cards and data sheet}
+\includedoc{11-not-completed}{Requirements not completed}
+\includedoc{14-guide}{Installation and user guide, and source code package}
+
+\ssglsrepeats
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,28 @@
+%% A reconnecting progress stream at tag sprint-6 (US-53). Two parts run together while the results page follows a run:
+%% the stream's readyState (CONNECTING, OPEN, CLOSED in frontend/src/lib/results/fetchStream.ts, the same values as the
+%% browser's EventSource) with the adapter's reopen loop (follow in frontend/src/lib/results/liveAdapter.ts), and the
+%% screen's Connection (live, quiet, checking, unreachable in frontend/src/lib/results/machine.ts).
+%% names: CONNECTING OPEN CLOSED readyState Connection live quiet checking unreachable researching done error
+%% names: RECONNECT_WAITS_MS RECONNECT_TRIES QUIET_AFTER_MS QUIET CHECK CHECKED CHECK_FAILED EVENTS DONE FAIL
+%% names: follow dropped open finalEvent checkForResults researchReducer
+stateDiagram-v2
+  direction TB
+  [*] --> researching
+  state researching {
+    direction LR
+    [*] --> CONNECTING
+    CONNECTING --> OPEN : the stream answers
+    CONNECTING --> CLOSED : refused, 204 or failed
+    OPEN --> CLOSED : the connection drops
+    CLOSED --> CONNECTING : after the next wait of RECONNECT_WAITS_MS, with last_event_id
+    --
+    [*] --> live
+    live --> quiet : QUIET, no news for QUIET_AFTER_MS
+    quiet --> checking : CHECK, the run is read
+    checking --> live : CHECKED, the run is still going
+    checking --> unreachable : CHECK_FAILED
+    quiet --> live : EVENTS
+    unreachable --> live : EVENTS
+  }
+  researching --> done : DONE, the final run event or an ended run read
+  researching --> error : FAIL network, RECONNECT_TRIES tries with no news

@@ -1,0 +1,21 @@
+% DOC-09, mutation testing. main.tex is a thin wrapper: title page, contents, the body, glossary and references.
+% All content lives in body.tex, which DOC-15's combined PDF includes with \includedoc{09-mutation-testing}{...}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{09-mutation-testing}
+% Terms the shared glossary lacks (keys start with 09-); see the README, section 7.
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Mutation testing}{1.0}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{Palak Patel}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

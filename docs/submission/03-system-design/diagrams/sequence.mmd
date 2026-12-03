@@ -1,0 +1,40 @@
+%% One search from a typed request to the result, at tag sprint-6.
+%% names: /api/presearch/intake, /api/search/runs, PipelineRunner, SearchRuns, LLMClient, DatabaseResultStore, early_search, run_stage, without_reddit_text
+sequenceDiagram
+  autonumber
+  participant B as Browser app
+  participant A as Backend API
+  participant E as Early research job
+  participant R as SearchRuns
+  participant P as PipelineRunner
+  participant L as LLMClient
+  participant X as External services
+  participant D as Database
+  B->>A: POST /api/presearch/intake (the request)
+  A->>L: detect intent (private route)
+  L-->>A: Intent, or the keyword rules as fallback
+  A->>D: save the request (fails quietly when off or down)
+  A-->>B: session_id and Intent
+  B->>A: POST criteria, then interview start
+  A-->>B: CriteriaSet, first question
+  B->>A: interview reply
+  A->>E: start research and extraction for the session
+  E->>X: searches, pages, Reddit archives, YouTube
+  A-->>B: next question ... finished rubric
+  B->>A: POST /api/search/runs (SearchRequest)
+  A->>R: queue the run on a worker
+  A-->>B: 202 SearchRunStarted
+  B->>A: GET events (Server-Sent Events)
+  R->>P: run(request, progress, cancel, early)
+  P->>E: take over research and extraction
+  loop each stage through run_stage, with its time limit and fallback
+    P->>L: public calls (extract, enrich, explain evidence)
+    L->>X: provider on the route
+    X-->>L: JSON answer or failure
+    P-->>B: progress event (started, done or fallback)
+  end
+  P->>D: save the result without Reddit text (DatabaseResultStore)
+  D-->>P: saved true or false
+  P-->>R: SearchResult
+  R-->>B: final run event with the result
+  B->>A: GET evidence for a value (optional)

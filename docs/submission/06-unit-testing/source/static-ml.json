@@ -1,0 +1,131 @@
+{
+ "config": "backend/pyproject.toml",
+ "files": {
+  "ml/scripts/candidates.py": {
+   "branches": 28,
+   "excluded": 2,
+   "statements": 131
+  },
+  "ml/scripts/check_conflicts.py": {
+   "branches": 170,
+   "excluded": 2,
+   "statements": 439
+  },
+  "ml/scripts/check_labels.py": {
+   "branches": 60,
+   "excluded": 3,
+   "statements": 156
+  },
+  "ml/scripts/check_listings.py": {
+   "branches": 24,
+   "excluded": 2,
+   "statements": 64
+  },
+  "ml/scripts/checkpoints.py": {
+   "branches": 2,
+   "excluded": 0,
+   "statements": 14
+  },
+  "ml/scripts/fetch_promo_data.py": {
+   "branches": 22,
+   "excluded": 2,
+   "statements": 114
+  },
+  "ml/scripts/kappa.py": {
+   "branches": 30,
+   "excluded": 5,
+   "statements": 106
+  },
+  "ml/scripts/label_pairs.py": {
+   "branches": 102,
+   "excluded": 8,
+   "statements": 314
+  },
+  "ml/scripts/labelling_status.py": {
+   "branches": 78,
+   "excluded": 2,
+   "statements": 192
+  },
+  "ml/scripts/listings.py": {
+   "branches": 66,
+   "excluded": 1,
+   "statements": 225
+  },
+  "ml/scripts/make_pairs.py": {
+   "branches": 62,
+   "excluded": 2,
+   "statements": 182
+  },
+  "ml/scripts/match_baseline.py": {
+   "branches": 48,
+   "excluded": 2,
+   "statements": 251
+  },
+  "ml/scripts/match_metrics.py": {
+   "branches": 30,
+   "excluded": 0,
+   "statements": 127
+  },
+  "ml/scripts/matcher_data.py": {
+   "branches": 32,
+   "excluded": 0,
+   "statements": 123
+  },
+  "ml/scripts/matcher_threshold.py": {
+   "branches": 20,
+   "excluded": 0,
+   "statements": 59
+  },
+  "ml/scripts/own_eval.py": {
+   "branches": 86,
+   "excluded": 4,
+   "statements": 313
+  },
+  "ml/scripts/pairsets.py": {
+   "branches": 52,
+   "excluded": 6,
+   "statements": 216
+  },
+  "ml/scripts/promo_amend.py": {
+   "branches": 2,
+   "excluded": 2,
+   "statements": 86
+  },
+  "ml/scripts/promo_data.py": {
+   "branches": 26,
+   "excluded": 0,
+   "statements": 115
+  },
+  "ml/scripts/promo_embed.py": {
+   "branches": 16,
+   "excluded": 3,
+   "statements": 91
+  },
+  "ml/scripts/promo_features.py": {
+   "branches": 10,
+   "excluded": 0,
+   "statements": 79
+  },
+  "ml/scripts/promo_model.py": {
+   "branches": 32,
+   "excluded": 0,
+   "statements": 85
+  },
+  "ml/scripts/promo_train.py": {
+   "branches": 50,
+   "excluded": 2,
+   "statements": 376
+  },
+  "ml/scripts/trust_baseline.py": {
+   "branches": 36,
+   "excluded": 2,
+   "statements": 199
+  }
+ },
+ "folders": [
+  "ml/scripts"
+ ],
+ "python": "3.11.15",
+ "root": ".",
+ "tool": "coverage.py 7.18.0"
+}

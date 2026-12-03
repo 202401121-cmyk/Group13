@@ -1,0 +1,54 @@
+---
+config:
+  sequence:
+    actorMargin: 30
+    width: 130
+    messageMargin: 30
+---
+%% Sprint 1 main flow at tag sprint-1 (commit 99f92c1), part 1 of 3: the request (intake) and its saving.
+%% Every participant is a module or class at that tag; the alt and opt blocks are the fallbacks it had.
+%% names-commit: sprint-1
+%% names: frontend/src/routes/research.tsx createLiveRequestService createLiveInterviewService createLiveResearchService
+%% names: backend/app/api/presearch.py backend/app/presearch.py backend/app/main.py backend/app/pipeline.py
+%% names: /api/presearch/intake /api/search intake criteria start_interview reply get_session search
+%% names: start_request make_criteria interview_turn run_stage IntakeStage CriteriaStage InterviewStage
+%% names: WrapperLLMClient complete detect_intent generate_criteria LLMUnavailable detect_by_rules fallback_set
+%% names: FileCriteriaStore build_rubric RequestStore save_request PostgresRequestStore NullRequestStore CircuitBreaker
+%% names: PipelineRunner InMemoryResultStore SearchRequest SearchResult IntakeResponse CriteriaSet
+%% names: InterviewStep Rubric Intent fallback save
+sequenceDiagram
+  autonumber
+  actor S as Shopper
+  participant FE as Browser app
+  participant API as api/presearch.py<br/>and presearch.py
+  participant ST as IntakeStage
+  participant LLM as WrapperLLMClient
+  participant PR as LLM providers
+  participant DB as RequestStore
+  S->>FE: types a request
+  FE->>API: POST /api/presearch/intake
+  API->>ST: run_stage()
+  ST->>LLM: complete()<br/>detect_intent, private
+  alt a private-text provider answers
+    LLM->>PR: chat request
+    PR-->>LLM: JSON reply
+    LLM-->>ST: checked reply
+  else LLMUnavailable
+    ST->>ST: detect_by_rules()
+  end
+  opt error or time limit
+    API->>ST: fallback()<br/>keyword rules
+  end
+  ST-->>API: Intent
+  API->>DB: save_request()
+  alt DATABASE_URL set, database answers
+    DB-->>API: saved<br/>PostgresRequestStore
+  else no DATABASE_URL
+    DB-->>API: off<br/>NullRequestStore
+  else database down or slow
+    DB-->>API: failed<br/>CircuitBreaker counts it
+  end
+  API-->>FE: IntakeResponse
+  opt category unclear
+    FE-->>S: one follow-up question,<br/>then example requests
+  end

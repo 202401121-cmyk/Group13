@@ -1,0 +1,132 @@
+%% names-commit: sprint-4
+%% names: backend/app/contracts/intake.py, backend/app/contracts/criteria.py, backend/app/contracts/interview.py
+%% names: backend/app/contracts/rubric.py, backend/app/contracts/pipeline.py
+%% names: Intent, Budget, HardRule, Exclusion, CriteriaSet, Criterion, InterviewState, InterviewStep, AskedQuestion
+%% names: InterviewQuestion, ReplyClassification, WeightBelief, Rubric, WeightedCriterion, SearchRequest
+%% names: raw_query, category, use_case, budget, hard_rules, exclusions, needs_clarification, detected_by
+%% names: attribute, operator, value, active, kind, always, criteria, source, key, label, definition, default_weight
+%% names: session_id, intent, history, beliefs, question, reply_text, classification, status, unclear_count
+%% names: criterion_key, quick_replies, why_asking, reply_type, weight, classified_by, mean, sd
+%% names: message, rubric, questions_asked, ordering, region, weights, origin, uncertainty, user_id
+classDiagram
+    direction TB
+    namespace intake {
+        class Intent {
+            +raw_query: str
+            +category: Slug
+            +use_case: str
+            +budget: Budget
+            +hard_rules: list~HardRule~
+            +exclusions: list~Exclusion~
+            +needs_clarification: bool
+            +detected_by: llm or rules
+        }
+        class Budget {
+            +min: Money
+            +max: Money
+        }
+        class HardRule {
+            +attribute: Slug
+            +operator: Operator
+            +value
+            +active: bool
+        }
+        class Exclusion {
+            +kind: brand, model, feature or seller
+            +value: str
+            +always: bool
+        }
+    }
+    namespace criteria {
+        class CriteriaSet {
+            +category: Slug
+            +criteria: list~Criterion~
+            +source: generated, cached or fallback
+        }
+        class Criterion {
+            +key: Slug
+            +label: str
+            +definition: str
+            +default_weight: Score10
+        }
+    }
+    namespace interview {
+        class InterviewState {
+            +session_id: SessionId
+            +intent: Intent
+            +criteria: CriteriaSet
+            +history: list~AskedQuestion~
+            +beliefs: dict
+        }
+        class AskedQuestion {
+            +question: InterviewQuestion
+            +reply_text: str
+            +classification: ReplyClassification
+            +status: pending, answered, skipped or remembered
+            +unclear_count: int
+        }
+        class InterviewQuestion {
+            +criterion_key: Slug
+            +text: str
+            +quick_replies: list~str~
+            +why_asking: str
+        }
+        class ReplyClassification {
+            +reply_type: ReplyType
+            +weight: Score10
+            +classified_by: llm or fallback
+        }
+        class WeightBelief {
+            +mean: Score10
+            +sd: float
+        }
+        class InterviewStep {
+            +kind: StepKind
+            +message: str
+            +question: InterviewQuestion
+            +rubric: Rubric
+            +state: InterviewState
+            +questions_asked: int
+            +ordering: information_gain or fixed_order
+        }
+    }
+    namespace rubric {
+        class Rubric {
+            +category: Slug
+            +region: Region
+            +budget: Budget
+            +hard_rules: list~HardRule~
+            +exclusions: list~Exclusion~
+            +weights: list~WeightedCriterion~
+        }
+        class WeightedCriterion {
+            +key: Slug
+            +weight: Score10
+            +origin: WeightOrigin
+            +uncertainty: Fraction
+        }
+    }
+    namespace pipeline {
+        class SearchRequest {
+            +session_id: SessionId
+            +user_id: str
+            +raw_query: str
+            +rubric: Rubric
+        }
+    }
+    Intent *-- Budget
+    Intent *-- HardRule
+    Intent *-- Exclusion
+    CriteriaSet *-- Criterion
+    InterviewState *-- Intent
+    InterviewState *-- CriteriaSet
+    InterviewState *-- AskedQuestion
+    InterviewState *-- WeightBelief
+    AskedQuestion *-- InterviewQuestion
+    AskedQuestion *-- ReplyClassification
+    InterviewStep *-- InterviewState
+    InterviewStep o-- Rubric : when finished
+    Rubric *-- WeightedCriterion
+    Rubric *-- HardRule
+    Rubric *-- Exclusion
+    SearchRequest *-- Rubric

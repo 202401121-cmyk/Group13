@@ -1,0 +1,274 @@
+% DOC-01, the requirements specification: the body. Tables, use cases and stories come from
+% docs/submission/tools/gen_01_requirements.py.
+\docinput{generated/values}
+
+\section{Introduction}\label{01:sec:intro}
+
+This section says what the document is for, what \shopsense covers and how the document is laid out.
+
+\subsection{Purpose}
+This \gls{srs} states what \shopsense must do and how well. It gives each requirement, use case and user story, and
+traces them to the acceptance criteria and automated tests. It describes the code at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\subsection{Scope}
+\shopsense turns a plain-English shopping request into a ranked, explained and sourced shortlist for one person. It
+asks a short interview, researches several sources, takes claims with exact quotes from them, filters and ranks
+products in code, explains the ranking, and looks up prices and buy links. It covers physical products, priced for
+India by default. Table~\ref{01:tab:out-of-scope} lists what it does not do.
+
+\docinput{generated/out-of-scope}
+
+\subsection{Intended readers}
+The readers are the course staff, the ten members of Group~13, and anyone who tests or extends \shopsense.
+
+\subsection{Definitions}
+Terms and acronyms are in the glossary at the end. Requirement IDs are written \req{FR-01} (\gls{fr}),
+\req{NFR-01} (\gls{nfr}) and \req{DR-01} (domain requirement, written \gls{dr} in the shared glossary). Use cases are
+written \usecase{UC-01}, stories \story{US-01} and decisions \decision{D-53}. A testable part of a requirement adds a
+letter, such as FR-01.a. A criterion adds its number to the story, such as US-01.1. Priority follows MoSCoW: Must,
+Should or Could.
+
+\subsection{References}
+The main references are the team's requirements file of 14 Oct 2026 (the Lab~6 file), the product backlog
+\src{backlog/stories.yaml}, the Sprint~6 release check \src{docs/reviews/sprint-6-check.md}, the team's product
+document and its decision register. Appendix~\ref{01:sec:sources} lists every source.
+
+\subsection{How this document is organised}
+Section~\ref{01:sec:overall} describes the product as a whole. Sections~\ref{01:sec:fr}, \ref{01:sec:nfr} and
+\ref{01:sec:dr} give the requirements. Section~\ref{01:sec:uc} gives the use cases and Section~\ref{01:sec:stories}
+the user stories. Section~\ref{01:sec:trace} traces them, Section~\ref{01:sec:quality} judges the quality of this
+specification and Section~\ref{01:sec:coverage} lists what is covered.
+
+\section{Overall description}\label{01:sec:overall}
+
+This section describes the product, its users, where it runs and what limits it.
+
+\subsection{Product perspective}
+\shopsense is a web app with a backend that runs the search. Figure~\ref{01:fig:context} shows it among its users and
+the services it depends on.
+
+\mermaidfigure[\linewidth]{diagrams/context}{ShopSense and its surroundings.}{01:fig:context}
+
+\subsection{Main functions}
+The backlog groups the work into six EPICs: understanding the shopper; research from several sources; evidence and
+verification; personalised ranking and explanation; prices and buy links; and the platform (security, reliability and
+quality). The specification holds \val{01-requirements} requirements: \val{01-fr} functional, \val{01-nfr}
+non-functional and \val{01-dr} domain requirements. Table~\ref{01:tab:summary} gives their priorities.
+
+\docinput{generated/summary}
+
+\subsection{User classes and stakeholders}
+A \emph{guest shopper} searches without signing in. A \emph{signed-in shopper} can also keep searches, share them and
+control what is remembered. A \emph{team member} runs the system, its command line and its drills. The team's product
+document names \val{01-stakeholders} stakeholder groups, ST-01 to ST-15; the Lab~6 file itself uses no stakeholder
+IDs. No source gives a separate list of each group's interests, so Table~\ref{01:tab:stakeholders} shows the
+requirements each group is a source of and, where a made-up persona exists, that persona's needs.
+
+\docinput{generated/stakeholders}
+
+\subsection{Operating environment}
+This subsection lists where \shopsense runs.
+\docinput{generated/environment}
+
+\subsection{Design and implementation constraints}
+This subsection lists the limits the team has to work within.
+\docinput{generated/constraints}
+
+\subsection{Assumptions and dependencies}
+This subsection lists what is assumed, and each outside service with what happens when it fails.
+\docinput{generated/assumptions}
+Table~\ref{01:tab:dependencies} lists the dependencies. These are the behaviours the criteria and the code describe;
+the Sprint~6 release check found that on the staging site the \gls{llm} providers were failing and the search ranked
+nothing.
+
+\docinput{generated/dependencies}
+
+\section{Functional requirements}\label{01:sec:fr}
+
+This section gives each functional requirement, grouped by the first EPIC the product document names for it. Each
+table keeps the Lab~6 statement word for word. The reason (\emph{why}) is the product document's reason for each
+linked story. The status shown is the release check's status of each linked story; no source gives a status for a
+requirement itself. Verification counts the criteria that the testable parts cite.
+
+\docinput{generated/fr-epic-1}
+\docinput{generated/fr-epic-2}
+\docinput{generated/fr-epic-3}
+\docinput{generated/fr-epic-4}
+\docinput{generated/fr-epic-5}
+\docinput{generated/fr-epic-6}
+
+Several Lab~6 statements ask for more than one thing. Table~\ref{01:tab:parts-fr} breaks each into testable parts,
+each stating one behaviour. These parts are written for this specification from the stories' acceptance criteria.
+
+\docinput{generated/parts-fr}
+
+\section{Non-functional requirements}\label{01:sec:nfr}
+
+This section gives each non-functional requirement and its measurable targets. A target is what is asked for, not
+what was measured; the measured results are in the testing documents and the release check.
+
+\docinput{generated/nfr}
+\docinput{generated/parts-nfr}
+
+\section{Domain and data requirements}\label{01:sec:dr}
+
+This section gives every DR requirement. The Lab~6 file calls them domain requirements; they set rules for product
+data, such as variants (\req{DR-02}), aliases (\req{DR-06}) and unknown values (\req{DR-09}).
+
+\docinput{generated/dr}
+\docinput{generated/parts-dr}
+
+\section{Use cases}\label{01:sec:uc}
+
+This section gives the \val{01-use-cases} use cases, one for each goal of a user that the stories cover.
+Figure~\ref{01:fig:use-cases} shows the actors and the outside systems as secondary actors, and
+Table~\ref{01:tab:use-case-index} links each use case to requirements and stories. In the figure a shared use case is
+joined to the guest only, because a signed-in shopper can do all a guest does. The use cases are written for this
+specification from the acceptance criteria and the interface documents in the repository.
+
+\mermaidfigure[\linewidth]{diagrams/use-cases}{The use cases of ShopSense.}{01:fig:use-cases}
+
+\docinput{generated/use-case-index}
+\docinput{generated/use-cases}
+
+\section{User stories}\label{01:sec:stories}
+
+This section gives all \val{01-stories} stories (\val{01-points} story points), grouped by EPIC. The front and the
+back are copied from \src{backlog/stories.yaml}. The owner and final status come from section~5 of the release check,
+which calls \val{01-met} stories met, \val{01-partly-met} partly met and \val{01-cancelled} cancelled.
+
+\docinput{generated/stories}
+
+\section{Traceability}\label{01:sec:trace}
+
+This section traces requirements to stories, stories to criteria to tests, and back again.
+
+\subsection{Requirements to stories}
+\docinput{generated/trace-req-stories}
+
+\subsection{Stories to criteria to tests}
+The backlog holds \val{01-criteria} acceptance criteria. \val{01-criteria-tested} have at least one automated test,
+of which \val{01-criteria-partly} are only partly tested; the other \val{01-criteria-reason} give a reason. The
+matrices name \val{01-tests-used} different tests in \val{01-test-files} files, out of \val{01-tests-all} test names
+found in the repository. The map was made by reading the tests; the generator fails if a named test does not exist. A
+listed test shows that a check exists, not that a target was met.
+
+\docinput{generated/trace-tests-1}
+\docinput{generated/trace-tests-2}
+\docinput{generated/trace-tests-3}
+\docinput{generated/trace-tests-4}
+\docinput{generated/trace-tests-5}
+\docinput{generated/trace-tests-6}
+
+\subsection{The reverse matrix}
+\docinput{generated/trace-reverse}
+
+\subsection{Completeness checks}
+The generator stops with an error unless every requirement has at least one story, every story at least one
+requirement and every criterion at least one test or a stated reason. It also stops if the story links, priorities or
+sprints of the Lab~6 copy disagree with the backlog. The two tables below are the proof.
+
+\docinput{generated/check-requirements}
+\docinput{generated/check-stories}
+
+\section{Quality of this specification}\label{01:sec:quality}
+
+This section checks the specification against six qualities and lists what the scans found.
+
+\begin{longtable}{L{0.16\linewidth} L{0.76\linewidth}}
+\caption{Quality checklist. Source: \src{docs/submission/tools/gen_01_requirements.py}.}\label{01:tab:checklist}\\
+\toprule
+\textbf{Quality} & \textbf{How it was checked, and the result} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Quality} & \textbf{How it was checked, and the result} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Complete & All \val{01-requirements} requirements and \val{01-stories} stories are included; the generator fails on a
+missing link, part or criterion. Stories in no use case are listed in Section~\ref{01:sec:coverage}. \\
+Consistent & Story links, priorities and sprints agree between the Lab~6 copy and the backlog. Differences between
+sources are listed in Table~\ref{01:tab:differences}. \\
+Correct & Requirement statements are copied word for word from the Lab~6 file; stories are read from the backlog.
+Whether they are what shoppers need has not been checked again here. \\
+Unambiguous & A script scans for vague words; see Table~\ref{01:tab:quality-vague}. Testable parts that use a vague
+word without a number: \val{01-vague-parts}. \\
+Verifiable & Requirements with no cited criterion to verify them: \val{01-unverified}. Some criteria are checked by
+review of records and not by a test. \\
+Traceable & Section~\ref{01:sec:trace} traces both ways. \\
+\end{longtable}
+
+\subsection{Vague words}
+The scan found vague words in \val{01-vague} Lab~6 statements. The statements stay as the team agreed them. Each is
+made testable by its parts. While this document was written, one part that used a vague word with no number was
+reworded.
+
+\docinput{generated/quality-vague}
+
+\subsection{Duplicate and conflicting statements}
+The scan compares the wording of all statements, and of all parts, and found \val{01-similar} alike pairs
+(Table~\ref{01:tab:quality-similar}). Where a domain requirement matches a functional one, it restates the same rule
+for product data. One pair shows a real difference: FR-05.d asks for every interview turn within the limit, while
+NFR-01.a asks it of most turns. It is listed with the other differences.
+
+\docinput{generated/quality-similar}
+\docinput{generated/differences}
+
+\section{Coverage of this document}\label{01:sec:coverage}
+
+This section lists each item in scope and where it is covered.
+
+\begin{longtable}{L{0.50\linewidth} L{0.42\linewidth}}
+\caption{Coverage of this document. Source: \src{docs/submission/01-requirements/body.tex}.}\label{01:tab:coverage}\\
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item} & \textbf{Where} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Purpose, scope, readers, definitions, references, organisation & Section~\ref{01:sec:intro} \\
+Context, functions, stakeholders, environment, constraints, dependencies & Section~\ref{01:sec:overall} \\
+Functional requirements (\val{01-fr}) & Section~\ref{01:sec:fr} \\
+Non-functional requirements (\val{01-nfr}) with targets & Section~\ref{01:sec:nfr} \\
+Domain and data requirements (\val{01-dr}) & Section~\ref{01:sec:dr} \\
+Use cases (\val{01-use-cases}) & Section~\ref{01:sec:uc} \\
+User stories (\val{01-stories}) & Section~\ref{01:sec:stories} \\
+Traceability and checks & Section~\ref{01:sec:trace} \\
+Quality checklist and scans & Section~\ref{01:sec:quality} \\
+Stories in no use case, being platform or measurement work with no goal of their own for a user:
+\val{01-no-case} & Sections~\ref{01:sec:stories} and~\ref{01:sec:trace} \\
+Not covered here: measured test results, coverage figures and unmet requirements in detail & The testing documents and
+the document on requirements not completed \\
+\end{longtable}
+
+\sourcessection\label{01:sec:sources}
+
+This appendix lists every file used. The code is at tag \texttt{sprint-6} (commit \texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item \src{backlog/stories.yaml}: stories, criteria, points, priorities, sprints and requirement links.
+  \item \src{docs/reviews/sprint-6-check.md}: owners, final status and the staging result.
+  \item \src{docs/submission/01-requirements/source/lab6-requirements.yaml}: the requirements, copied from the team's
+  file \texttt{ShopSense\_Requirements\_Specification.pdf} (version 1.0, 14 Oct 2026), with stakeholders and EPICs from
+  the team's product document; see \src{docs/submission/01-requirements/source/lab6-source-note.md}.
+  \item \src{docs/submission/01-requirements/source/refinement.yaml}: written for this specification.
+  \item \src{docs/submission/01-requirements/source/use-cases.yaml}: written for this specification.
+  \item \src{docs/submission/01-requirements/source/criteria-tests.yaml}: written for this specification.
+  \item \src{docs/submission/01-requirements/source/context.yaml}: written for this specification.
+  \item \src{docs/submission/01-requirements/source/dependencies.yaml}: written for this specification.
+  \item \src{docs/submission/01-requirements/source/differences.yaml}: written for this specification.
+  \item \src{docs/submission/01-requirements/source/stakeholders.yaml}: from the team's product document.
+  \item \src{docs/submission/01-requirements/source/story-rationale.yaml}: from the team's product document.
+  \item \src{docs/submission/common/sources/decision-register.md}: decisions.
+  \item \src{docs/modules.md}, \src{docs/frontend-api.md}, \src{docs/deploy.md}, \src{ml/DATA.md},
+  \src{frontend/playwright.config.ts}, \src{frontend/package.json}, \src{render.yaml}.
+  \item The tests under \src{backend/tests}, \src{ml/tests}, \src{nli_service/tests}, \src{scripts},
+  \src{frontend/src} and \src{frontend/e2e}.
+\end{sourcelist}

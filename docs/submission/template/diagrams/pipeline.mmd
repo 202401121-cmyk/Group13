@@ -1,0 +1,16 @@
+%% The stage order of a search, as docs/modules.md and the code at tag sprint-6 give it:
+%% three stages before a search (app/presearch.py), then eight in the search (app/pipeline.py).
+%% names: backend/app/presearch.py backend/app/pipeline.py
+%% names: backend/app/intake/ backend/app/criteria/ backend/app/interview/ backend/app/research/
+%% names: backend/app/extract/ backend/app/entities/ backend/app/verify/ backend/app/enrich/
+%% names: backend/app/decide/ backend/app/explain/ backend/app/commerce/
+flowchart LR
+  subgraph pre["Before the search (presearch.py)"]
+    direction TB
+    intake --> criteria --> interview
+  end
+  subgraph run["The search (pipeline.py)"]
+    direction TB
+    research --> extract --> match["match (entities)"] --> verify --> enrich --> decide --> explain --> commerce
+  end
+  pre -- "then" --> run

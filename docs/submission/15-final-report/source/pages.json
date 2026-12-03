@@ -1,0 +1,21 @@
+{
+ "01-requirements": 112,
+ "02-sprint-1": 32,
+ "02-sprint-2": 20,
+ "02-sprint-3": 19,
+ "02-sprint-4": 20,
+ "02-sprint-5": 22,
+ "02-sprint-6": 23,
+ "03-system-design": 37,
+ "04-object-design": 117,
+ "05-design": 41,
+ "12-ui-ux": 42,
+ "06-unit-testing": 29,
+ "07-system-testing": 108,
+ "08-gui-testing": 49,
+ "09-mutation-testing": 21,
+ "10-nfr-testing": 26,
+ "13-ml": 35,
+ "11-not-completed": 23,
+ "14-guide": 45
+}

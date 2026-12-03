@@ -1,0 +1,315 @@
+{
+  "about": "Every pull request merged between tag sprint-5 and tag sprint-6. number, title, branch and merged_at (UTC) from `gh pr list --repo 202401121-cmyk/Group13 --state merged --json number,title,headRefName,mergedAt,mergeCommit` (read 3 Dec 2026); merge_commit from `git log --merges sprint-5..sprint-6`; commit_authors are the git author names of the commits each merge brought in (`git log --no-merges --format=%an P1..P2`, P1 and P2 the merge's parents). Logins and emails left out.",
+  "pull_requests": [
+    {
+      "number": 184,
+      "title": "US-31: a product held only by a rule we couldn't check is ranked in a labelled tier below every checked product",
+      "branch": "feature/US-31-unchecked-tier",
+      "merged_at": "2026-11-29T22:26:28Z",
+      "merge_commit": "c635b65",
+      "commit_authors": [
+        "Om Pandya"
+      ]
+    },
+    {
+      "number": 185,
+      "title": "US-23: the results page lists products we couldn't check under \"Not checked yet\", below the rest, and the re-rank keeps them there",
+      "branch": "feature/US-23-unchecked-tier",
+      "merged_at": "2026-11-30T07:41:28Z",
+      "merge_commit": "6f3bc97",
+      "commit_authors": [
+        "Yash Patel"
+      ]
+    },
+    {
+      "number": 186,
+      "title": "US-24: one category-wide shopping search prices many candidate products at once, before the per-product look-ups",
+      "branch": "feature/US-24-batch-prices",
+      "merged_at": "2026-11-30T09:27:24Z",
+      "merge_commit": "6f3cb4a",
+      "commit_authors": [
+        "JenishKavad"
+      ]
+    },
+    {
+      "number": 187,
+      "title": "US-32: app/api, app/auth, app/main.py and app/cli.py reach 100% of lines and branches with behaviour tests (R4)",
+      "branch": "feature/US-32-coverage-api",
+      "merged_at": "2026-11-30T09:38:26Z",
+      "merge_commit": "f7c0432",
+      "commit_authors": [
+        "JenishKavad"
+      ]
+    },
+    {
+      "number": 188,
+      "title": "US-34: interview turns with typed answers measured live through the classifier: 100% of 56 within 5 s (p90 2.0 s)",
+      "branch": "feature/US-34-typed-turns",
+      "merged_at": "2026-11-30T16:27:06Z",
+      "merge_commit": "7a8108b",
+      "commit_authors": [
+        "JenishKavad"
+      ]
+    },
+    {
+      "number": 189,
+      "title": "fix: review queries carry no budget, a category's Reddit settings live in one file, and the citation service is woken once a search (US-12, US-38, US-34)",
+      "branch": "fix/research-sprint-5-findings",
+      "merged_at": "2026-11-30T17:15:05Z",
+      "merge_commit": "ce682a9",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ]
+    },
+    {
+      "number": 190,
+      "title": "fix: no signed-in request is refused while the first signing keys arrive, and a Supabase URL holding the callback path still works (US-30)",
+      "branch": "fix/signin-staging",
+      "merged_at": "2026-11-30T16:59:32Z",
+      "merge_commit": "8d4ba1f",
+      "commit_authors": [
+        "JenishKavad"
+      ]
+    },
+    {
+      "number": 191,
+      "title": "US-14: a claimed value is used for a criterion only when its unit fits it, so \"2 years\" can never become a battery life",
+      "branch": "fix/US-14-units-fit-criteria",
+      "merged_at": "2026-11-30T18:13:12Z",
+      "merge_commit": "8f4a0cb",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ]
+    },
+    {
+      "number": 192,
+      "title": "fix: the evaluation code type-checks clean in CI, and thresholds --write never drops a floor silently (US-49, US-32)",
+      "branch": "fix/evals-types-and-floors",
+      "merged_at": "2026-11-30T17:33:48Z",
+      "merge_commit": "8439faf",
+      "commit_authors": [
+        "Harsh Kodavala"
+      ]
+    },
+    {
+      "number": 193,
+      "title": "US-38: Firecrawl keeps under its account-wide limit: paced at 8 a minute across the laptop's processes, with Retry-After honoured",
+      "branch": "fix/US-38-firecrawl-pacing",
+      "merged_at": "2026-12-01T07:14:06Z",
+      "merge_commit": "a339290",
+      "commit_authors": [
+        "paljalodara"
+      ]
+    },
+    {
+      "number": 194,
+      "title": "US-32: the frontend measures its coverage, and its components, routes, hooks and entry files reach 100% of lines (R7)",
+      "branch": "feature/US-32-coverage-frontend-ui",
+      "merged_at": "2026-12-01T07:32:37Z",
+      "merge_commit": "b5da27e",
+      "commit_authors": [
+        "Manu Pardhan"
+      ]
+    },
+    {
+      "number": 195,
+      "title": "US-32: backend/evals and backend/scripts reach 100% of lines and branches with behaviour tests (R6)",
+      "branch": "feature/US-32-coverage-evals",
+      "merged_at": "2026-12-01T07:47:13Z",
+      "merge_commit": "4e08760",
+      "commit_authors": [
+        "Harsh Kodavala"
+      ]
+    },
+    {
+      "number": 196,
+      "title": "US-32: app/db, app/memory, app/early_search.py, app/entities and app/contracts reach 100% of lines and branches (R5)",
+      "branch": "feature/US-32-coverage-db",
+      "merged_at": "2026-12-01T10:55:28Z",
+      "merge_commit": "cfd2e66",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ]
+    },
+    {
+      "number": 197,
+      "title": "US-32: app/decide, app/interview, app/presearch.py and ml/scripts reach full coverage short of unreachable guards (R1)",
+      "branch": "feature/US-32-coverage-decide",
+      "merged_at": "2026-12-01T13:04:05Z",
+      "merge_commit": "3f79812",
+      "commit_authors": [
+        "Rushiraj Navar"
+      ]
+    },
+    {
+      "number": 198,
+      "title": "US-32: app/llm, extract, explain, verify, enrich, intake and criteria reach full coverage short of unreachable guards (R2)",
+      "branch": "feature/US-32-coverage-llm",
+      "merged_at": "2026-12-01T17:14:58Z",
+      "merge_commit": "ea15675",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ]
+    },
+    {
+      "number": 199,
+      "title": "US-51: the final US-51 record and the 20-brief study run on the code with the unchecked tier and batch prices, in one generated report",
+      "branch": "feature/US-51-final",
+      "merged_at": "2026-12-01T17:33:33Z",
+      "merge_commit": "e3fb431",
+      "commit_authors": [
+        "Harsh Kodavala"
+      ]
+    },
+    {
+      "number": 200,
+      "title": "US-32: app/research, app/commerce, app/cache, app/pipeline.py and app/search_run_limits.py reach full coverage short of unreachable guards (R3)",
+      "branch": "feature/US-32-coverage-research",
+      "merged_at": "2026-12-01T17:49:05Z",
+      "merge_commit": "8b16384",
+      "commit_authors": [
+        "paljalodara"
+      ]
+    },
+    {
+      "number": 201,
+      "title": "US-32: the frontend's src/lib reaches 100% of lines, with every branch left a guard no input can reach (R8)",
+      "branch": "feature/US-32-coverage-frontend-lib",
+      "merged_at": "2026-12-01T22:18:28Z",
+      "merge_commit": "3328bf1",
+      "commit_authors": [
+        "Yash Patel"
+      ]
+    },
+    {
+      "number": 202,
+      "title": "US-32: mutation testing on the code that decides and checks, with a generated report of every survivor and tests that kill the meaningful ones",
+      "branch": "feature/US-32-mutation",
+      "merged_at": "2026-12-02T00:08:06Z",
+      "merge_commit": "3910171",
+      "commit_authors": [
+        "Palak Patel"
+      ]
+    },
+    {
+      "number": 203,
+      "title": "US-53: the live progress reconnects after a dropped connection with growing waits and resumes from its last event",
+      "branch": "feature/US-53-reconnect",
+      "merged_at": "2026-12-02T12:06:23Z",
+      "merge_commit": "6e8240f",
+      "commit_authors": [
+        "JenishKavad"
+      ]
+    },
+    {
+      "number": 204,
+      "title": "US-14: phones and laptops measure battery capacity in mAh beside battery life in hours, so capacity evidence is used again",
+      "branch": "fix/US-14-battery-capacity",
+      "merged_at": "2026-12-02T00:28:16Z",
+      "merge_commit": "b6fed5c",
+      "commit_authors": [
+        "Jhanvi Barot"
+      ]
+    },
+    {
+      "number": 205,
+      "title": "US-47: each shopper may start 10 searches a minute and the API answers 200 requests a minute, with the wait shown until they can search again",
+      "branch": "feature/US-47-rate-limits",
+      "merged_at": "2026-12-02T10:31:40Z",
+      "merge_commit": "0fa96fc",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ]
+    },
+    {
+      "number": 206,
+      "title": "US-42: community claims are read for negation, sarcasm and backed complaints, and each product's sentiment is compared across communities",
+      "branch": "feature/US-42-community-reading",
+      "merged_at": "2026-12-02T13:27:17Z",
+      "merge_commit": "25f4b6b",
+      "commit_authors": [
+        "Harsh Kodavala"
+      ]
+    },
+    {
+      "number": 207,
+      "title": "US-37: a result exports to PDF and CSV, and its owner can share a saved search through a read-only link",
+      "branch": "feature/US-37-save-share",
+      "merged_at": "2026-12-02T14:23:25Z",
+      "merge_commit": "ac1382a",
+      "commit_authors": [
+        "Yash Patel"
+      ]
+    },
+    {
+      "number": 208,
+      "title": "US-36: community comments get an explainable promotional-risk score; likely promotions are down-weighted and labelled, never deleted",
+      "branch": "feature/US-36-promo-risk",
+      "merged_at": "2026-12-02T12:22:36Z",
+      "merge_commit": "c2bfa33",
+      "commit_authors": [
+        "Rushiraj Navar"
+      ]
+    },
+    {
+      "number": 209,
+      "title": "fix: main's frontend tests pass again; the other-4xx test uses a 403, since a 429 is \"limited\" after US-47",
+      "branch": "fix/US-47-429-test",
+      "merged_at": "2026-12-02T11:22:24Z",
+      "merge_commit": "9a15132",
+      "commit_authors": [
+        "Vaishvi Mehta"
+      ]
+    },
+    {
+      "number": 210,
+      "title": "US-33: every page is redesigned on one system of tokens and components, with live step panels for a search's progress",
+      "branch": "feature/US-33-redesign",
+      "merged_at": "2026-12-02T16:45:38Z",
+      "merge_commit": "0eb1c4f",
+      "commit_authors": [
+        "Yash Patel"
+      ]
+    },
+    {
+      "number": 211,
+      "title": "fix: the browser tab shows the ShopSense mark, the same bag on a dark square as the header",
+      "branch": "fix/US-33-favicon",
+      "merged_at": "2026-12-02T18:28:08Z",
+      "merge_commit": "418028d",
+      "commit_authors": [
+        "Yash Patel"
+      ]
+    },
+    {
+      "number": 212,
+      "title": "US-36: shoppers see \"May be promotional\" and why beside a flagged community comment, which still counts, for less",
+      "branch": "feature/US-36-promo-label",
+      "merged_at": "2026-12-02T18:48:15Z",
+      "merge_commit": "c315f8e",
+      "commit_authors": [
+        "Rushiraj Navar"
+      ]
+    },
+    {
+      "number": 213,
+      "title": "US-32: coverage gates at 100% with reasoned exclusions, timing tests in their own step, and the model-download flake fixed",
+      "branch": "feature/US-32-gates-100",
+      "merged_at": "2026-12-02T21:41:06Z",
+      "merge_commit": "2f5552f",
+      "commit_authors": [
+        "Palak Patel"
+      ]
+    },
+    {
+      "number": 214,
+      "title": "US-50: four final journeys run on every merge, and the Sprint 6 release check is written",
+      "branch": "feature/US-50-final-check",
+      "merged_at": "2026-12-02T22:27:55Z",
+      "merge_commit": "8cb6d25",
+      "commit_authors": [
+        "Palak Patel"
+      ]
+    }
+  ]
+}

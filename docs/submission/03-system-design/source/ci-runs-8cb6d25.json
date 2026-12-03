@@ -1,0 +1,50 @@
+[
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:27:59Z",
+    "databaseId": 46985233791,
+    "headSha": "8cb6d2549e944c923befb4c5c8b297cd5ab9ded2",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "frontend"
+      },
+      {
+        "conclusion": "success",
+        "name": "secrets"
+      },
+      {
+        "conclusion": "success",
+        "name": "backend-windows"
+      },
+      {
+        "conclusion": "success",
+        "name": "backend"
+      },
+      {
+        "conclusion": "success",
+        "name": "quality-gate"
+      },
+      {
+        "conclusion": "success",
+        "name": "ml"
+      }
+    ],
+    "name": "CI",
+    "status": "completed"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-02T22:27:59Z",
+    "databaseId": 46985233743,
+    "headSha": "8cb6d2549e944c923befb4c5c8b297cd5ab9ded2",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "merge-e2e"
+      }
+    ],
+    "name": "Merge e2e",
+    "status": "completed"
+  }
+]

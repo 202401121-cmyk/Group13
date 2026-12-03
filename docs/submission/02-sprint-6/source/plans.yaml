@@ -1,0 +1,55 @@
+# Sprint 6 in the team's three plans, copied verbatim on 3 Dec 2026 from files that are not in the repository.
+# The generator (docs/submission/tools/gen_02_sprint_6.py) reads only this file for them. Each entry names its file and
+# section; `quote` holds the words as written there, and the other fields hold the same words split up.
+
+original_plan:
+  file: "Sprint Plan, version 1.0, 14 October 2026 (ShopSense_Sprint_Plan, from the product owner)"
+  section: "1. The plan at a glance; 9. Sprint 6: Worst-case proof and presentation"
+  version: "1.0"
+  date: "2026-10-14"
+  theme: "Worst-case proof and presentation"
+  planned_dates: "30 November – 13 December 2026"
+  start: "2026-11-30"
+  end: "2026-12-13"
+  review: "2026-12-12"
+  scrum_master: "Palak Patel"
+  points: 49
+  points_quote: "49 (31 core + 10 Plus + 8 Stretch)"
+  goal: >-
+    Polish, prove and demo: accessibility, speed and cache, traceability, the worst-case suite, the evaluation study,
+    then Plus and stretch work only if time allows.
+  review_plan:
+    - "Demonstration. The full demo script, including a live drill, then the results slide."
+    - "Live failure drill. Break a key, a source and the database in turn using the written drill script."
+  freeze: "Feature freeze Monday 7 December; code freeze Wednesday 9 December."
+  stories: [US-07, US-11, US-29, US-33, US-34, US-35, US-36, US-37, US-47, US-50, US-51, US-53, US-54]
+
+plan_v2:
+  file: "project_docs/08_SPRINT_PLAN.md (team notes, not in the repository): ShopSense Sprint Plan (Plan v2, proposed 3 Nov 2026)"
+  section: "2. Calendar, row 6; 8. Sprint 5; 9. Sprint 6"
+  date: "2026-11-03"
+  quote: >-
+    | 6 | Mon 7 – Sun 13 Dec | Final review Sat 12 Dec | Palak Patel | Worst-case proof, measurement and presentation.
+    Feature freeze Mon 7 Dec; code freeze Wed 9 Dec. | 5 (US-50, started in 5) |
+  start: "2026-12-07"
+  end: "2026-12-13"
+  review: "2026-12-12"
+  scrum_master: "Palak Patel"
+  goal: "Worst-case proof, measurement and presentation. Feature freeze Mon 7 Dec; code freeze Wed 9 Dec."
+  core_points: 5
+  stories: [US-50]
+  moved_to_sprint_5: [US-11, US-29, US-33, US-34, US-35, US-51]
+  moved_to_sprint_3: [US-07]
+  plus_in_sprint_5_if_ahead: [US-47, US-53, US-54, US-37, US-42]
+  us36_quote: "US-36 is proposed for removal (P-06)."
+
+lab6:
+  file: "ShopSense Requirements Specification (Lab 6), from the product owner"
+  section: "5. Requirements by sprint, row Sprint 6"
+  quote: >-
+    30 Nov – 13 Dec 2026 FR-07, FR-19, FR-22, FR-23, FR-28, NFR-01, NFR-03, NFR-10, NFR-11, NFR-12, NFR-13, NFR-14,
+    NFR-16, NFR-17, DR-10
+  start: "2026-11-30"
+  end: "2026-12-13"
+  requirements: [FR-07, FR-19, FR-22, FR-23, FR-28, NFR-01, NFR-03, NFR-10, NFR-11, NFR-12, NFR-13, NFR-14, NFR-16, NFR-17, DR-10]
+  count: 15

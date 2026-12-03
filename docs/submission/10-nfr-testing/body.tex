@@ -1,0 +1,629 @@
+\sloppy
+% DOC-10, non-functional testing: every NFR of Lab 6 with its test, recorded result, target and verdict.
+% Every number comes from docs/submission/tools/gen_10_nfr.py (generated/values.tex and the generated tables).
+% Labels start with 10: so they stay unique in the combined PDF.
+\docinput{generated/values}
+
+\section{About this document}\label{10:sec:about}
+
+This section says what the document covers and how to read it. \shopsense has \val{10-nfr-count} \glspl{nfr} in the
+team's requirements specification (Lab 6, section 3). For each one, this document gives the requirement word for word,
+how it was tested and with which tool, the recorded result with its date and commit, the target, a verdict and the
+evidence. Section~\ref{10:sec:groups} then groups the results by theme, and Table~\ref{10:tab:summary} lists every
+verdict on one page.
+
+The code is at tag \texttt{sprint-6} (commit \texttt{8cb6d25}, \texttt{main} after pull request \#214).
+
+\begin{ssnote}[Recorded results only]
+Nothing in this document was measured again for it. Every figure comes from a record the team already made: the
+evaluation records in \src{backend/evals/results/}, the review checks in \src{docs/reviews/}, the drills in
+\src{docs/drills.md}, the reports in \src{docs/testing/}, and the \gls{ci} runs on the tagged commit, saved under this
+document's \src{source/} folder. Where no record exists, the text says \notmeasured{and why}.
+\end{ssnote}
+
+\section{How the NFRs were tested}\label{10:sec:method}
+
+This section explains where the targets come from, which tools test each kind of requirement, and how a verdict is
+reached.
+
+\subsection{Where the targets come from}\label{10:sec:targets}
+
+Lab 6 states each \gls{nfr} in words, with no number. For example, \req{NFR-01} asks for responses ``within an
+acceptable response time''. The numbers come from the user stories. Each story in \src{backlog/stories.yaml} names the
+requirements it carries (its \texttt{req} field), and its acceptance criteria are the testable targets. The release
+check (\src{docs/reviews/sprint-6-check.md}, section 5) gives each story's final status.
+Table~\ref{10:tab:nfr-list} lists each \gls{nfr}, its stories and their final status.
+
+The story links in Lab 6 and in \src{backlog/stories.yaml} were compared by the generator, and they agree for every
+\gls{nfr}. Where a story criterion gives a number, this document uses it as the target and quotes it word for word.
+Where no criterion gives a number, the document says so, and the \gls{nfr} is judged on the behaviour it states, with
+the tests that show that behaviour.
+
+\docinput{generated/nfr-list}
+
+\subsection{Test methods and tools}\label{10:sec:tools}
+
+This subsection names the kinds of test used. Figure~\ref{10:fig:checks} shows where each one runs.
+
+\begin{itemize}
+  \item \textbf{Automated tests in \gls{ci}.} Every pull request and every push to \texttt{main} runs
+    \src{.github/workflows/ci.yml}: the backend tests on Linux (with a throwaway Postgres database, the fault tests and
+    the coverage gates), the backend tests on Windows, the frontend tests, the \gls{ml} scripts' tests, the replay
+    quality gate and a secret scan (TruffleHog).
+  \item \textbf{Browser tests.} Every push to \texttt{main} runs \src{.github/workflows/merge-e2e.yml}: Playwright
+    journeys through a real backend with fake \gls{llm} providers, with an axe accessibility check on each page.
+  \item \textbf{Nightly runs.} \src{.github/workflows/nightly.yml} runs the full offline evaluation and the mutation
+    tests.
+  \item \textbf{Recorded live runs.} Speed (\src{backend/evals/speed.py}), memory and model records were made once
+    on a laptop and saved in \src{backend/evals/results/}. They are never part of \gls{ci}, because they call real
+    services.
+  \item \textbf{Drills and review checks.} \src{docs/drills.md} lets anyone break a key, a source or the database on
+    purpose. At the end of each sprint, the team's tester (Palak Patel) checked every criterion of the sprint's
+    stories and wrote a review check in \src{docs/reviews/}.
+\end{itemize}
+
+\mermaidfigure[0.98\linewidth]{diagrams/nfr-checks}{Where the NFRs are checked: the three workflows and the
+recorded runs.}{10:fig:checks}
+
+\subsection{How a verdict is reached}\label{10:sec:verdicts}
+
+This subsection gives the rule behind every verdict. Each \gls{nfr} gets one of three words.
+
+\begin{itemize}
+  \item \textbf{met}: the stated behaviour is shown by tests or recorded runs, and every target the linked stories set
+    for it is met;
+  \item \textbf{partly met}: the behaviour is shown, but at least one target or linked criterion for it is not met or
+    not shown;
+  \item \textbf{not met}: the behaviour is not shown.
+\end{itemize}
+
+A verdict never softens the release check. When the release check calls a criterion failed or blocked, this document
+counts it as not met. The verdicts are kept in \src{source/nfr-verdicts.yaml}, which holds words only; the generator
+refuses it if it holds a number.
+
+% ------------------------------------------------------------------------------------------------------------ NFRs
+\section{Results by requirement}\label{10:sec:results}
+
+This section takes the \gls{nfr}s one by one, in Lab 6's order. Each subsection gives the requirement, the target,
+the test method and tool, the recorded result, the verdict and the evidence.
+
+\subsection{NFR-01: response time}\label{10:sec:nfr-01}
+
+This subsection covers how fast the app answers.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-01}'' (\val{10-cat-NFR-01}, \val{10-pri-NFR-01}; \val{10-stories-NFR-01}).
+  \item[Target.] From \story{US-34}: ``\val{10-crit-US-34-1}''; ``\val{10-crit-US-34-2}''; ``\val{10-crit-US-34-3}'';
+    ``\val{10-crit-US-34-5}''.
+  \item[Method and tool.] The speed run \src{backend/evals/speed.py} sent \val{10-speed-briefs} written briefs through
+    the app's own \gls{api}, live, with a simulated shopper answering by buttons, and timed every interview turn, every
+    stage, the whole search and one repeat. A second run timed typed answers that the model must read, on
+    \val{10-typed-briefs} briefs. The browser suite's timing test measures \gls{inp} on the questions page.
+  \item[Result.] Table~\ref{10:tab:speed} gives each target against its result. All \val{10-speed-turns} button turns
+    finished within the limit (slowest \val{10-speed-turn-slowest}\,s). All \val{10-typed-turns} typed turns did too,
+    with a 90th percentile of \val{10-typed-p90}\,s. Every one of the \val{10-speed-searches} searches finished within
+    the limit, between \val{10-speed-search-min} and \val{10-speed-search-max}\,s, and \val{10-speed-past-150} ran past
+    the stop. Repeats served from the cache took \val{10-speed-repeat-min} to \val{10-speed-repeat-max}\,s. On the
+    questions page, the median \gls{inp} under a slowed processor was \val{10-s5-inp-median}\,ms, against the team's
+    budget of \val{10-s5-inp-budget}\,ms (Sprint 5 check, \val{10-s5-date}, \texttt{\val{10-s5-commit}}).
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-01}}. Every \story{US-34} target is met on the recorded briefs, and the
+    release check calls the story ``\val{10-status-US-34}''.
+  \item[Limits of the evidence.] The run was made on a laptop, not on the free hosting. \val{10-speed-repeats-not-cached}
+    of the \val{10-speed-repeats} repeats were not cached, because their first search had degraded and is never kept;
+    they are not counted as cache misses. \val{10-typed-not-measured} typed turns were refused by the run's own model
+    budget before they were sent. On staging, the release check timed the demo script's first steps at
+    \val{10-s6-staging-minutes}\,min \val{10-s6-staging-seconds}\,s, but that search ranked nothing (Section~\ref{10:sec:nfr-03}).
+  \item[Evidence.] \src{backend/evals/results/speed.json}; \src{docs/evaluation/us34-cache-speed.md};
+    \src{docs/reviews/sprint-5-check.md} (US-34 rows and the \gls{inp} row).
+\end{description}
+
+\docinput{generated/speed}
+
+\subsection{NFR-02: research runs in parallel}\label{10:sec:nfr-02}
+
+This subsection covers whether independent research runs at the same time.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-02}'' (\val{10-cat-NFR-02}, \val{10-pri-NFR-02}; \val{10-stories-NFR-02}).
+  \item[Target.] From \story{US-27}: ``\val{10-crit-US-27-1}''; ``\val{10-crit-US-27-2}''; ``\val{10-crit-US-27-3}''.
+    No criterion gives a number, so the requirement is judged on its stated behaviour.
+  \item[Method and tool.] Unit tests with fake sources of known delay check the pool and the total time. The pool is
+    \code{shared_pool} in \src{backend/app/research/fetching.py}, sized by \code{pool_size} in
+    \src{backend/config/research.yaml} (\val{10-pool-size} threads).
+  \item[Result.] In the Sprint 2 check (\val{10-s2-date}, \texttt{\val{10-s2-commit}}), \val{10-s2-pool-tasks} tasks on
+    a pool of \val{10-s2-pool-size} never ran more than \val{10-s2-pool-size} at once. In a live search the slowest
+    source took \val{10-s2-r1-slowest}\,s and all fetches together took \val{10-s2-r1-total}\,s. In the speed run the
+    research stage's median was \val{10-speed-research-median}\,s, against \val{10-speed-slowest-median}\,s for the
+    slowest stage, extraction (Table~\ref{10:tab:stages}).
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-02}}. \story{US-27} is ``\val{10-status-US-27}''.
+  \item[Evidence.] \src{docs/reviews/sprint-2-check.md} (US-27 rows); \src{backend/evals/results/speed.json}.
+\end{description}
+
+\docinput{generated/stages}
+
+\subsection{NFR-03: outside failures handled gracefully}\label{10:sec:nfr-03}
+
+This subsection covers what the app does when an outside service fails.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-03}'' (\val{10-cat-NFR-03}, \val{10-pri-NFR-03}; \val{10-stories-NFR-03}).
+  \item[Target.] From \story{US-31}: ``\val{10-crit-US-31-1}''; ``\val{10-crit-US-31-3}''; ``\val{10-crit-US-31-4}''.
+    From \story{US-50}: ``\val{10-crit-US-50-1}''; ``\val{10-crit-US-50-4}''. From \story{US-53}:
+    ``\val{10-crit-US-53-3}''. From \story{US-54}: ``\val{10-crit-US-54-1}''.
+  \item[Method and tool.] Fault tests inject a failure for each provider and source
+    (\src{backend/tests/faults/}). The worst-case suite \src{backend/tests/worst_case/test_worst_case.py} has one
+    test per row of the team's worst-case table (Table~\ref{10:tab:worst-case}). The browser test
+    \src{frontend/e2e/merge/reconnect.spec.ts} cuts the progress stream mid-search. The drills in \src{docs/drills.md}
+    break a key, a source or the database live.
+  \item[Result.] The Sprint 4 check (\val{10-s4-date}, \texttt{\val{10-s4-commit}}) passed all \story{US-31} criteria,
+    with \val{10-s4-us31-cases} test cases, and two live drills: every \gls{llm} provider off gave a clear message with
+    ``Try again'' and no crash; the database off still finished the search and said it was not saved. All
+    \val{10-worst-rows} worst-case rows have a passing test, and they all passed in \gls{ci} on the tagged commit (run
+    \val{10-ci-run}, \val{10-ci-conclusion}). The release check ran the merge suite twice: \val{10-s6-journeys-passed}
+    of \val{10-s6-journeys-total} tests passed both times, including the reconnect test, where the stream reopened after
+    waits of \val{10-s6-reconnect-waits}\,s and resumed from its last event.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-03}}. \story{US-31} is ``\val{10-status-US-31}'', \story{US-50}
+    ``\val{10-status-US-50}'' and \story{US-53} ``\val{10-status-US-53}''. \story{US-54}, the team diagnostics page,
+    is ``\val{10-status-US-54}'': it was never built, so its criteria are not met.
+  \item[Live gap.] On staging during the release check, the \gls{llm} providers did not answer (failure S6-F1). The app
+    did not crash: intake used its backup reader and the results page said why nothing could be read. But no product
+    was ranked, so the demo did not work there.
+  \item[Evidence.] \src{docs/drills.md}; \src{docs/reviews/sprint-4-check.md} (US-31 rows, C2 drills);
+    \src{docs/reviews/sprint-6-check.md} (sections 1 and 3); \src{source/ci-run-46985233791.json}.
+\end{description}
+
+\docinput{generated/worst-case}
+
+\subsection{NFR-04: fallback to another provider}\label{10:sec:nfr-04}
+
+This subsection covers switching to another \gls{llm} or service when one is down.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-04}'' (\val{10-cat-NFR-04}, \val{10-pri-NFR-04}; \val{10-stories-NFR-04}).
+  \item[Target.] From \story{US-26}: ``\val{10-crit-US-26-6}''. From \story{US-46}: ``\val{10-crit-US-46-1}''.
+  \item[Method and tool.] Every \gls{llm} call goes through one wrapper, \code{LLMClient} in \src{backend/app/llm/}.
+    Unit and fault tests simulate a failing, a slow and a rate-limited provider; the routes live in
+    \src{backend/config/models.yaml}.
+  \item[Result.] The Sprint 1 verification (\val{10-s1v-date}, \texttt{\val{10-s1v-commit}}) passed every
+    \story{US-26} criterion. The Sprint 2 check (\val{10-s2-date}) showed the \gls{circuitbreaker}:
+    \val{10-s2-breaker-failures} failures in \val{10-s2-breaker-window}\,s cool a provider for
+    \val{10-s2-breaker-cool}\,s. Its criteria on rotation and daily counters failed there (F-3, F-4), were fixed, and passed in the
+    Sprint 2 re-check. In the Sprint 5 check, a live search with Gemini's key made up moved to Groq, which answered all
+    \val{10-s5-l1-groq-calls} calls that succeeded; the search finished in \val{10-s5-l1-seconds}\,s.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-04}}. \story{US-26} is ``\val{10-status-US-26}'' and \story{US-46}
+    ``\val{10-status-US-46}''. The staging failure S6-F1 (Section~\ref{10:sec:nfr-03}) shows what happens when every
+    provider fails at once: the fallback ends in the clear message, as designed.
+  \item[Evidence.] \src{docs/reviews/sprint-1-verification.md}; \src{docs/reviews/sprint-2-check.md} (US-46 rows);
+    \src{docs/reviews/sprint-5-check.md} (C2 drills).
+\end{description}
+
+\subsection{NFR-05: model output is checked before use}\label{10:sec:nfr-05}
+
+This subsection covers checking what an \gls{llm} sends back before the app uses it.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-05}'' (\val{10-cat-NFR-05}, \val{10-pri-NFR-05}; \val{10-stories-NFR-05}).
+  \item[Target.] From \story{US-26}: ``\val{10-crit-US-26-7}''. From \story{US-48}: ``\val{10-crit-US-48-1}'';
+    ``\val{10-crit-US-48-3}''; ``\val{10-crit-US-48-4}''.
+  \item[Method and tool.] \Glspl{goldentest} in \src{backend/tests/golden/} feed each parser broken outputs (fenced
+    \gls{json}, missing keys, wrong types, cut-off text, embedded instructions and more) and check that each gives the
+    right shape or a clean \gls{fallback}. The worst-case row ``The LLM returns broken JSON'' has its own test.
+  \item[Result.] In the Sprint 2 check, all \val{10-s2-golden-cases} cases gave their expected outcome and none
+    crashed. The release check counted case folders for every parser on \texttt{main}, with \val{10-s6-golden-each} or
+    more cases each, but no check ran that criterion again. \story{US-48}'s last criterion failed: \texttt{main} is not
+    protected (team decision \decision{D-19}), so a red pull request can still merge.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-05}}. The checking itself works, but \story{US-48} is
+    ``\val{10-status-US-48}''.
+  \item[Evidence.] \src{docs/reviews/sprint-2-check.md} (US-48 rows, F-2); \src{docs/reviews/sprint-6-check.md}
+    (US-48 row).
+\end{description}
+
+\subsection{NFR-06: sign-in before private data}\label{10:sec:nfr-06}
+
+This subsection covers signing in before a shopper sees saved preferences or past searches.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-06}'' (\val{10-cat-NFR-06}, \val{10-pri-NFR-06}; \val{10-stories-NFR-06}).
+  \item[Target.] From \story{US-30}: ``\val{10-crit-US-30-1}''. No number, so it is judged on its stated behaviour.
+  \item[Method and tool.] Token tests (\src{backend/tests/unit/auth/test_tokens.py}) and route tests such as
+    \code{test_a_bad_token_answers_401_on_the_user_routes}, plus a frontend test of the Google sign-in flow.
+  \item[Result.] The Sprint 4 check (\val{10-s4-date}, \texttt{\val{10-s4-commit}}) passed criterion 1 with
+    \val{10-s4-us30-cases} cases, and saw a real Google sign-in on the live project.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-06}}. \story{US-30} is ``\val{10-status-US-30}''.
+  \item[Evidence.] \src{docs/reviews/sprint-4-check.md} (US-30 rows).
+\end{description}
+
+\subsection{NFR-07: no access to another user's data}\label{10:sec:nfr-07}
+
+This subsection covers keeping each user's preferences and searches away from everyone else.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-07}'' (\val{10-cat-NFR-07}, \val{10-pri-NFR-07}; \val{10-stories-NFR-07}).
+  \item[Target.] From \story{US-30}: ``\val{10-crit-US-30-2}''; ``\val{10-crit-US-30-3}''; ``\val{10-crit-US-30-4}''.
+  \item[Method and tool.] Database tests on a real Postgres check \gls{rls}, for example
+    \code{test_user_a_cannot_select_user_bs_preferences}; \gls{api} tests such as
+    \code{test_user_a_cannot_read_user_bs_searches} and \code{test_a_guest_run_is_never_linked_whatever_the_body_says}.
+  \item[Result.] The Sprint 4 check passed the past-searches half with \val{10-s4-db-cases} database cases. The
+    preferences half passed in the Sprint 5 check (\val{10-s5-date}, \texttt{\val{10-s5-commit}}), which also ran two
+    made-up users on a local stack: user B got ``not found'' for user A's search, evidence and preferences.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-07}}. \story{US-30} is ``\val{10-status-US-30}''.
+  \item[Evidence.] \src{docs/reviews/sprint-4-check.md}; \src{docs/reviews/sprint-5-check.md} (carried items, C3).
+\end{description}
+
+\subsection{NFR-08: no secrets in the code}\label{10:sec:nfr-08}
+
+This subsection covers keeping keys and passwords out of the repository.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-08}'' (\val{10-cat-NFR-08}, \val{10-pri-NFR-08}; \val{10-stories-NFR-08}).
+  \item[Target.] From \story{US-25}: ``\val{10-crit-US-25-3}''. No number.
+  \item[Method and tool.] The \texttt{secrets} job of \src{.github/workflows/ci.yml} checks out the full history and runs TruffleHog on the
+    commits of every pull request and of every push to \texttt{main}. \src{.gitignore} ignores every \texttt{.env} file except the example.
+  \item[Result.] The Sprint 1 verification found no key in the repository, and \gls{ci} needs
+    \val{10-s1v-repo-secrets} repository secrets. In the Sprint 5 check, TruffleHog found
+    \val{10-s5-trufflehog-verified} verified and \val{10-s5-trufflehog-unverified} unverified secrets in
+    \texttt{main}'s full history. The \texttt{secrets} job passed on the tagged commit (run \val{10-ci-run}).
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-08}}. \story{US-25} as a whole is ``\val{10-status-US-25}'', for reasons
+    that are not about secrets (named reviewers, and the team's chat and board).
+  \item[Evidence.] \src{docs/reviews/sprint-1-verification.md}; \src{docs/reviews/sprint-5-check.md} (C4);
+    \src{source/ci-run-46985233791.json}.
+\end{description}
+
+\subsection{NFR-09: retrieved text is untrusted}\label{10:sec:nfr-09}
+
+This subsection covers stopping a web page from steering the app.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-09}'' (\val{10-cat-NFR-09}, \val{10-pri-NFR-09}; \val{10-stories-NFR-09}).
+  \item[Target.] From \story{US-28}: ``\val{10-crit-US-28-1}''; ``\val{10-crit-US-28-3}''; ``\val{10-crit-US-28-4}''.
+  \item[Method and tool.] A fault test runs each hostile page against its clean twin through the real wrapper and
+    parsers, with a fake model that obeys any order it sees. The worst-case row ``A page hides instructions for the
+    model'' runs the same proof.
+  \item[Result.] In the Sprint 2 check (\val{10-s2-date}), each of the \val{10-s2-hostile-pages} hostile pages gave the
+    same source, claims and ranking as its clean twin. Every source is capped at \val{10-s2-token-cap} tokens
+    (\val{10-source-tokens} in \src{backend/config/research.yaml} today).
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-09}}. \story{US-28} is ``\val{10-status-US-28}''.
+  \item[Evidence.] \src{docs/reviews/sprint-2-check.md} (US-28 rows); \src{docs/drills.md} (coverage table).
+\end{description}
+
+\subsection{NFR-10: plain language}\label{10:sec:nfr-10}
+
+This subsection covers whether people with no technical background can read the app.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-10}'' (\val{10-cat-NFR-10}, \val{10-pri-NFR-10}; \val{10-stories-NFR-10}).
+  \item[Target.] From \story{US-33}: ``\val{10-crit-US-33-1}''.
+  \item[Method and tool.] The browser test \src{frontend/e2e/quality/reading-level.spec.ts} grades the app's own
+    words on every page. The person test is a by-hand job in \src{docs/usability-test.md}.
+  \item[Result.] The Sprint 5 check passed the reading level: \val{10-s5-reading-blocks} blocks of text, median grade
+    \val{10-s5-reading-median}, and \val{10-s5-reading-above} above grade \val{10-s5-reading-grade}. The test with
+    non-technical people never ran: its results table is empty, and \decision{D-110} cancelled that by-hand job. Model
+    explanations also run long: in one live run, \val{10-s6-us07-above} of \val{10-s6-us07-of} laptop explanations
+    stayed above grade \val{10-s6-us07-grade} (\story{US-07}, release check).
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-10}}. \story{US-33} is ``\val{10-status-US-33}''.
+  \item[Evidence.] \src{docs/reviews/sprint-5-check.md} (US-33 rows, C5); \src{docs/usability-test.md};
+    \src{docs/reviews/sprint-6-check.md} (US-07 and US-33 rows).
+\end{description}
+
+\subsection{NFR-11: accessible controls}\label{10:sec:nfr-11}
+
+This subsection covers using the app with a keyboard or assistive technology.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-11}'' (\val{10-cat-NFR-11}, \val{10-pri-NFR-11}; \val{10-stories-NFR-11}).
+  \item[Target.] From \story{US-33}: ``\val{10-crit-US-33-2}''; ``\val{10-crit-US-33-3}''; ``\val{10-crit-US-33-4}''.
+  \item[Method and tool.] Keyboard-only browser tests (\src{frontend/e2e/quality/keyboard-flows.spec.ts}), a contrast
+    test of every colour pair (\src{frontend/src/test/contrast.test.ts}), axe on every page in light and dark, and a
+    Lighthouse score.
+  \item[Result.] The Sprint 5 check passed all of these criteria: contrast at least \val{10-s5-contrast-text} for text
+    and \val{10-s5-contrast-edges} for control edges (\gls{wcag} AA), every slider with its number box, and Lighthouse
+    accessibility \val{10-s5-lighthouse-home} on the home page and \val{10-s5-lighthouse-results} on a live results
+    page. In both of the release check's merge runs, axe printed \val{10-s6-axe-rows} rows each with
+    \val{10-s6-axe-violations} violations (the saved logs show \val{10-a11y-rows-run1} and \val{10-a11y-rows-run2}
+    rows, \val{10-a11y-fail} not passing).
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-11}}.
+  \item[Evidence.] \src{docs/reviews/sprint-5-check.md} (US-33 rows); \src{docs/reviews/sprint-6-check/e2e-merge-run-1.txt};
+    \src{docs/reviews/sprint-6-check/e2e-merge-run-2.txt}.
+\end{description}
+
+\subsection{NFR-12: modules with clear interfaces}\label{10:sec:nfr-12}
+
+This subsection covers whether each part can change on its own.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-12}'' (\val{10-cat-NFR-12}, \val{10-pri-NFR-12}; \val{10-stories-NFR-12}).
+  \item[Target.] From \story{US-35}: ``\val{10-crit-US-35-3}''. From \story{US-52}: ``\val{10-crit-US-52-1}'';
+    ``\val{10-crit-US-52-6}''. No number.
+  \item[Method and tool.] Stages talk only through the contract models in \src{backend/app/contracts/}.
+    \src{docs/modules.md} is generated from the code, and \code{test_docs_modules_md_is_what_the_code_gives} fails if it
+    drifts. One integration test per module boundary, in \src{backend/tests/integration/test_module_boundaries.py}.
+  \item[Result.] The Sprint 5 check passed every \story{US-35} criterion with \val{10-s5-us35-cases} cases, including
+    \val{10-s5-boundary-tests} boundary tests. The Sprint 1 verification passed the contract and stub criteria of
+    \story{US-52}.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-12}}. \story{US-35} is ``\val{10-status-US-35}'' and \story{US-52}
+    ``\val{10-status-US-52}''.
+  \item[Evidence.] \src{docs/reviews/sprint-5-check.md} (US-35 rows); \src{docs/reviews/sprint-1-verification.md}.
+\end{description}
+
+\subsection{NFR-13: new categories, sources and providers}\label{10:sec:nfr-13}
+
+This subsection covers adding a category, source or provider without changing the core.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-13}'' (\val{10-cat-NFR-13}, \val{10-pri-NFR-13}; \val{10-stories-NFR-13}).
+  \item[Target.] From \story{US-35}: ``\val{10-crit-US-35-1}''; ``\val{10-crit-US-35-2}''. No number.
+  \item[Method and tool.] Integration tests with fakes at the outside edges:
+    \code{test_a_new_category_runs_end_to_end_with_no_code_change} and
+    \code{test_a_route_reordered_in_models_yaml_reaches_the_new_first_provider}.
+  \item[Result.] Its criteria passed in the Sprint 5 check, offline. Pull request \#181's one live try with a new
+    category passed every stage but ranked nothing.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-13}}, on the offline tests the criteria ask for.
+  \item[Evidence.] \src{docs/reviews/sprint-5-check.md} (US-35 rows).
+\end{description}
+
+\subsection{NFR-14: claims trace to their sources}\label{10:sec:nfr-14}
+
+This subsection covers finding the source behind every claim and decision.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-14}'' (\val{10-cat-NFR-14}, \val{10-pri-NFR-14}; \val{10-stories-NFR-14}).
+  \item[Target.] From \story{US-29}: ``\val{10-crit-US-29-1}''; ``\val{10-crit-US-29-3}''.
+  \item[Method and tool.] Unit tests of the saved evidence, and a database test that picks random claims from the
+    recorded runs and finds each one's source in Postgres. The replay gate also counts claims with no quote and
+    products shown with no source.
+  \item[Result.] The Sprint 5 check passed all three criteria with \val{10-s5-us29-cases} cases; the database test took
+    \val{10-s5-us29-claims} claims from each of \val{10-s5-us29-runs} recorded runs. In \gls{ci} on the tagged commit,
+    the gate found \val{10-ci-no-quote} claims without a quote and \val{10-ci-no-source} products shown without a
+    source.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-14}}. \story{US-29} is ``\val{10-status-US-29}''.
+  \item[Evidence.] \src{docs/reviews/sprint-5-check.md} (US-29 rows); \src{source/ci-8cb6d25-log-excerpts.txt}.
+\end{description}
+
+\subsection{NFR-15: core logic testable offline}\label{10:sec:nfr-15}
+
+This subsection covers testing the core without live services.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-15}'' (\val{10-cat-NFR-15}, \val{10-pri-NFR-15}; \val{10-stories-NFR-15}).
+  \item[Target.] From \story{US-32}: ``\val{10-crit-US-32-1}''; ``\val{10-crit-US-32-3}''; ``\val{10-crit-US-32-4}''.
+  \item[Method and tool.] pytest with a network guard that fails any test touching the network, recorded \gls{api}
+    replies in \src{backend/tests/fixtures/}, and coverage gates in \gls{ci} (\src{backend/scripts/check_coverage.py}).
+  \item[Result.] The Sprint 3 check (\val{10-s3-date}, \texttt{\val{10-s3-commit}}) ran \val{10-s3-offline-cases}
+    filtering, scoring and ranking cases with the network guard on, and none failed. On the tagged commit, \gls{ci}
+    covered \val{10-ci-backend-statements} of \val{10-ci-backend-statements} statements and
+    \val{10-ci-backend-branches} of \val{10-ci-backend-branches} branches (Table~\ref{10:tab:coverage}). But the fast
+    suite took \val{10-s3-fast-suite}\,s at its last measure (\val{10-s3-fast-suite-cases} cases),
+    far over the limit; no later time was recorded. And \gls{ci} cannot block a merge, because \texttt{main} is not
+    protected (\decision{D-19}).
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-15}}. \story{US-32} is ``\val{10-status-US-32}''.
+  \item[Evidence.] \src{docs/reviews/sprint-2-check.md} (F-1, F-2); \src{docs/reviews/sprint-3-check.md};
+    \src{source/ci-8cb6d25-log-excerpts.txt}.
+\end{description}
+
+\subsection{NFR-16: rate limits per user and address}\label{10:sec:nfr-16}
+
+This subsection covers limiting how often each person can search.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-16}'' (\val{10-cat-NFR-16}, \val{10-pri-NFR-16}; \val{10-stories-NFR-16}).
+  \item[Target.] From \story{US-47}: ``\val{10-crit-US-47-1}''; ``\val{10-crit-US-47-2}''.
+  \item[Method and tool.] Unit and route tests in \src{backend/tests/unit/api/test_rate_limits.py}, such as
+    \code{test_the_eleventh_search_in_a_minute_is_refused_with_the_right_wait} and
+    \code{test_two_hundred_requests_a_minute_overall_then_429_with_the_wait}; frontend tests of the countdown. The
+    limits live in \src{backend/config/rate_limits.yaml} and \code{RequestLimit} in \src{backend/app/api/rate_limits.py}.
+  \item[Result.] The configuration allows \val{10-rate-searches} searches per user or guest address and
+    \val{10-rate-requests} requests overall in each \val{10-rate-window}-second window, the story's numbers. Pull
+    request \#205 (with \#209) shows every criterion passing in its tests. No review check has run them yet.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-16}}, on its pull request only. \story{US-47} is
+    ``\val{10-status-US-47}''.
+  \item[Evidence.] \src{backend/config/rate_limits.yaml}; \src{docs/reviews/sprint-6-check.md} (US-47 row).
+\end{description}
+
+\subsection{NFR-17: quality checks before every merge}\label{10:sec:nfr-17}
+
+This subsection covers the automatic quality gate on every change.
+
+\begin{description}
+  \item[Requirement.] ``\val{10-req-NFR-17}'' (\val{10-cat-NFR-17}, \val{10-pri-NFR-17}; \val{10-stories-NFR-17}).
+  \item[Target.] From \story{US-49}: ``\val{10-crit-US-49-2}''; ``\val{10-crit-US-49-3}''; ``\val{10-crit-US-49-5}''.
+    From \story{US-51}: ``\val{10-crit-US-51-1}''; ``\val{10-crit-US-51-2}''; ``\val{10-crit-US-51-3}''.
+  \item[Method and tool.] The \texttt{quality-gate} job replays \val{10-ci-gate-recordings} recorded real runs offline
+    (\src{backend/evals/gate.py}) and checks every floor in \src{backend/evals/thresholds.yaml}
+    (\src{backend/evals/thresholds.py}). The \story{US-51} metrics come from recorded live searches
+    (\src{backend/evals/final_report.py}).
+  \item[Result.] On the tagged commit, the gate kept \val{10-ci-survival} of the expected products (the target is
+    \val{10-gate-target}), found \val{10-ci-label-disagreements} label disagreements, and took
+    \val{10-ci-gate-seconds}\,s; the floor check gave ``\val{10-ci-floors} floors, \val{10-ci-floor-problems}
+    problems''. Table~\ref{10:tab:gate} shows each recording. The \story{US-51} metrics are in
+    Table~\ref{10:tab:us51}: popularity bias meets its target, but paraphrase consistency and personalisation do not,
+    because too few searches scored a product.
+  \item[Verdict.] \textbf{\val{10-verdict-NFR-17}}. \story{US-49} is ``\val{10-status-US-49}'' and \story{US-51}
+    ``\val{10-status-US-51}''. ``Before it is merged'' is also not enforced: \texttt{main} is not protected
+    (\decision{D-19}), so a change with a red gate could still merge. The release check found every job green on
+    \texttt{main}.
+  \item[Evidence.] \src{source/ci-8cb6d25-log-excerpts.txt}; \src{backend/evals/results/us49-gate.json};
+    \src{backend/evals/results/final_report.json}; \src{docs/reviews/sprint-6-check.md}.
+\end{description}
+
+\docinput{generated/gate}
+\docinput{generated/us51}
+
+% ---------------------------------------------------------------------------------------------------------- groups
+\section{Grouped summaries}\label{10:sec:groups}
+
+This section groups the results by theme. Some themes, such as memory, privacy, portability and cost, are not an
+\gls{nfr} of Lab 6 of their own; they come from the team's decisions and are reported here because they shape how the
+\gls{nfr}s hold up in use.
+
+\subsection{Performance}\label{10:sec:g-performance}
+
+This subsection sums up speed. Interview turns, typed turns, full searches and cached repeats all met \story{US-34}'s
+limits on the recorded briefs (Table~\ref{10:tab:speed}). The typed run is worth reading closely. With replies sent
+back to back, Groq's per-minute allowance ran out, and the keyword \gls{fallback} read \val{10-b2b-fallbacks} of
+\val{10-b2b-turns} turns at once. Those turns were fast only because no model read them. With a realistic gap between
+replies, Groq read \val{10-typed-groq} of \val{10-typed-turns} turns and every one still finished within the limit.
+Extraction is the slowest stage by far (Table~\ref{10:tab:stages}); research runs in parallel and is short.
+\req{NFR-01} and \req{NFR-02} are met.
+
+\subsection{Memory on the free hosting}\label{10:sec:g-memory}
+
+This subsection sums up memory. The backend runs on \gls{render}'s free plan, \val{10-render-cpu} \gls{10-cpu} and
+\val{10-render-mb}\,\gls{10-mb} (\src{docs/deploy.md}). Table~\ref{10:tab:memory} gives every recorded peak. A whole
+search with the matcher model loaded peaked at \val{10-cli-search-model-mb}\,\gls{10-mb}. The \gls{nli} model for the
+\gls{citationcheck}~\cite{hf-nli-deberta}, run with ONNX Runtime~\cite{lib-onnxruntime}, did not fit beside the
+matcher: \val{10-nli-both-peak}\,\gls{10-mb} once loaded and \val{10-nli-after-timing}\,\gls{10-mb} after use
+(\val{10-nli-both-date}). So the team moved it to a second free service (\decision{D-93}), which peaked at
+\val{10-nli-service-peak}\,\gls{10-mb} on real batches and \val{10-nli-service-worst}\,\gls{10-mb} on its worst
+accepted batch of \val{10-nli-service-pairs} pairs, under its own line of \val{10-nli-line-mb}\,\gls{10-mb}
+(\val{10-nli-service-date}). Staging also runs one search at a time.
+
+Memory on the hosted service itself is \notmeasured{Render's free plan shows only the limit, not the memory used, so
+the figures above are laptop measurements}.
+
+\docinput{generated/memory}
+
+\subsection{Reliability}\label{10:sec:g-reliability}
+
+This subsection sums up fallbacks, the worst-case rows, the drills and reconnecting. Every worst-case row has a
+passing test (Table~\ref{10:tab:worst-case}), and the backend job that runs them passed on the tagged commit. The
+drills in \src{docs/drills.md} were run live in the review checks: one provider off, every provider off, the database
+off, the \gls{nli} check off and the memory model failing all passed in the Sprint 4 and Sprint 5 checks. The
+progress stream reconnects with growing waits and, after \val{10-s6-no-update-seconds}\,s with no update, offers to
+reload the result. Gaps remain. The team diagnostics page (\story{US-54}) was cancelled, and on staging the
+providers failed during the release check, so a live search ranked nothing (S6-F1). \req{NFR-04} is met;
+\req{NFR-03} and \req{NFR-05} are partly met.
+
+\subsection{Security}\label{10:sec:g-security}
+
+This subsection sums up sign-in, row-level security, search limits, untrusted content and secrets. Sign-in uses
+\gls{supabase} Auth with Google, and every table that holds a user's rows has an owner-only \gls{rls} policy, shown by
+database tests and by a two-user check. Retrieved text is wrapped as data and hostile pages change nothing. Search
+limits answer with the wait, so one person cannot use up the free quota. The secret scan finds nothing on
+\texttt{main}. \req{NFR-06}, \req{NFR-07}, \req{NFR-08}, \req{NFR-09} and \req{NFR-16} are met; \req{NFR-16} rests on
+its pull request's tests alone.
+
+\subsection{Privacy and data retention}\label{10:sec:g-privacy}
+
+This subsection sums up what personal data the app keeps and where it may go. Lab 6 has no \gls{nfr} for this; the
+rules come from the team's decisions.
+
+\begin{itemize}
+  \item \textbf{Data classes} (\decision{D-51}, \decision{D-52}). Anything a shopper typed is private and goes only to
+    providers that do not train on inputs. Tasks in \code{PERSONAL_TASKS} are always private.
+    \code{test_private_and_reddit_text_never_reach_a_training_provider} proves it for every task.
+  \item \textbf{Reddit text} (\decision{D-53}). Usernames are never kept
+    (\code{test_a_mention_never_keeps_a_username}), Reddit text is cached for at most a day
+    (\code{test_a_repeated_search_comes_from_the_cache_for_24_hours}), and saved results hold none of it
+    (\code{without_reddit_text}).
+  \item \textbf{Guests} (\decision{D-36}). A guest's searches are kept under an anonymous \gls{sessionid}, never linked
+    to an account and never used to remember preferences (\story{US-30}, criterion 4, met).
+  \item \textbf{Deletion and caches.} Deleting an account also forgets the results kept for it
+    (\code{test_a_deleted_accounts_kept_results_are_forgotten}). The repeat cache keeps no user, session or Reddit
+    text (\code{test_a_kept_result_holds_no_reddit_text_no_user_and_no_session}). Rate-limit counters hold only salted
+    hashes (\code{test_keys_are_salted_hashes_never_the_address_or_user_id}).
+\end{itemize}
+
+These tests run in \gls{ci} on every pull request, and they passed on the tagged commit.
+
+\subsection{Plain language and accessibility}\label{10:sec:g-accessibility}
+
+This subsection sums up reading level and accessible controls. The app's own words read at about grade
+\val{10-s5-reading-median} at the median. Keyboard use, contrast and automated checks all pass, and the final
+journeys gave no axe violation. The missing piece is people: the usability test with non-technical testers never ran. \req{NFR-11}
+is met and \req{NFR-10} is partly met.
+
+\subsection{Maintainability and quality}\label{10:sec:g-maintainability}
+
+This subsection sums up coverage, types, module interfaces and mutation testing.
+
+\begin{itemize}
+  \item \textbf{Coverage.} Every gate stood at its line on the tagged commit (Table~\ref{10:tab:coverage}). Each
+    coverage exclusion has a written reason in \src{docs/testing/coverage-exclusions.md} (\decision{D-106}).
+  \item \textbf{Types.} \gls{ci} runs mypy in strict mode on \texttt{app}, \texttt{evals} and \texttt{scripts}, and
+    on the \gls{ml} scripts; the frontend runs the TypeScript checker. All passed on the tagged commit.
+  \item \textbf{Module interfaces.} The contracts, the generated \src{docs/modules.md} and one integration test per
+    boundary (Section~\ref{10:sec:nfr-12}).
+  \item \textbf{Mutation testing.} All \val{10-mutation-met} of the \val{10-mutation-modules} core modules tested
+    reached the team's line, the lowest at \val{10-mutation-lowest} (Table~\ref{10:tab:mutation}). The report treats
+    that line as a measure, not a gate.
+  \item \textbf{Quality gate.} The replay gate and its \val{10-threshold-measures} floors run on every pull request,
+    and the last \val{10-nightly-runs} nightly runs (to \val{10-nightly-last}) passed \val{10-nightly-ok} times.
+\end{itemize}
+
+\req{NFR-12}, \req{NFR-13} and \req{NFR-14} are met. \req{NFR-15} and \req{NFR-17} are partly met: the fast suite is
+too slow, two recommendation metrics miss their targets, and \texttt{main} cannot block a red merge.
+
+\docinput{generated/coverage}
+\docinput{generated/mutation}
+
+\subsection{Portability}\label{10:sec:g-portability}
+
+This subsection sums up running on Windows and Linux. Lab 6 has no \gls{nfr} for it; most members build on Windows,
+and \gls{ci} tests the backend on both. Table~\ref{10:tab:ci-jobs} lists every job on the tagged commit: all
+\val{10-ci-jobs-ok} of \val{10-ci-jobs} \gls{ci} jobs passed, and the Merge e2e run was \val{10-e2e-conclusion}. The
+Windows job uses a newer Python than the Linux job, so both versions are covered. It skips the database tests,
+because service containers run only on Linux runners. The frontend is tested only on Linux.
+
+\docinput{generated/ci-jobs}
+
+\subsection{Cost}\label{10:sec:g-cost}
+
+This subsection sums up cost. \decision{D-11} sets the rule: free tiers only, and a total cost of zero. The hosting is
+\gls{render}'s and \gls{vercel}'s free plans and \gls{supabase}'s free plan. DeepSeek was taken off every route because
+it runs only on a paid balance (\decision{D-76}). Each outside service has a daily cap in
+\src{backend/config/research.yaml} or \src{backend/config/models.yaml}, set under its free allowance, and the rate
+limits stop one person from using up the shared quota (\req{NFR-16}). Spending itself is \notmeasured{no bill or cost
+record exists in the repository; the evidence is the plans and caps chosen}.
+
+% --------------------------------------------------------------------------------------------------------- summary
+\section{Summary of every NFR}\label{10:sec:summary}
+
+This section gives every verdict in one table. Of the \val{10-nfr-count} \gls{nfr}s, \val{10-count-met} are met,
+\val{10-count-partly-met} are partly met and \val{10-count-not-met} are not met. Of the \val{10-must-count} ``Must''
+requirements, \val{10-must-met} are met; all \val{10-should-met} of the \val{10-should-count} ``Should'' requirements
+are met. For comparison, the release check counted \val{10-s6-met} stories met, \val{10-s6-partly} partly met,
+\val{10-s6-not-met} not met and \val{10-s6-cancelled} cancelled.
+
+\docinput{generated/summary}
+
+\section{Coverage of this document}\label{10:sec:coverage}
+
+This section shows that every item in scope is covered. Table~\ref{10:tab:coverage-doc} lists each \gls{nfr} of Lab 6
+and each grouped summary the prompt asked for, with the section that covers it.
+
+\docinput{generated/coverage-doc}
+
+\sourcessection\label{10:sec:sources}
+
+This appendix lists every file and commit this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}). Every number was written by \src{docs/submission/tools/gen_10_nfr.py}.
+
+\begin{sourcelist}
+  \item \src{docs/submission/10-nfr-testing/source/lab6-nfr.yaml}: the \gls{nfr} table of the team's requirements
+    specification (Lab 6, section 3), copied word for word.
+  \item \src{docs/submission/10-nfr-testing/source/nfr-verdicts.yaml}: this document's verdicts.
+  \item \src{backlog/stories.yaml}: stories, their requirement links and acceptance criteria.
+  \item \src{docs/reviews/sprint-1-verification.md}, \src{docs/reviews/sprint-2-check.md},
+    \src{docs/reviews/sprint-3-check.md}, \src{docs/reviews/sprint-4-check.md}, \src{docs/reviews/sprint-5-check.md}:
+    the review checks, at the commits they name.
+  \item \src{docs/reviews/sprint-6-check.md} and its \src{docs/reviews/sprint-6-check/} folder: the release check,
+    with every story's final status (section 5) and the merge runs' logs.
+  \item \src{backend/evals/results/speed.json}, \src{backend/evals/results/us49-gate.json},
+    \src{backend/evals/results/final_report.json}, \src{backend/evals/results/citation.json},
+    \src{backend/evals/results/citation-memory.json}, \src{backend/evals/results/citation-service.json},
+    \src{backend/evals/results/memory-cost.json}: the recorded evaluation results.
+  \item \src{backend/evals/thresholds.yaml}, \src{backend/config/research.yaml}, \src{backend/config/rate_limits.yaml},
+    \src{frontend/vitest.config.ts}: configuration.
+  \item \src{docs/drills.md}, \src{docs/testing/mutation-report.md}, \src{docs/deploy.md}, \src{ml/MODELS.md},
+    \src{docs/evaluation/us34-cache-speed.md}: reports and records.
+  \item \src{.github/workflows/ci.yml}, \src{.github/workflows/merge-e2e.yml}, \src{.github/workflows/nightly.yml}:
+    the workflows.
+  \item \src{docs/submission/10-nfr-testing/source/ci-run-46985233791.json} and
+    \src{docs/submission/10-nfr-testing/source/merge-e2e-run-46985233743.json}: \texttt{gh run view} of the CI and
+    Merge e2e runs on commit \texttt{\val{10-ci-sha}} (\val{10-ci-date}); \src{source/ci-8cb6d25-log-excerpts.txt}: lines
+    from their logs; \src{source/nightly-runs.json}: the last nightly runs. All saved on 3 Dec 2026.
+  \item \src{docs/submission/common/sources/decision-register.md}: decisions \decision{D-11}, \decision{D-19},
+    \decision{D-36}, \decision{D-51}, \decision{D-52}, \decision{D-53}, \decision{D-76}, \decision{D-93},
+    \decision{D-106}, \decision{D-110}.
+\end{sourcelist}
+\fussy

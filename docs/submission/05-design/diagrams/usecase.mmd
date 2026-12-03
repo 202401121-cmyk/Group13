@@ -1,0 +1,78 @@
+%% Use cases of ShopSense at tag sprint-6 (commit 8cb6d25). The use cases are DOC-01's list;
+%% each is mapped to its page and route in the code in the use-case table of body.tex.
+%% Mermaid has no use-case diagram, so actors are boxes, use cases are rounded nodes inside the system boundary,
+%% plain lines are associations, and dotted arrows are include, extend and generalisation.
+%% names: frontend/src/routes/index.tsx frontend/src/routes/s.$sessionId.questions.tsx
+%% names: frontend/src/routes/s.$sessionId.results.tsx frontend/src/routes/my-searches.index.tsx
+%% names: frontend/src/routes/shared.$token.tsx frontend/src/routes/account.tsx frontend/src/routes/sign-in.tsx
+%% names: backend/app/cli.py
+%% names: backend/app/api/presearch.py backend/app/api/search_runs.py backend/app/api/account.py backend/app/api/share.py
+flowchart LR
+  guest["Guest shopper"]
+  signed["Signed-in shopper"]
+  viewer["Anyone with a share link"]
+  member["Team member"]
+  signed -. "is a kind of" .-> guest
+
+  subgraph sys["ShopSense"]
+    direction TB
+    UC01(["UC-01 Start a search"])
+    UC02(["UC-02 Answer the interview"])
+    UC03(["UC-03 Ask a question back"])
+    UC04(["UC-04 View and re-rank results"])
+    UC05(["UC-05 Inspect evidence"])
+    UC06(["UC-06 Compare products"])
+    UC07(["UC-07 Export results"])
+    UC08(["UC-08 Share results"])
+    UC09(["UC-09 Save and reopen searches"])
+    UC10(["UC-10 Manage memory"])
+    UC11(["UC-11 Sign in and out"])
+    UC12(["UC-12 Delete account"])
+    UC13(["UC-13 Recover from a dropped connection"])
+    UC14(["UC-14 Check the system from the command line"])
+  end
+
+  llm["LLM providers: Groq, Gemini, Mistral"]
+  web["Sources: web search, review and store pages, Reddit archive, YouTube"]
+  nli["Citation service: shopsense-nli"]
+  supa["Supabase: Auth and Postgres"]
+
+  guest --- UC01
+  guest --- UC02
+  guest --- UC04
+  guest --- UC05
+  guest --- UC06
+  guest --- UC07
+  guest --- UC11
+  signed --- UC08
+  signed --- UC09
+  signed --- UC10
+  signed --- UC12
+  viewer --- UC08
+  member --- UC14
+
+  UC04 -. "include" .-> UC02
+  UC03 -. "extend" .-> UC02
+  UC13 -. "extend" .-> UC04
+  UC05 -. "extend" .-> UC04
+  UC06 -. "extend" .-> UC04
+  UC07 -. "extend" .-> UC04
+
+  UC01 --- llm
+  UC04 --- llm
+  UC04 --- web
+  UC04 --- nli
+  UC04 --- supa
+  UC05 --- supa
+  UC01 --- supa
+  UC02 --- llm
+  UC02 --- supa
+  UC03 --- llm
+  UC08 --- supa
+  UC09 --- supa
+  UC10 --- supa
+  UC11 --- supa
+  UC12 --- supa
+  UC14 --- llm
+  UC14 --- web
+  UC14 --- supa

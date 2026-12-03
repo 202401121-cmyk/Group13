@@ -1,0 +1,30 @@
+%% Prices: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: CommerceInput CommerceResult Offer as_of availability budget listing_title no_offer offers over_budget price product_id
+%% names: products store title_matched url variant_id variant_matched
+classDiagram
+  direction TB
+  namespace commerce {
+    class CommerceInput {
+      +products: list~Product~
+      +budget: Budget | None
+    }
+    class Offer {
+      +product_id: ProductId
+      +variant_id: VariantId | None
+      +store: str
+      +url: HttpUrl
+      +listing_title: str
+      +price: Money | None
+      +availability: in_stock/out_of_stock/unknown
+      +as_of: AwareDatetime
+      +title_matched: bool
+      +variant_matched: bool
+      +over_budget: bool
+    }
+    class CommerceResult {
+      +offers: list~Offer~
+      +no_offer: dict~ProductId to HttpUrl~
+    }
+  }
+  CommerceResult --> Offer : offers

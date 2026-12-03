@@ -1,0 +1,236 @@
+%% Sprint 6 (tag sprint-6, commit 8cb6d25): the main contracts in backend/app/contracts/, grouped by file.
+%% Fields shown are a selection; <<Sprint 6>> marks a class added in Sprint 6, and a field marked "- new" was added then.
+%% names-commit: sprint-6
+%% names: backend/app/contracts/pipeline.py, backend/app/contracts/rubric.py, backend/app/contracts/entities.py
+%% names: backend/app/contracts/research.py, backend/app/contracts/claims.py, backend/app/contracts/verify.py
+%% names: backend/app/contracts/decide.py, backend/app/contracts/explain.py, backend/app/contracts/commerce.py
+%% names: backend/app/contracts/evidence.py, backend/app/contracts/share.py, backend/app/contracts/common.py
+%% names: SearchRequest, SearchResult, ProductSummary, ProgressEvent, SearchRun, Rubric, Product, Source, Claim
+%% names: ResolvedValue, CommunitySignal, CommunityComparison, CommunityView, DecideResult, RankedProduct
+%% names: FilteredProduct, Explanation, CommerceResult, Offer, Citation, ShareLink, SharedResult, StageReport
+%% names: session_id, user_id, raw_query, rubric, search_id, started_at, finished_at, partial, products, decision
+%% names: explanations, commerce, sources, citations, stage_reports, coverage_note, saved, cached, product, values
+%% names: community, event_id, stage, status, sources_found, progress, result, category, use_case, region, budget
+%% names: hard_rules, exclusions, weights, id, name, brand, aliases, variants, recommender_count, url, type, tier
+%% names: title, text, source_id, source_url, criterion_key, value, quote, polarity, weight, retrieved_at
+%% names: promotional, promotional_reason, product_id, state, score, confidence, supporting_claim_ids, label
+%% names: communities, criteria, views, stance, mentions, ranked, filtered, relaxation_hint, method, checked_values
+%% names: rank, coverage, tied_with, unchecked, unchecked_reasons, group, reasons, sentences, trade_off, offers
+%% names: no_offer, store, price, as_of, claim_id, path, created_at, expires_at, schema_version, duration_ms
+%% names: fallback_reason, share_of
+classDiagram
+    direction LR
+    class SearchRequest {
+        <<pipeline.py>>
+        session_id
+        user_id
+        raw_query
+        rubric
+    }
+    class SearchResult {
+        <<pipeline.py>>
+        schema_version
+        search_id
+        started_at
+        finished_at
+        partial
+        products
+        decision
+        explanations
+        commerce
+        sources
+        citations
+        stage_reports
+        coverage_note
+        saved
+        cached
+    }
+    class ProductSummary {
+        <<pipeline.py>>
+        product
+        values
+        community
+    }
+    class ProgressEvent {
+        <<pipeline.py>>
+        event_id
+        search_id
+        stage
+        status
+        sources_found
+    }
+    class SearchRun {
+        <<pipeline.py>>
+        search_id
+        status
+        progress
+        result
+    }
+    class Rubric {
+        <<rubric.py>>
+        category
+        use_case
+        region
+        budget
+        hard_rules
+        exclusions
+        weights
+    }
+    class Product {
+        <<entities.py>>
+        id
+        name
+        brand
+        aliases
+        variants
+        recommender_count
+    }
+    class Source {
+        <<research.py>>
+        id
+        url
+        type
+        tier
+        title
+        text
+    }
+    class Claim {
+        <<claims.py>>
+        id
+        source_id
+        source_url
+        criterion_key
+        value
+        quote
+        polarity
+        weight
+        retrieved_at
+        promotional - new
+        promotional_reason - new
+    }
+    class ResolvedValue {
+        <<verify.py>>
+        product_id
+        criterion_key
+        state
+        score
+        confidence
+        supporting_claim_ids
+    }
+    class CommunitySignal {
+        <<verify.py>>
+        product_id
+        label
+        communities
+        criteria - new
+    }
+    class CommunityComparison {
+        <<verify.py, Sprint 6>>
+        criterion_key
+        label
+        views
+    }
+    class CommunityView {
+        <<verify.py, Sprint 6>>
+        community
+        stance
+        mentions
+    }
+    class DecideResult {
+        <<decide.py>>
+        ranked
+        filtered
+        relaxation_hint
+        method
+        checked_values
+    }
+    class RankedProduct {
+        <<decide.py>>
+        product_id
+        rank
+        score
+        coverage
+        confidence
+        tied_with
+        unchecked - new
+        unchecked_reasons - new
+    }
+    class FilteredProduct {
+        <<decide.py>>
+        product_id
+        group
+        reasons
+    }
+    class Explanation {
+        <<explain.py>>
+        product_id
+        sentences
+        trade_off
+        method
+    }
+    class CommerceResult {
+        <<commerce.py>>
+        offers
+        no_offer
+    }
+    class Offer {
+        <<commerce.py>>
+        product_id
+        store
+        url
+        price
+        as_of
+    }
+    class Citation {
+        <<evidence.py>>
+        claim_id
+        source_id
+        quote
+        promotional - new
+    }
+    class ShareLink {
+        <<share.py, Sprint 6>>
+        path
+        created_at
+        expires_at
+    }
+    class SharedResult {
+        <<share.py, Sprint 6>>
+        schema_version
+        ranked
+        offers
+        sources
+        citations
+        expires_at
+    }
+    class StageReport {
+        <<common.py>>
+        stage
+        status
+        duration_ms
+        fallback_reason
+    }
+    SearchResult *-- SearchRequest
+    SearchRequest *-- Rubric
+    SearchResult *-- "many" ProductSummary
+    ProductSummary *-- Product
+    ProductSummary *-- "many" ResolvedValue
+    ProductSummary *-- "0..1" CommunitySignal
+    CommunitySignal *-- "many" CommunityComparison
+    CommunityComparison *-- "many" CommunityView
+    SearchResult *-- "0..1" DecideResult
+    DecideResult *-- "many" RankedProduct
+    DecideResult *-- "many" FilteredProduct
+    SearchResult *-- "many" Explanation
+    SearchResult *-- "0..1" CommerceResult
+    CommerceResult *-- "many" Offer
+    SearchResult *-- "many" Source
+    SearchResult *-- "many" Citation
+    SearchResult *-- "many" StageReport
+    SearchRun *-- "many" ProgressEvent
+    SearchRun o-- "0..1" SearchResult
+    Claim --> Source : source_id
+    Citation --> Claim : claim_id
+    ResolvedValue --> Claim : supporting_claim_ids
+    SharedResult ..> SearchResult : share_of
+    ShareLink ..> SharedResult : opens

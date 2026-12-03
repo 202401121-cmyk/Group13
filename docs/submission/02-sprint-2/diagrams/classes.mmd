@@ -1,0 +1,132 @@
+%% The main classes of the search at tag sprint-2, grouped by module, and how they use one another.
+%% names-commit: sprint-2
+%% names: SearchRuns PipelineRunner SearchStages CancelFlag DatabaseResultStore LiveResearchStage ResearchStage
+%% names: SerperSource ReviewPages ArchiveRedditSource ResearchCache UsageBook FetchRun ProductMatcher
+%% names: GuardedExtractStage ExtractStage WrapperLLMClient ModelPool ProviderHealth RateLimiter DailyTokenBudget
+%% names: OpenAICompatibleAdapter PostgresRequestStore CircuitBreaker MatchStage VerifyStage EnrichStage DecideStage
+%% names: ExplainStage CommerceStage LLMClient start cancel stream run fallback complete save save_search
+%% names: coverage_note count_recommenders search fetch allow record_failure record_success store stages
+%% names: health budget limiters pool adapters is_placeholder baseline stub llm
+classDiagram
+    direction LR
+    namespace app_api {
+        class SearchRuns {
+            start(request) search_id
+            cancel(search_id)
+            stream(search_id, after)
+        }
+    }
+    namespace app_pipeline {
+        class PipelineRunner {
+            stages : SearchStages
+            store : ResultStore
+            run(request, search_id, progress, cancel) SearchResult
+        }
+        class SearchStages {
+            research
+            extract
+            match
+            verify
+            enrich
+            decide
+            explain
+            commerce
+        }
+        class CancelFlag
+        class DatabaseResultStore {
+            save(result) bool
+        }
+    }
+    namespace app_research {
+        class LiveResearchStage {
+            baseline : ResearchStage
+            run(inp, ctx) ResearchResult
+            fallback(inp, ctx, error)
+        }
+        class ResearchStage {
+            is_placeholder
+        }
+        class SerperSource {
+            search(query, region, usage)
+        }
+        class ReviewPages {
+            fetch(url, usage)
+        }
+        class ArchiveRedditSource
+        class ResearchCache
+        class UsageBook
+        class FetchRun
+        class ProductMatcher
+    }
+    namespace app_extract {
+        class GuardedExtractStage {
+            llm : LLMClient
+            stub : ExtractStage
+            run(inp, ctx) ExtractionResult
+            coverage_note(search_id)
+        }
+        class ExtractStage
+    }
+    namespace app_llm {
+        class WrapperLLMClient {
+            adapters
+            health : ProviderHealth
+            budget : DailyTokenBudget
+            limiters : RateLimiter
+            pool : ModelPool
+            complete(task, system, user, schema) T
+        }
+        class ModelPool
+        class ProviderHealth {
+            allow(provider)
+            record_failure(provider, error)
+            record_success(provider)
+        }
+        class RateLimiter
+        class DailyTokenBudget
+        class OpenAICompatibleAdapter
+    }
+    namespace app_db {
+        class PostgresRequestStore {
+            save_search(session_id, rubric, result) bool
+        }
+        class CircuitBreaker
+    }
+    namespace placeholders {
+        class MatchStage
+        class VerifyStage
+        class EnrichStage
+        class DecideStage
+        class ExplainStage
+        class CommerceStage
+    }
+    SearchRuns --> PipelineRunner : runs each search
+    SearchRuns --> CancelFlag
+    PipelineRunner *-- SearchStages
+    PipelineRunner --> DatabaseResultStore
+    PipelineRunner ..> ProductMatcher : count_recommenders
+    DatabaseResultStore --> PostgresRequestStore
+    PostgresRequestStore --> CircuitBreaker
+    SearchStages --> LiveResearchStage
+    SearchStages --> GuardedExtractStage
+    SearchStages --> MatchStage
+    SearchStages --> VerifyStage
+    SearchStages --> EnrichStage
+    SearchStages --> DecideStage
+    SearchStages --> ExplainStage
+    SearchStages --> CommerceStage
+    LiveResearchStage --> ResearchStage : fallback
+    LiveResearchStage --> SerperSource
+    LiveResearchStage --> ReviewPages
+    LiveResearchStage --> ArchiveRedditSource
+    LiveResearchStage --> UsageBook
+    LiveResearchStage ..> FetchRun
+    SerperSource --> ResearchCache
+    ReviewPages --> ResearchCache
+    GuardedExtractStage --> ExtractStage : fallback
+    GuardedExtractStage --> WrapperLLMClient : complete
+    WrapperLLMClient *-- ModelPool
+    WrapperLLMClient *-- ProviderHealth
+    WrapperLLMClient *-- RateLimiter
+    WrapperLLMClient *-- DailyTokenBudget
+    WrapperLLMClient --> OpenAICompatibleAdapter

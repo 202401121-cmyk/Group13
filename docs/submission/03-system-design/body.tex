@@ -1,0 +1,502 @@
+% DOC-03, the system design: the body. Every number comes from generated/values.tex or a generated table
+% (docs/submission/tools/gen_03_system_design.py); every code name is checked by check_names.py at tag sprint-6.
+\docinput{generated/values}
+\docinput{generated/decision-values}
+
+\section{Introduction}\label{03:sec:intro}
+
+This section says what the document covers and how it was made. It describes the system design of \shopsense as it
+is built at tag \texttt{sprint-6} (commit \texttt{8cb6d25}, \texttt{main} after PR~\#214), across all six sprints.
+\shopsense turns a plain-English shopping request into a ranked, explained and sourced shortlist for one person.
+
+Every number in the text and in the tables is written by the generator \src{docs/submission/tools/gen_03_system_design.py}
+from the code, the configuration, the migrations, the team's documents and saved evidence. No number is typed by hand.
+Each table and figure names its source path. The list of routes comes from the backend's own OpenAPI export, made
+in-process from the FastAPI app without a server, a network or any secret, and saved as
+\src{docs/submission/03-system-design/source/openapi.json}. Where two sources disagree, the document says so and names
+both.
+
+The design rests on ten build rules, which the team's project rules list and the code comments cite by number
+(for example ``build rule~10''). They appear below where the code follows them.
+
+\section{Goals and design principles}\label{03:sec:principles}
+
+This section lists the principles the code follows and shows where each one lives. They come from the decision
+register and from the code's own comments.
+
+\subsection{A walking skeleton first}
+
+The whole \gls{walkingskeleton} ran from request to result in Sprint~1, with stub stages, and each stage was made
+real later \decision{D-20}. A better stage is a new class behind the same contract; the older class stays as its
+fallback. So \code{ModelMatchStage} keeps fuzzy matching as its baseline, \code{TrustVerifyStage} and
+\code{WeightedDecideStage} keep the Sprint~1 stubs as their fallbacks, and enrich and commerce fall back to their
+stubs (\src{backend/app/pipeline.py}, \code{default_search_stages}). Baselines are never deleted.
+
+\subsection{One contract per stage}
+
+Stages talk only through Pydantic models in \src{backend/app/contracts/}, never raw dictionaries \decision{D-23}. The
+models are strict and frozen. They are exported to JSON Schema in \src{shared/contracts/} and turned into TypeScript
+types for the frontend when it installs, so the browser and the backend share one definition. The contract version
+the backend reports is \val{03-schema-version}. Model output from a \gls{llm} goes first into a lenient model in the
+stage's own parsing module, then into the contract; invalid output is retried once, then the stage falls back.
+
+\subsection{The baseline is the fallback}
+
+Because the old class stays behind the same contract, a failure never leaves a stage with nothing to run. When a
+fallback hands back a stub's example data, the result is labelled a sample: \code{made_by_placeholder} follows the
+class that ran, and the pipeline then adds the sample note (\code{SAMPLE_NOTE}) to the result's coverage note.
+
+\subsection{A time limit and a fallback for every stage}
+
+No stage may hang or crash a search (build rule~9, \decision{D-21}). Every search stage runs through
+\code{run_stage}, which runs it in a thread of its own, stops waiting at the stage's time limit, and calls the stage's
+\gls{fallback} on any error or timeout. The log gets the stage and the error's type only, never its text, because an
+error's text can hold a request address or what the shopper typed. A whole search never runs longer than
+\val{03-search-limit} seconds (\code{SEARCH_TIME_LIMIT_S}); a search that runs out of time returns the best result so
+far, marked partial. Section~\ref{03:sec:pipeline} lists each stage's limit and fallback.
+
+\subsection{The pipeline never needs the database}
+
+A search keeps its state in memory and saves once at the end (build rule~10, \decision{D-28}). With no database
+setting, everything works and nothing is saved. A save has its own time limit and runs after the search's
+\val{03-search-limit} seconds, so a slow save never cuts a search short; a failed save only marks the result
+\texttt{saved: false}. A \gls{circuitbreaker} stops calling a database that keeps failing
+(Section~\ref{03:sec:services}).
+
+\subsection{The language model reads and writes; code decides}
+
+Code decides (build rule~2). The \gls{llm} reads pages into claims and writes sentences, but it never filters, scores
+or ranks products: \src{backend/app/decide/} is plain Python. Since \decision{D-91}, code also writes the personal part
+of each explanation from its own numbers, so no model sees the shopper's priorities there; the model only turns
+public quotes into short evidence sentences, which the \gls{citationcheck} then checks. Web, Reddit and video text is
+data, never instructions (build rule~3): it is wrapped as a data block, and only schema \gls{json} is accepted back.
+Every claim keeps its source, quote and retrieval time (build rule~4), and a product with no source is dropped before
+scoring (build rule~5).
+
+\section{Architecture}\label{03:sec:architecture}
+
+This section shows the components of the system and says what each one does. Figure~\ref{03:fig:components} shows
+them and how they call each other.
+
+\mermaidfigure[\linewidth]{diagrams/components}{The components of ShopSense and how they call each other.}{03:fig:components}
+
+\paragraph{Browser app.} The frontend in \src{frontend/src} is a TanStack Start app (React), built with Vite and
+Nitro. Its pages lead the shopper from the request through the criteria, the interview and the brief to the results,
+and also cover the account, saved searches and shared results. All calls go through one client,
+\src{frontend/src/lib/api/client.ts}: in \texttt{mock} mode every screen uses its own sample data and calls nothing; in
+\texttt{live} mode it calls the backend. Each call has a time limit (\val{03-fe-step-timeout} seconds for an interview
+step, \val{03-fe-research-timeout} seconds for a whole search), and every answer is checked against the contract
+before use. Signed in, each call carries the Supabase access token.
+
+\paragraph{Backend API.} \src{backend/app/main.py} builds one FastAPI app. It allows only the browser origins in
+\texttt{FRONTEND\_ORIGINS} (\gls{03-cors}, \decision{D-35}), applies the rate limits (\code{RequestLimit}), turns a bad
+request body into one plain sentence that never repeats what was sent, and serves the
+\val{03-route-count} routes of Section~\ref{03:sec:api}. Its \code{Housekeeping} task runs at start-up and then every
+\val{03-sweep-min} minutes: it drops finished runs past their keep-time, deletes expired cache files and forgets the
+rate limits' old entries, so Reddit text goes even when nobody searches.
+
+\paragraph{Pre-search.} The routes in \src{backend/app/api/presearch.py} run the three stages before a search:
+intake reads the request into an intent, criteria gives what to compare, and the interview asks one question at a
+time and builds the \gls{rubric}. Each session lives in the server's memory and is dropped after
+\val{03-session-ttl-h} hours unused (at most \val{03-max-sessions} sessions). Signed in, memory recalls up to
+\val{03-memory-top-k} remembered preferences into the interview.
+
+\paragraph{Early research.} Once the criteria are final and the shopper has answered a question, one job per
+session starts the search's own research and extract stages on a search-run worker
+(\src{backend/app/early_search.py}, \decision{D-94}). At confirm, the search takes the job over when nothing that
+matters has changed; otherwise the job is dropped and the normal search runs.
+
+\paragraph{Search runs.} \code{SearchRuns} in \src{backend/app/api/search_runs.py} runs each confirmed search in the
+background on a fixed pool of workers (\val{03-run-workers} by default) and answers at once with the run's ID. The
+browser follows the run through a \gls{sse} stream of progress events, can cancel it, and reads the result at the end.
+
+\paragraph{Pipeline stages.} \code{PipelineRunner} in \src{backend/app/pipeline.py} runs the eight search stages in
+order: research, extract, match, verify, enrich, decide, explain and commerce. It checks an exact-repeat cache first,
+saves the result at the end, and always returns a valid \code{SearchResult}. Section~\ref{03:sec:pipeline} gives each
+stage.
+
+\paragraph{LLM client.} Every model call goes through \code{LLMClient} in \src{backend/app/llm/} (build rule~1). Each
+call declares its task, its \gls{dataclass} and its difficulty; the client picks the providers that may see that
+class, paces itself to each provider's limits, skips providers that are cooling down or out of budget, and raises
+\code{LLMUnavailable} when none answered, so the stage's own fallback decides what happens.
+
+\paragraph{Citation service.} \src{nli_service} is a small FastAPI service that runs the pinned \gls{nli} model
+\cite{hf-nli-deberta} on its own host (\decision{D-93}). The explain stage sends it at most \val{03-nli-max-pairs}
+pairs of a public quote and an evidence sentence, with a shared secret header, and waits at most
+\val{03-nli-remote-timeout} seconds. It keeps and logs no text. On a laptop the same model can run inside the backend
+instead (\texttt{NLI=on}).
+
+\paragraph{Memory.} \src{backend/app/memory} remembers a signed-in shopper's weights, must-haves and leave-outs, each
+with a \val{03-memory-dims}-number embedding made on the server by a small model run through \gls{onnx}
+\cite{hf-all-minilm,lib-onnxruntime}. A guest has no memory (\decision{D-36}).
+
+\paragraph{Database.} Supabase Postgres with \gls{pgvector} holds requests, finished searches, product aliases,
+profiles and preferences (Section~\ref{03:sec:data}). The backend writes through its own connection; signed-in users may read only their own rows, and
+change only their own display name.
+
+\paragraph{External services.} The \gls{llm} providers, web search, the Reddit archives, YouTube, the page readers and
+Safe Browsing are listed in Section~\ref{03:sec:services}. Each has a cap, a time limit and a fallback.
+
+\section{Deployment}\label{03:sec:deployment}
+
+This section says where each part runs, in which environments, and what each setting is for.
+Figure~\ref{03:fig:deployment} shows staging. The backend and the citation service are \val{03-render-services} free
+Render web services described in \src{render.yaml}; the frontend is a Vercel project; Supabase holds the database and
+sign-in. A free Render service has \val{03-render-mb}~MB of memory, which is why the citation model runs on its own
+host (\decision{D-93}) and staging runs one search at a time (\src{docs/deploy.md}). Render deploys only commits
+whose \gls{ci} passed; Vercel deploys each push to \texttt{main} at once.
+
+\mermaidfigure[0.95\linewidth]{diagrams/deployment}{Where each part runs on staging.}{03:fig:deployment}
+
+Table~\ref{03:tab:environments} lists the three environments. Tests never call live services: they use recorded
+fixtures and fake \gls{llm} clients.
+
+\docinput{generated/environments}
+
+Table~\ref{03:tab:env} lists every environment variable by name, never by value. Secrets live only in the root
+\texttt{.env} on a laptop and in the Render and Vercel dashboards (\texttt{sync: false} in \src{render.yaml}). A
+\texttt{VITE\_} variable is built into the code every visitor downloads, so the frontend reads only the allow-listed
+public keys, each by name, in one place (\code{PUBLIC_ENV_KEYS}, \code{publicEnv}). The variables in the last group of
+\src{.env.example} are not read by any code yet.
+
+{\footnotesize\docinput{generated/env}}
+
+\section{The search pipeline}\label{03:sec:pipeline}
+
+This section gives every stage in order with its contracts, time limit, budget and fallback, and one search from end
+to end. The \val{03-stage-count} stages and their limits are in \code{STAGE_TIME_LIMITS_S}
+(\src{backend/app/contracts/common.py}); \src{docs/modules.md} is written from the code by a test that fails when it is
+stale. Intake, criteria and the interview run before the search; the other eight run in the search, in order.
+
+{\footnotesize\docinput{generated/stages}}
+
+Extraction reads up to \val{03-extract-workers} sources at once, each within its own limit. Research stops at
+\val{03-research-deadline} seconds, inside its own limit, with a pool of \val{03-research-pool} fetch threads, and
+caps any one source at \val{03-source-tokens} tokens. Table~\ref{03:tab:modules} lists the modules the stages use.
+
+{\footnotesize\docinput{generated/modules}}
+
+\subsection{Budgets}
+
+Besides its time limit, a stage may have a budget of its own (Table~\ref{03:tab:budgets}). \src{docs/modules.md}
+names no model route for match, verify or decide, and the table lists no other budget for them.
+
+\docinput{generated/budgets}
+
+Each search, each day and, for some providers, the whole account have caps on outside calls
+(Table~\ref{03:tab:caps}). Counts are kept in a file on the machine; a call refused before it is sent never counts.
+A search's Reddit extraction may use at most \val{03-reddit-tokens} tokens of the Groq pool (\src{backend/config/models.yaml}).
+The \gls{llm} providers' own limits are in Section~\ref{03:sec:services}.
+
+\docinput{generated/caps}
+
+\subsection{One search from end to end}
+
+Figure~\ref{03:fig:sequence} follows one search. The browser sends the request, the criteria and the interview
+answers to the pre-search routes. After the first answer, early research starts. When the shopper confirms, the
+backend starts a search run and answers at once; the browser opens the progress stream. The runner takes over the
+early job, runs each stage through \code{run_stage}, sends a progress event for each stage, saves the result without
+Reddit text, and sends the final event with the result.
+
+\mermaidfigure[\linewidth]{diagrams/sequence}{One search, from the typed request to the result.}{03:fig:sequence}
+
+\section{Data}\label{03:sec:data}
+
+This section covers the classes of data, where each may go and how long each is kept, and the database schema with
+its row-level security.
+
+\subsection{Classes of data}
+
+Every \gls{llm} call declares the class of the most private thing in its prompt (\code{DataClass}, \decision{D-51},
+\decision{D-52}). Tasks that always carry the shopper's own words are in \code{PERSONAL_TASKS} and are always private.
+Private and Reddit text go only to providers that do not train on inputs (build rule~8); the loader refuses a route
+that breaks this, and the client checks it again on every call. YouTube comments are community text and travel as
+Reddit text (\decision{D-70}). Table~\ref{03:tab:dataclasses} shows each class.
+
+\docinput{generated/dataclasses}
+
+Reddit data is kept at most \val{03-reddit-ttl-h} hours (\decision{D-53}). Every copy counts, so the caches serve a
+Reddit answer only for \code{serve_limit}: the \val{03-reddit-ttl-h} hours less the time early reading may hold it,
+the longest search, its save, the run's keep-time, one housekeeping tick and a \val{03-serve-margin}-second margin. At
+the default settings that is \val{03-serve-limit}. A saved row, a cached result and a shared result never hold Reddit
+text: \code{without_reddit_text} replaces it with a marker at the save. Usernames are kept only as a salted hash.
+
+\subsection{The database schema}
+
+The schema is made by \val{03-migration-count} migrations in \src{supabase/migrations/}, run in timestamp order. They
+make \val{03-table-count} tables in \texttt{public}, which point at Supabase's own \texttt{auth.users}.
+Figure~\ref{03:fig:er} is drawn from the migrations by the generator, and Table~\ref{03:tab:schema} lists every
+column. \texttt{public.requests} and \texttt{public.searches} have no foreign key to each other: a request's save can
+fail while its search saves later (\src{docs/database.md}). Deleting a user deletes their requests, searches, profile
+and preferences through \texttt{on delete cascade}.
+
+\mermaidfigure[0.85\linewidth]{diagrams/er}{The database tables and their links, drawn from the migrations.}{03:fig:er}
+
+{\footnotesize\docinput{generated/schema}}
+
+\subsection{Row-level security}
+
+\Gls{rls} is on for every table in \texttt{public} (Table~\ref{03:tab:rls}). Each migration first revokes everything
+from \texttt{anon} and \texttt{authenticated}, then grants only what the table shows. A signed-in user may read only
+the rows whose owner column equals \texttt{auth.uid()}, and may change only their own profile's display name.
+\texttt{public.product\_aliases} has no policy at all, so the Data \gls{api} cannot read or write it. Every other
+write is the backend's. A trigger calls \code{keep_user_id_fixed} before any change of \texttt{user\_id}, so a guest's row can
+never be linked to an account and a row never moves between users (\decision{D-72}).
+
+{\footnotesize\docinput{generated/rls}}
+
+\section{External services and AI routing}\label{03:sec:services}
+
+This section lists each outside service, what it is used for, its limits as configured, and what happens when it
+fails. Table~\ref{03:tab:services} lists the services.
+
+{\footnotesize\docinput{generated/services}}
+
+\subsection{LLM providers and routes}
+
+Table~\ref{03:tab:providers} gives each provider as configured in \src{backend/config/models.yaml}. Each attempt waits
+at most \val{03-llm-request-timeout} seconds. Table~\ref{03:tab:routes} gives the order in which a call tries the
+providers, by data class and difficulty. Public bulk work goes to Mistral and Gemini first and reaches Groq only as
+the last resort, so Groq keeps room for private and Reddit text (\decision{D-76}). DeepSeek and OpenRouter are on no
+route, and Cerebras is unavailable. Groq's models form a pool, each paced to its own limits (Table~\ref{03:tab:pool}).
+
+{\footnotesize\docinput{generated/providers}}
+
+\docinput{generated/routes}
+
+\docinput{generated/pool}
+
+\subsection{Circuit breakers}
+
+The \gls{llm} client keeps a health record per provider, or per model in the pool (\code{ProviderHealth},
+\src{backend/app/llm/health.py}):
+\begin{itemize}
+  \item a rate limit or server error skips it for as long as it asks, held between \val{03-llm-cool-min} and
+    \val{03-llm-cool-max} seconds, or \val{03-llm-cool-default} seconds with no usable header;
+  \item \val{03-llm-failures} timeouts or other failures within \val{03-llm-failure-window} seconds skip it for
+    \val{03-llm-cool-default} seconds, then one trial call goes through;
+  \item a bad key or an account with no credit skips the whole provider for the rest of the run;
+  \item a model that is forbidden or retired is skipped for the rest of the run;
+  \item a model that cannot be found is skipped for \val{03-llm-notfound-min} minutes, then tried again.
+\end{itemize}
+Invalid output is retried \val{03-llm-invalid-retries} time on the same model, then the next provider is tried.
+
+The database has its own breaker (\code{CircuitBreaker}, \src{backend/app/db/breaker.py}): after
+\val{03-breaker-failures} failures in a row it skips the database for \val{03-breaker-cooldown} seconds, then lets one
+trial call through. Request saves and search saves share it. Each call waits at most \val{03-db-timeout} seconds, and
+a finished search's save at most \val{03-db-save-timeout} seconds (allowed \val{03-db-save-min} to
+\val{03-db-save-max}).
+
+\subsection{Fallbacks}
+
+When no provider answers, the stage's fallback runs (Table~\ref{03:tab:stages}): intake falls back to keyword rules,
+criteria to saved or fixed criteria, the interview to its fixed question order, extraction skips the source, and
+explain keeps code's paragraph alone. A failed source is named in the coverage note. A failed citation check keeps
+only the sentences that quote their evidence word for word. A failed memory model recalls nothing, and the interview
+goes on.
+
+\section{Security}\label{03:sec:security}
+
+This section covers sign-in and tokens, row-level security, the limits on searching, secrets, share links and what
+is never logged.
+
+\paragraph{Sign-in and tokens.} Shoppers sign in with Google through Supabase Auth. The browser uses the project's
+publishable key, never a secret key (\decision{D-32}). The backend checks each bearer token itself
+(\src{backend/app/auth/}): the signature against the project's public signing keys (ES256 or RS256), the expiry with
+\val{03-token-leeway} seconds of leeway, the issuer and the audience; a token over \val{03-token-max-chars} characters
+is not parsed. The keys are fetched within \val{03-keys-fetch} seconds and kept for \val{03-keys-keep-min} minutes.
+No token, or a bad one, makes the caller a guest (\code{OptionalUser}), so a search never fails over a token; the
+account routes take \code{Caller} instead and answer 401. A sign-in or sign-out starts a new \gls{sessionid} in the
+browser, so a guest's rows and an account's rows never share one (\decision{D-80}). A signed-in shopper's search run
+answers only its owner.
+
+\paragraph{Row-level security.} See Table~\ref{03:tab:rls}. The backend also names the user in every statement on
+preferences, so an ID that is not the caller's finds nothing.
+
+\paragraph{Search limits.} Each signed-in user, or each guest's network address, may start \val{03-rate-searches}
+searches in \val{03-rate-window} seconds, and the whole \gls{api} answers at most \val{03-rate-requests} requests in
+that window, the health check apart (\src{backend/config/rate_limits.yaml}). Over a limit the answer is 429 with
+\texttt{Retry-After}. The counts live in memory only. A guest's address is read from the forwarding header only when
+the request came through a trusted proxy (\texttt{TRUSTED\_PROXIES}), reading from the right past the trusted ones.
+
+\paragraph{Secrets.} Keys and the database address are never in the repository: only their names are, in
+\src{.env.example} and \src{render.yaml} (Table~\ref{03:tab:env}). The deletion of an account uses the Supabase secret
+key on the backend only. The citation service refuses any call without its shared secret, compared in constant time.
+
+\paragraph{Share links.} The owner of a saved search can make a read-only link for \val{03-share-days} days
+(\story{US-37}). Its token has \val{03-share-bits} random bits and is sent once; the database keeps only its
+\gls{03-sha}-256 hash (\texttt{share\_token\_hash}). Unknown, turned-off and expired links answer 404 alike. A shared
+result never holds the request as typed, the answers, the user or session ID, or Reddit text. The access log shows a
+share address with its token redacted (\code{hide_share_tokens}).
+
+\paragraph{What is never logged.} Stages log an error's type, never its text. The database logs only its host and the
+error type, never the address, the password or the request. An \gls{llm} call record holds the task, data class,
+provider, model, tokens, time and outcome, never the prompt or the reply. The rate limits log at most part of a hash of
+a counter's key, never an address. The citation service logs no text.
+
+\section{Performance and reliability}\label{03:sec:perf}
+
+This section covers the caches, early research, reconnecting to a search, the worst-case suite and drills, and the
+measured figures.
+
+\subsection{Caches}
+
+Expensive work is cached (build rule~7). Table~\ref{03:tab:caches} lists the caches on disk. Research caches web
+searches and pages for \val{03-page-ttl-h} hours, and anything that can hold Reddit text only for the serve limit. An
+exact repeat of a search (the same words, category and rubric, and for a signed-in shopper the same stored
+preferences) answers from the result cache. Build rule~7 also names a cache of \gls{llm} answers by content hash. At
+this commit only one such cache was found: enrich keeps the answer of its fact-reading call for seven days, under a
+hash of the prompt and the message (\src{backend/app/enrich/facts.py}). No general cache of answers was found in
+\src{backend/app/llm}.
+
+\docinput{generated/caches}
+
+\subsection{Early research}
+
+Research and extraction begun during the interview (\gls{earlyresearch}, \decision{D-94}) read for at most
+\val{03-early-read-min} minutes, and a job not taken over is dropped \val{03-early-keep-min} minutes after it began, a
+time the Reddit cache's serve limit allows for. It reads only what the interview cannot change: the category, use,
+budget, region and criteria. The search's own \val{03-search-limit} seconds still count from the confirm.
+
+\subsection{Reconnect and resume}
+
+Each progress event has an ID. A dropped stream resumes after the last ID the client saw, sent as the
+\texttt{Last-Event-ID} header or the \texttt{last\_event\_id} query parameter (\story{US-53}); after the final event a
+reconnect answers 204. A silent stream gets a keep-alive after \val{03-run-ping} seconds. The live frontend opens a
+dropped stream again after waits of \val{03-fe-reconnect-waits} seconds, gives up after \val{03-fe-reconnect-tries}
+tries in a row, and says so after \val{03-fe-quiet} seconds with no event. A finished run stays in memory for
+\val{03-run-keep} minutes by default (\val{03-run-keep-min} to \val{03-run-keep-max}), at most \val{03-run-max-kept}
+runs. When every worker is busy, a new run gets 503 with a retry after \val{03-run-retry-after} seconds.
+
+\subsection{Worst case and drills}
+
+The \gls{worstcase} has one automated test per row of the team's worst-case table, \val{03-worst-count} in all
+(Table~\ref{03:tab:worst-case}). \src{docs/drills.md} also lets anyone break one part on their own machine (a key, a
+source, the database, the \gls{nli} model, the embeddings) and check what the shopper sees.
+
+{\footnotesize\docinput{generated/worst-case}}
+
+\subsection{Measured figures}
+
+The speed run of \val{03-speed-date} (commit \texttt{\val{03-speed-commit}}, \src{backend/evals/results/speed.json})
+ran \val{03-speed-briefs} briefs live. \val{03-speed-turns-5s} of its \val{03-speed-turns} interview turns took
+\val{03-speed-turn-mark}~seconds or less, and \val{03-speed-searches-120s} of its searches finished within
+\val{03-speed-search-mark}~seconds; the slowest stage
+was \val{03-speed-slowest} (Table~\ref{03:tab:speed}). Of \val{03-speed-repeats} repeated searches,
+\val{03-speed-repeats-cached} answered from the result cache, and \val{03-speed-repeats-3s} took \val{03-speed-repeat-mark}~seconds or less.
+The typed-turn run of \val{03-typed-date} measured \val{03-typed-turns} typed replies: \val{03-typed-5s} within
+\val{03-typed-mark}~seconds, with a median of \val{03-typed-median} seconds; \val{03-typed-pct} per cent of them took
+\val{03-typed-p90} seconds or less.
+
+\docinput{generated/speed}
+
+The Sprint~6 \gls{releasecheck} (\src{docs/reviews/sprint-6-check.md}) found staging healthy (schema
+\val{03-staging-schema}, database \texttt{\val{03-staging-database}}), but a timed guest search on staging ranked
+nothing because the \gls{llm} providers there were failing; the timed part took \val{03-staging-time}. It lists
+\val{03-status-met} stories met, \val{03-status-partly} partly met, \val{03-status-not} not met and
+\val{03-status-cancelled} cancelled. Its \gls{ci} records are for commit \texttt{2f5552f}; for this document's commit,
+the \val{03-ci-runs} runs and their \val{03-ci-jobs} jobs were saved with \texttt{gh run view}
+(Table~\ref{03:tab:ci}). The time marks above are the speed report's own thresholds. Memory use of
+a whole search on staging is \notmeasured{Render's free plan does not show memory, says \src{docs/deploy.md}, though another line of it
+speaks of a memory graph}.
+
+\docinput{generated/ci}
+
+\section{API}\label{03:sec:api}
+
+This section lists every route of the backend. Table~\ref{03:tab:api} is generated from the OpenAPI export: the
+backend serves \val{03-route-count} routes on \val{03-path-count} paths. \src{docs/frontend-api.md} lists the same
+routes in its table, but its sentence above the table still says ``twenty-six routes''; the export and that table
+agree, and the sentence is out of date. ``Signed in'' means the route answers 401 without a good token;
+``optional'' means a token, when sent, names the owner; ``link token'' means the share link's token in the path. The
+OpenAPI shows 422 as FastAPI's error list, while the backend answers a bad body with one plain sentence.
+
+{\footnotesize\docinput{generated/api}}
+
+\section{Technology stack}\label{03:sec:stack}
+
+This section lists the languages, frameworks and libraries with their exact versions
+(Table~\ref{03:tab:stack}). The frontend's versions come from its lock file. The backend has no lock file: exact pins
+are shown, and a range is marked as not locked. The staging backend runs Python \val{03-python-version}.
+
+{\footnotesize\docinput{generated/stack}}
+
+\section{Key design decisions}\label{03:sec:decisions}
+
+This section lists the decisions the code depends on, each with its reason. The code cites
+\val{03-decisions-cited} decisions of the exported register (Table~\ref{03:tab:decisions}); the table shows the
+register's own words, shortened. The most important for the design are:
+\begin{itemize}
+  \item \decision{D-20} and \decision{D-21}: the walking skeleton, one contract per stage, the baseline as the
+    fallback, and a time limit and a fallback for every stage;
+  \item \decision{D-23}: strict, frozen contracts shared with the frontend as generated types;
+  \item \decision{D-28}: the database is optional, with a circuit breaker;
+  \item \decision{D-36}, \decision{D-72} and \decision{D-80}: every search is saved, a guest's rows are never linked
+    to an account, and an owner never changes;
+  \item \decision{D-51}, \decision{D-52} and \decision{D-76}: routing by data class, and free public capacity first;
+  \item \decision{D-53} and \decision{D-70}: Reddit and YouTube comment text kept at most a day and never saved;
+  \item \decision{D-91} and \decision{D-93}: code writes the personal explanation; the citation check runs on its own
+    host;
+  \item \decision{D-94}: research begins during the interview.
+\end{itemize}
+
+\begin{ssnote}[Reading the table]
+The code cites \decision{D-110} for the rate limits (\story{US-47}) and the share links (\story{US-37}). The
+register's \decision{D-110} is a wider order of 1 Dec 2026: it first covers the training data of \story{US-36}, and
+then orders the Plus stories, \story{US-37} and \story{US-47} among them, to be built. The table below shows only its
+first sentences. The code also cites \val{03-proposals-cited} proposal IDs that the exported register leaves out (it
+holds decided items only): \val{03-proposals-list}.
+\end{ssnote}
+
+{\footnotesize\docinput{generated/decisions}}
+
+\section{Coverage of this document}\label{03:sec:coverage}
+
+This section shows that every item in the document's scope is covered (Table~\ref{03:tab:coverage}).
+
+\docinput{generated/coverage}
+
+\sourcessection\label{03:sec:sources}
+
+This appendix lists every file and commit the document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begingroup\sloppy
+\begin{sourcelist}
+  \item The code, the backend's core: \src{backend/app/main.py},
+    \src{backend/app/pipeline.py},
+    \src{backend/app/contracts/},
+    \src{backend/app/early_search.py},
+    \src{backend/app/search_run_limits.py}.
+  \item The code, the backend's modules: \src{backend/app/llm/},
+    \src{backend/app/db/},
+    \src{backend/app/auth/},
+    \src{backend/app/api/},
+    \src{backend/app/research/},
+    \src{backend/app/cache/results.py},
+    \src{backend/app/memory/}.
+  \item The code, more modules: \src{backend/app/explain/},
+    \src{backend/app/enrich/},
+    \src{backend/app/commerce/},
+    \src{backend/app/entities/settings.py}.
+  \item The code, the other parts: \src{frontend/src/},
+    \src{nli_service/},
+    \src{scripts/doctor.py}.
+  \item Configuration: \src{backend/config/models.yaml}, \src{backend/config/research.yaml},
+    \src{backend/config/rate_limits.yaml}, \src{backend/config/nli.yaml}, \src{backend/config/memory.yaml},
+    \src{render.yaml}, \src{.env.example}, \src{frontend/.env.example}, \src{.github/workflows/ci.yml}.
+  \item The database: \src{supabase/migrations/} (every file), \src{docs/database.md}.
+  \item Documents: \src{docs/modules.md}, \src{docs/frontend-api.md}, \src{docs/deploy.md}, \src{docs/drills.md},
+    \src{docs/api-setup.md}, \src{docs/setup.md}.
+  \item Versions: \src{frontend/package.json}, \src{frontend/package-lock.json}, \src{backend/pyproject.toml},
+    \src{nli_service/requirements.txt}, \src{ml/requirements.txt}.
+  \item Measures and checks: \src{backend/evals/results/speed.json}, \src{docs/reviews/sprint-6-check.md} and
+    \src{docs/reviews/sprint-6-check/c3-staging-health.txt}.
+  \item Decisions: \src{docs/submission/common/sources/decision-register.md} (the team's export of 3 Dec 2026).
+  \item Saved evidence: \src{docs/submission/03-system-design/source/openapi.json}, exported in-process with
+    \texttt{create\_app(env=\{\}).openapi()} from \src{backend/app/main.py}, with no server, no network and no
+    \texttt{.env} (its title, version and paths are kept; the schema components are left out); \src{docs/submission/03-system-design/source/ci-runs-8cb6d25.json}, saved with
+    \texttt{gh run view} for the CI and Merge e2e runs on commit \texttt{8cb6d25}.
+  \item The bibliography: \src{docs/submission/common/references.bib}.
+\end{sourcelist}
+\endgroup

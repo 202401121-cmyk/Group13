@@ -1,0 +1,49 @@
+%% Enrichment and explanations: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: EnrichInput EnrichResult EnrichTarget ExplainInput ExplainResult Explanation ExplanationSentence attempted claim_ids claims criterion_key explanations
+%% names: llm_calls_used method new_claims product_id product_name ranked searches_used sentences supported targets text trade_off
+%% names: unverified user_priorities
+classDiagram
+  direction TB
+  namespace enrich {
+    class EnrichTarget {
+      +product_id: ProductId
+      +product_name: str
+      +criterion_key: Slug
+    }
+    class EnrichInput {
+      +targets: list~EnrichTarget~
+    }
+    class EnrichResult {
+      +new_claims: list~Claim~
+      +attempted: list~EnrichTarget~
+      +searches_used: int
+      +llm_calls_used: int
+    }
+  }
+  namespace explain {
+    class ExplainInput {
+      +ranked: list~RankedProduct~
+      +claims: list~Claim~
+      +user_priorities: list~Slug~
+    }
+    class ExplanationSentence {
+      +text: str
+      +claim_ids: list~ClaimId~
+      +supported: bool | None
+    }
+    class Explanation {
+      +product_id: ProductId
+      +sentences: list~ExplanationSentence~
+      +trade_off: str | None
+      +unverified: list~Slug~
+      +method: llm_checked/llm_unchecked/template
+    }
+    class ExplainResult {
+      +explanations: list~Explanation~
+    }
+  }
+  EnrichInput --> EnrichTarget : targets
+  EnrichResult --> EnrichTarget : attempted
+  Explanation --> ExplanationSentence : sentences
+  ExplainResult --> Explanation : explanations

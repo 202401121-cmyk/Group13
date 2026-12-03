@@ -1,0 +1,43 @@
+%% names-commit: sprint-5
+%% names: backend/app/api/search_runs.py, backend/app/pipeline.py, backend/app/cache/results.py
+%% names: SearchRuns, EarlySearches, claim, PipelineRunner, ResultCache, lookup, keep, SearchStages, DatabaseResultStore
+%% names: SearchRequest, SearchRunStarted, ProgressEvent, SearchResult, SearchRun, DB_SAVE_TIMEOUT_SECONDS
+%% names: /api/search/runs, /events, rescore, refilter, frontend/src/lib/results/score.ts, frontend/src/lib/results/refilter.ts
+sequenceDiagram
+  autonumber
+  participant B as Browser app<br/>(frontend/src/lib/results)
+  participant R as SearchRuns<br/>(app/api/search_runs.py)
+  participant E as EarlySearches
+  participant PR as PipelineRunner<br/>(app/pipeline.py)
+  participant C as ResultCache<br/>(app/cache)
+  participant S as SearchStages<br/>(eight stages)
+  participant D as DatabaseResultStore<br/>to Postgres
+  B->>R: POST /api/search/runs (SearchRequest)
+  R->>E: claim (same session, owner and brief?)
+  alt every worker busy
+    R-->>B: 503 with Retry-After
+  else a worker is free
+    R-->>B: 202 SearchRunStarted (search ID)
+  end
+  B->>R: GET /api/search/runs/{search_id}/events (live progress)
+  R->>PR: run (request, progress, cancel, early job)
+  PR->>C: lookup (request, category, priorities, stored preferences)
+  alt an exact repeat within 24 hours
+    C-->>PR: the kept result, marked cached
+  else no kept result
+    PR->>S: research to commerce, in order, each within its time limit
+    Note over PR,S: research and extraction are taken over from the early job when it fits the brief
+    S-->>R: ProgressEvent for each stage (started, done, fallback, failed)
+    R-->>B: progress events
+    alt the 150-second limit is reached or a stage fails
+      PR->>PR: later stages skipped, the result is partial
+    end
+    PR->>C: keep (a full result, without Reddit text)
+  end
+  PR->>D: save (SearchResult), within DB_SAVE_TIMEOUT_SECONDS
+  alt database off, down or too slow
+    D-->>PR: not committed: saved is false (3 failures open the breaker for 30 s)
+  end
+  PR-->>R: SearchResult
+  R-->>B: last event, GET /api/search/runs/{search_id} gives the SearchRun
+  B->>B: sliders, budget and rules: rescore and refilter in the browser, no server call

@@ -1,0 +1,13 @@
+# From backend/: python -m pytest --collect-only -q -m "slow" -p no:cacheprovider (with the -q in pyproject.toml addopts: one line per file)
+# Saved for DOC-06 on 3 Dec 2026, from the code at tag sprint-6 (commit 8cb6d25). Tests were collected, not run.
+tests/faults/research/test_source_faults.py: 1
+tests/faults/test_database_drills.py: 4
+tests/faults/test_result_save_faults.py: 6
+tests/faults/test_search_save_drills.py: 1
+tests/unit/db/test_postgres.py: 2
+tests/unit/db/test_save_limit.py: 1
+tests/unit/db/test_search_saving.py: 3
+tests/unit/entities/test_model_matcher.py: 1
+tests/unit/explain/test_nli_remote.py: 1
+tests/unit/research/test_cleaning.py: 1
+tests/unit/research/test_fetching.py: 1

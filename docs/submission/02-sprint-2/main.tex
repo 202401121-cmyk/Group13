@@ -1,0 +1,22 @@
+% DOC-02, Sprint 2: the standalone wrapper. All content is in body.tex, which DOC-15's combined PDF includes with
+% \includedoc{02-sprint-2}{Sprint 2: research and the safety net}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{02-sprint-2}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\docinput{generated/values}
+\sstitlepage{Sprint 2: research and the safety net}{1.0}{3 Dec 2026}%
+  {code at tag sprint-2 (commit \val{02s2-tag-sha}); repository at tag sprint-6 (commit 8cb6d25)}{Vaishvi Mehta}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

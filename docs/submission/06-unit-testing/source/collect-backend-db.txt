@@ -1,0 +1,16 @@
+# From backend/: python -m pytest --collect-only -q -m "db" -p no:cacheprovider (with the -q in pyproject.toml addopts: one line per file)
+# Saved for DOC-06 on 3 Dec 2026, from the code at tag sprint-6 (commit 8cb6d25). Tests were collected, not run.
+tests/integration/test_accounts_in_postgres.py: 11
+tests/integration/test_memory_controls_in_postgres.py: 14
+tests/integration/test_memory_in_postgres.py: 10
+tests/integration/test_memory_store_limits.py: 3
+tests/integration/test_module_boundaries.py: 1
+tests/integration/test_owner_fixed.py: 20
+tests/integration/test_preferences_table.py: 120
+tests/integration/test_product_aliases_table.py: 9
+tests/integration/test_requests_table.py: 6
+tests/integration/test_results_in_postgres.py: 8
+tests/integration/test_saved_evidence_in_postgres.py: 2
+tests/integration/test_searches_table.py: 26
+tests/integration/test_shares_in_postgres.py: 16
+tests/integration/test_user_tables.py: 49

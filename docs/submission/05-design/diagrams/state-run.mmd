@@ -1,0 +1,39 @@
+%% A search run's states at tag sprint-6: SearchRunStatus (backend/app/contracts/pipeline.py), the stage it is on
+%% (StageName, the progress events), the save (CancelFlag.start_saving) and the registry dropping it after its keep-time
+%% (backend/app/api/search_runs.py). "expired" is not a SearchRunStatus value: it is the dropped run, remembered by ID.
+%% names: SearchRunStatus QUEUED RUNNING DONE PARTIAL FAILED CANCELLED StageName CancelFlag start_saving
+%% names: SearchRuns.start _execute _end _drop _forget_old ExpiredRun RecentIds keep_s SearchCancelled
+%% names: research extract match verify enrich decide explain commerce
+stateDiagram-v2
+  direction TB
+  [*] --> queued : POST accepted, a worker is free
+  queued --> cancelled : cancel before the worker starts
+  queued --> running : worker starts, started_at set
+  state running {
+    direction TB
+    [*] --> research
+    [*] --> saving : an exact repeat from the result cache
+    research --> extract
+    extract --> match
+    match --> verify
+    verify --> enrich
+    enrich --> decide
+    decide --> explain
+    explain --> commerce
+    commerce --> saving
+    note right of saving : a cancel from here on is refused
+    saving --> [*]
+  }
+  running --> done : result, not partial
+  running --> partial : out of time, or a stage failed
+  running --> cancelled : SearchCancelled before a stage or the save
+  running --> failed : the runner raised
+  done --> dropped : keep-time passed, or too many kept
+  partial --> dropped
+  failed --> dropped
+  cancelled --> dropped
+  dropped --> [*]
+  note right of dropped
+    the registry forgets the run, a guest's ID is kept in RecentIds,
+    so the evidence route can say it expired (ExpiredRun)
+  end note

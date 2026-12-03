@@ -1,0 +1,50 @@
+%% The whole search flow at tag sprint-6 as an activity diagram, part 1 of 2: from the typed request to the finished
+%% rubric, with each fallback (docs/modules.md, the Fallback column) and the early-research branch
+%% (backend/app/early_search.py, US-34, D-94). Part 2 is activity-search.mmd. Swimlanes are subgraphs.
+%% names: backend/app/presearch.py backend/app/early_search.py docs/modules.md
+%% names: IntakeStage CriteriaStage AdaptiveInterviewStage needs_clarification ready_for_research LLMUnavailable
+%% names: EarlySearches categories.yaml criteria_fallback.yaml
+flowchart TB
+  subgraph shopper["Shopper"]
+    direction TB
+    s0(("start"))
+    s1["Types the request"]
+    s2["Answers the clarification question"]
+    s3["Answers a question, skips, or asks back"]
+    s4["Presses Start research: part 2"]
+  end
+  subgraph app["App: browser and backend"]
+    direction TB
+    a1{"intake: did a provider answer?"}
+    a1l["Intent from the LLM"]
+    a1r["Intent from keyword rules, categories.yaml"]
+    a2{"ready_for_research?"}
+    a3{"criteria: saved, made by the LLM, or neither?"}
+    a3f["the category's or family's fixed set, else the generic set"]
+    a4{"interview turn: did code or the classifier read the reply?"}
+    a4f["an answer at the usual weight, or the next unasked question in the fixed order"]
+    a5{"finished with a rubric?"}
+    e1["early research and extraction for this brief, once, on a search worker"]
+  end
+  subgraph src["Sources and services"]
+    direction TB
+    x1["LLM providers by data class: Groq, Gemini, Mistral"]
+    x2["web search, review and store pages, Reddit archive, YouTube"]
+  end
+  s0 --> s1 --> a1
+  a1 -- "yes" --> a1l --> a2
+  a1 -- "no: LLMUnavailable" --> a1r --> a2
+  a1l -.-> x1
+  a2 -- "no: needs_clarification" --> s2 --> a1
+  a2 -- "yes" --> a3
+  a3 -- "saved or LLM" --> a4
+  a3 -- "neither" --> a3f --> a4
+  a3 -.-> x1
+  a4 -- "yes" --> a5
+  a4 -- "no: the classifier failed" --> a4f --> a5
+  a4 -.-> x1
+  a5 -- "no" --> s3 --> a4
+  s3 -. "after an answer that does not finish it" .-> e1
+  e1 -.-> x2
+  e1 -.-> x1
+  a5 -- "yes" --> s4

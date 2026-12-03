@@ -1,0 +1,55 @@
+%% The search request and result: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: ProductSummary ProgressEvent SearchRequest SearchResult StageReport at commerce community coverage_note decision duration_ms explanations
+%% names: fallback_reason finished_at message notes partial product products raw_query request rubric saved schema_version
+%% names: search_id session_id sources stage stage_reports started_at status user_id values
+classDiagram
+  direction TB
+  namespace pipeline {
+    class SearchRequest {
+      +session_id: SessionId
+      +user_id: str | None
+      +raw_query: str
+      +rubric: Rubric
+    }
+    class ProductSummary {
+      +product: Product
+      +values: list~ResolvedValue~
+      +community: CommunitySignal | None
+    }
+    class SearchResult {
+      +schema_version: str
+      +search_id: SearchId
+      +request: SearchRequest
+      +started_at: AwareDatetime
+      +finished_at: AwareDatetime
+      +partial: bool
+      +products: list~ProductSummary~
+      +decision: DecideResult | None
+      +explanations: list~Explanation~
+      +commerce: CommerceResult | None
+      +sources: list~Source~
+      +stage_reports: list~StageReport~
+      +coverage_note: str | None
+      +saved: bool
+    }
+    class ProgressEvent {
+      +search_id: SearchId
+      +stage: StageName
+      +status: started/finished/fallback/skipped/timeout/failed
+      +message: str
+      +at: AwareDatetime
+    }
+  }
+  namespace common {
+    class StageReport {
+      +stage: StageName
+      +status: StageStatus
+      +duration_ms: int
+      +fallback_reason: str | None
+      +notes: list~str~
+    }
+  }
+  SearchResult --> SearchRequest : request
+  SearchResult --> ProductSummary : products
+  SearchResult --> StageReport : stage_reports

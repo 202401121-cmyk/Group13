@@ -1,0 +1,68 @@
+%% The interview: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: AskedQuestion InterviewQuestion InterviewState InterviewStep InterviewTurn RememberedPreference ReplyClassification age_days answer_source classification classified_by confidence
+%% names: corrects_question_id criteria criterion_key history id intent kind manual_weights message ordering question questions_asked
+%% names: quick_replies remembered reply_text reply_type rubric session_id similarity state status text unclear_count user_question
+%% names: weight why_asking
+classDiagram
+  direction TB
+  namespace interview {
+    class InterviewQuestion {
+      +id: str
+      +criterion_key: Slug
+      +text: str
+      +quick_replies: list~str~
+      +why_asking: str | None
+    }
+    class ReplyClassification {
+      +reply_type: ReplyType
+      +weight: Score10 | None
+      +user_question: str | None
+      +corrects_question_id: str | None
+      +confidence: Fraction
+      +classified_by: llm/fallback
+    }
+    class RememberedPreference {
+      +text: str
+      +criterion_key: Slug | None
+      +weight: Score10 | None
+      +similarity: Fraction
+      +age_days: int
+    }
+    class AskedQuestion {
+      +question: InterviewQuestion
+      +reply_text: str | None
+      +classification: ReplyClassification | None
+      +status: pending/answered/skipped/remembered
+      +unclear_count: int
+    }
+    class InterviewState {
+      +session_id: SessionId
+      +intent: Intent
+      +criteria: CriteriaSet
+      +history: list~AskedQuestion~
+      +remembered: list~RememberedPreference~
+      +manual_weights: dict~str to float~
+    }
+    class InterviewTurn {
+      +state: InterviewState
+      +reply_text: str | None
+    }
+    class InterviewStep {
+      +kind: StepKind
+      +message: str
+      +question: InterviewQuestion | None
+      +answer_source: definition/llm | None
+      +rubric: Rubric | None
+      +state: InterviewState
+      +questions_asked: int
+      +ordering: information_gain/fixed_order
+    }
+  }
+  AskedQuestion --> InterviewQuestion : question
+  AskedQuestion --> ReplyClassification : classification
+  InterviewState --> AskedQuestion : history
+  InterviewState --> RememberedPreference : remembered
+  InterviewTurn --> InterviewState : state
+  InterviewStep --> InterviewQuestion : question
+  InterviewStep --> InterviewState : state

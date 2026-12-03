@@ -1,0 +1,887 @@
+% DOC-13 body: machine learning, the evaluation report, model cards and data sheet (Rushiraj Navar).
+% Every number below is a generated value (\val) or sits in a generated table; nothing was retrained or run again.
+% Labels start with 13: so they stay unique in the combined PDF.
+\docinput{generated/values-matcher}
+\docinput{generated/values-cards}
+\docinput{generated/values-promo}
+\docinput{generated/values-data}
+\docinput{generated/values-system}
+\docinput{generated/values-stories}
+% DOC-13's tables (their generators set them small, with narrow column gaps, so wide ones fit the page).
+\providecommand{\mltablethirteen}[1]{\docinput{#1}}
+\sloppy
+
+\section{Overview}\label{13:sec:overview}
+
+This section says what the \gls{ml} parts of \shopsense are, where each one sits in a search, and how this document
+reports them. \shopsense turns a plain-English shopping request into a ranked, explained and sourced shortlist. Most of
+the pipeline is plain code. The parts that learn from data or reason with probabilities are each a backlog story
+flagged \texttt{ml} in \src{backlog/stories.yaml}:
+
+\begin{itemize}
+  \item the product matcher (\story{US-15}), a fine-tuned \gls{13-crossencoder};
+  \item source trust (\story{US-16}), statistical truth discovery;
+  \item the smart interview planner (\story{US-04}), Bayesian updates of each criterion's weight;
+  \item ranking with uncertainty (\story{US-19}), seeded \gls{13-montecarlo};
+  \item preference memory (\story{US-06}), pre-trained sentence embeddings;
+  \item the citation check (\story{US-22}), a pre-trained \gls{nli} model;
+  \item the promotional comment risk score (\story{US-36}), a logistic regression on \gls{tfidf} features.
+\end{itemize}
+
+Figure~\ref{13:fig:pipeline} shows where each part runs. The interview parts run before the search. The others
+run inside it, between research and the shopper's results.
+
+\mermaidfigure[0.95\linewidth]{diagrams/ml-pipeline}{Where each machine-learning part sits in a search, with its
+fallback.}{13:fig:pipeline}
+
+\subsection{Rules every part follows}\label{13:sec:rules-every}
+
+This subsection gives the rules the team's ML guide set for every part, and which the code keeps.
+
+\begin{enumerate}
+  \item \textbf{Baseline first, measured.} A simple method exists and is measured before the ML method. Every card
+    below compares the two on the same data.
+  \item \textbf{The baseline stays as the fallback} (\decision{D-20}, ``replace, never rewrite''). If a model fails
+    to load, times out or gives bad output, the stage runs its baseline and the search goes on.
+  \item \textbf{Plain code decides.} Models give scores, probabilities and matches. Filtering and ranking stay in plain
+    Python in \src{backend/app/decide/}, and none of the models described here sends the shopper's words anywhere.
+    \src{ml/MODELS.md} also says interview replies stay on our own server; in the code, a typed reply that plain code
+    cannot read goes to a provider on the private route (\code{classify} in \src{backend/app/interview/replies.py},
+    \story{US-39}), which excludes providers that train on inputs (\decision{D-51}, \decision{D-52}).
+\end{enumerate}
+
+Every \gls{huggingface} model is pinned by an exact revision and a SHA-256 checksum in \src{backend/config/}, and is
+downloaded once into a git-ignored cache. Model weights and downloaded datasets are never committed.
+
+\subsection{How to read this document}\label{13:sec:how-to-read}
+
+This subsection says where the numbers come from and how the cards are laid out. The team's model cards are in
+\src{ml/MODELS.md} and the data guide is \src{ml/DATA.md}. Their numbers come from committed records:
+\src{ml/results/}, \src{backend/evals/results/}, the floors in \src{backend/evals/thresholds.yaml} and the settings in
+\src{backend/config/}. This document reads those records with its generators (\src{docs/submission/tools/gen_13_*.py})
+and never retrains or reruns a model. Each table's caption names its record. Where the card and a record or the code
+disagree, the text says so and names both.
+
+Each component has one section with the same parts: what it is (purpose and method), its data and how it was trained
+or tuned, the evaluation set-up, the results, and then the target, fallback, limits and ethical notes.
+Table~\ref{13:tab:targets} in Section~\ref{13:sec:rules-followed} sums up every target. An interval written
+[low, high] is a 95\% \gls{13-bootstrap} unless the text says otherwise. \gls{13-f1} is used for the balance of
+precision and recall.
+
+% ====================================================================================================================
+\section{Product matcher}\label{13:sec:matcher}
+
+This section is the model card of the product matcher, \story{US-15} (``\val{13-us15-title}''), owned by
+\val{13-us15-owner}, with Rushiraj Navar on its baseline (\src{ml/MODELS.md}, cards 1 and 8). It traces to
+\val{13-us15-req}.
+
+\subsection{What it is}\label{13:sec:matcher-what}
+
+This subsection gives the matcher's purpose and method. The story reads: ``\val{13-us15-front}'' The match stage must
+merge every name of one product, and keep variants apart: a different memory size, storage, colour or region is a
+different product for the shopper (\req{DR-02}, \req{DR-06}).
+
+The model is \val{13-m-base} \cite{hf-msmarco-minilm}, a small \gls{13-crossencoder} under the Apache-2.0
+licence, fine-tuned to one output: same product or not. It was trained with PyTorch \cite{lib-pytorch} and
+sentence-transformers \cite{lib-sentencetransformers} (\src{ml/training/train.py}), exported to \gls{onnx} and served
+on the \gls{13-cpu} with onnxruntime \cite{lib-onnxruntime} (\decision{D-64}). In the app, \code{ModelMatchStage}
+(\src{backend/app/entities/stage.py}) lets the matching rules decide first; the model scores only the pairs they leave
+open, on the normalised names the rules compare. A pair merges only at or above the threshold \val{13-m-threshold}.
+
+\subsection{Data and training}\label{13:sec:matcher-data}
+
+This subsection gives the training data, how it was split and how the model was trained. The model was trained on
+Abt-Buy and Amazon-Google \cite{leipzig2019benchmarks,kopcke2010entityresolution} (CC BY 4.0) and on our own labelled
+pairs (Table~\ref{13:tab:matcher-data}). WDC Products \cite{peeters2024wdcproducts} is never trained on
+(\decision{D-54}). No Reddit text is used (\decision{D-53}).
+
+\begin{itemize}
+  \item \textbf{Splits.} The public records are split by a hash on both sides, so training and dev share no record.
+    Our own pairs are split by product family, so no family is on two sides; pairs whose two families fall on
+    different sides are left out. Each match comes with look-alike non-matches and a random one.
+  \item \textbf{Our own pairs carry machine labels.} They were labelled by two machine labellers under
+    \decision{D-55} as amended (Section~\ref{13:sec:labelling}), not by people.
+  \item \textbf{Size.} \val{13-m-train-pairs} training pairs with \val{13-m-train-matches} matches (our own:
+    \val{13-m-own-train} pairs, \val{13-m-own-train-matches} matches), and \val{13-m-dev-pairs} dev pairs with only
+    \val{13-m-dev-matches} matches, of which \val{13-m-own-dev-matches} are our own. So the dev set that picks the
+    threshold is small.
+\end{itemize}
+
+\mltablethirteen{generated/matcher-data}
+
+Training ran on a \gls{13-cpu} on \val{13-m-date}: seed \val{13-m-seed}, batch \val{13-m-batch}, learning rate
+\val{13-m-lr}, \val{13-m-epochs} epochs (Table~\ref{13:tab:matcher-training}). The checkpoint was chosen on dev only:
+the first epoch found the most dev matches at the precision target, while the training loss kept falling. That
+difference is too small to show that more epochs generalise worse, so the card calls it a hint, not a tested cause. A first
+run let training and dev share records; it was found in review, thrown away, and everything was retrained.
+
+\mltablethirteen{generated/matcher-training}
+
+\subsection{Evaluation set-up}\label{13:sec:matcher-eval}
+
+This subsection says how the matcher was tested and against what. The threshold rule was fixed before testing: on dev,
+the highest threshold with the best recall among those with a precision of \val{13-m-target-precision} or more. That
+gave \val{13-m-threshold} (dev precision \val{13-m-dev-precision}, recall \val{13-m-dev-recall}). The test sets were
+then scored once, at commit \texttt{\val{13-m-commit}}:
+
+\begin{itemize}
+  \item our own test families (\val{13-m-own-test-pairs} pairs, \val{13-m-own-true} matches), machine-labelled;
+  \item WDC Products test sets with different shares of hard cases and no unseen products.
+\end{itemize}
+
+The baseline is fuzzy title matching with \code{token_set_ratio} at its own dev threshold (Section~\ref{13:sec:fuzzy}).
+The intervals come from \val{13-m-resamples} bootstrap resamples with seed \val{13-m-seed}. The rows marked
+``comparison only'' score the same model at the threshold with the best dev F1, \val{13-m-cmp-threshold} (dev F1
+\val{13-m-cmp-dev-f1}, precision \val{13-m-cmp-dev-precision}, recall \val{13-m-cmp-dev-recall}). No target is judged
+on them, and the decided threshold did not change.
+
+\subsection{Results}\label{13:sec:matcher-results}
+
+This subsection gives the test results (Table~\ref{13:tab:matcher-test}).
+
+\mltablethirteen{generated/matcher-test}
+
+\begin{itemize}
+  \item \textbf{The precision target is not shown on our own test part.} At \val{13-m-threshold} the matcher called
+    \val{13-m-own-tp} pair a match there and was right, but one pair cannot show a precision of
+    \val{13-m-target-precision}: its interval is a single point only because there is nothing to resample. It found
+    \val{13-m-own-tp} of \val{13-m-own-true} matches.
+  \item \textbf{At the decided threshold, F1 is below fuzzy matching's everywhere}, because recall on WDC is a few
+    percent.
+  \item \textbf{At the comparison threshold, F1 is above fuzzy matching's on every WDC set}, with intervals that
+    do not overlap, but precision there is far below the target. On our own pairs the two cannot be told apart.
+  \item \textbf{Where it is precise, it is precise.} At the decided threshold its precision on the WDC sets with
+    fewer hard cases is above fuzzy matching's, with intervals that do not overlap.
+\end{itemize}
+
+\textbf{Export and serving.} The \gls{onnx} export was checked on \val{13-m-onnx-pairs} dev pairs: the largest
+difference from PyTorch was \val{13-m-onnx-diff} (limit \val{13-m-onnx-tol}). With onnxruntime \val{13-m-onnxruntime}
+on \val{13-m-threads} threads it scored \val{13-m-onnx-timed} short made-up pairs in \val{13-m-onnx-seconds} seconds
+at a peak of \val{13-m-onnx-peak} MB (\src{ml/results/matcher_v1_onnx.json}). Table~\ref{13:tab:matcher-serving}
+gives the card's measurements inside the match stage; there is no separate record of them, so the card is the source.
+The hosted server has fewer cores and was \notmeasured{no run on the hosted server is recorded}.
+
+\mltablethirteen{generated/matcher-serving}
+
+\subsection{Target, fallback, limits and ethics}\label{13:sec:matcher-target}
+
+This subsection judges the target and lists the fallback, the limits and the ethical points.
+
+\begin{itemize}
+  \item \textbf{Target: not met.} The target is a precision of \val{13-m-target-precision} or better with F1 above
+    fuzzy matching on held-out labelled pairs. Neither holds at one threshold. The release check lists
+    \story{US-15} as ``\val{13-us15-status}''. The target was not lowered.
+  \item \textbf{Default.} \src{backend/config/matcher.yaml} sets the default to \texttt{\val{13-m-default}} at revision
+    \texttt{\val{13-m-revision}} and threshold \val{13-m-config-threshold}. The model runs only with
+    \texttt{MATCHER=model}.
+  \item \textbf{Fallback.} No revision, a failed download or load, a wrong checksum, an error while scoring, the model
+    still loading, its time share used up, or \code{MATCHER_FORCE_FAIL} each give \code{FuzzyMatchStage} for the
+    whole run, with one log line.
+  \item \textbf{Limits.} Dev holds few matches, so the threshold is noisy. Our own test side is small and
+    machine-labelled. WDC's offers are mostly from non-Indian shops, many of them for computer parts and other goods, and say little about
+    our shoppers' products.
+    On normalised names the model scores a one-letter typo low and keeps it apart, where fuzzy matching merges it.
+  \item \textbf{Ethics.} A wrong merge would show a shopper another variant's price or reviews, so precision was
+    chosen over recall. WDC data never leaves our machines or reaches a model service that trains on inputs.
+    Abt-Buy and Amazon-Google are credited as their CC BY 4.0 licence asks.
+\end{itemize}
+
+\subsection{The fuzzy title baseline}\label{13:sec:fuzzy}
+
+This subsection gives the baseline the matcher must beat (\src{ml/MODELS.md}, card 8). Nothing is trained.
+RapidFuzz \val{13-m-rapidfuzz}'s ratio, token-sort and token-set scorers compare normalised titles, and on each dev split the scorer and threshold with
+the best F1 are chosen; the test split is scored once (\val{13-m-baseline-date} for the public sets).
+Table~\ref{13:tab:fuzzy-baseline} gives every test row. ``Hard negatives matched'' counts WDC's hard non-matches, often
+variants of one model, that fuzzy matching wrongly merges: our variant problem in numbers.
+
+\mltablethirteen{generated/fuzzy-baseline}
+
+On our own pairs, \val{13-m-labelled} were labelled and \val{13-m-usable} are usable (\val{13-m-unsure} have an
+unsure label). Dev holds \val{13-m-split-dev} pairs in \val{13-m-dev-families} families and test
+\val{13-m-split-test} in \val{13-m-test-families}; \val{13-m-split-out} cross the split and are left out. The dev side
+chose the highest threshold, where only titles whose words all appear in the other match. At the WDC threshold most true
+matches are found, but so are about half of the different products (Table~\ref{13:tab:own-called}). The intervals
+resample pairs, not families, so the real uncertainty is likely larger.
+
+\mltablethirteen{generated/own-called}
+
+% ====================================================================================================================
+\section{Source trust}\label{13:sec:trust}
+
+This section is the model card of source trust, \story{US-16} (``\val{13-us16-title}''), owned by
+\val{13-us16-owner}. It traces to \val{13-us16-req}.
+
+\subsection{What it is}\label{13:sec:trust-what}
+
+This subsection gives the purpose and the method. The story reads: ``\val{13-us16-front}'' Sources often disagree about
+one fact of one product. Verify must pick a value, say how sure it is, and mark a real disagreement Disputed and a fact
+with no trustworthy claim Unknown, never zero (\req{DR-09}).
+
+\code{TrustVerifyStage} (\src{backend/app/verify/stage.py}) weighs each claim by its site's trust from
+\src{backend/config/trust.yaml} (0 to 100, by tier, with affiliate pages lower). It then learns weights by iterative
+truth discovery in \code{learn_weights} (\src{backend/app/verify/combine.py}): each site's trust is a Beta prior worth
+\val{13-t-prior-strength} claims, and each round moves it by how often the site agrees with the weighted consensus, for
+at most \val{13-t-max-rounds} rounds or until no weight moves by \val{13-t-min-change}. Only a fact with at least
+\val{13-t-min-sites} independent sites teaches the method anything. Nothing is trained ahead of time.
+
+\subsection{Data and evaluation set-up}\label{13:sec:trust-data}
+
+This subsection gives the seeded conflicts and how they were scored. A seeded conflict is a real disagreement between
+pages whose right answer a person set from the maker's page or a lab (\src{ml/DATA.md}, section 9). Every known answer
+in \src{ml/labelling/conflicts.csv} was approved by \val{13-t-approved-by} (the file's \texttt{added\_by} column).
+No conflict and no answer was made up, and a Reddit post never sets an answer. The file holds \val{13-t-conflicts}
+conflicts with \val{13-t-claims} claims, fewer than the story names.
+
+The evaluation (\src{backend/scripts/eval_trust.py}, \val{13-t-date}, commit \texttt{\val{13-t-commit}} with label and
+trust-code changes not yet committed, as the record says) compares learned trust with tier order and majority vote.
+It reports all conflicts, and the \val{13-t-fair} whose known answer's page is not one of the claims, which is the
+fairer test.
+
+\subsection{Results}\label{13:sec:trust-results}
+
+This subsection gives the results (Tables~\ref{13:tab:trust-results} to~\ref{13:tab:trust-weights}). The method ran
+\val{13-t-rounds} rounds over \val{13-t-sites} sites.
+
+\mltablethirteen{generated/trust-results}
+\mltablethirteen{generated/trust-conflicts}
+\mltablethirteen{generated/trust-weights}
+
+Learned trust got \val{13-t-learned-correct} right and majority vote \val{13-t-majority-correct}; tier order also got
+\val{13-t-tier-correct}. On these conflicts learning changed no answer compared with tier order. The quality gate's
+floor keeps learned trust at least \val{13-t-floor} conflicts ahead of majority vote
+(\src{backend/evals/thresholds.yaml}).
+
+\subsection{Target, fallback, limits and ethics}\label{13:sec:trust-target}
+
+This subsection judges the target and lists the rest.
+
+\begin{itemize}
+  \item \textbf{Target: not met.} ``\val{13-us16-target}''
+    Learned trust beats majority vote on the conflicts entered, but only \val{13-t-conflicts} of them exist. The
+    release check lists \story{US-16} as ``\val{13-us16-status}''.
+  \item \textbf{Fallback.} Tier order, which is real code; if that fails too, every value is Unknown and the search
+    goes on.
+  \item \textbf{Limits.} With so few conflicts no difference between learned trust and tier order can be shown. The
+    guide's planned split (some conflicts to tune, the rest to test) and ablations were \notmeasured{too few
+    conflicts were entered}. \src{ml/MODELS.md} card 2 names the full target set as its data; \src{ml/DATA.md}'s
+    dataset table and the file give the smaller number actually entered.
+  \item \textbf{Ethics.} A Reddit claim keeps its value and link but never the poster's words (\decision{D-53}). A
+    known answer always needs a person's approval.
+\end{itemize}
+
+% ====================================================================================================================
+\section{Smart interview planner}\label{13:sec:interview}
+
+This section is the model card of the smart interview, \story{US-04} (``\val{13-us04-title}''), owned by
+\val{13-us04-owner}. It traces to \val{13-us04-req}.
+
+\subsection{What it is}\label{13:sec:interview-what}
+
+This subsection gives the purpose and the method. The story reads: ``\val{13-us04-front}''
+
+Each criterion's weight is a normal belief (\decision{D-69}, \src{backend/app/interview/beliefs.py}). It starts at
+the category's default with a prior \gls{13-sd}, and each answer updates it by the normal--normal rule: an exact number
+has its own noise sd, and a rough level has its own spread. \code{AdaptiveInterviewStage}
+(\src{backend/app/interview/adaptive.py}) asks next about the criterion with the largest mean times sd, and stops when
+the top criteria are settled or after the question limit. Nothing is trained.
+
+\subsection{Data and tuning}\label{13:sec:interview-data}
+
+This subsection gives the simulator and how the numbers were tuned. There is no real data: \src{backend/evals/
+interview_sim.py} makes simulated shoppers, \val{13-i-per-category} in each of \val{13-i-categories}
+categories (\val{13-i-shoppers} a run). Their hidden weights spread around the category defaults with sd
+\val{13-i-noise-sd}, each answer has a \val{13-i-flip-rate} chance of being the neighbouring rough level, and each
+brief has \val{13-i-products} made-up products. A shopper counts as
+right when the final rubric's best product is the one its true weights give.
+
+The numbers were tuned on seed \val{13-i-tune-seed} only, accuracy first (Om's rule), over
+\val{13-i-grid} settings: prior sd \val{13-i-prior-sd}, exact-answer sd \val{13-i-exact-sd} and settled sd
+\val{13-i-settled-sd} (\decision{D-69} started with settled sd \val{13-i-d69-settled-sd}). Every result below is on
+the separate test seed \val{13-i-test-seed}.
+
+\subsection{Results}\label{13:sec:interview-results}
+
+This subsection gives the results (Table~\ref{13:tab:interview-results}).
+
+\mltablethirteen{generated/interview-results}
+
+\begin{itemize}
+  \item \textbf{The tuned planner in the app asks the same questions as the fixed order}: \val{13-i-fixed-q} on
+    average, at accuracy \val{13-i-fixed-acc}. The beliefs are independent, so an unasked criterion stays at its default
+    with the prior sd, and mean times sd orders them as the fixed order does. Only the stop can differ.
+  \item \textbf{\decision{D-69}'s first numbers} ask \val{13-i-d69-q} questions (\val{13-i-d69-fewer} fewer) but
+    accuracy falls to \val{13-i-d69-acc}.
+  \item \textbf{The product-aware stop} (\decision{D-75}, Sprint 5) stops when one product is first in at least a set
+    share of \val{13-i-stop-sims} of decide's seeded simulations, after at least \val{13-i-stop-min} answers. The share
+    was tuned on the tuning seed (Table~\ref{13:tab:interview-stop-tune}): \val{13-i-stop-share} asked
+    \val{13-i-tuned-q} questions at accuracy \val{13-i-tuned-acc}; \decision{D-75}'s start, \val{13-i-start-share},
+    asked \val{13-i-start-q}. On the test seed it asks \val{13-i-stop-q}, \val{13-i-stop-fewer} fewer, at accuracy
+    \val{13-i-stop-acc}.
+\end{itemize}
+
+\mltablethirteen{generated/interview-stop-tune}
+
+\subsection{Target, fallback, limits and ethics}\label{13:sec:interview-target}
+
+This subsection judges the target and lists the rest.
+
+\begin{itemize}
+  \item \textbf{Target: not met.} \val{13-i-target-fewer} fewer questions means about \val{13-i-target-q} questions.
+    Even the lowest share tried, \val{13-i-lowest-share}, asks \val{13-i-lowest-q} on the tuning seed, and its accuracy
+    falls to \val{13-i-lowest-acc}. The release check lists \story{US-04} as ``\val{13-us04-status}''.
+  \item \textbf{What ships.} The tuned planner. The product-aware stop ships nothing in \src{backend/app/}: the live
+    interview has no products yet, because research runs after it.
+  \item \textbf{Fallback.} Any error in a turn gives the fixed order for that turn, with one log line.
+  \item \textbf{Limits.} The story's target reads ``\val{13-us04-target}''; the simulator used \val{13-i-per-category} per
+    category, \val{13-i-shoppers} in all. Simulated shoppers answer with rough levels only, so the exact-answer sd
+    cannot change a result there. No real shopper was measured.
+  \item \textbf{Ethics.} The planner is plain code and calls no provider. Reading a typed reply is a separate part
+    (\story{US-39}) that uses the private route only.
+\end{itemize}
+
+% ====================================================================================================================
+\section{Ranking with uncertainty}\label{13:sec:ranking}
+
+This section is the model card of ranking with uncertainty, \story{US-19} (``\val{13-us19-title}''), owned by
+\val{13-us19-owner}. It traces to \val{13-us19-req}.
+
+\subsection{What it is}\label{13:sec:ranking-what}
+
+This subsection gives the purpose and the method. The story reads: ``\val{13-us19-front}''
+
+After the filter, \code{simulate} (\src{backend/app/decide/simulation.py}) scores the shown products
+\val{13-r-simulations} times from the input's seed. Each time every weight and every score is drawn within its
+uncertainty; an estimated score varies the most, and a Disputed value first draws its side. A product's chance of being
+first is its share of the simulations it tops. \code{confidence_for} turns that chance and the product's evidence
+coverage into high, medium or low. Two products whose chance of beating each other is close to even are marked ``too
+close to call'', with the criterion that separates them. The same inputs and seed always give the same output. Nothing
+is trained.
+
+Since Sprint 6 (\decision{D-103}, \story{US-31}), a product that breaks no rule but has one decide could not check, such
+as an unknown price, is ranked in an unchecked tier below every checked product. Each tier is simulated on its own, so
+the checked products come out exactly as before.
+
+\subsection{Data and evaluation set-up}\label{13:sec:ranking-data}
+
+This subsection says how stability was tested. \src{backend/evals/stability.py} makes \val{13-r-changes} random weight
+changes of up to \val{13-r-shift} with seed \val{13-r-seed} and compares each changed order with the order before. It
+uses the made-up decide briefs in \src{backend/tests/fixtures/decide/} and, because their products are far apart, a
+made-up close brief of earbuds (\decision{D-74}) on which the check can fail. Both numbers come from the same changes
+(\decision{D-90}): today's Spearman over every shown product, and a tie-aware one that gives each ``too close to call''
+group one shared place.
+
+\subsection{Results}\label{13:sec:ranking-results}
+
+This subsection gives the results (\val{13-r-date}, commit \texttt{\val{13-r-commit}};
+Table~\ref{13:tab:stability}).
+
+\mltablethirteen{generated/stability}
+
+On the close brief (\val{13-r-close-shown} shown products) today's median \gls{13-spearman} is \val{13-r-close-median}
+(lowest \val{13-r-close-lowest}), and the top three changed in \val{13-r-close-reordered} of the changes. The
+tie-aware number is coarse: \val{13-r-tie-groups} tie groups leave only \val{13-r-close-positions} positions. It
+supports one claim: no change moved a product out of a group the app already shows as too close to call.
+
+Table~\ref{13:tab:unchecked-tier} shows the unchecked tier on recorded inputs (\val{13-r-unchecked-date}): the checked
+products are unchanged, and on the US-51 searches the searches with a pick rose from \val{13-r-us51-picks-before} to
+\val{13-r-us51-picks-after}.
+
+\mltablethirteen{generated/unchecked-tier}
+
+\subsection{Target, fallback, limits and ethics}\label{13:sec:ranking-target}
+
+This subsection judges the target and lists the rest.
+
+\begin{itemize}
+  \item \textbf{Target: not met} on today's number: \val{13-r-close-median} against \val{13-r-target} (floor
+    \val{13-r-floor}). The tie-aware number meets it (floor \val{13-r-untied-floor}). The release check lists
+    \story{US-19} as ``\val{13-us19-status}''; it passes only if the Product Owner accepts the tie-aware measure, and
+    no such acceptance is recorded there.
+  \item \textbf{Fallback.} Past its deadline inside decide's time limit, or on any error, decide keeps the plain
+    weighted ranking.
+  \item \textbf{Limits.} The briefs are made up, and the five main ones are too far apart to test anything. The
+    confidence labels' calibration against real outcomes was \notmeasured{no labelled outcomes exist}.
+  \item \textbf{Ethics.} Decide never reads mention counts (\req{DR-10}), so popularity cannot buy a rank
+    (Section~\ref{13:sec:system}).
+\end{itemize}
+
+% ====================================================================================================================
+\section{Preference memory}\label{13:sec:memory}
+
+This section is the model card of preference memory, \story{US-06} (``\val{13-us06-title}''), owned by
+\val{13-us06-owner}. It traces to \val{13-us06-req}.
+
+\subsection{What it is}\label{13:sec:memory-what}
+
+This subsection gives the purpose and the method. The story reads: ``\val{13-us06-front}''
+
+A signed-in shopper's lasting preferences are saved with a \val{13-e-dimensions}-dimension embedding from
+\src{sentence-transformers/all-MiniLM-L6-v2} \cite{hf-all-minilm} (Apache-2.0), used as it is, at revision
+\texttt{\val{13-e-revision}}, file \texttt{\val{13-e-file}} (\src{backend/config/memory.yaml}). It runs on our own
+server with onnxruntime and tokenizers \cite{lib-tokenizers} (\src{backend/app/memory/embedder.py}). In a new session
+the \val{13-e-top-k} most similar past preferences above \val{13-e-min-score} pre-fill answers, marked
+``remembered''; older ones count for less, with a half-life of \val{13-e-half-life} days (\decision{D-85}). A guest's
+data is never remembered (\decision{D-36}).
+
+\subsection{Data and model choice}\label{13:sec:memory-data}
+
+This subsection gives the data and how the model file was chosen. Nothing is trained. The file rule (S5-3) was: the
+smallest file whose vectors agree with the full model at a lowest cosine of \val{13-e-check-cosine} or more, over
+\val{13-e-sentences} sentences made by code from our own criteria (Table~\ref{13:tab:memory-files}). Both int8 files
+fall short, so the larger \texttt{model\_O4} file is used. Before memory uses the model on a machine, it checks reference
+sentences against the full model's vectors (\code{check_against}); below the bar, memory stays off there.
+
+\mltablethirteen{generated/memory-files}
+
+The test data is \val{13-e-shoppers} seeded returning shoppers (seed \val{13-e-seed}) from the interview simulator
+(\src{backend/evals/memory_sim.py}). Each did a first session, then \val{13-e-gap} days later a second in the same
+category with the same hidden weights. No hand labels and no Reddit text are used.
+
+\subsection{Results}\label{13:sec:memory-results}
+
+This subsection gives the results (\val{13-e-date}, commit \texttt{\val{13-e-commit}}; Table~\ref{13:tab:memory-results}).
+
+\mltablethirteen{generated/memory-results}
+
+Repeated questions fell by \val{13-e-reduction}, with accuracy unchanged. On average \val{13-e-remembered} answers
+were remembered, the most memory keeps. The simulator words its criteria the same in both sessions, so every
+remembered weight met its criterion exactly; live criteria are worded differently each time, and there the similarity
+bar decides.
+
+\textbf{Cost.} The model loads from the cache in \val{13-e-load} s. With the matcher alone the process held
+\val{13-e-matcher-now} MB, with both \val{13-e-both-now} MB, and \val{13-e-after-embed} MB after embedding; the peak was
+\val{13-e-peak} MB, during the matcher's load. Embedding a set of criteria took a median of \val{13-e-embed-median} ms
+over \val{13-e-embed-runs} runs (slowest \val{13-e-embed-slowest} ms) (\src{backend/evals/results/memory-cost.json}).
+
+\subsection{Target, fallback, limits and ethics}\label{13:sec:memory-target}
+
+This subsection judges the target and lists the rest.
+
+\begin{itemize}
+  \item \textbf{Target: met.} \val{13-e-reduction} fewer repeated questions against a target of \val{13-e-target},
+    with accuracy no lower. The release check lists \story{US-06} as ``\val{13-us06-status}''.
+  \item \textbf{Fallback.} Any failure (the model, its checksum, the machine check, the database, or recall past its
+    \val{13-e-share} s share) gives the interview without pre-filled answers, with one log line.
+  \item \textbf{Limits.} The measure uses simulated shoppers whose criteria are worded identically. The file choice
+    was measured on an AVX2 laptop only; an AVX-512 machine was \notmeasured{no such machine was at hand}, and the
+    per-machine check stands in for it.
+  \item \textbf{Ethics.} Nothing a shopper typed or the app remembers goes to any provider (\decision{D-51},
+    \decision{D-52}); the embeddings are computed on our own server.
+\end{itemize}
+
+% ====================================================================================================================
+\section{Citation check}\label{13:sec:citation}
+
+This section is the model card of the citation check, \story{US-22} (``\val{13-us22-title}''), owned by
+\val{13-us22-owner}. It traces to \val{13-us22-req}.
+
+\subsection{What it is}\label{13:sec:citation-what}
+
+This subsection gives the purpose and the method. The story reads: ``\val{13-us22-front}''
+
+Since \decision{D-91}, code writes the personal part of each explanation, and the public \gls{llm} route
+(\code{write_evidence}) writes short evidence sentences from a product's name and its public quotes only. The model
+\src{cross-encoder/nli-deberta-v3-xsmall} \cite{hf-nli-deberta} (Apache-2.0), used as it is at revision
+\texttt{\val{13-c-revision}}, file \texttt{\val{13-c-file}} (\src{backend/config/nli.yaml}), checks each sentence
+(\code{sentence_probabilities} in \src{backend/app/explain/nli.py}). Code's own numbers pass by a number rule first.
+Then each cited quote is the premise and the sentence the hypothesis; a quote over \val{13-c-premise-tokens} tokens is
+split into chunks that overlap by \val{13-c-overlap}. The highest entailment probability counts, and a sentence passes at
+\val{13-c-threshold} or above. A failed evidence sentence is dropped; a paragraph with none left falls back to the
+template.
+
+\subsection{Data and tuning}\label{13:sec:citation-data}
+
+This subsection gives the labelled data and how the threshold was set. \val{13-c-pairs} claim and evidence pairs were
+written by hand by people (\src{backend/evals/citation/pairs.csv}): Rushiraj Navar wrote \val{13-c-writer-rushiraj} and
+Jhanvi Barot \val{13-c-writer-jhanvi}. Each quote was drawn by a seeded script (seed \val{13-c-draw-seed}) from the
+recorded runs' public web pages, never Reddit or YouTube comments. Half the sentences are supported and half
+deliberately wrong. A fixed seed (\val{13-c-split-seed}) split them \val{13-c-tune} to tune and \val{13-c-test} to test
+(\src{backend/evals/citation/split.json}).
+
+The model file was chosen as the smallest whose probabilities agree with the full model within \val{13-c-tolerance} on
+the tuning pairs (Table~\ref{13:tab:nli-files}). The threshold was tuned on the tuning pairs only: the most wrong
+sentences caught with at most the target share of right ones rejected. The held-out pairs were measured once at that
+threshold; after \decision{D-91} changed what the app checks, they were run again at the same threshold with the same
+result (\src{ml/MODELS.md}, card 6).
+
+\mltablethirteen{generated/nli-files}
+
+\subsection{Results}\label{13:sec:citation-results}
+
+This subsection gives the results (\val{13-c-date}, commit \texttt{\val{13-c-commit}}).
+
+\mltablethirteen{generated/citation-test}
+
+All \val{13-c-test-wrong} wrong sentences were caught. \val{13-c-rejected} of the \val{13-c-test-right} right
+sentences were rejected, all with probabilities under the threshold (Table~\ref{13:tab:citation-misjudged}); the number
+rule rejected none, and no wrong sentence passed. The threshold was not moved to meet the target.
+
+\mltablethirteen{generated/citation-misjudged}
+
+\textbf{The app's own sentences.} \decision{D-91} turned the check on by default only if, on evidence sentences the
+app wrote and people labelled, it kept and caught at least \val{13-c-ev-target}. Sheet 1 (\val{13-c-ev1-date}) holds
+\val{13-c-ev1-sentences} sentences, labelled alone and by hand by Rushiraj Navar (\val{13-c-ev1-rushiraj}) and Jhanvi
+Barot (\val{13-c-ev1-jhanvi}). Sheet 2 (\val{13-c-ev2-date}) holds \val{13-c-ev2-sentences}, of which
+\val{13-c-ev2-hand} wrong ones were written by hand; \val{13-c-ev2-labelled} each labelled every row alone, then
+agreed. Table~\ref{13:tab:citation-sheets} compares the model with the 6-word quote rule it falls back to.
+\src{ml/MODELS.md} card 6 reports sheet 1 only; sheet 2 and its floors are in
+\src{backend/evals/results/citation-evidence-2.json} and \src{backend/evals/thresholds.yaml}.
+
+\mltablethirteen{generated/citation-sheets}
+
+On sheet 2, counting the app's own sentences only, the model caught \val{13-c-ev2-app-caught} of the unsupported
+ones, below \val{13-c-ev-target}, but there were only \val{13-c-ev2-app-unsupported} of them.
+
+\textbf{Cost.} In one process with the matcher the check needs \val{13-c-both-now} MB (\val{13-c-matcher-now} MB with
+the matcher alone, \val{13-c-after-timing} MB after timing), which does not fit the hosted backend's memory limit (P-10).
+Alone in a fresh process, checking a batch of \val{13-c-alone-pairs} pairs, it peaked at \val{13-c-alone-default} MB
+(\val{13-c-alone-lean} MB with onnxruntime's memory arena off), under the \val{13-c-alone-limit} MB bar
+(\src{backend/evals/results/citation-memory.json}). As its own service (\decision{D-93}, \val{13-c-svc-date}) it was
+ready after \val{13-c-svc-ready} s, peaked at \val{13-c-svc-peak} MB on batches of \val{13-c-svc-pairs} pairs (each at
+most \val{13-c-svc-batch} s), and at \val{13-c-svc-worst-peak} MB on a worst case of \val{13-c-svc-worst-pairs} pairs
+of \val{13-c-svc-worst-chars} characters a side, which took up to \val{13-c-svc-worst-slowest} s
+(\src{backend/evals/results/citation-service.json}). Checking one product's sentences in process took a median of
+\val{13-c-time-median} s and at most \val{13-c-time-slowest} s, against a \val{13-c-limit} s limit. The model loads in
+about \val{13-c-load} s, in the background.
+
+\subsection{Target, fallback, limits and ethics}\label{13:sec:citation-target}
+
+This subsection judges the target and lists the rest.
+
+\begin{itemize}
+  \item \textbf{Target: not met} on one half: wrong claims are caught, but right ones are rejected one sentence too
+    often. The floors hold this result (caught at least \val{13-c-caught-floor}, wrongly rejected at most
+    \val{13-c-rejected-floor}). The release check lists \story{US-22} as ``\val{13-us22-status}''.
+  \item \textbf{Fallback.} With the model off, missing, failing its checksum or machine check, or past its time
+    limit, an evidence sentence stays only when it holds at least \val{13-c-quoted-words} words of a cited quote in a
+    row (\code{llm_unchecked}).
+  \item \textbf{On staging.} The model does not fit beside the app in the hosted memory (P-10), so
+    \src{render.yaml} at tag \texttt{sprint-6} sets \texttt{NLI=remote}: the same pinned model runs as its own
+    service, \texttt{shopsense-nli}, and any failure falls back as above (\decision{D-93}). \src{ml/MODELS.md} card 6
+    still says staging runs with \texttt{NLI=off}; \src{render.yaml} is the current source.
+  \item \textbf{Limits.} Only a few unsupported sentences are in sheet 1, and the app's own sentences in sheet 2 hold
+    few unsupported ones, so the caught shares rest on few cases. AVX-512 machines were \notmeasured{no such machine
+    was at hand}.
+  \item \textbf{Ethics.} No quote and no shopper's words reach any provider for the check; it runs on our own server.
+    Evidence sentences are built from public quotes only, never Reddit or YouTube-comment text (\decision{D-91}).
+\end{itemize}
+
+% ====================================================================================================================
+\section{Promotional comment risk score}\label{13:sec:promo}
+
+This section is the model card of the promotional comment classifier, \story{US-36} (``\val{13-us36-title}''), owned
+by \val{13-us36-owner}. It traces to \val{13-us36-req}.
+
+\subsection{What it is}\label{13:sec:promo-what}
+
+This subsection gives the purpose and the method. The story reads: ``\val{13-us36-front}''
+
+The model is a logistic regression on word 1--2-gram and character 3--5-gram \gls{tfidf} terms plus dense features
+(link count, near-copies in the same set, length, capital-letter share, promotional-phrase count), calibrated with
+\gls{13-platt}. It was trained from scratch with scikit-learn \val{13-p-sklearn} \cite{lib-scikitlearn}
+(\src{ml/scripts/promo_train.py}) and exported as plain \gls{json}, never a pickle, to
+\src{backend/config/promo_risk_model.json} (\val{13-p-bytes} bytes, SHA-256 starting \texttt{\val{13-p-sha}}). The
+file holds \val{13-p-word-terms} word terms and \val{13-p-char-terms} character terms, and the licences of the data it
+is made from. \src{backend/app/promo/} scores it in plain Python, with no embedding.
+
+\textbf{Export rule.} In the exported file, \val{13-p-dropped-word} word term naming a tool was dropped at export
+(\decision{D-10}). It was in
+\val{13-p-dropped-train} training and \val{13-p-dropped-val} validation texts, and in \val{13-p-dropped-held} held-out
+and \val{13-p-dropped-stress} stress texts; the other \val{13-p-without-term} texts score exactly as before (largest
+change \val{13-p-change-without}).
+
+\subsection{Data and training}\label{13:sec:promo-data}
+
+This subsection gives the data, the splits and the training. \decision{D-110} replaced the story's ``300 hand-labelled
+comments'' with public comments labelled by people or by the datasets' authors, never by an AI tool: the UCI YouTube
+Spam Collection \cite{uci380youtubespam}, the UCI SMS Spam Collection \cite{uci228smsspam} and WikiSQE's promotional
+tags \cite{ando2024wikisqe}. Ott's deceptive opinion spam \cite{ott-opspam} and POPS \cite{kim-pops} are stress tests
+only. Table~\ref{13:tab:promo-splits} gives every split.
+
+\begin{itemize}
+  \item \textbf{YouTube by video:} videos 1 to 3 train (\val{13-p-train-comments} comments, \val{13-p-train-promo}
+    promotional); videos 4 and 5 are the held-out test, the closest to our comments.
+  \item \textbf{SMS and WikiSQE:} training, validation and test by near-duplicate group, so no copy sits on two
+    sides. Their validation
+    splits were made but never used.
+  \item Every vectoriser, scaler and model is fitted on training rows only. Training took \val{13-p-seconds} s.
+\end{itemize}
+
+\mltablethirteen{generated/promo-splits}
+
+Models were compared by leave-one-video-out validation on the training videos, with C searched per model
+(Table~\ref{13:tab:promo-search}). Validation F1 is on the out-of-fold YouTube comments, at the best threshold whose
+false positives on genuine comments are \val{13-p-target-fpr} or less. The embedding model lost (Table~\ref{13:tab:promo-models}). The
+optional fine-tuned transformer was \notmeasured{no GPU notebook was used}.
+
+\mltablethirteen{generated/promo-search}
+\mltablethirteen{generated/promo-models}
+
+The chosen model is a logistic regression with C \val{13-p-c}, Platt-calibrated on the out-of-fold scores
+($a=\val{13-p-a}$, $b=\val{13-p-b}$), with threshold \val{13-p-threshold} (validation F1 \val{13-p-val-f1}), then
+refitted on all training rows.
+
+\subsection{Evaluation set-up and results}\label{13:sec:promo-results}
+
+This subsection gives the held-out results. The ship gate and the baseline were fixed before testing: the US-13 rules
+flag a comment with a link, a near-copy in the same set, or one of \val{13-p-phrases} promotional phrases
+(\src{backend/config/promo.yaml}). US-13's own code has no promotional rule, so these rules were written down for
+this comparison (\src{ml/MODELS.md}, card 7). The held-out videos (\val{13-p-held-comments} comments, \val{13-p-held-promo}
+promotional) were scored in one final run on \val{13-p-date} (commit \texttt{\val{13-p-commit}}). An earlier debug run
+the same day also scored them; both chose the same model on validation, with the same held-out numbers, and no choice
+was made after either run. After the export rule, they were scored once more, only to check that the numbers had not
+changed.
+
+\mltablethirteen{generated/promo-held-out}
+\mltablethirteen{generated/promo-confusion}
+
+The paired bootstrap (\val{13-p-resamples} resamples, seed \val{13-p-seed}) puts the F1 difference at
+\val{13-p-diff-ci}, above zero in \val{13-p-diff-share} of the resamples. Each video alone is in
+Table~\ref{13:tab:promo-videos}. On the \val{13-p-unseen} held-out comments with no near-copy in the training videos the
+model's F1 is \val{13-p-unseen-model} (rules \val{13-p-unseen-rules}); with links stripped it is
+\val{13-p-stripped-model} (recall \val{13-p-stripped-recall}; rules \val{13-p-stripped-rules}), so it does not rest
+on links alone. False positives on genuine comments with links could not be measured there: the number of genuine held-out
+comments with a link is \val{13-p-genuine-links}.
+
+\mltablethirteen{generated/promo-videos}
+
+\textbf{Stress tests} (Table~\ref{13:tab:promo-stress}). Deceptive hotel reviews read like real ones, and neither the
+model nor the rules can tell them apart. The model also flags many long, polished honest texts, because length is one
+of its strongest features. Nothing was measured on Reddit comments, as no labelled Reddit set exists.
+
+\mltablethirteen{generated/promo-stress}
+
+\textbf{In the app.} A comment's claim keeps its weight times $\max(\val{13-p-min-weight}, (1-0.5p')/\sqrt{n})$, where
+$n$ counts its near-copies in the search, itself included (only texts of at least \val{13-p-copy-chars} characters or
+\val{13-p-copy-words} words), in one place, \code{_promo_weighted} in \src{backend/app/pipeline.py}, just before verify.
+Nothing is deleted. The model's $p$ is calibrated on data about \val{13-p-prevalence} promotional, so the weight moves
+it to a \val{13-p-weight-prior} prior ($p'$, \decision{D-112}); a comment longer than the training comments' 99th
+percentile (\val{13-p-length-p99} characters) gets $p'=0$. Table~\ref{13:tab:promo-weights} shows what honest text keeps
+(\val{13-p-app-date}, commit \texttt{\val{13-p-app-commit}}). Scoring \val{13-p-time-comments} made-up comments took a
+median of \val{13-p-time-median} ms over \val{13-p-time-runs} runs (fastest \val{13-p-time-fastest}, slowest
+\val{13-p-time-slowest}), against a \val{13-p-time-target} ms target that the card says was met in the last run but
+not reliably.
+
+\mltablethirteen{generated/promo-weights}
+
+\subsection{Target, fallback, limits and ethics}\label{13:sec:promo-target}
+
+This subsection judges the target and lists the rest.
+
+\begin{itemize}
+  \item \textbf{Target: the story's target is met.} F1 \val{13-p-model-f1} against the rules' \val{13-p-rules-f1}, at a false-positive rate
+    of \val{13-p-model-fpr} (gate: at most \val{13-p-target-fpr}). The model \val{13-p-ships}. Floors: held-out F1 at
+    least \val{13-p-floor-f1}, the gap over the rules at least \val{13-p-floor-over}, false positives at most
+    \val{13-p-floor-fpr}. The target added after review, a mean weight for honest text in the app, is met for two groups and \textbf{not
+    met} for genuine comments with a link (Table~\ref{13:tab:promo-weights}). The
+    release check lists \story{US-36} as ``\val{13-us36-status}''.
+  \item \textbf{Fallback.} The US-13 rules score a comment when the model file is missing, not the pinned one or
+    broken, when scoring fails, or past the time share (\val{13-p-share} s).
+  \item \textbf{The label.} \src{ml/MODELS.md} card 7 says the ``may be promotional'' label is not shown to shoppers
+    yet. The code at tag \texttt{sprint-6} does show it: \decision{D-112} approved it and PR \#212 added it
+    (\src{frontend/src/lib/results/promotional.ts}). The code is current; the card was not updated.
+  \item \textbf{Deviations.} Author age is not a feature: no source gives it (\decision{D-110}). \decision{D-107}
+    first cut this story; \decision{D-109} and \decision{D-110} then built it the same day.
+  \item \textbf{Limits.} The data is music-video spam, text messages and Wikipedia sentences, not product comments.
+    Calibration used scores of the fold models on a final model refitted on all rows.
+  \item \textbf{Ethics.} A false positive accuses a real person, so flagged comments are down-weighted and labelled,
+    never deleted. Comment text is scored in memory only and never stored or logged (\decision{D-53},
+    \decision{D-70}). The YouTube files' author column is never read. The model file holds a vocabulary of recurring
+    words and character groups, never a whole comment; \src{ml/DATA.md} (section 10) notes that these include a few
+    common first names and numbers that recur in the spam texts.
+\end{itemize}
+
+% ====================================================================================================================
+\section{Data sheet}\label{13:sec:data}
+
+This section lists every dataset the ML parts used or left out, with its licence, size, labels and use
+(\src{ml/DATA.md} and the decisions). Table~\ref{13:tab:datasets} lists the \val{13-d-datasets} datasets used and
+Table~\ref{13:tab:excluded} the \val{13-d-excluded} left out. Raw downloads live in the git-ignored
+\src{ml/data/raw/}, and each file's SHA-256 is in \src{ml/data/checksums.sha256}.
+
+The reasons for each use are these. WDC Products has no licence and asks never to be trained on, so it is used for
+evaluation only (\decision{D-54}). Abt-Buy and Amazon-Google allow training with credit (CC BY 4.0). Ott's and POPS'
+reviews carry a non-commercial licence, so they only stress-test the model and never reach its weights. The YouTube
+collection trains under \decision{D-110}'s exception. WikiSQE's licence is share-alike, so the vocabulary and weights
+learnt from it go out under the same terms. Made-up and simulated sets stand in where real data would be personal.
+
+\src{ml/DATA.md}'s dataset table still marks the simulated shoppers, the returning-user sessions and the sample
+interview replies as not built. The committed files and records show that all three exist, and
+Table~\ref{13:tab:datasets} follows them. The sample replies test \story{US-39}, an \gls{llm} part with no model card
+here.
+
+\mltablethirteen{generated/datasets}
+\mltablethirteen{generated/excluded}
+
+\subsection{Labelling our own product pairs}\label{13:sec:labelling}
+
+This subsection says how our own pairs were labelled, because their labels are machine labels. The
+\val{13-d-listings} listings come from public store and review pages. \decision{D-55}'s amendment records that they
+were collected with tool help, each with its link, for the team to review; in \src{ml/labelling/listings.csv} the
+number of rows without a link is \val{13-d-listings-nolink} (a link is optional for a short mention).
+\src{ml/DATA.md} (section 8) says listings are copied by hand, never scraped. Two machine
+labellers, Machine A and Machine B, labelled batches in place of two people (\decision{D-55} as amended, and
+\src{ml/DATA.md}, section 4.1). Each saw only the label table, the guide and the two texts of each pair, never the other's labels, a
+proposed label, the product family or the web, and each row names its labeller. The agreement gate stayed the same:
+a four-class \gls{13-kappa} of \val{13-m-kappa-needed} or more on a new batch (Table~\ref{13:tab:agreement}). After it
+passed, solo batches followed (Table~\ref{13:tab:label-files}): \val{13-d-label-pairs} distinct pairs in
+\val{13-d-label-rows} rows, \val{13-d-usable} usable. This kappa shows the two machine labellers apply the guide the
+same way, not that people would, so every result that uses these labels says so.
+
+\mltablethirteen{generated/agreement}
+\mltablethirteen{generated/label-files}
+
+% ====================================================================================================================
+\section{System-level evaluation}\label{13:sec:system}
+
+This section gives the whole-system measures: \story{US-51}'s three measures before and after the Sprint 6 fixes, and
+the final 20-brief study (\src{backend/evals/results/final_report.json}, generated on \val{13-s-date} with decide's code
+at commit \texttt{\val{13-s-commit}}). The Sprint 6 fixes are the unchecked tier (\decision{D-103},
+Section~\ref{13:sec:ranking}) and batch prices (\decision{D-104}).
+
+\subsection{US-51 before and after}\label{13:sec:us51}
+
+This subsection compares the first US-51 record with the final one. The inputs, the simulated shopper and the
+targets were fixed before any result. The before record is kept as it was.
+
+\mltablethirteen{generated/us51}
+
+\begin{itemize}
+  \item \textbf{Paraphrase consistency stays at one pair}, and \textbf{personalisation fell to none}
+    (Tables~\ref{13:tab:paraphrase} and~\ref{13:tab:personas}). In the final record most searches scored no product,
+    so most pairs and every persona had no pick. Across all \val{13-s-personas-of} personas the team wrote,
+    the number of different top picks was \val{13-s-personas-all} (reported, not judged).
+  \item \textbf{Popularity bias: met.} The most-mentioned product never won while it fitted worst.
+  \item The same record's extraction survival check (\story{US-49}) is the last row of Table~\ref{13:tab:us51}.
+  \item The final record used \val{13-s-us51-llm} model calls and \val{13-s-us51-serper} Serper queries in all.
+\end{itemize}
+
+\mltablethirteen{generated/paraphrase}
+\mltablethirteen{generated/personas}
+
+\subsection{The 20-brief study}\label{13:sec:study}
+
+This subsection gives the final study. Each of the \val{13-s-briefs} briefs, written by people, ran once on an empty
+research cache on \val{13-s-study-date} (commit \texttt{\val{13-s-study-commit}}), with a fixed budget per brief
+(\val{13-s-budget-llm} model calls, \val{13-s-budget-serper} Serper queries, \val{13-s-budget-reddit} Reddit requests,
+\val{13-s-budget-jina} Jina pages, \val{13-s-budget-firecrawl} Firecrawl credits). The unseen categories were
+\val{13-s-unseen}.
+
+\mltablethirteen{generated/study}
+\mltablethirteen{generated/study-totals}
+
+\begin{itemize}
+  \item All \val{13-s-finished} briefs finished, but only \val{13-s-with-ranked} ranked any product:
+    \val{13-s-ranked-checked} checked and \val{13-s-ranked-unchecked} in the unchecked tier, of \val{13-s-found} found
+    and \val{13-s-priced} priced. No ranked product had high or medium confidence.
+  \item The median time was \val{13-s-time-median} s and the slowest \val{13-s-time-max} s. Groq answered
+    \val{13-s-groq} model requests and Gemini \val{13-s-gemini}.
+  \item \textbf{Before and after.} The study has no before run with product counts. The only earlier record of the
+    same briefs, \src{backend/evals/results/speed.json} (\val{13-s-speed-date}, commit \texttt{\val{13-s-speed-commit}}),
+    holds times only: its median search time was \val{13-s-search-before} s against \val{13-s-search-after} s in the
+    final study; its budget is not recorded, so the runs may differ in more than the code. Products found, priced and ranked before the fixes were
+    \notmeasured{the earlier run recorded times only}.
+\end{itemize}
+
+What this says for the ML parts: the only stage the study records as falling back is \val{13-s-fallbacks}. It does not
+record which method each ML part used, and the matcher's default is fuzzy matching. Live searches rarely had enough
+priced, checked products for ranking, confidence or explanations to show much. The release check also found that the AI
+providers on staging were failing during the check (\src{docs/reviews/sprint-6-check.md}, S6-F1).
+
+% ====================================================================================================================
+\section{Rules followed}\label{13:sec:rules-followed}
+
+This section says how the ML work kept the project's rules on labels, personal data and community text, and sums up
+every target.
+
+\begin{itemize}
+  \item \textbf{Labels made by people.} The citation pairs were written and labelled by people; both evidence
+    sheets were labelled by people; the seeded conflicts' answers were approved by a person; the briefs, paraphrases
+    and personas were written by people. The promotional classifier's labels come from
+    the datasets' authors or Wikipedia editors (\decision{D-110}). \textbf{One exception:} our own product pairs were
+    labelled by two machine labellers under \decision{D-55} as amended, and every result that uses them
+    says so. Each labeller worked alone and never saw a proposed label (\src{ml/DATA.md}, section 4.1).
+  \item \textbf{No personal data to providers that train on inputs} (\decision{D-51}, \decision{D-52}). Every model
+    here runs on our own server: the matcher, the embedding model, the NLI model and the promotional model. The
+    interview, trust and simulations are plain code. Evidence sentences use public quotes only. WDC data is never sent
+    to a model service that trains on inputs (\decision{D-54}).
+  \item \textbf{Reddit and YouTube comment text} is never stored or trained on (\decision{D-53}, \decision{D-70}).
+    The one recorded exception is \decision{D-110}: the public, people-labelled UCI YouTube Spam Collection may train
+    the promotional classifier. Its author column is never read, and the app still never stores YouTube comments.
+    Records and result files hold numbers, IDs and product names only.
+  \item \textbf{No AI tool named} (\decision{D-10}): \val{13-p-dropped-word} word term naming a tool was dropped at
+    export (\decision{D-10}).
+\end{itemize}
+
+\mltablethirteen{generated/targets}
+
+% ====================================================================================================================
+\section{Coverage of this document}\label{13:sec:coverage}
+
+This section lists each item in scope and where it is covered.
+
+\begin{longtable}{L{6.2cm} L{8.2cm}}
+\caption{Coverage of this document.}\label{13:tab:coverage}\\
+\toprule
+\textbf{Item in scope} & \textbf{Covered in} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Item in scope} & \textbf{Covered in} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Overview and pipeline diagram & Section~\ref{13:sec:overview}, Figure~\ref{13:fig:pipeline} \\
+\story{US-15} product matcher & Section~\ref{13:sec:matcher} \\
+Fuzzy title baseline (card 8) & Section~\ref{13:sec:fuzzy} \\
+\story{US-16} source trust & Section~\ref{13:sec:trust} \\
+\story{US-04} smart interview planner & Section~\ref{13:sec:interview} \\
+\story{US-19} ranking with uncertainty, and the unchecked tier & Section~\ref{13:sec:ranking} \\
+\story{US-06} preference memory & Section~\ref{13:sec:memory} \\
+\story{US-22} citation check & Section~\ref{13:sec:citation} \\
+\story{US-36} promotional comment risk score & Section~\ref{13:sec:promo} \\
+Each card's purpose, method, data, training, set-up, results, target, fallback, limits and ethics & The subsections
+of Sections~\ref{13:sec:matcher} to~\ref{13:sec:promo} \\
+Data sheet: every dataset used or left out & Section~\ref{13:sec:data}, Tables~\ref{13:tab:datasets}
+and~\ref{13:tab:excluded} \\
+Labelling and agreement & Section~\ref{13:sec:labelling} \\
+\story{US-51} before and after, and the 20-brief study & Section~\ref{13:sec:system} \\
+Rules followed and the targets summary & Section~\ref{13:sec:rules-followed}, Table~\ref{13:tab:targets} \\
+Sources & Appendix~\ref{13:sec:sources} \\
+\end{longtable}
+
+\sourcessection\label{13:sec:sources}
+
+This appendix lists every file and commit this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}). Each record's own date and commit are given where it is used.
+
+\begin{sourcelist}
+  \item \src{ml/MODELS.md} (cards 1 to 8) and \src{ml/DATA.md}.
+  \item \src{ml/results/}: \src{matcher_v1.json}, \src{matcher_v1_training.json}, \src{matcher_v1_onnx.json},
+    \src{matching_baseline.json}, \src{trust_learned.json}, \src{promo_risk.json}.
+  \item \src{ml/labelling/}: \src{conflicts.csv}, \src{listings.csv} and the seven label files.
+  \item \src{backend/evals/results/}: \src{interview-sim-fixed.json}, \src{interview-sim-smart.json},
+    \src{interview-sim-d69.json}, \src{interview-sim-stop.json}, \src{interview-tune.json},
+    \src{interview-stop-tune.json}, \src{us19-stability.json}, \src{unchecked-tier.json}, \src{memory-sim.json},
+    \src{memory-cost.json}, \src{memory-model-check-avx2.json}, \src{citation.json},
+    \src{citation-model-check-avx2.json}, \src{citation-evidence.json}, \src{citation-evidence-2.json},
+    \src{citation-memory.json}, \src{citation-service.json}, \src{promo-risk.json}, \src{final_report.json},
+    \src{speed.json}; and \src{backend/evals/citation/pairs.csv}.
+  \item \src{backend/tests/golden/interview/replies.json} and \src{live_record.json} beside it.
+  \item The scripts named in the text: \src{backend/evals/interview_sim.py}, \src{backend/evals/stability.py},
+    \src{backend/evals/memory_sim.py}, \src{backend/scripts/eval_trust.py}, \src{ml/training/train.py},
+    \src{ml/scripts/promo_train.py}; \src{ml/data/checksums.sha256}, \src{render.yaml} and
+    \src{docs/reviews/sprint-5-check.md}.
+  \item \src{backend/evals/thresholds.yaml} and \src{backend/evals/citation/split.json}.
+  \item \src{backend/config/}: \src{matcher.yaml}, \src{trust.yaml}, \src{memory.yaml}, \src{nli.yaml},
+    \src{promo.yaml}, \src{promo_risk_model.json}.
+  \item The code: \src{backend/app/entities/stage.py}, \src{backend/app/verify/}, \src{backend/app/interview/},
+    \src{backend/app/decide/simulation.py}, \src{backend/app/memory/}, \src{backend/app/explain/nli.py},
+    \src{backend/app/promo/}, \src{backend/app/pipeline.py}, \src{frontend/src/lib/results/promotional.ts}.
+  \item \src{backlog/stories.yaml} (story text) and \src{docs/reviews/sprint-6-check.md}, section 5 (final status).
+  \item \src{docs/submission/common/sources/decision-register.md} (decisions) and
+    \src{docs/submission/common/sources/team-roles.md} (roles).
+  \item The team's ML engineering guide (12 Oct 2026), for the rules every part follows.
+  \item \src{docs/submission/common/references.bib}: the datasets, models and libraries cited.
+\end{sourcelist}

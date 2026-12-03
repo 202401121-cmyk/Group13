@@ -1,0 +1,311 @@
+{
+  "about": "The CI run on the commit tag sprint-1 points at (99f92c1), saved on 3 Dec 2026 from: gh run view 41858907269 --repo 202401121-cmyk/Group13 --json databaseId,name,event,status,conclusion,headBranch,headSha,createdAt,updatedAt,jobs (job URLs dropped).",
+  "run": {
+    "databaseId": 41858907269,
+    "name": "CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "headBranch": "main",
+    "headSha": "99f92c1093a1361198a4cc419c3089b0b8a3e4ee",
+    "createdAt": "2026-11-04T15:33:04Z",
+    "updatedAt": "2026-11-04T15:35:09Z",
+    "jobs": [
+      {
+        "databaseId": 126674984126,
+        "name": "frontend",
+        "conclusion": "success",
+        "startedAt": "2026-11-04T15:33:08Z",
+        "completedAt": "2026-11-04T15:35:08Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run if [ -f package.json ]; then echo \"exists=true\" >> \"$GITHUB_OUTPUT\"",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Run npm ci",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Run npm run lint",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Run npx tsc --noEmit",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Run npm test --if-present",
+            "conclusion": "success"
+          },
+          {
+            "number": 15,
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 16,
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 17,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "databaseId": 126674984273,
+        "name": "backend",
+        "conclusion": "success",
+        "startedAt": "2026-11-04T15:33:08Z",
+        "completedAt": "2026-11-04T15:34:21Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Install",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Lint",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Types",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Tests (no live APIs)",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "Shared contracts are up to date",
+            "conclusion": "success"
+          },
+          {
+            "number": 16,
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 17,
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 18,
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "number": 19,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "databaseId": 126674984285,
+        "name": "backend-windows",
+        "conclusion": "success",
+        "startedAt": "2026-11-04T15:33:08Z",
+        "completedAt": "2026-11-04T15:34:18Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Install",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Tests (no live APIs)",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Shared contracts are up to date",
+            "conclusion": "success"
+          },
+          {
+            "number": 11,
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 12,
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 13,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "databaseId": 126674984410,
+        "name": "ml",
+        "conclusion": "success",
+        "startedAt": "2026-11-04T15:33:08Z",
+        "completedAt": "2026-11-04T15:33:38Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Install",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Lint",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Types",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Tests",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Smoke runs",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "No raw data or model files tracked",
+            "conclusion": "success"
+          },
+          {
+            "number": 17,
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "number": 18,
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 19,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "databaseId": 126674984729,
+        "name": "secrets",
+        "conclusion": "success",
+        "startedAt": "2026-11-04T15:33:08Z",
+        "completedAt": "2026-11-04T15:33:26Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Scan for leaked keys",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  }
+}

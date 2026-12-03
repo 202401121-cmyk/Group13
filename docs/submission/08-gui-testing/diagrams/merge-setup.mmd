@@ -1,0 +1,17 @@
+%% The merge browser suite's set-up at tag sprint-6 (frontend/e2e/merge/playwright.merge.config.ts).
+%% names: frontend/e2e/merge/playwright.merge.config.ts frontend/e2e/merge/final-journeys.spec.ts
+%% names: frontend/e2e/merge/reconnect.spec.ts frontend/e2e/merge/request-to-results.spec.ts
+%% names: backend/tests/worst_case/fake_stack.py checkRow startResearch InMemoryRequestStore /fake/session /fake/database
+%% names: .github/workflows/merge-e2e.yml
+flowchart LR
+  W["merge-e2e.yml<br/>every push to main"] --> R
+  subgraph R["Playwright runner, one worker"]
+    S["final-journeys.spec.ts<br/>reconnect.spec.ts<br/>request-to-results.spec.ts"]
+  end
+  S -->|"drives; axe through checkRow"| B["Chromium"]
+  B -->|"pages"| F["Built frontend<br/>live mode"]
+  F -->|"API calls and the progress stream"| K["fake_stack.py<br/>the real backend app"]
+  S -->|"POST /fake/session<br/>PUT /fake/database"| K
+  K --> L["Fake LLM providers<br/>no key, no network"]
+  K --> T["Stub stages<br/>a sample result"]
+  K --> D["Database in memory<br/>--accounts mode"]

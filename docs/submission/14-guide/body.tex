@@ -1,0 +1,737 @@
+% DOC-14: installation and user guide, and the source code package.
+\docinput{generated/values}
+\docinput{generated/source-values}
+% A screenshot with its caption and label: \shotfourteen[width]{file}{caption}{label}
+\providecommand{\shotfourteen}[4][0.85\linewidth]{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=#1,height=0.5\textheight,keepaspectratio]{\docfile{images/#2.jpg}}
+  \caption[#3]{#3 Source: \src{docs/design/ui/#2-1440-light.webp} (sample data, not a live search).}\label{#4}
+  \end{figure}}
+
+\section{About this guide}\label{14:sec:about}
+
+This section says what the guide covers, which code it describes and how its steps were checked.
+
+\shopsense turns a plain-English shopping request into a ranked, explained shortlist with its sources. This guide
+shows how to install it, test it, deploy it and use it. It also describes the source code package. It describes tag
+\texttt{sprint-6} (commit \texttt{\val{14-clean-commit}}).
+
+The installation and test steps were run on a clean clone of that tag, with no \texttt{.env} file, no keys and no live
+searches. The machine was: \val{14-clean-machine}. The runs started on \val{14-clean-date}
+(the saved record holds the times). Table~\ref{14:tab:clean-run} lists every step and its result. Steps that
+need an account, a key or a hosting dashboard were not run; each says so where it appears.
+
+\begin{ssnote}[How to read the screenshots]
+The screenshots are the team's own captures of the screens with built-in sample data. Product names, stores, prices
+and people in them are made up. The sample email address on the profile page is covered with a plain box.
+\end{ssnote}
+
+\section{Installation}\label{14:sec:install}
+
+This section takes you from an empty folder to both parts of the app running on your own machine.
+
+\subsection{What you need}\label{14:sec:prereq}
+
+These are the tools to install first. The versions come from \src{backend/pyproject.toml},
+\src{frontend/package.json}, \src{.github/workflows/ci.yml} and \src{docs/setup.md}.
+
+\begin{itemize}
+  \item \textbf{Git}, any recent version.
+  \item \textbf{Python}: the backend asks for \texttt{\val{14-python-requires}}. The main \gls{ci} job uses Python
+        \val{14-ci-python}.
+  \item \textbf{Node.js}: \texttt{\val{14-node-engines}}, with the npm that comes with it.
+  \item \textbf{Docker}, only for the local database tests in Section~\ref{14:sec:database}.
+\end{itemize}
+
+On Windows, use Git Bash or PowerShell. Keep the clone in a short path such as \texttt{C:\textbackslash{}dev}: some
+Python packages fail to install under very long paths (\src{docs/setup.md}).
+
+\subsection{Getting the code}\label{14:sec:clone}
+
+This step copies the repository and moves to the tagged commit.
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/202401121-cmyk/Group13.git
+cd Group13
+git checkout sprint-6
+\end{lstlisting}
+
+On Windows, \src{README.md} also asks you to run \texttt{git config core.autocrlf false} in the clone, so that files
+keep Unix line endings. The clean-clone run set this on the clone command instead.
+
+\subsection{Settings: the root .env file}\label{14:sec:env}
+
+This subsection lists every setting by name and says where each value comes from; it never shows a value.
+
+Copy \src{.env.example} to \texttt{.env} in the repository root. Do not create \texttt{backend/.env}. Never commit
+\texttt{.env} and never print it. Every setting is optional: with no keys the app uses keyword rules and fixed
+criteria, and with no \texttt{DATABASE\_URL} nothing is saved.
+
+Where the keys come from:
+\begin{itemize}
+  \item \textbf{AI service keys} (Groq, Gemini, Mistral, OpenRouter, Cerebras, DeepSeek): each provider's own
+        developer console. \src{docs/api-setup.md} gives the page, the free limit and the terms for each.
+  \item \textbf{Search, video and page-reading keys} (Serper, YouTube, Jina, Firecrawl, Google Safe Browsing,
+        Hugging Face): each service's account page, also in \src{docs/api-setup.md}.
+  \item \textbf{\texttt{REDDIT\_USER\_SALT} and \texttt{NLI\_SECRET}}: random values you make yourself, for example
+        with \texttt{python -c "import secrets; print(secrets.token\_hex(32))"}.
+  \item \textbf{Database and sign-in values}: the Supabase dashboard of the project (Section~\ref{14:sec:database}).
+\end{itemize}
+
+The example file names \val{14-env-root-count} variables in \val{14-env-root-groups} groups.
+Table~\ref{14:tab:env-root} lists them with the file's own comment for each. The frontend has \val{14-env-front-count}
+of its own (Table~\ref{14:tab:env-frontend}); they all reach the browser, so none may hold a secret.
+
+\docinput{generated/env-root}
+\docinput{generated/env-frontend}
+
+\begin{ssnote}[Two documents are out of date]
+The variable table in \src{docs/setup.md} says that nothing reads \texttt{SUPABASE\_URL} yet. \src{.env.example} and
+\src{docs/api-setup.md} say the backend uses it to check sign-ins, and the code agrees. Follow Table~\ref{14:tab:env-root}.
+\end{ssnote}
+
+\subsection{Backend set-up}\label{14:sec:backend}
+
+This step makes a virtual environment and installs the Python packages. From the repository root:
+
+\begin{lstlisting}[language=bash]
+cd backend
+python -m venv .venv
+source .venv/Scripts/activate   # Git Bash; PowerShell: .venv\Scripts\Activate.ps1
+                                # macOS and Linux: source .venv/bin/activate
+pip install -e ".[dev]"
+cd ..
+\end{lstlisting}
+
+The install took about \val{14-pip-minutes} minutes in the clean-clone run. To also work on the \gls{ml} scripts, run
+\texttt{pip install -e "backend[dev]" -r ml/requirements.txt} from the root.
+
+\subsection{Frontend set-up}\label{14:sec:frontend}
+
+This step installs the web app's packages. Use \texttt{npm ci} only; it also generates the contract types.
+
+\begin{lstlisting}[language=bash]
+cd frontend
+npm ci
+cd ..
+\end{lstlisting}
+
+It took about \val{14-npm-ci-minutes} minutes in the clean-clone run.
+
+\subsection{The database}\label{14:sec:database}
+
+This subsection covers the two ways to have a database; the app also runs fully without one.
+
+\paragraph{No database.} Leave \texttt{DATABASE\_URL} empty. Searches finish, nothing is saved, and
+\texttt{/api/health} answers \texttt{"database":"off"}.
+
+\paragraph{A throwaway local database.} The database tests need PostgreSQL \val{14-pg-major} with the pgvector
+extension. This is the image \gls{ci} uses. If another PostgreSQL already uses port 5432, map a different port; the
+run for this guide used 55432. On a plain database the migration command first failed, because the role
+\texttt{anon} did not exist; \src{docs/database.md} gives the command for Supabase only. After the two roles were
+made, it ended without error, the database listed \val{14-db-migrations} migrations and the health check answered
+\texttt{\val{14-db-health}}.
+
+\begin{lstlisting}[language=bash]
+docker run -d --rm --name ss-test-db -e POSTGRES_PASSWORD=postgres \
+  -p 5432:5432 pgvector/pgvector:0.8.2-pg17
+# to apply the migrations by hand, first make the two roles Supabase has
+docker exec ss-test-db psql -U postgres \
+  -c "create role anon nologin; create role authenticated nologin;"
+# then apply them (from the root)
+npx supabase@2.120.0 db push --db-url \
+  "postgresql://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable" # banned-words: allow
+\end{lstlisting}
+
+The database tests create and drop their own database and apply every migration to it. Stop the container with
+\texttt{docker stop ss-test-db}.
+
+\paragraph{Supabase.} \src{docs/database.md} gives these steps. They were not run for this guide
+(\notmeasured{they change the team's hosted project}).
+\begin{enumerate}
+  \item Create a project on the free plan, in the South Asia (Mumbai) region. Keep the password in a password manager.
+  \item Open \textbf{Project > Connect} and copy the \textbf{Session pooler} string. The direct connection works over
+        IPv6 only, and many home and college networks have none.
+  \item Put it in the root \texttt{.env} as \texttt{DATABASE\_URL}, ending in \texttt{?sslmode=require}.
+  \item Apply the migrations from the repository root, with the backend's virtual environment active:
+\begin{lstlisting}[language=bash]
+export DATABASE_URL="$(python -c 'from dotenv import dotenv_values;
+print(dotenv_values(".env")["DATABASE_URL"])')"
+npx supabase@2.120.0 db push --db-url "$DATABASE_URL"
+unset DATABASE_URL
+\end{lstlisting}
+  \item Open \textbf{Advisors > Security} and compare it with the expected findings in \src{docs/database.md}.
+\end{enumerate}
+
+There are \val{14-migration-count} migrations (Table~\ref{14:tab:migrations}). Never edit a merged one; add a new
+file instead. A free Supabase project pauses after \val{14-pause-days} days of low use; restore it from the dashboard.
+
+\docinput{generated/migrations}
+
+\paragraph{Sign-in settings.} Sign-in is optional and uses Google through Supabase.
+\begin{itemize}
+  \item The project must use asymmetric signing keys (Supabase > Authentication > JWT Keys) (\src{docs/api-setup.md}).
+  \item The backend needs \texttt{SUPABASE\_URL}, the project's address. Deleting accounts also needs
+        \src{SUPABASE_SECRET_KEY}, on the backend only.
+  \item The frontend needs \texttt{VITE\_SUPABASE\_URL} and \texttt{VITE\_SUPABASE\_PUBLISHABLE\_KEY}.
+  \item The sign-in code asks Supabase to send the browser back to the same site
+        (\src{frontend/src/lib/auth/liveService.ts}), so that site must be allowed in the project's redirect settings.
+        The files in \src{docs/} do not describe how to set up the Google provider in the dashboard.
+\end{itemize}
+
+\subsection{Starting both parts}\label{14:sec:start}
+
+This subsection starts the app and checks your machine. With the virtual environment active, from the root:
+
+\begin{lstlisting}[language=bash]
+python scripts/doctor.py          # checks the set-up and prints a fix for each problem
+python scripts/dev.py             # backend on port 8000, frontend on port 3000, live mode
+python scripts/dev.py --no-db     # the same, with the database off
+python scripts/dev.py --mock      # only the frontend, with sample data
+\end{lstlisting}
+
+The clean-clone run used \texttt{--no-db}, on spare ports. Both parts answered, and the health check said the
+database was off.
+
+Open \texttt{http://localhost:3000}. Ctrl+C stops both parts. You can also start them by hand:
+\texttt{cd backend \&\& uvicorn app.main:app --port 8000}, and in a second terminal
+\texttt{cd frontend \&\& npm run dev}. Without \texttt{frontend/.env.local} the app starts in mock mode.
+
+One search can also run in the terminal, from \texttt{backend/}:
+\texttt{python -m app.cli "best laptop for coding under 70k" --no-db}. It was not run for this guide
+(\notmeasured{a search calls outside services}).
+
+With no \texttt{.env}, the backend's health check answered \texttt{\val{14-health}}. The set-up check gave
+\val{14-doctor-ok} OK, \val{14-doctor-warn} warnings and \val{14-doctor-fail} failures
+(Table~\ref{14:tab:doctor}). The warnings are expected without keys.
+
+\subsection{What ran on a clean clone}\label{14:sec:cleanrun}
+
+This subsection records each step run on the clean clone. \val{14-clean-steps} steps ran and \val{14-clean-failed}
+ended with an error: the first browser-test run and the first migration on a plain database, both explained below.
+Times are from one laptop that was doing other work, so treat them as rough.
+
+\docinput{generated/clean-run}
+\docinput{generated/doctor}
+
+\section{Running the tests}\label{14:sec:tests}
+
+This section gives the command for every layer of tests and what to expect. Tests never call a live service, except
+the two live layers at the end. Run Python commands with the virtual environment active.
+
+\subsection{Backend}\label{14:sec:test-backend}
+
+All commands run from \texttt{backend/}.
+
+\begin{lstlisting}[language=bash]
+ruff check . && ruff format --check .          # lint and format
+mypy app evals scripts                         # strict types
+pytest                                         # the fast run
+pytest -m slow                                 # the tests that really wait
+pytest -q -m "timing and not live"             # tests that time themselves
+pytest -q -m "not live and not timing" --cov   # with coverage (as CI does)
+python -m scripts.check_coverage               # the coverage gates, after the line above
+python -m scripts.coverage_exclusions --check  # every excluded line has a reason
+python -m scripts.export_contracts && git diff --exit-code -- ../shared/contracts
+python -m scripts.export_parity_cases
+git diff --exit-code -- ../frontend/src/test/fixtures/parity.json
+python -m evals.gate                           # the quality gate on recorded runs
+python -m evals.thresholds --check             # every measured floor
+\end{lstlisting}
+
+Expected results:
+\begin{itemize}
+  \item \textbf{Lint, format and types}: no errors. \texttt{mypy} checks \val{14-mypy-files} files.
+  \item \textbf{Fast run}: \val{14-pytest-passed} passed, \val{14-pytest-skipped} skipped,
+        \val{14-pytest-failed} failed, in \val{14-pytest-minutes} minutes on the clean clone. Without a test database
+        the database tests are among the skipped. \src{docs/setup.md} says this run takes under 60 seconds; the
+        clean-clone run took far longer.
+  \item \textbf{Slow tests}: \val{14-slow-passed} passed, \val{14-slow-failed} failed.
+  \item \textbf{Timing tests}: \val{14-timing-passed} passed, \val{14-timing-skipped} skipped, \val{14-timing-failed}
+        failed. A busy laptop can miss a time limit.
+  \item \textbf{Coverage}: \gls{ci} on the tagged commit reached the required \(100\%\) of lines and branches
+        (Table~\ref{14:tab:ci-lines}). It needs the test database below. This guide did not repeat the coverage run.
+  \item \textbf{Contracts and parity cases}: no change reported by \texttt{git diff}.
+  \item \textbf{Quality gate and floors}: both commands ended without error.
+\end{itemize}
+
+\subsection{Database tests}\label{14:sec:test-db}
+
+These tests run against the throwaway database of Section~\ref{14:sec:database}, never against Supabase.
+
+\begin{lstlisting}[language=bash]
+export TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres # banned-words: allow
+REQUIRE_DB_TESTS=1 pytest -q -m db
+\end{lstlisting}
+
+Expected: \val{14-db-passed} passed, \val{14-db-failed} failed, \val{14-db-skipped} skipped. With
+\texttt{REQUIRE\_DB\_TESTS=1} a missing database fails the run instead of skipping it.
+
+\subsection{Frontend}\label{14:sec:test-frontend}
+
+All commands run from \texttt{frontend/}.
+
+\begin{lstlisting}[language=bash]
+npm run lint && npm run typecheck
+npm test                          # unit and component tests (Vitest)
+npm test -- --coverage            # with the coverage thresholds, as CI does
+npm run build
+npx playwright install chromium   # once
+npm run test:e2e                  # whole flow in mock mode, with accessibility checks
+\end{lstlisting}
+
+On the clean clone, \texttt{npm test} passed \val{14-vitest-tests} tests in \val{14-vitest-files} files, the same
+counts as in \gls{ci}. The build ended without error. The first full run of the browser tests, on a busy laptop, ended with:
+\val{14-e2e-result}. One failure was a test over its time limit and one was an error in pausing the test's clock.
+The tests at those two places in the files, run again one at a time, ended with: \val{14-e2e-rerun-result}. The timing checks, which run after the
+others and so did not run the first time, were then run on their own: \val{14-e2e-timing-result}. \gls{ci} does not
+run this command on the tagged commit.
+On Windows, run the frontend commands from a path with a capital drive letter (\texttt{C:}).
+
+\subsection{Machine learning scripts and the citation service}\label{14:sec:test-ml}
+
+The \gls{ml} commands run from the root. The citation service has its own folder and virtual environment.
+
+\begin{lstlisting}[language=bash]
+python -m pytest ml/tests -q
+python ml/scripts/check_labels.py ml/labelling/pairs_template.csv \
+  ml/examples/pairs_labeller_a.csv ml/examples/pairs_labeller_b.csv
+python ml/scripts/kappa.py ml/examples/pairs_labeller_a.csv \
+  ml/examples/pairs_labeller_b.csv --min 0.8
+
+cd nli_service                    # in a separate virtual environment
+pip install -r requirements-dev.txt
+pytest -q --cov
+\end{lstlisting}
+
+Expected on the clean clone: \gls{ml} tests \val{14-ml-local-passed} passed, \val{14-ml-local-skipped} skipped,
+\val{14-ml-local-failed} failed (\gls{ci}: \val{14-ml-passed} passed, \val{14-ml-skipped} skipped). The label check
+and the agreement script ended without error. Citation service: \val{14-nli-passed} passed, \val{14-nli-failed}
+failed (\gls{ci} coverage there: \val{14-nli-coverage} per cent; the local run reported full coverage).
+
+\subsection{Tests in CI only, live tests and mutation tests}\label{14:sec:test-other}
+
+These layers run on GitHub, or on purpose only.
+
+\begin{itemize}
+  \item \textbf{Merge end-to-end tests} (\src{.github/workflows/merge-e2e.yml}): the browser against the real backend
+        with fake AI providers, on every push to \texttt{main}. Its command is below. On the tagged commit,
+        \val{14-e2e-passed} passed in \gls{ci}. Not repeated here.
+\begin{lstlisting}[language=bash]
+npx playwright test -c e2e/merge/playwright.merge.config.ts
+\end{lstlisting}
+  \item \textbf{Live end-to-end test} (\src{docs/setup.md}): with the app running,
+        \texttt{LIVE\_E2E=1 npx playwright test -c e2e/live/playwright.live.config.ts}. It spends real quota, so it was
+        not run (\notmeasured{it makes live calls}).
+  \item \textbf{Live service tests}: only with \texttt{RUN\_LIVE\_TESTS=1}, never in \gls{ci}. Not run
+        (\notmeasured{they make live calls}).
+  \item \textbf{Mutation tests} (\src{docs/testing/mutation.md}): \texttt{mutmut run} in \texttt{backend/} and
+        \texttt{npx stryker run} in \texttt{frontend/}; the nightly workflow runs both. Not run here
+        (\notmeasured{they take hours}); the scores are in \src{docs/testing/mutation-report.md}.
+  \item \textbf{Failure drills} (\src{docs/drills.md}): break one part on purpose and check what the shopper sees.
+        They need live searches and were not run.
+\end{itemize}
+
+\subsection{CI on the tagged commit}\label{14:sec:ci}
+
+This subsection shows the \gls{ci} jobs on commit \texttt{\val{14-clean-commit}}, run on \val{14-ci-date}:
+\val{14-ci-success} of \val{14-ci-jobs} jobs succeeded.
+
+\docinput{generated/ci-jobs}
+\docinput{generated/ci-lines}
+
+\section{Deployment}\label{14:sec:deploy}
+
+This section puts \shopsense on free hosting: the database on Supabase, two services on Render and the web app on
+Vercel. It summarises \src{docs/deploy.md}. The steps need the team's accounts and were not run for this guide
+(\notmeasured{no deployment was made while writing it}).
+
+\subsection{The order}\label{14:sec:deploy-order}
+
+Deploy in this order, so that each part finds the one it depends on.
+
+\begin{enumerate}
+  \item Supabase: the project, its migrations and sign-in settings (Section~\ref{14:sec:database}).
+  \item Render: the backend, from the Blueprint in \src{render.yaml}.
+  \item Render: the citation service, then tell the backend its address and secret.
+  \item Vercel: the web app, pointing at the backend.
+  \item Connect the two: set \texttt{FRONTEND\_ORIGINS} on Render to the Vercel address and deploy again.
+  \item Run the smoke check.
+\end{enumerate}
+
+\subsection{Backend on Render}\label{14:sec:deploy-render}
+
+Render reads \src{render.yaml} and creates \val{14-render-services} web services
+(Table~\ref{14:tab:render-services}).
+
+\begin{enumerate}
+  \item In Render choose \textbf{New > Blueprint}, connect the repository and pick \texttt{main}.
+  \item Enter the variables Render asks for (Table~\ref{14:tab:render-vars}): \val{14-render-vars-backend} for the
+        backend and \val{14-render-vars-nli} for the citation service, some already set in the file.
+        \src{docs/deploy.md} gives the staging value of each.
+  \item Create the services. The backend installs with \texttt{pip install -e .} and starts with uvicorn.
+  \item Check \texttt{https://<service>.onrender.com/api/health}.
+\end{enumerate}
+
+After that, Render deploys a commit on \texttt{main} when its \gls{ci} checks pass and it changes the service's
+folder. To roll back, pick an earlier deploy, then turn automatic deploys on again.
+
+\docinput{generated/render-services}
+\docinput{generated/render-vars}
+
+\subsection{The citation service on Render}\label{14:sec:deploy-nli}
+
+This second service checks each evidence sentence against its quote, because the model does not fit beside the
+backend in a free instance.
+
+\begin{enumerate}
+  \item Make a long random secret on your own machine.
+  \item In Render, sync the Blueprint. Give \texttt{shopsense-nli} the secret as \texttt{NLI\_SECRET}.
+  \item Copy the new service's address. On the backend set \texttt{NLI\_URL} to it and \texttt{NLI\_SECRET} to the
+        same secret, then deploy.
+  \item Check \texttt{/health} on the service. A \texttt{/check} call without the secret must answer 401.
+\end{enumerate}
+
+If the service is asleep, down or too slow, a search still finishes: an evidence sentence then stays only when it
+quotes its evidence word for word.
+
+\subsection{Web app on Vercel}\label{14:sec:deploy-vercel}
+
+The web app is a Vercel project whose settings are in \src{frontend/vercel.json}.
+
+\begin{enumerate}
+  \item In Vercel add a new project from the repository, with \textbf{Root Directory} \texttt{frontend}. Keep
+        ``include files outside the root directory'' on, because the build reads \src{shared/contracts/}.
+  \item Turn off \textbf{Enable access to System Environment Variables}.
+  \item Set \texttt{VITE\_API\_MODE} to \texttt{live} and \texttt{VITE\_API\_BASE\_URL} to the Render address for
+        production; previews use \texttt{mock}. For sign-in, also set the two \texttt{VITE\_SUPABASE} variables.
+  \item Deploy. Open the page and check that a request reaches Render without a browser error.
+\end{enumerate}
+
+\begin{ssnote}[Sources disagree]
+\src{docs/deploy.md} says the web app takes only two public variables. The code allows four: \code{PUBLIC_ENV_KEYS}
+in \src{frontend/src/lib/config.ts} also lists the two sign-in variables, as does \src{frontend/.env.example}.
+\end{ssnote}
+
+\subsection{Checks, limits and roll-back}\label{14:sec:deploy-check}
+
+This subsection says how to check the deployment and what free hosting means for it.
+
+\begin{itemize}
+  \item Time \texttt{/api/health}, test that another web origin is refused, and run one made-up search from the
+        deployed page (\src{docs/deploy.md}, section 5, which also records the run of 18 Nov 2026).
+  \item A free Render service sleeps after \val{14-spin-down-minutes} idle minutes and takes about a minute to wake.
+        Open \texttt{/api/health} before a demonstration.
+  \item Free services share \val{14-free-hours} instance hours a month, and each has \val{14-free-mb} MB of memory.
+        Caches and usage counts are lost at each restart.
+  \item Vercel puts a push to \texttt{main} live at once; Render waits for \gls{ci}. After a contract change the two
+        may disagree for a few minutes. Roll Vercel back with Instant Rollback, and undo the rollback after the fix.
+  \item The team keeps the staging address private, because every search there is saved to the team's database.
+\end{itemize}
+
+\section{User guide}\label{14:sec:guide}
+
+This section walks a shopper through one search and then through the account features. The words in quotation marks
+are the ones on screen. The steps were checked against the code and the screens, not by a live search
+(\notmeasured{a live search calls outside services}).
+
+\subsection{Start a search}\label{14:sec:ug-start}
+
+Open the home page (Figure~\ref{14:fig:home}) and press ``Start researching'' or ``Get started''.
+
+\begin{enumerate}
+  \item Describe what you need in your own words: what it is for, your budget and anything you don't want. The box
+        takes up to \val{14-max-request} characters. You can also start from an example (Figure~\ref{14:fig:request}).
+  \item Check ``Here's what we understood'' (Figure~\ref{14:fig:understood}). Use ``Edit'' or ``Add'' to fix a line,
+        then press ``Looks right''. You may be asked a follow-up question if the request is unclear.
+\end{enumerate}
+
+\shotfourteen{home}{The home page.}{14:fig:home}
+\shotfourteen{request}{Describing what you are shopping for.}{14:fig:request}
+\shotfourteen{understood}{Checking what was understood.}{14:fig:understood}
+
+\subsection{The criteria}\label{14:sec:ug-criteria}
+
+The next page lists what matters for your kind of product (Figure~\ref{14:fig:criteria}). Each line has a short
+meaning. Some are marked ``Lower is better'', for example weight. Press ``Start the questions'', or ``Change my
+request'' to go back.
+
+\shotfourteen{criteria}{The criteria for a laptop.}{14:fig:criteria}
+
+\subsection{The interview}\label{14:sec:ug-interview}
+
+\shopsense asks at most \val{14-max-questions} short questions, one at a time (Figure~\ref{14:fig:questions}).
+
+\begin{itemize}
+  \item \textbf{Buttons}: choose ``Low'', ``Medium'', ``High'' or ``Good enough''. ``Set an exact value'' lets you
+        give a number.
+  \item \textbf{Typing}: write your answer in the box and press ``Send''.
+  \item \textbf{Asking back}: type a question, such as what a word means. You get a short answer, then the same
+        question again. A reply that both answers and asks is recorded, then answered.
+  \item \textbf{Terms}: ``What does this mean?'' explains a technical word. Opening it is not an answer.
+  \item \textbf{Why}: ``Why this question'' says why it is being asked.
+  \item \textbf{Skipping and changing}: ``Skip this question'' keeps the usual weight. You can go back and change an
+        answer. An unclear reply gets the question again in other words, with buttons; after
+        \val{14-max-unclear} unclear or off-topic replies the question is skipped.
+\end{itemize}
+
+At the end, check ``Your brief'' (Figure~\ref{14:fig:brief}). Each priority has a weight from 0 to 10 that you can
+change. Under ``Leave out'' you can rule out a brand, a model or a feature. Then press ``Start research''.
+
+\shotfourteen{questions}{An interview question with its buttons and text box.}{14:fig:questions}
+\shotfourteen[0.55\linewidth]{brief}{The brief, checked before the research starts.}{14:fig:brief}
+
+\subsection{Live research}\label{14:sec:ug-research}
+
+Research can take up to two and a half minutes, and you can keep the page in the background. The page lists each
+step as it runs and counts the sources found (Figure~\ref{14:fig:progress}): finding reviews, videos and
+discussions; reading what each source says; working out which products they mean; checking the facts against the
+sources; filling in missing details; scoring the products on what matters to you; writing a short reason for each
+pick; and checking prices and where to buy. ``Stop research'' ends the search after you confirm.
+
+\shotfourteen{research-progress}{Live progress while the research runs.}{14:fig:progress}
+
+\subsection{Reading the results}\label{14:sec:ug-results}
+
+The results rank products for your priorities (Figure~\ref{14:fig:results}).
+
+\paragraph{Tiers.}
+\begin{itemize}
+  \item ``Best match'', then ``Runner-up'' and ``Other options''. A card may say ``Too close to call''.
+  \item ``Not checked yet'': products that could not be checked against all your must-haves. They are ranked below the
+        rest, and each says what could not be checked.
+  \item ``Found, not ranked'' and ``Found, not scored'': products found but not placed in order, with the reason.
+  \item ``Left out'': products ruled out, with why. If nothing passes, the page says so
+        (Figure~\ref{14:fig:empty}).
+\end{itemize}
+
+\paragraph{What a card shows.} A score, how many criteria were checked, the data coverage (how much of what you
+asked about has information behind it), and a confidence of ``High'', ``Medium'' or ``Low''. It may show the chance
+of ranking first. ``Why it ranks here'' gives a short reason and ``One trade-off'' its weakest point. Each value is
+marked ``Known'', ``Disputed'' (sources disagree), ``Estimated'' (worked out from similar products) or ``Unknown''.
+An unknown value is never counted as zero.
+
+\paragraph{Evidence.} ``Where this comes from'' opens every source behind a value, with its quote: what supports it
+and what disagrees. Source links open in a new tab.
+
+\paragraph{``May be promotional''.} A community comment that looks like advertising counts for less but stays on the
+page. The label appears wherever its quote does, with the reason: it contains links, is repeated in several comments,
+or reads like an advert.
+
+\paragraph{Prices.} ``Store offers'' lists prices with the time they were checked. Offers above your budget are
+marked, and an old price may say ``May have changed''. \shopsense never buys anything for you.
+
+\shotfourteen[0.7\linewidth]{results}{A ranked result with confidence, reasons, sources and store offers.}{14:fig:results}
+\shotfourteen{results-empty}{When no product matches the brief.}{14:fig:empty}
+
+\subsection{Sliders and compare}\label{14:sec:ug-rerank}
+
+You can explore trade-offs without searching again.
+
+\begin{itemize}
+  \item Press ``Change what matters''. Moving a weight slider, the budget or a must-have changes the list at once, in
+        your browser. Each product shows how it moved. ``Back to my original priorities'' undoes it.
+  \item Tick ``Compare'' on two to \val{14-max-compare} products and press ``Compare'' to see them side by side. On a
+        small screen, scroll the table sideways.
+\end{itemize}
+
+\subsection{Export and print}\label{14:sec:ug-export}
+
+``Save as PDF'' opens your browser's print window; choose to save as \gls{pdf} there. The printout keeps the
+products, scores, confidence, each value's quotes with their sources and the note on coverage. ``Download CSV'' saves
+a \gls{csv} file with one row for each product and criterion: the value and unit, whether it was verified or
+estimated, the address of each source and whether a claim may be promotional.
+
+\subsection{Share}\label{14:sec:ug-share}
+
+You can share a saved search (Figure~\ref{14:fig:saved}). Press ``Make a share link'' and copy it straight away: it
+cannot be shown again. Anyone with the link sees the products, scores and sources without signing in, but not what
+you typed or your answers. They do see how much each thing counted. A link works for \val{14-share-days} days.
+``Turn off sharing'' stops it at once.
+
+\shotfourteen{saved-search}{A saved search with its share panel.}{14:fig:saved}
+
+\subsection{Sign in}\label{14:sec:ug-signin}
+
+You do not need an account to search. To keep your searches, press ``Sign in'', then ``Continue with Google''
+(Figure~\ref{14:fig:signin}). ``Search as a guest'' skips it. Signing in or out starts a new search, and a search
+you began as a guest is never linked to your account. If a site has no sign-in set up, everyone is a guest.
+
+\shotfourteen{sign-in}{The sign-in page.}{14:fig:signin}
+
+\subsection{Saved searches}\label{14:sec:ug-saved}
+
+``My searches'' lists the searches you finished while signed in, newest first, with a filter box
+(Figure~\ref{14:fig:mysearches}). Open one to see its results again. Only you can see them. Reddit text is not kept
+in a saved result. A result that was not saved stays at its address for a short time only
+(Section~\ref{14:sec:ug-notices}).
+
+\shotfourteen[0.55\linewidth]{my-searches}{The list of saved searches.}{14:fig:mysearches}
+
+\subsection{Memory settings}\label{14:sec:ug-memory}
+
+When you finish the questions while signed in, \shopsense keeps a few answers for next time: how much things count,
+must-haves and things you always leave out. It never remembers your budget. A pre-filled answer is marked
+``Remembered'' and you can change it. On your profile page, under ``What we remember''
+(Figure~\ref{14:fig:account}), you can change a priority, switch a must-have off or on, ``Download my data'' as a
+JSON file, forget one item or ``Forget everything''. The site's owner can switch memory off for everyone with
+\texttt{MEMORY=off}.
+
+\shotfourteen[0.55\linewidth]{account}{The profile page and what is remembered.}{14:fig:account}
+
+\subsection{Privacy and deleting your data}\label{14:sec:ug-privacy}
+
+The ``Privacy'' page (Figure~\ref{14:fig:privacy}) says what is kept, where and who can read it. In short:
+
+\begin{itemize}
+  \item Each request and finished search is saved under a random session ID. Guests are not asked for a name or an
+        email address.
+  \item A signed-in shopper can read only their own records. The server and the project team, through the database
+        dashboard, can read them.
+  \item The records have no deletion date. A signed-in shopper can delete what is remembered, or the whole account:
+        on the profile page choose ``Delete my account'' and type \texttt{delete}. This removes your sign-in, every
+        search saved with your account, your profile and your memory. It cannot be undone. Your Google account is not
+        touched.
+  \item Guest records stay until someone on the project team deletes them.
+\end{itemize}
+
+\shotfourteen[0.65\linewidth]{privacy}{The privacy page.}{14:fig:privacy}
+
+\subsection{What the notices mean}\label{14:sec:ug-notices}
+
+Table~\ref{14:tab:notices} explains the messages about limits, lost connections and service problems. By default each
+guest may start \val{14-rate-searches} searches in \val{14-rate-window} seconds, and the server answers at most
+\val{14-rate-requests} requests in that time (\src{backend/config/rate_limits.yaml}). If the progress stream drops,
+the page tries again after \val{14-reconnect-waits} seconds, \val{14-reconnect-tries} tries in all, before it says
+the connection is lost. After \val{14-quiet-seconds} seconds with no news it offers ``Reload the result''. If one
+kind of source fails, results still arrive, with a note under them that names what could not be read.
+
+\docinput{generated/notices}
+
+\section{Troubleshooting}\label{14:sec:trouble}
+
+This section lists common problems and their fixes. Table~\ref{14:tab:trouble} is copied from the set-up guide.
+One line in it is out of date: its last row speaks of Sprint 1, when a live search returned example products.
+
+\docinput{generated/troubleshooting}
+
+More fixes from the other documents:
+
+\begin{itemize}
+  \item \textbf{The first search on the hosted site fails.} The free backend was asleep. Open \texttt{/api/health},
+        wait for the answer and search again (\src{docs/deploy.md}).
+  \item \textbf{The results page shows a cross-origin error on a Vercel preview.} Previews should run in mock mode
+        (\src{docs/deploy.md}).
+  \item \textbf{Every sign-in is refused.} The Supabase project may still use the old shared secret. Switch it to
+        asymmetric signing keys (\src{docs/api-setup.md}).
+  \item \textbf{A search was refused by the page reader's rate limit.} Run one search at a time against that account,
+        wait and search again (\src{docs/drills.md}).
+  \item \textbf{Searches stop finding web pages after many runs.} The app caps web searches at
+        \val{14-serper-per-search} for the research step of one search and \val{14-serper-per-day} a day in all
+        (\src{backend/config/research.yaml}).
+  \item \textbf{A database password changed.} Update \texttt{DATABASE\_URL} everywhere and restart the backend
+        (\src{docs/database.md}).
+\end{itemize}
+
+\section{Source code package}\label{14:sec:package}
+
+This section describes the archive of source code that goes with the submission, how it is built and how it was
+checked.
+
+\subsection{Building it}\label{14:sec:package-build}
+
+One script builds the archive from \texttt{git archive} of the tagged commit. So only files that git tracks can get
+in: no \texttt{.env}, no caches, no \texttt{node\_modules} and no build output. The archive is written outside the
+repository and is never committed.
+
+\begin{lstlisting}[language=bash]
+python docs/submission/tools/gen_14_source_zip.py --tag sprint-6 \
+  --out <a folder outside the repository>
+\end{lstlisting}
+
+The script stops with an error if the archive differs from the tagged tree in any file or size, if the output folder
+is inside the repository, or if the secret check finds something it cannot explain. It writes the full file list with
+sizes to \src{docs/submission/14-guide/generated/source-manifest.csv}.
+
+\subsection{What is inside}\label{14:sec:package-inside}
+
+\texttt{\val{14-zip-name}} (commit \texttt{\val{14-zip-commit}}) holds \val{14-zip-files} files,
+\val{14-zip-bytes} bytes before compression, in \val{14-zip-folders} top-level folders and the root
+(Table~\ref{14:tab:source-folders}). Its compressed size and checksum for this build are in
+\src{docs/submission/14-guide/source/zip-build.json}.
+
+\docinput{generated/source-folders}
+
+\subsection{Folder layout}\label{14:sec:package-layout}
+
+The main folders hold the following.
+
+\begin{description}[leftmargin=2.6cm,style=nextline]
+  \item[\src{backend/}] the Python backend: the app (\src{backend/app/}), its settings (\src{backend/config/}), tests,
+        evaluations (\src{backend/evals/}) and scripts.
+  \item[\src{frontend/}] the web app, its unit tests and browser tests.
+  \item[\src{shared/}] the data contracts shared by both, exported from the backend's models.
+  \item[\src{ml/}] labelling, training and model records for the machine-learning parts.
+  \item[\src{nli_service/}] the small citation-check service.
+  \item[\src{supabase/}] the database migrations.
+  \item[\src{scripts/}] repository-wide helpers, such as the set-up check and the one-command start.
+  \item[\src{backlog/}] the user stories.
+  \item[\src{docs/}] the project's documents.
+  \item[\src{.github/}] the \gls{ci} workflows and templates.
+\end{description}
+
+\subsection{The secret check}\label{14:sec:package-scan}
+
+The script reads every text file in the archive (\val{14-zip-text-files} text, \val{14-zip-binary-files} binary files
+skipped) with the checks the documents use: names that must not appear, email addresses, web addresses with a password
+and strings shaped like keys. It found \val{14-zip-findings} matches: \val{14-zip-secret-findings} shaped like a key
+or a password and \val{14-zip-email-findings} email addresses. Each is explained by its file or line, as a test value,
+a placeholder, a throwaway local database or git's own author map; \val{14-zip-review-findings} are left to review.
+Forbidden paths found: \val{14-zip-forbidden}. Table~\ref{14:tab:source-scan} sums them up and
+Table~\ref{14:tab:source-findings} lists them. The matched text is never shown. The check is a pattern search: it
+cannot prove that no secret of any other shape exists. \gls{ci} also scans each push's commits for leaked keys.
+
+\docinput{generated/source-scan}
+\docinput{generated/source-findings}
+
+\section{Coverage of this document}\label{14:sec:coverage}
+
+This section maps each item the guide must cover, and each story it describes, to a section.
+Story statuses are copied from section 5 of the Sprint 6 release check.
+
+\docinput{generated/coverage-items}
+\docinput{generated/coverage-stories}
+
+\sourcessection\label{14:sec:sources}
+
+This appendix lists the files and records used. The code is at tag \texttt{sprint-6} (commit
+\texttt{\val{14-clean-commit}}).
+
+\begingroup\sloppy
+\begin{sourcelist}
+  \item \src{README.md}, \src{docs/setup.md}, \src{docs/deploy.md}, \src{docs/database.md}, \src{docs/api-setup.md},
+        \src{docs/drills.md}, \src{docs/testing/mutation.md}.
+  \item \src{.env.example}, \src{frontend/.env.example}, \src{render.yaml}, \src{frontend/vercel.json},
+        \src{supabase/migrations/}.
+  \item \src{backend/pyproject.toml}, \src{frontend/package.json}, \src{frontend/playwright.config.ts},
+        \src{.github/workflows/ci.yml}, \src{.github/workflows/merge-e2e.yml},
+        \src{.github/workflows/nightly.yml}, \src{nli_service/requirements-dev.txt}.
+  \item \src{backend/config/rate_limits.yaml}, \src{backend/config/research.yaml},
+        \src{backend/app/contracts/interview.py}, \src{backend/app/contracts/share.py},
+        \src{backend/app/api/search_runs.py}.
+  \item \src{frontend/src/lib/config.ts}, \src{frontend/src/lib/api/client.ts},
+        \src{frontend/src/lib/auth/liveService.ts}, \src{frontend/src/lib/request/types.ts},
+        \src{frontend/src/lib/results/} (\src{types.ts}, \src{liveAdapter.ts}, \src{promotional.ts},
+        \src{searchWait.ts}), \src{frontend/src/components/results/}, \src{frontend/src/components/account/},
+        \src{frontend/src/components/interview/}, \src{frontend/src/routes/s.$sessionId.results.tsx},
+        \src{frontend/src/routes/privacy.tsx}.
+  \item \src{backlog/stories.yaml} and \src{docs/reviews/sprint-6-check.md}: stories and their final status.
+  \item \src{docs/design/ui/}: the screenshots, cut and converted by
+        \src{docs/submission/14-guide/source/convert_screens.py}.
+  \item \src{docs/submission/14-guide/source/clean-run.json}: the clean-clone run, made by \src{clean-run.sh},
+        \src{clean-run-2.sh}, \src{clean-run-2b.sh}, \src{clean-run-3.sh} and \src{clean-run-4.sh} beside it.
+  \item \src{docs/submission/14-guide/source/ci-sprint-6.json}: \gls{ci} runs 46985233791 and 46985233743 on commit
+        \texttt{\val{14-clean-commit}}.
+  \item \src{docs/submission/14-guide/source/zip-build.json} and the generated manifest.
+\end{sourcelist}
+\endgroup

@@ -1,0 +1,16 @@
+%% One asked question's states at tag sprint-6: AskedQuestion.status (backend/app/contracts/interview.py), changed by
+%% the interview stage (backend/app/interview/stage.py) and memory (backend/app/interview/remembered.py).
+%% names: AskedQuestion status pending answered skipped remembered unclear_count MAX_UNCLEAR_PER_QUESTION
+%% names: go_back forget with_remembered _give_up _rebuild classification
+stateDiagram-v2
+  direction LR
+  [*] --> pending : asked
+  [*] --> remembered : recalled from memory at interview start
+  pending --> pending : unclear or off-topic, unclear_count goes up
+  pending --> pending : a question back, nothing recorded
+  pending --> answered : an answer, typed, a button or a number
+  pending --> skipped : skip, or MAX_UNCLEAR_PER_QUESTION unclear replies
+  answered --> pending : go_back, the old answer kept until replaced
+  skipped --> pending : go_back
+  remembered --> pending : go_back, to change it in one click
+  remembered --> [*] : forget, the weight is asked like any other

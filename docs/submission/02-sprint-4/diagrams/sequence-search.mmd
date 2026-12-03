@@ -1,0 +1,54 @@
+%% names-commit: sprint-4
+%% names: backend/app/api/search_runs.py, backend/app/pipeline.py, /api/search/runs, SearchRuns, PipelineRunner
+%% names: run_stage, SearchStages, LiveResearchStage, GuardedExtractStage, ModelMatchStage, FuzzyMatchStage
+%% names: TrustVerifyStage, PriceLookupStage, WeightedDecideStage, ExplainStage, TemplateExplainStage
+%% names: ShoppingCommerceStage, DatabaseResultStore, save_search, CircuitBreaker, FetchEventStream
+%% names: createLiveResearchService, SearchRequest, SearchResult, ProgressEvent, llm_unavailable, saved, partial
+%% names: tier_order, monte_carlo, weighted, Serper, YouTube, Jina, Firecrawl
+sequenceDiagram
+    autonumber
+    actor Shopper
+    participant Web as Web app
+    participant Runs as SearchRuns
+    participant Runner as PipelineRunner
+    participant Stages as SearchStages
+    participant Out as Outside services
+    participant Store as DatabaseResultStore
+
+    Shopper->>Web: starts the research
+    Web->>Runs: POST /api/search/runs
+    alt a worker is free
+        Runs-->>Web: 202, search ID
+    else every worker is busy
+        Runs-->>Web: 503, Retry-After
+    end
+    Web->>Runs: GET events (FetchEventStream)
+    Runs->>Runner: run(SearchRequest)
+    loop research, extract, match, verify, enrich, decide, explain, commerce
+        Runner->>Stages: run_stage
+        Stages->>Out: Serper, Reddit archives, YouTube, Jina, LLMClient
+        alt the stage finishes in time
+            Out-->>Stages: data
+            Stages-->>Runner: output
+        else it raises or times out
+            Stages-->>Runner: fallback output
+            Note over Stages: research: one query and no sources<br/>extract: nothing from that source<br/>match: FuzzyMatchStage<br/>verify: tier_order<br/>enrich: nothing added<br/>decide: example ranking (sample label)<br/>explain: TemplateExplainStage<br/>commerce: a store search link for each product
+        else the fallback fails too
+            Stages-->>Runner: failed: later stages skipped, partial
+        end
+        Runner-->>Runs: ProgressEvent
+        Runs-->>Web: progress event
+    end
+    Note over Runner: decide: monte_carlo, else weighted
+    alt every LLM call failed on every provider
+        Runner->>Runner: llm_unavailable = true
+    end
+    Runner->>Store: save_search
+    alt database on, CircuitBreaker closed
+        Store-->>Runner: saved = true
+    else off, down, slow or breaker open
+        Store-->>Runner: saved = false
+    end
+    Runner-->>Runs: SearchResult
+    Runs-->>Web: final run event
+    Web-->>Shopper: results page

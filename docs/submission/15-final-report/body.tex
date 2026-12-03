@@ -1,0 +1,329 @@
+% DOC-15, the final project report (Om Pandya). All the content; report.tex is the standalone wrapper and main.tex is
+% the combined PDF, which includes this body as its first chapter. Every number comes from
+% docs/submission/tools/gen_15_final_report.py.
+\docinput{generated/values}
+% A pointer into another document: a section and page in the combined PDF, the document's number on its own.
+\providecommand{\seedoc}[2]{\ifsscombined Section~\ref{#1}, page~\pageref{#1}\else #2\fi}
+
+\section*{Abstract}\addcontentsline{toc}{section}{Abstract}
+
+\shopsense turns a plain-English shopping request into a ranked, explained and sourced shortlist for one person. It
+was built by the \val{15-members} members of IT314 Group 13 in six Scrum sprints, with \val{15-prs} merged pull
+requests from \val{15-first-merge} to \val{15-last-merge}. Of the \val{15-stories} stories in the backlog,
+\val{15-met} are met (\val{15-pr-only} of them on their pull request only), \val{15-partly} are partly met and
+\val{15-cancelled} was cancelled. Of the \val{15-nfr} non-functional requirements, \val{15-nfr-met} are met and
+\val{15-nfr-partly} partly met. At tag \texttt{sprint-6} the backend and the machine learning scripts are covered at
+\val{15-gate} of lines and branches, and the final mutation score is \val{15-mutation}. The code and every \gls{ci}
+job on \texttt{main} are green, but the Sprint~6 \gls{releasecheck} gives the verdict ``\val{15-verdict}'': on the
+staging site the \gls{15-ai} providers failed during the check, so the demo search ranked nothing.
+
+\section{Introduction}\label{15:sec:intro}
+
+This section gives the problem, the users, the objectives and the scope.
+
+\subsection{The problem}
+A person who wants to buy something has to read reviews, forum threads and store pages, and to judge which of them to
+believe. \shopsense does that reading for one person. The shopper types what they want in plain words, answers a short
+interview, and gets a ranked list in which every claim keeps its source: the address, the exact quote and the time it
+was retrieved.
+
+\subsection{The users}
+A \emph{guest shopper} searches without signing in. A \emph{signed-in shopper} can also keep and share searches and
+control what is remembered. A \emph{team member} runs the system and its drills. The team's product document describes
+made-up personas that guided the design: Aarav, a student who wants a short interview and a clear answer or an honest
+tie; Neha, a frequent shopper who wants a source quote on every claim; Kabir, a new parent who asks what terms mean;
+and Meera, who uses only a keyboard (\seedoc{01:sec:overall}{DOC-01}).
+
+The elicitation notes in \src{docs/elicitation/} record the plan: a survey, shopper interviews, one observation and
+one expert interview, besides a review of every outside service. Only that review is recorded as done (3 November
+2026). It showed that one language model service allowed to see private text offered no free tier that renews, that
+the web search service gives its free queries once only, and that Reddit evidence must come from archives. The results
+of the survey, the interviews, the observation and the expert interview are \notmeasured{the notes in the repository
+still mark them pending}.
+
+\subsection{Objectives}
+\begin{itemize}
+  \item Understand a request in plain words and ask only a few useful questions.
+  \item Research several sources and keep the exact quote behind every claim.
+  \item Filter and rank products in plain code, never by a language model, and say how sure the ranking is.
+  \item Keep what the shopper types away from providers that train on their inputs.
+  \item Never let one failing outside service, or a missing database, stop a search.
+  \item Run on free tiers only, at no cost (\decision{D-11}).
+\end{itemize}
+
+\subsection{Scope}
+\shopsense covers physical products, priced for India by default. It does not sell anything: every offer links to a
+store. Services and places, price alerts, a native mobile app and checkout are outside it
+(\seedoc{01:sec:overall}{DOC-01}).
+
+\section{Team and roles}\label{15:sec:team}
+
+This section lists every member, their role and their main contributions, taken from the repository history.
+
+Table~\ref{15:tab:team} counts merged pull requests as the \gls{releasecheck} does (a pull request counts for each
+member who wrote one of its commits), with the one merged after the check added from git. Story owners are those of the
+release check's status table. Counts of pull requests do not measure effort. The contribution document, which gives
+each member's record in full, is to be added later by the product owner.
+
+{\small\setlength{\tabcolsep}{4pt}\docinput{generated/team}}
+
+\section{Process}\label{15:sec:process}
+
+This section says how the team worked: Scrum, the timeline, reviews, decisions and tools.
+
+\subsection{Scrum over six sprints}
+The team worked in six sprints, with Om Pandya as product owner and the Scrum Master role passing from member to member
+(\decision{D-01}, \decision{D-02}). The unit of planning, building and acceptance was the user story from
+\src{backlog/stories.yaml} (\decision{D-03}): \val{15-stories} stories of \val{15-points} points in all. Each story had
+its own branch and reached \texttt{main} through a pull request with a named owner.
+
+\subsection{The sprint timeline}
+Figure~\ref{15:fig:timeline} and Table~\ref{15:tab:sprints} show when work actually merged. The planned dates differ
+between the team's plans, and several sprints ran earlier than planned; each sprint chapter names both
+(\seedoc{02s1:sec:goal}{DOC-02}).
+
+\mermaidfigure[\linewidth]{diagrams/timeline}{Merged work by sprint, between the six tags (UTC dates).}{15:fig:timeline}
+
+\docinput{generated/sprints}
+
+\subsection{Reviews}
+Each sprint ended with a check of the stories against their acceptance criteria, recorded in \src{docs/reviews/}. A
+failure was written down and given an owner, never fixed silently. The last of these, the Sprint~6 release check
+(\seedoc{02-6:sec:review}{DOC-02, Sprint 6}), is the source of every story's final status. The repository holds no written
+retrospective notes (the sprint chapters say so, and show that only Sprint~2's was planned), so the lessons in
+Section~\ref{15:sec:lessons} are drawn from the recorded checks.
+
+\subsection{The decision log}
+The team kept a register of decisions, each with its reason and who took it. Its export holds \val{15-decisions}
+decided entries with a \decision{D-xx} number. Examples that shape the product are: stages talk only through typed
+contracts (\decision{D-23}); the database is optional (\decision{D-28}); a guest's data is never linked to an account
+(\decision{D-36}); what the shopper types goes only to providers that do not train on it (\decision{D-51}); and the
+team diagnostics page was cancelled (\decision{D-111}).
+
+\subsection{Tools}
+The team used GitHub for the code, pull requests and \gls{ci} (GitHub Actions); \gls{supabase} for the database and
+sign-in; \gls{render} for the backend; and \gls{vercel} for the web pages. Tests use \gls{pytest}, \gls{vitest},
+\gls{playwright} with \gls{axe}, and \gls{mutmut} and \gls{stryker} for mutation testing.
+
+\section{Requirements summary}\label{15:sec:requirements}
+
+This section sums up the requirements, which the requirements specification gives in full.
+
+The specification holds \val{15-fr} functional requirements, \val{15-nfr} non-functional requirements and
+\val{15-dr} domain requirements, with \val{15-use-cases} use cases (\seedoc{01:sec:fr}{DOC-01}). The backlog groups the
+work into six EPICs: understanding the shopper; research from several sources; evidence and verification; personalised
+ranking and explanation; prices and buy links; and the platform (security, reliability and quality). The
+\val{15-stories} stories carry \val{15-criteria} acceptance criteria, and each criterion has one black-box test case
+(\seedoc{07:sec:blackbox}{DOC-07}).
+
+\section{Design summary}\label{15:sec:design}
+
+This section sums up the design documents.
+
+\begin{itemize}
+  \item \textbf{System design} (\seedoc{03:sec:architecture}{DOC-03}): a web frontend and a Python backend, a pipeline
+        of \val{15-stages} stages, an optional database, and outside services reached through one wrapper each.
+  \item \textbf{Object design} (\seedoc{04:sec:contracts}{DOC-04}): the strict, frozen contract models that stages
+        exchange, every backend module and the frontend libraries.
+  \item \textbf{Design diagrams} (\seedoc{05:sec:usecases}{DOC-05}): use case, class, sequence, activity, state,
+        component and deployment diagrams of the code at tag \texttt{sprint-6}.
+  \item \textbf{User interface} (\seedoc{12:sec:system}{DOC-12}): the design system, user flows, wireframes, every
+        screen, and the accessibility decisions.
+\end{itemize}
+
+\section{Implementation highlights}\label{15:sec:implementation}
+
+This section picks out four parts of the build that define the product.
+
+\subsection{The pipeline}
+A search runs as a chain of stages, from intake and criteria through research, extraction, matching, checking and
+ranking to explanation and prices (\seedoc{03:sec:pipeline}{DOC-03}). Each stage has a time limit and a fallback, so a
+slow or broken stage lowers the quality of a result and says so, instead of ending the search. State is held in memory
+and saved at the end, so a missing database does not stop a search.
+
+\subsection{Evidence and citations}
+Text from the web, Reddit and videos is treated as data, never as instructions, and only replies that fit a schema are
+accepted. Every claim keeps its address, exact quote and retrieval time, and a product with no source is dropped before
+scoring. Each written evidence sentence is then checked against the quotes it cites.
+
+\subsection{Decision under uncertainty}
+The language model never filters, scores or ranks products; that is plain Python code. An unknown value is never
+scored as zero: it is looked up, or else filled from similar products and marked ``estimated''. The ranking is tested
+by simulation, so close products can be shown as a tie, and products whose price could not be checked are ranked below
+those with a checked price, in a labelled group (\decision{D-103}).
+
+\subsection{Privacy by design}
+Every language model call declares how private its text is. What the shopper typed goes only to providers that do not
+train on inputs (\decision{D-51}, \decision{D-52}). Reddit text is cached for a day at most and never used for training
+(\decision{D-53}). A guest's data is never linked to an account (\decision{D-36}), and signed-in users can see,
+export and delete what is remembered (\seedoc{03:sec:security}{DOC-03}).
+
+\section{Machine learning summary}\label{15:sec:ml}
+
+This section sums up the machine learning work and its measured results.
+
+The evaluation report, the model cards and the data sheet give the full record (\seedoc{13:sec:overview}{DOC-13}). The
+product matcher is a small cross-encoder~\cite{hf-msmarco-minilm} and the citation check uses a natural language
+inference model~\cite{hf-nli-deberta}. Table~\ref{15:tab:ml} gives each measured result. Several targets were not met.
+For the matcher and source trust, the team's own labelled data was very small.
+
+{\small\docinput{generated/ml}}
+
+\section{Testing summary}\label{15:sec:testing}
+
+This section sums up the five testing documents: unit, system, interface, mutation and non-functional.
+
+\subsection{Unit tests and coverage}
+The backend, citation service, machine learning, frontend and browser suites hold \val{15-all-tests}
+tests (\seedoc{06:sec:counts}{DOC-06}). Backend and
+machine learning coverage is held at \val{15-gate} of lines and branches, with every exclusion explained; the places
+that fall short of full coverage are shown in Table~\ref{15:tab:results} (\seedoc{06:sec:coverage}{DOC-06}).
+
+\subsection{System, interface and end-to-end tests}
+Every acceptance criterion has a black-box test case, and \val{15-pass} of \val{15-criteria} pass
+(\seedoc{07:sec:summary}{DOC-07}). The \val{15-journeys} browser tests of the merge suite, which hold the four final
+journeys, passed in \gls{ci}, with an accessibility check on every page (\seedoc{08:sec:journeys}{DOC-08}). They run
+against a fake stack, so they do not show that live providers answer.
+
+\subsection{Mutation tests}
+Mutation testing changes the code on purpose and checks that a test fails. The final score is \val{15-mutation}, above
+the aim for every module measured (\seedoc{09:sec:results}{DOC-09}).
+
+\subsection{Non-functional tests}
+Table~\ref{15:tab:nfr} gives the verdict on each non-functional requirement, as the non-functional testing document
+judged it (\seedoc{10:sec:summary}{DOC-10}). A verdict follows the criteria that the requirement points to, so it can
+read ``met'' while a story it shares with another requirement is only partly met.
+
+\docinput{generated/nfr}
+
+\section{Results}\label{15:sec:results}
+
+This section puts the final measured numbers in one table.
+
+\docinput{generated/results}
+
+The staging result matters most. The release check ran on 3 December 2026 and its guest search of the deployed site
+ranked no product after \val{15-staging-time}, because the \gls{15-ai} providers did not answer; the signed-in search and
+the drill were blocked by that failure. The tests above show the code working against fakes and recorded runs, not a
+working live demo on that day.
+
+\section{What was not completed, challenges and lessons}\label{15:sec:lessons}
+
+This section lists the unfinished stories, the main difficulties and what they taught.
+
+\subsection{Stories not completed}
+Table~\ref{15:tab:not-completed} lists them. Each unmet criterion, its measured result and what would close it are in
+\seedoc{11:sec:unmet}{DOC-11}.
+
+{\small\docinput{generated/not-completed}}
+
+\subsection{Challenges}
+\begin{itemize}
+  \item \textbf{Free-tier limits.} Few providers answered in the longer studies, daily caps ran out, and a search often
+        priced or ranked few products (\seedoc{11:sec:limits}{DOC-11}).
+  \item \textbf{Little labelled data.} The matcher and source trust targets could not be shown with the small number of
+        labelled pairs and seeded conflicts entered.
+  \item \textbf{No merge block.} \texttt{main} stayed unprotected by a team decision, so \gls{ci} cannot stop a red
+        merge, and some criteria that need it stay unmet.
+  \item \textbf{Elicitation left open.} The survey, interview and observation results were never written into the
+        repository.
+\end{itemize}
+
+\subsection{Lessons}
+\begin{itemize}
+  \item Fallbacks keep a search alive, but a search that ends politely with nothing ranked still fails the shopper.
+        Measure ``ranked something'' on the live site early and often.
+  \item Targets that depend on hand labelling need the labelling planned and done before the model work.
+  \item Passing tests on fakes and a working demo are different claims, and both need their own evidence.
+  \item Writing down every failure with an owner made the final state easy to report honestly.
+\end{itemize}
+
+\section{Conclusion and future work}\label{15:sec:conclusion}
+
+This section says what was achieved and what should come next.
+
+\shopsense does the whole journey from a plain request to a ranked, sourced shortlist, with code making every
+decision, privacy rules held by tests and a fallback for each stage. It is not yet shown working on the live staging
+site: the release check's verdict is ``\val{15-verdict}''. The next steps follow from the open items:
+
+\begin{enumerate}
+  \item Check the provider keys and limits on the host, then run the staging searches, the drill and the timed demo
+        again (\seedoc{11:sec:open}{DOC-11}).
+  \item Raise the number of products priced and ranked within the free tiers.
+  \item Label more product pairs and enter the remaining seeded conflicts, then measure the matcher and source trust
+        again.
+  \item Run the usability test with people outside the team, and record the elicitation results.
+  \item Protect \texttt{main}, if the team changes its decision, so a failing check blocks a merge.
+\end{enumerate}
+
+\section{References and appendices}\label{15:sec:appendices}
+
+This section points to the references and gives the appendices: the submission index, the glossary check and the
+coverage of this report.
+
+External sources are listed in the References, and the files this report used are in its Sources.
+
+\subsection{Submission index}\label{15:sec:index}
+This subsection lists what is handed in. Table~\ref{15:tab:index} lists the PDFs. The document folders are under
+\src{docs/submission/}. Page counts are of each standalone build; the combined PDF numbers its pages once, from start
+to end. The contribution document is not part of
+this set: it is to be added later by the product owner.
+
+{\small\setlength{\tabcolsep}{4pt}\docinput{generated/index}}
+
+\begin{description}
+  \item[Source code package] \texttt{\val{15-zip-name}}: the tracked files of tag \texttt{sprint-6}
+        (\val{15-zip-files} files; \val{15-zip-bytes} bytes zipped). Its file list is
+        \src{docs/submission/14-guide/generated/source-manifest.csv}. SHA-256, in two halves:\newline
+        {\footnotesize\ttfamily\val{15-zip-sha-first}\newline\val{15-zip-sha-second}}
+  \item[Demo video] File name to be added by the product owner. No source in the repository or the team files names a
+        demo video.
+\end{description}
+
+\subsection{Terms defined in more than one document}\label{15:sec:terms}
+This subsection shows how the combined glossary treats a term that more than one document defines
+(Table~\ref{15:tab:terms}). The wording of the first definition is printed.
+
+{\small\docinput{generated/repeated-terms}}
+
+\subsection{Coverage of this document}\label{15:sec:coverage}
+This subsection maps each item this report must cover to its place.
+
+\begin{longtable}{L{0.55\linewidth}L{0.35\linewidth}}
+\toprule
+\textbf{Item} & \textbf{Covered in} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Abstract & Abstract \\
+Problem, users, objectives, scope & Section~\ref{15:sec:intro} \\
+Team, roles and contributions & Section~\ref{15:sec:team} \\
+Scrum, timeline, reviews, decisions, tools & Section~\ref{15:sec:process} \\
+Requirements summary & Section~\ref{15:sec:requirements} \\
+Design summary & Section~\ref{15:sec:design} \\
+Implementation highlights & Section~\ref{15:sec:implementation} \\
+Machine learning summary & Section~\ref{15:sec:ml} \\
+Testing summary & Section~\ref{15:sec:testing} \\
+Results table & Section~\ref{15:sec:results} \\
+Not completed, challenges, lessons & Section~\ref{15:sec:lessons} \\
+Conclusion and future work & Section~\ref{15:sec:conclusion} \\
+References and appendices; submission index & Section~\ref{15:sec:appendices} \\
+\end{longtable}
+
+\sourcessection\label{15:sec:sources}
+This appendix lists the files and the commit this report used: tag \texttt{sprint-6} (commit \texttt{8cb6d25}).
+\begin{sourcelist}
+  \item \src{backlog/stories.yaml} and \src{docs/reviews/sprint-6-check.md}: stories, final status, owners and merged
+        pull requests.
+  \item \src{docs/elicitation/lab6-section5.md} and \src{docs/elicitation/sprint-1-findings.md}: elicitation.
+  \item \src{docs/submission/common/sources/team-roles.md} and
+        \src{docs/submission/common/sources/decision-register.md}: roles and decisions.
+  \item \src{docs/submission/01-requirements/source/stakeholders.yaml}: the personas.
+  \item \src{docs/submission/15-final-report/source/merges.json}: merged pull requests between the six tags, from
+        \texttt{git log}.
+  \item \src{docs/submission/15-final-report/source/pages.json}: page counts from each document's build.
+  \item \src{docs/submission/14-guide/source/zip-build.json}: the source code package.
+  \item The generated values of the other submission documents, under \src{docs/submission/}.
+  \item \src{docs/submission/tools/gen_15_final_report.py}: the generator of every table and number here.
+\end{sourcelist}

@@ -1,0 +1,41 @@
+%% Research: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: ResearchInput ResearchResult Source SourceFailure author_hash community detail failures fetched_at id known_candidates published_at
+%% names: quality queries reason rubric source_detail source_type sources text text_hash tier title type
+%% names: url via
+classDiagram
+  direction TB
+  namespace research {
+    class ResearchInput {
+      +rubric: Rubric
+      +known_candidates: list~str~
+    }
+    class Source {
+      +id: SourceId
+      +url: HttpUrl
+      +type: SourceType
+      +tier: SourceTier
+      +title: str
+      +text: str
+      +text_hash: str
+      +fetched_at: AwareDatetime
+      +published_at: AwareDatetime | None
+      +community: str | None
+      +quality: Fraction
+      +via: api/direct/jina/search_snippet
+      +source_detail: RedditOrigin | None
+      +author_hash: str | None
+    }
+    class SourceFailure {
+      +source_type: SourceType
+      +reason: timeout/rate_limited/blocked/not_found/quota_exhausted/error
+      +detail: str
+    }
+    class ResearchResult {
+      +queries: list~str~
+      +sources: list~Source~
+      +failures: list~SourceFailure~
+    }
+  }
+  ResearchResult --> Source : sources
+  ResearchResult --> SourceFailure : failures

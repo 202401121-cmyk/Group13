@@ -1,0 +1,19 @@
+% DOC-12: UI/UX design and wireframes. main.tex is a thin wrapper: title page, contents, the body and the
+% glossary. All content lives in body.tex, which DOC-15's combined PDF includes with \includedoc{12-ui-ux}{...}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{12-ui-ux}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{UI/UX design and wireframes}{1.0}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{Yashkumar Patel}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+% No external work is cited, so the document has no reference list.
+\end{document}

@@ -1,0 +1,64 @@
+%% names-commit: sprint-5
+%% names: backend/app/api/presearch.py, backend/app/presearch.py, backend/app/memory/service.py, backend/app/early_search.py
+%% names: start_request, make_criteria, interview_turn, save_request, MemoryService, warm, recall, remember, EarlySearches
+%% names: LLMClient, IntakeResponse, Intent, CriteriaSet, InterviewStep, RememberedPreference, Rubric, categories.yaml
+%% names: /api/presearch, /intake, /criteria, /interview/start, /interview/reply
+sequenceDiagram
+  autonumber
+  actor Shopper
+  participant B as Browser app<br/>(frontend/src)
+  participant P as Pre-search API<br/>(app/api/presearch.py)
+  participant F as app/presearch.py<br/>(intake, criteria, interview)
+  participant L as LLMClient<br/>(app/llm)
+  participant M as MemoryService<br/>(app/memory)
+  participant E as EarlySearches<br/>(app/early_search.py)
+  participant D as Postgres<br/>(Supabase)
+  Shopper->>B: types a request
+  B->>P: POST /api/presearch/intake
+  P->>F: start_request
+  F->>L: intake call (private data class)
+  alt no provider answers
+    F->>F: keyword rules (categories.yaml)
+  end
+  P->>D: save_request (session ID, owner if signed in)
+  alt database off or failing
+    P->>P: request not saved, the session goes on in memory
+  end
+  P-->>B: IntakeResponse with the Intent
+  B->>P: POST /api/presearch/{session_id}/criteria
+  opt signed-in shopper
+    P->>M: warm (the memory model starts loading)
+  end
+  P->>F: make_criteria
+  F->>L: criteria call
+  alt no answer
+    F->>F: saved criteria, else the category's fixed set
+  end
+  P-->>B: CriteriaSet
+  B->>P: POST /api/presearch/{session_id}/interview/start
+  opt signed-in shopper
+    P->>M: recall (user, interview state)
+    M->>D: past preferences of this category (pgvector)
+    alt model or database fails
+      M-->>P: empty list, one log line
+    else
+      M-->>P: up to 5 RememberedPreference, marked remembered
+    end
+  end
+  P->>F: interview_turn
+  P-->>B: InterviewStep (first question)
+  loop each answer
+    Shopper->>B: answers, or changes a remembered answer
+    B->>P: POST /api/presearch/{session_id}/interview/reply
+    P->>F: interview_turn
+    opt a reply code cannot read
+      F->>L: classify the reply (private)
+    end
+    P->>E: start (once): research and extraction begin early
+    P-->>B: next question, or the finished Rubric
+  end
+  opt finished, signed-in shopper
+    P->>M: remember (in the background)
+    M->>D: save lasting preferences with embeddings
+  end
+  Shopper->>B: confirms the brief

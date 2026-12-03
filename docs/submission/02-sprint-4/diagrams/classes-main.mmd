@@ -1,0 +1,136 @@
+%% names-commit: sprint-4
+%% names: backend/app/pipeline.py, backend/app/api/search_runs.py, backend/app/contracts/pipeline.py
+%% names: backend/app/contracts/llm.py, backend/app/llm/client.py, backend/app/db/store.py, backend/app/db/postgres.py
+%% names: backend/app/db/breaker.py, backend/app/auth/verify.py, backend/app/presearch.py
+%% names: Stage, StageContext, PipelineRunner, SearchStages, DatabaseResultStore, InMemoryResultStore, ResultStore
+%% names: SearchRuns, LLMClient, WrapperLLMClient, RequestStore, PostgresRequestStore, NullRequestStore
+%% names: CircuitBreaker, TokenVerifier, SignedInUser, IntakeStage, CriteriaStage, InterviewStage
+%% names: AdaptiveInterviewStage, LiveResearchStage, ResearchStage, GuardedExtractStage, ExtractStage
+%% names: ModelMatchStage, FuzzyMatchStage, TrustVerifyStage, PriceLookupStage, EnrichStage, WeightedDecideStage
+%% names: DecideStage, ExplainStage, TemplateExplainStage, ShoppingCommerceStage, CommerceStage
+%% names: name, is_placeholder, run, fallback, search_id, time_limit_s, stages, store, aliases, search_time_limit_s
+%% names: research, extract, match, verify, enrich, decide, explain, commerce, save, requests, start, get, cancel
+%% names: stream, complete, save_request, save_search, health, breaker, allow, record_failure, record_success
+%% names: baseline, stub, go_back, cooldown_s
+classDiagram
+    direction TB
+    namespace api {
+        class SearchRuns {
+            +start(request) str
+            +get(search_id) SearchRun
+            +cancel(search_id)
+            +stream(search_id, after)
+        }
+    }
+    namespace pipeline {
+        class PipelineRunner {
+            +stages: SearchStages
+            +store: ResultStore
+            +search_time_limit_s: float
+            +run(request) SearchResult
+        }
+        class SearchStages {
+            +research: LiveResearchStage
+            +extract: GuardedExtractStage
+            +match: ModelMatchStage
+            +verify: TrustVerifyStage
+            +enrich: PriceLookupStage
+            +decide: WeightedDecideStage
+            +explain: ExplainStage
+            +commerce: ShoppingCommerceStage
+        }
+        class ResultStore {
+            <<interface>>
+            +save(result) bool
+        }
+        class DatabaseResultStore {
+            +requests: RequestStore
+            +save(result) bool
+        }
+    }
+    namespace contracts {
+        class Stage {
+            <<interface>>
+            +name: StageName
+            +is_placeholder: bool
+            +run(inp, ctx) Out
+            +fallback(inp, ctx, error) Out
+        }
+        class StageContext {
+            +search_id: str
+            +time_limit_s: float
+        }
+        class LLMClient {
+            <<interface>>
+            +complete(task, system, user, schema) T
+        }
+    }
+    namespace stages {
+        class LiveResearchStage {
+            +baseline: ResearchStage
+        }
+        class GuardedExtractStage {
+            +stub: ExtractStage
+        }
+        class ModelMatchStage {
+            +baseline: FuzzyMatchStage
+        }
+        class WeightedDecideStage {
+            +baseline: DecideStage
+        }
+        class ExplainStage {
+            +baseline: TemplateExplainStage
+        }
+        class IntakeStage
+        class CriteriaStage
+        class InterviewStage
+        class AdaptiveInterviewStage {
+            +go_back(state, question_id)
+        }
+    }
+    namespace llm {
+        class WrapperLLMClient {
+            +complete(task, system, user, schema) T
+        }
+    }
+    namespace db {
+        class RequestStore {
+            <<interface>>
+            +save_request(...) SaveOutcome
+            +save_search(...) bool
+            +health() DbHealth
+        }
+        class PostgresRequestStore {
+            +breaker: CircuitBreaker
+        }
+        class NullRequestStore
+        class CircuitBreaker {
+            +cooldown_s: float
+            +allow() bool
+            +record_failure() bool
+            +record_success()
+        }
+    }
+    namespace auth {
+        class TokenVerifier {
+            +verify(token) SignedInUser
+        }
+        class SignedInUser
+    }
+    SearchRuns --> PipelineRunner : runs each search
+    PipelineRunner *-- SearchStages
+    PipelineRunner --> ResultStore
+    PipelineRunner ..> StageContext
+    PipelineRunner ..> Stage : run_stage
+    ResultStore <|.. DatabaseResultStore
+    DatabaseResultStore --> RequestStore
+    RequestStore <|.. PostgresRequestStore
+    RequestStore <|.. NullRequestStore
+    PostgresRequestStore *-- CircuitBreaker
+    InterviewStage <|-- AdaptiveInterviewStage
+    LLMClient <|.. WrapperLLMClient
+    GuardedExtractStage --> LLMClient
+    IntakeStage --> LLMClient
+    CriteriaStage --> LLMClient
+    ExplainStage --> LLMClient
+    TokenVerifier ..> SignedInUser : verify gives

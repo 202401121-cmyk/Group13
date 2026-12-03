@@ -1,0 +1,166 @@
+%% The search contracts (backend/app/contracts/ pipeline.py, common.py, entities.py, verify.py, research.py, claims.py,
+%% evidence.py, explain.py, commerce.py) at tag sprint-6. Every class inherits Contract; fields shown are a selection.
+%% DecideResult is drawn in full in the decide model figure.
+%% names: SearchRequest SearchResult ProductSummary Product Variant ResolvedValue CommunitySignal Source Claim Citation
+%% names: StageReport StageName StageStatus Explanation ExplanationSentence CommerceResult Offer SearchRun SearchRunStatus
+%% names: SearchRunStarted ProgressEvent DecideResult Rubric Money ValueState SourceType SourceTier
+%% names: raw_query user_id started_at finished_at partial coverage_note saved llm_unavailable cached cached_at
+%% names: stage_reports citations explanations commerce sources products decision schema_version
+%% names: recommender_count weighted_mentions supporting_claim_ids conflicting_claim_ids alternatives
+%% names: fetched_at published_at text_hash data_class author_hash source_id source_url product_mention quote
+%% names: claim_type polarity retrieved_at extracted_at promotional promotional_reason claim_id
+%% names: duration_ms fallback_reason trade_off unverified offers no_offer listing_title availability as_of
+%% names: title_matched variant_matched over_budget event_id sources_found progress
+classDiagram
+  direction TB
+  class SearchRequest {
+    +str session_id
+    +str user_id
+    +str raw_query
+    +Rubric rubric
+  }
+  class SearchRun {
+    +str search_id
+    +SearchRunStatus status
+    +datetime started_at
+    +datetime finished_at
+    +list~ProgressEvent~ progress
+    +SearchResult result
+  }
+  class SearchRunStatus {
+    <<enumeration>>
+    queued
+    running
+    done
+    partial
+    failed
+    cancelled
+  }
+  class SearchRunStarted {
+    +str search_id
+  }
+  class ProgressEvent {
+    +int event_id
+    +str search_id
+    +StageName stage
+    +status
+    +datetime at
+    +str message
+    +dict sources_found
+  }
+  class SearchResult {
+    +str schema_version
+    +str search_id
+    +SearchRequest request
+    +bool partial
+    +list~ProductSummary~ products
+    +DecideResult decision
+    +list~Explanation~ explanations
+    +CommerceResult commerce
+    +list~Source~ sources
+    +list~Citation~ citations
+    +list~StageReport~ stage_reports
+    +str coverage_note
+    +bool saved
+    +bool llm_unavailable
+    +bool cached
+  }
+  class ProductSummary {
+    +Product product
+    +list~ResolvedValue~ values
+    +CommunitySignal community
+  }
+  class Product {
+    +str id
+    +str name
+    +str brand
+    +list~str~ aliases
+    +list~Variant~ variants
+    +int recommender_count
+    +float weighted_mentions
+  }
+  class ResolvedValue {
+    +str product_id
+    +str criterion_key
+    +ValueState state
+    +float score
+    +value
+    +float confidence
+    +list~str~ supporting_claim_ids
+    +list~str~ conflicting_claim_ids
+  }
+  class Source {
+    +str id
+    +HttpUrl url
+    +SourceType type
+    +SourceTier tier
+    +str title
+    +str text
+    +datetime fetched_at
+    +data_class
+  }
+  class Claim {
+    +str id
+    +str source_id
+    +HttpUrl source_url
+    +str product_mention
+    +str criterion_key
+    +value
+    +str quote
+    +ClaimType claim_type
+    +datetime retrieved_at
+    +bool promotional
+  }
+  class Citation {
+    +str claim_id
+    +str source_id
+    +str quote
+    +value
+    +datetime retrieved_at
+  }
+  class StageReport {
+    +StageName stage
+    +StageStatus status
+    +int duration_ms
+    +str fallback_reason
+    +list~str~ notes
+  }
+  class Explanation {
+    +str product_id
+    +list~ExplanationSentence~ sentences
+    +str trade_off
+    +list~str~ unverified
+    +method
+  }
+  class CommerceResult {
+    +list~Offer~ offers
+    +dict no_offer
+  }
+  class Offer {
+    +str product_id
+    +str store
+    +HttpUrl url
+    +Money price
+    +availability
+    +datetime as_of
+    +bool over_budget
+  }
+  class DecideResult
+  SearchRun --> SearchRunStatus
+  SearchRun *-- ProgressEvent
+  SearchRun o-- SearchResult : when done or partial
+  SearchResult *-- SearchRequest
+  SearchResult *-- ProductSummary
+  SearchResult o-- DecideResult
+  SearchResult *-- Explanation
+  SearchResult o-- CommerceResult
+  SearchResult *-- Source
+  SearchResult *-- Citation
+  SearchResult *-- StageReport
+  ProductSummary *-- Product
+  ProductSummary *-- ResolvedValue
+  ResolvedValue ..> Claim : cites by claim id
+  Citation ..> Claim : one per cited claim
+  Citation ..> Source : names by source id
+  Claim ..> Source : read from
+  CommerceResult *-- Offer

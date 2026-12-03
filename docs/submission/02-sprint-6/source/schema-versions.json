@@ -1,0 +1,5 @@
+{
+  "about": "SCHEMA_VERSION in backend/app/contracts/common.py at each tag (`git show <tag>:<path>`), read 3 Dec 2026.",
+  "sprint-5": "1.11.0",
+  "sprint-6": "1.15.0"
+}

@@ -1,0 +1,14 @@
+# Lines from the logs of CI run 41858907269 (tag sprint-1, commit 99f92c1), saved on 3 Dec 2026 with:
+#   gh run view --repo 202401121-cmyk/Group13 --job <job id> --log
+# Only the lines that hold a count or a total are kept, exactly as logged (colour codes removed).
+backend	Lint	2026-11-04T15:33:42.2093076Z All checks passed!
+backend	Types	2026-11-04T15:33:46.8186679Z Success: no issues found in 86 source files
+backend	Tests (no live APIs)	2026-11-04T15:34:18.1585896Z TOTAL                                  4469    106    98%
+backend	Tests (no live APIs)	2026-11-04T15:34:18.1586629Z Required test coverage of 70.0% reached. Total coverage: 97.63%
+backend	Shared contracts are up to date	2026-11-04T15:34:18.7484193Z wrote 56 schemas and 12 examples to /home/runner/work/Group13/Group13/shared/contracts
+frontend	Run npm test --if-present	2026-11-04T15:35:03.4145154Z  Test Files  9 passed (9)
+frontend	Run npm test --if-present	2026-11-04T15:35:03.4147280Z       Tests  107 passed (107)
+ml	Lint	2026-11-04T15:33:30.2665401Z All checks passed!
+ml	Types	2026-11-04T15:33:34.3280869Z Success: no issues found in 11 source files
+ml	Tests	2026-11-04T15:33:35.9716205Z 118 passed in 0.80s
+backend-windows	Shared contracts are up to date	2026-11-04T15:34:14.3230876Z wrote 56 schemas and 12 examples to D:\a\Group13\Group13\shared\contracts

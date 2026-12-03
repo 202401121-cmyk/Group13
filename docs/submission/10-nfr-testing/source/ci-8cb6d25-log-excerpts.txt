@@ -1,0 +1,58 @@
+# Excerpts from the logs of two GitHub Actions runs on main at 8cb6d25 (tag sprint-6), saved on 3 Dec 2026.
+# Commands: gh run view 46985233791 --repo 202401121-cmyk/Group13 --log   (workflow CI)
+#           gh run view 46985233743 --repo 202401121-cmyk/Group13 --log   (workflow Merge e2e)
+# Colour codes removed; each line is copied whole otherwise (job, step, timestamp, text).
+## CI run 46985233791, quality-gate job
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:27.7468784Z if ! git show origin/main:backend/evals/results/us49-gate.json > "$RUNNER_TEMP/main-gate.json"; then
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:27.7469347Z   rm -f "$RUNNER_TEMP/main-gate.json"
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:28.0092856Z python -m evals.gate --baseline "$RUNNER_TEMP/main-gate.json"
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:28.0093302Z echo "Gate step took $(( $(date +%s) - started )) s"
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:30.9013445Z gate.expected_survival: 0.9922 rate
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:30.9014161Z gate.claims_without_quote: 0 claims
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:30.9014796Z gate.shown_without_source: 0 products
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:30.9015436Z gate.claims_kept: 136 claims
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:30.9016004Z gate.label_disagreements: 0 briefs
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:30.9016604Z The gate took 1.6 s (5 recordings).
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:30.9995155Z Gate step took 2 s
+quality-gate	UNKNOWN STEP	2026-12-02T22:28:31.8022323Z 100 floors, 0 problems
+## CI run 46985233791, backend job (Linux, Python 3.11)
+backend	UNKNOWN STEP	2026-12-02T22:36:43.2590618Z TOTAL   31798      0   7936      0   100%
+backend	UNKNOWN STEP	2026-12-02T22:36:43.2591255Z Required test coverage of 100.0% reached. Total coverage: 100.00%
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2457100Z app/auth             100.0%   (278 of 278 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2457554Z app/cache            100.0%   (183 of 183 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2457921Z app/commerce         100.0%   (863 of 863 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2458288Z app/contracts        100.0%   (1721 of 1721 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2458677Z app/criteria         100.0%   (412 of 412 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2459017Z app/db               100.0%   (756 of 756 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2459370Z app/early_search.py  100.0%   (190 of 190 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2459723Z app/enrich           100.0%   (1212 of 1212 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2460260Z app/entities         100.0%   (720 of 720 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2461122Z app/explain          100.0%   (1004 of 1004 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2461469Z app/extract          100.0%   (852 of 852 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2461816Z app/intake           100.0%   (602 of 602 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2462176Z app/interview        100.0%   (1009 of 1009 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2462521Z app/llm              100.0%   (1645 of 1645 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2462853Z app/memory           100.0%   (855 of 855 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2463194Z app/pipeline.py      100.0%   (957 of 957 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2463562Z app/presearch.py     100.0%   (38 of 38 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2463922Z app/promo            100.0%   (502 of 502 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2464287Z app/search_run_limits.py 100.0%   (31 of 31 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2464652Z app/research         100.0%   (5041 of 5041 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2465013Z app/verify           100.0%   (1084 of 1084 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2465356Z app/decide           100.0%   (1585 of 1585 statements, gate 100%)
+backend	UNKNOWN STEP	2026-12-02T22:38:49.2465764Z Coverage gates passed: 100% on core modules, 100% on app/decide/.
+## CI run 46985233791, backend job, step 'Citation service (nli_service/)' (its own gate)
+backend	UNKNOWN STEP	2026-12-02T22:39:06.6258394Z TOTAL          325     15     44      1    95%
+backend	UNKNOWN STEP	2026-12-02T22:39:06.6258705Z Required test coverage of 90.0% reached. Total coverage: 95.12%
+## CI run 46985233791, frontend job
+frontend	UNKNOWN STEP	2026-12-02T22:30:44.4075765Z File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+frontend	UNKNOWN STEP	2026-12-02T22:30:44.3891610Z  Test Files  135 passed (135)
+frontend	UNKNOWN STEP	2026-12-02T22:30:44.3902820Z       Tests  2527 passed (2527)
+frontend	UNKNOWN STEP	2026-12-02T22:30:44.4088312Z All files          |     100 |      100 |   99.79 |     100 |                   
+## CI run 46985233791, ml job
+ml	UNKNOWN STEP	2026-12-02T22:28:39.6848771Z TOTAL    4057      0   1084      0   100%
+ml	UNKNOWN STEP	2026-12-02T22:28:39.6849181Z Required test coverage of 100% reached. Total coverage: 100.00%
+ml	UNKNOWN STEP	2026-12-02T22:28:39.6849400Z 868 passed, 1 skipped in 10.62s
+## Merge e2e run 46985233743, merge-e2e job
+merge-e2e	UNKNOWN STEP	2026-12-02T22:30:16.5796684Z Running 6 tests using 1 worker
+merge-e2e	UNKNOWN STEP	2026-12-02T22:31:37.8615702Z   6 passed (1.5m)

@@ -1,0 +1,50 @@
+# The Sprint 5 plans that are not in the repository, copied word for word on 3 Dec 2026 (Yashkumar Patel, DOC-02).
+# Read by docs/submission/tools/gen_02_sprint_5.py. Every value is a quote from the file named in its block; nothing
+# here is worked out. The repository's own sources (backlog/stories.yaml, the decision register in
+# docs/submission/common/sources/) are read directly by the generator, not copied here.
+
+original_plan:
+  file: "ShopSense Sprint Plan, version 1.0, 14 October 2026 (team file), section 8 \"Sprint 5: Feature-complete\""
+  planned_dates: "16 – 29 November 2026"
+  review: "Saturday 28 November 2026"
+  scrum_master: "Pal Jalodara"
+  story_points: "41 (36 core + 5 Plus)"
+  goal: >-
+    Personal and complete: preference memory, a citation check, compare and instant re-ranking, prices and buy links,
+    YouTube and hard pages, and missing-fact lookup.
+  demonstration: >-
+    Memory pre-fill; enrichment raising coverage; planted wrong claims caught; sliders and compare; prices with
+    times; a YouTube source.
+  drill: "Disable the NLI model; explanations fall back to quoted sentences."
+
+plan_v2:
+  file: "project_docs/08_SPRINT_PLAN.md (team notes, Plan v2, proposed 3 Nov 2026), section 8 and section 2"
+  heading: "## 8. Sprint 5: feature-complete (30 Nov – 6 Dec)"
+  review: "Sat 5 Dec"
+  scrum_master: "Pal Jalodara"
+  goal: >-
+    Personal and complete: memory, a citation check, compare and instant re-ranking, missing-fact lookup, caching,
+    clear module interfaces, memory controls, traceability, accessibility and the consistency metrics.
+    Feature-complete.
+  # The story rows of the section 8 table, in its order (ID only).
+  stories: [US-06, US-22, US-23, US-41, US-34, US-35, US-11, US-33, US-29, US-51]
+  # Section 7 (Sprint 4), two rows of its story table, and section 8's line on Plus stories.
+  sprint_4_pull_ins:
+    - "| US-24 Current price and buy link (planned pull-in) | 5 | Jenish | #64 | #35 |"
+    - "| US-38 YouTube and hard-to-read pages (planned pull-in) | 5 | Pal | #65 | #19, #21 |"
+  plus: >-
+    Plus, only if every core story above is merged (P-05 order, if approved): US-47 per-user rate limits (Vaishvi,
+    #86), US-53 reconnect (Jenish, #87), US-54 team diagnostics (Jhanvi, #88), US-37 save or share (Yashkumar, #85),
+    US-42 community reading (Harshkumar, #67).
+  started_not_finished: "Started this sprint, finished in Sprint 6: US-50 worst-case suite (Palak, #81; after #54)."
+  demo: >-
+    Demo: memory pre-fill; enrichment raising coverage; planted wrong claims caught; sliders and compare; prices with
+    times; a YouTube source.
+  drills: >-
+    Drills: disable the NLI model, and explanations fall back to quoted sentences; switch YouTube and one LLM key off
+    (#72).
+
+lab6:
+  file: "ShopSense Requirements Specification (Lab 6, team file), section 5 \"Requirements by sprint\", the Sprint 5 row"
+  planned_dates: "16 – 29 Nov 2026"
+  requirements: "FR-06, FR-11, FR-19, FR-20, FR-21, FR-24, FR-27, DR-01, DR-04"

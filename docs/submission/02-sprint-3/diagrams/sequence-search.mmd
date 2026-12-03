@@ -1,0 +1,61 @@
+%% Sprint 3, part 2 of the main flow: from the confirmed brief to the ranked, sourced result, at tag sprint-3.
+%% names-commit: sprint-3
+%% names: backend/app/api/search_runs.py backend/app/pipeline.py backend/app/api/evidence.py
+%% names: frontend/src/routes/research.tsx frontend/src/routes/s.$sessionId.results.tsx
+%% names: SearchRuns PipelineRunner run_stage LiveResearchStage GuardedExtractStage ModelMatchStage FuzzyMatchStage
+%% names: TrustVerifyStage WeightedDecideStage EnrichStage ExplainStage CommerceStage DatabaseResultStore save_search
+%% names: SearchRequest SearchRunStarted ProgressEvent SearchRun SearchResult EvidenceResponse evidence_for
+%% names: extract_claims LLMClient MATCHER trust_method tier_order is_placeholder coverage_note saved
+%% names: /api/search/runs /evidence /events
+sequenceDiagram
+    autonumber
+    actor Shopper
+    participant FE as Frontend pages
+    participant SR as SearchRuns
+    participant PR as PipelineRunner
+    participant RX as LiveResearchStage, GuardedExtractStage
+    participant MV as ModelMatchStage, TrustVerifyStage
+    participant DE as WeightedDecideStage
+    participant STUB as EnrichStage, ExplainStage, CommerceStage
+    participant DB as DatabaseResultStore
+
+    Shopper->>FE: confirms the brief and starts the research
+    FE->>SR: POST /api/search/runs with a SearchRequest
+    SR-->>FE: 202 and a SearchRunStarted with the search ID
+    FE->>SR: GET the run's /events stream
+    SR->>PR: run() in a worker thread
+    Note over PR,STUB: every stage runs through run_stage() with its time limit, and its fallback runs on an error or a timeout
+    PR->>RX: research: web search, review pages, Reddit archive
+    alt research fails or times out
+        RX-->>PR: fallback, one query and no sources
+    end
+    PR->>RX: extract each source, extract_claims through LLMClient
+    alt no valid answer for a source
+        RX-->>PR: that source gives no claims, and the others go on
+    end
+    PR->>MV: match the product names, with the model when MATCHER is model
+    alt the model can't load, fails or runs past its time share
+        MV-->>PR: FuzzyMatchStage, method fuzzy
+    end
+    PR->>MV: verify the claims with learned source trust
+    alt verify fails
+        MV-->>PR: tier order, trust_method tier_order
+    end
+    PR->>STUB: enrich, a stub that adds nothing
+    PR->>DE: decide, filter on the rules, then the weighted score
+    alt decide fails
+        DE-->>PR: the example ranking, labelled a sample
+    end
+    PR->>STUB: explain and commerce, stubs with example data
+    SR-->>FE: a ProgressEvent as each stage starts and ends
+    PR->>DB: save the SearchResult
+    alt database off, down, slow or breaker open
+        DB-->>PR: false, so SearchResult saved is false
+    end
+    PR-->>SR: SearchResult
+    FE->>SR: GET the run
+    SR-->>FE: SearchRun holding the SearchResult
+    FE-->>Shopper: ranked cards, filtered out, can't tell, coverage note
+    Shopper->>FE: clicks a value on a card
+    FE->>SR: GET the run's /evidence for one product and criterion
+    SR-->>FE: EvidenceResponse with each quote and its source

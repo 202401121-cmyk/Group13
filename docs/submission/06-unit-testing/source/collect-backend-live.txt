@@ -1,0 +1,5 @@
+# From backend/: python -m pytest --collect-only -q -m "live" -p no:cacheprovider (with the -q in pyproject.toml addopts: one line per file)
+# Saved for DOC-06 on 3 Dec 2026, from the code at tag sprint-6 (commit 8cb6d25). Tests were collected, not run.
+tests/live/test_matcher_live.py: 1
+tests/live/test_reddit_archives_live.py: 2
+tests/live/test_smoke_apis_live.py: 1

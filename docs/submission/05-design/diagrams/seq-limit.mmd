@@ -1,0 +1,32 @@
+%% A search over the search limit at tag sprint-6 (US-47, D-110).
+%% names: backend/app/api/rate_limits.py backend/app/api/search_runs.py config/rate_limits.yaml
+%% names: frontend/src/lib/api/client.ts frontend/src/lib/results/liveAdapter.ts frontend/src/lib/results/controller.ts
+%% names: frontend/src/lib/results/searchWait.ts RequestLimit search_allowed client_address key_for SlidingWindow
+%% names: TOO_MANY_SEARCHES Retry-After retryAfterSeconds ApiError ResearchError holdSearches useSearchWait
+%% names: searchWaitText limited searches_per_window requests_per_window window_seconds
+sequenceDiagram
+  autonumber
+  actor S as Shopper
+  participant B as Browser app
+  participant M as RequestLimit middleware
+  participant G as search_allowed
+  participant R as Search runs API
+
+  S->>B: Start research, once more than the limit allows
+  B->>M: POST /api/search/runs
+  M->>M: every request counts against requests_per_window
+  M->>G: within that limit, the route's dependency runs
+  G->>G: client_address, then key_for the user id or the guest's address, as a salted hash
+  G->>G: searches.take(key) on the SlidingWindow
+  alt under searches_per_window in the window
+    G->>R: the route runs: 202, or 503 when every worker is busy
+  else over the limit
+    G-->>B: 429, detail TOO_MANY_SEARCHES, Retry-After in whole seconds
+    B->>B: ApiError kind limited with retryAfterSeconds
+    B->>B: ResearchError limited, then holdSearches(Retry-After)
+    B-->>S: You can search again in N seconds, start buttons off
+    loop once a second until zero
+      B->>B: useSearchWait counts down
+    end
+    B-->>S: start buttons on again
+  end

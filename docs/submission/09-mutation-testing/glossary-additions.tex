@@ -1,0 +1,14 @@
+% DOC-09's glossary additions: terms the shared glossary lacks (keys start with 09-). Input in main.tex after
+% \usepackage{shopsense}; to be moved into common/glossary.tex by a DOC-00 follow-up.
+\newglossaryentry{09-mutationtesting}{name={mutation testing},description={A way to test the tests: a tool makes
+  many small changes to the code, one at a time, and runs the tests against each changed copy to see whether any
+  test fails}}
+\newglossaryentry{09-mutant}{name={mutant},description={One changed copy of the code that mutation testing makes,
+  such as \texttt{>} turned into \texttt{>=}. A test that fails against it kills it; a mutant no test notices
+  survives}}
+\newglossaryentry{09-survivor}{name={survivor},description={A mutant that every test passed against, so no test
+  noticed the change}}
+\newglossaryentry{09-equivalent}{name={equivalent mutant},description={A mutant that cannot change what the code
+  does, so no test can ever kill it. Each one in this project is recorded with the reason}}
+\newglossaryentry{09-score}{name={mutation score},description={The share of mutants the tests catch. Here, as both
+  tools count it: mutants killed or timed out, over every mutant that ran}}

@@ -1,0 +1,21 @@
+% DOC-02, Sprint 1 chapter: the standalone wrapper. All content is in body.tex, which DOC-15's combined PDF includes
+% with \includedoc{02-sprint-1}{Sprint 1}. See docs/submission/README.md.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{02-sprint-1}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Sprint 1: the walking skeleton}{1.0}{3 Dec 2026}{tag sprint-1 (commit 99f92c1); repository at tag sprint-6 (commit 8cb6d25)}{Manu Pardhan}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\sloppy
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

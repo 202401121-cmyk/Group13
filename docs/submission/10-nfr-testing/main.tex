@@ -1,0 +1,20 @@
+% DOC-10, non-functional testing (Harshkumar Kodavala). A thin wrapper: all content is in body.tex, which DOC-15's
+% combined PDF includes with \includedoc{10-nfr-testing}{Non-functional testing}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{10-nfr-testing}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Non-functional testing}{1.0}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{Harshkumar Kodavala}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

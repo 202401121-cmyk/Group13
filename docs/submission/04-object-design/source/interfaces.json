@@ -1,0 +1,5520 @@
+{
+ "commit": "sprint-6 (8cb6d25)",
+ "python": "3.11.15",
+ "modules": [
+  {
+   "title": "api",
+   "module": "app.api",
+   "path": "backend/app/api/",
+   "doc": "HTTP routes beyond the walking skeleton's search endpoint (US-05: the pre-search API; US-12: search runs; US-30: the user routes; US-37: share links).",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "InMemorySessionStore",
+     "file": "backend/app/api/sessions.py",
+     "line": 49,
+     "kind": "class",
+     "doc": "Thread-safe. A session expires 2 hours after it was last used; at most 1,000 are kept.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(ttl_s: float = 7200, max_sessions: int = 1000, clock: Callable[[], float] = monotonic) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 52
+      },
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(session_id: str) -> PresearchSession | None",
+       "doc": "",
+       "raises": [],
+       "line": 65
+      },
+      {
+       "name": "put",
+       "kind": "method",
+       "signature": "(session: PresearchSession) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 79
+      },
+      {
+       "name": "delete",
+       "kind": "method",
+       "signature": "(session_id: str) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 88
+      },
+      {
+       "name": "lock",
+       "kind": "method",
+       "signature": "(session_id: str) -> Iterator[None]",
+       "doc": "One request at a time for a session; different sessions never wait for each other.",
+       "raises": [],
+       "line": 92
+      },
+      {
+       "name": "locks_in_use",
+       "kind": "method",
+       "signature": "() -> int",
+       "doc": "",
+       "raises": [],
+       "line": 111
+      }
+     ]
+    },
+    {
+     "name": "PresearchSession",
+     "file": "backend/app/contracts/presearch.py",
+     "line": 125,
+     "kind": "model",
+     "doc": "Everything the pre-search API knows about one shopper. GET /api/presearch/{session_id} returns it whole.",
+     "bases": [
+      "Contract"
+     ],
+     "fields": [
+      "session_id",
+      "request",
+      "unclear_attempts",
+      "intent",
+      "criteria",
+      "interview",
+      "interview_step",
+      "request_saved",
+      "note"
+     ],
+     "methods": []
+    },
+    {
+     "name": "RunSettings",
+     "file": "backend/app/api/search_runs.py",
+     "line": 128,
+     "kind": "dataclass",
+     "doc": "",
+     "bases": [],
+     "fields": [
+      "workers",
+      "keep_s",
+      "ping_s",
+      "max_kept",
+      "early"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(workers: int = 4, keep_s: float = 1800.0, ping_s: float = 15.0, max_kept: int = 500, early: bool = False) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "SearchRuns",
+     "file": "backend/app/api/search_runs.py",
+     "line": 211,
+     "kind": "class",
+     "doc": "Every search run this server knows about, the worker pool that runs them, and their progress streams.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(runner_factory: Callable[[], PipelineRunner], settings: RunSettings | None = None, clock: Callable[[], float] = monotonic, wall_clock: Callable[[], datetime] = SearchRuns.<lambda>) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 214
+      },
+      {
+       "name": "open_streams",
+       "kind": "property",
+       "signature": "() -> int",
+       "doc": "How many progress streams are open right now.",
+       "raises": [],
+       "line": 234
+      },
+      {
+       "name": "start",
+       "kind": "method",
+       "signature": "(request: SearchRequest) -> str | None",
+       "doc": "Start a run and return its ID at once, or None when every worker is busy.",
+       "raises": [],
+       "line": 242
+      },
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(search_id: str, viewer: str | None = None) -> SearchRun",
+       "doc": "The run's state. `viewer` is the caller's user id (None for a guest): an owned run is only its owner's.",
+       "raises": [],
+       "line": 270
+      },
+      {
+       "name": "cancel",
+       "kind": "method",
+       "signature": "(search_id: str, viewer: str | None = None) -> tuple[SearchRun, bool]",
+       "doc": "Ask a run to stop before its next stage. Returns its state and whether the request took effect.",
+       "raises": [],
+       "line": 275
+      },
+      {
+       "name": "evidence",
+       "kind": "method",
+       "signature": "(search_id: str, product_id: str, criterion_key: str, viewer: str | None = None) -> EvidenceResponse",
+       "doc": "The claims behind one value of a finished run, with their sources (US-21).",
+       "raises": [
+        "EvidenceUnavailable"
+       ],
+       "line": 285
+      },
+      {
+       "name": "drop_expired",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "Drop every finished run past its keep-time now, with no request (D-53).",
+       "raises": [],
+       "line": 304
+      },
+      {
+       "name": "resume_from",
+       "kind": "method",
+       "signature": "(search_id: str, last_event_id: str | None, viewer: str | None = None) -> int | None",
+       "doc": "The event ID a stream starts after, or None when the run has ended and the client has seen all of it.",
+       "raises": [],
+       "line": 314
+      },
+      {
+       "name": "stream",
+       "kind": "method",
+       "signature": "(search_id: str, after: int) -> AsyncIterator[ServerSentEvent]",
+       "doc": "Every progress event after `after`, live, then one final \"run\" event. Silent spells get a keep-alive.",
+       "raises": [],
+       "line": 338
+      },
+      {
+       "name": "close",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "At shutdown: refuse new runs, ask every run to stop before its next stage, and end the open streams.",
+       "raises": [],
+       "line": 376
+      }
+     ]
+    },
+    {
+     "name": "SessionStore",
+     "file": "backend/app/api/sessions.py",
+     "line": 31,
+     "kind": "protocol",
+     "doc": "",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(session_id: str) -> PresearchSession | None",
+       "doc": "",
+       "raises": [],
+       "line": 32
+      },
+      {
+       "name": "put",
+       "kind": "method",
+       "signature": "(session: PresearchSession) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 34
+      },
+      {
+       "name": "delete",
+       "kind": "method",
+       "signature": "(session_id: str) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 36
+      },
+      {
+       "name": "lock",
+       "kind": "method",
+       "signature": "(session_id: str) -> AbstractContextManager[None]",
+       "doc": "Hold one session while a route reads it, checks it and writes it back.",
+       "raises": [],
+       "line": 38
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "account_router",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "<fastapi.routing.APIRouter object>",
+     "type": "APIRouter"
+    },
+    {
+     "name": "default_runner",
+     "file": "backend/app/api/search_runs.py",
+     "line": 564,
+     "kind": "function",
+     "doc": "The runner POST /api/search uses: the default stages, saving to the database when one is set (FX-4), and the result cache for an exact repeat (US-34, D-80; RESULT_CACHE=off runs every search).",
+     "signature": "() -> PipelineRunner",
+     "raises": []
+    },
+    {
+     "name": "load_run_settings",
+     "file": "backend/app/api/search_runs.py",
+     "line": 137,
+     "kind": "function",
+     "doc": "SEARCH_RUN_WORKERS, SEARCH_RUN_KEEP_MINUTES, SEARCH_RUN_PING_SECONDS and SEARCH_RUN_MAX_KEPT, with defaults.",
+     "signature": "(env: Mapping[str, str] | None = None) -> RunSettings",
+     "raises": []
+    },
+    {
+     "name": "owned_by",
+     "file": "backend/app/api/account.py",
+     "line": 383,
+     "kind": "function",
+     "doc": "The request with its owner set from the checked token: the user's id, or None for a guest.",
+     "signature": "(request: SearchRequest, user: SignedInUser | None) -> SearchRequest",
+     "raises": []
+    },
+    {
+     "name": "presearch_router",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "<fastapi.routing.APIRouter object>",
+     "type": "APIRouter"
+    },
+    {
+     "name": "search_runs_router",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "<fastapi.routing.APIRouter object>",
+     "type": "APIRouter"
+    },
+    {
+     "name": "share_router",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "<fastapi.routing.APIRouter object>",
+     "type": "APIRouter"
+    }
+   ]
+  },
+  {
+   "title": "auth",
+   "module": "app.auth",
+   "path": "backend/app/auth/",
+   "doc": "Sign-in (US-30): checking a Supabase access token from the browser, and the routes' view of who is asking.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "AuthSettings",
+     "file": "backend/app/auth/settings.py",
+     "line": 27,
+     "kind": "dataclass",
+     "doc": "",
+     "bases": [],
+     "fields": [
+      "issuer",
+      "audience"
+     ],
+     "methods": [
+      {
+       "name": "jwks_url",
+       "kind": "property",
+       "signature": "() -> str",
+       "doc": "",
+       "raises": [],
+       "line": 32
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(issuer: str, audience: str = 'authenticated') -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "AuthUnavailable",
+     "file": "backend/app/auth/keys.py",
+     "line": 40,
+     "kind": "exception",
+     "doc": "The signing keys can't be had right now, so no token can be checked. Never a reason to refuse a guest.",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": []
+    },
+    {
+     "name": "Caller",
+     "file": "backend/app/auth/http.py",
+     "line": 28,
+     "kind": "dataclass",
+     "doc": "The user a good token named, or None. `problem` says why a token that came named nobody.",
+     "bases": [],
+     "fields": [
+      "user",
+      "token_given",
+      "problem"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(user: SignedInUser | None = None, token_given: bool = False, problem: Problem | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "InvalidToken",
+     "file": "backend/app/auth/verify.py",
+     "line": 28,
+     "kind": "exception",
+     "doc": "The token was not accepted. The message is a plain reason, never the token.",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": []
+    },
+    {
+     "name": "KeySet",
+     "file": "backend/app/auth/keys.py",
+     "line": 81,
+     "kind": "class",
+     "doc": "The cached key set. Safe to share between threads.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(fetch: KeyFetch, clock: Callable[[], float] = monotonic, keep_s: float = 600.0, stale_s: float = 1200.0, gap_s: float = 30.0, deadline_s: float = 5.0) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 84
+      },
+      {
+       "name": "key_for",
+       "kind": "method",
+       "signature": "(kid: str) -> PyJWK",
+       "doc": "The key with this id. Raises UnknownKey, or AuthUnavailable when no key set can be had.",
+       "raises": [
+        "AuthUnavailable",
+        "UnknownKey"
+       ],
+       "line": 105
+      }
+     ]
+    },
+    {
+     "name": "OptionalUser",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "Annotated",
+     "type": "_AnnotatedAlias"
+    },
+    {
+     "name": "SignedInUser",
+     "file": "backend/app/auth/verify.py",
+     "line": 32,
+     "kind": "dataclass",
+     "doc": "Who the token belongs to: the Supabase user id, and nothing else (no email, D-36).",
+     "bases": [],
+     "fields": [
+      "id"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(id: UUID) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "TokenVerifier",
+     "file": "backend/app/auth/verify.py",
+     "line": 42,
+     "kind": "class",
+     "doc": "",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(settings: AuthSettings, keys: KeySet) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 43
+      },
+      {
+       "name": "verify",
+       "kind": "method",
+       "signature": "(token: str) -> SignedInUser",
+       "doc": "The signed-in user. Raises InvalidToken, or AuthUnavailable when the signing keys can't be had.",
+       "raises": [
+        "InvalidToken"
+       ],
+       "line": 47
+      }
+     ]
+    },
+    {
+     "name": "UnknownKey",
+     "file": "backend/app/auth/keys.py",
+     "line": 44,
+     "kind": "exception",
+     "doc": "The token names a key id the project hasn't published.",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": []
+    },
+    {
+     "name": "auth_settings_from",
+     "file": "backend/app/auth/settings.py",
+     "line": 42,
+     "kind": "function",
+     "doc": "The settings for a project address, or None (sign-in off) when it is missing or not a plain https address.",
+     "signature": "(url: str | None) -> AuthSettings | None",
+     "raises": []
+    },
+    {
+     "name": "get_token_verifier",
+     "file": "",
+     "line": 0,
+     "kind": "function",
+     "doc": "The app's verifier, built on first use from SUPABASE_URL. None when sign-in is off. Tests override it.",
+     "signature": "() -> TokenVerifier | None",
+     "raises": []
+    },
+    {
+     "name": "http_key_fetch",
+     "file": "backend/app/auth/keys.py",
+     "line": 48,
+     "kind": "function",
+     "doc": "Fetch the key set over https. Redirects are not followed.",
+     "signature": "(url: str, timeout_s: float = 3.0) -> KeyFetch",
+     "raises": [
+      "ValueError"
+     ]
+    },
+    {
+     "name": "load_auth_settings",
+     "file": "backend/app/auth/settings.py",
+     "line": 62,
+     "kind": "function",
+     "doc": "Read SUPABASE_URL. With no `env`, python-dotenv loads the root .env first; real environment variables win.",
+     "signature": "(env: Mapping[str, str] | None = None) -> AuthSettings | None",
+     "raises": []
+    },
+    {
+     "name": "who_is_asking",
+     "file": "backend/app/auth/http.py",
+     "line": 49,
+     "kind": "function",
+     "doc": "Read `Authorization: Bearer <token>`. Never raises; the token and the user's id are never logged.",
+     "signature": "(verifier: Verifier, authorization: Annotated[str | None, Header()] = None) -> Caller",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "intake",
+   "module": "app.intake",
+   "path": "backend/app/intake/",
+   "doc": "Stage 1, intake (US-01, US-02): a plain-English request in, a validated Intent out.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "EDIT_REFUSED",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "'intent_edit_refused'",
+     "type": "str"
+    },
+    {
+     "name": "EXAMPLE_REQUESTS",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "['gaming laptop under 80k', 'earbuds ...",
+     "type": "list"
+    },
+    {
+     "name": "IntakeStage",
+     "file": "backend/app/intake/stage.py",
+     "line": 59,
+     "kind": "class",
+     "doc": "Detects category, use, budget and rules. `llm=None` means no LLM is configured: rules only.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(llm: LLMClient | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 65
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: IntakeInput, ctx: StageContext) -> Intent",
+       "doc": "",
+       "raises": [],
+       "line": 68
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: IntakeInput, ctx: StageContext, error: Exception) -> Intent",
+       "doc": "",
+       "raises": [],
+       "line": 77
+      }
+     ]
+    },
+    {
+     "name": "blank_request_intent",
+     "file": "backend/app/intake/stage.py",
+     "line": 101,
+     "kind": "function",
+     "doc": "Blank text has nothing to read: ask what kind of product, as for \"???\", and spend no LLM call (US-01).",
+     "signature": "(unclear_attempts: int = 0) -> Intent",
+     "raises": []
+    },
+    {
+     "name": "detect_by_rules",
+     "file": "backend/app/intake/rules.py",
+     "line": 25,
+     "kind": "function",
+     "doc": "Category from the lexicon, budget and region from code. `raw_query` is what the user typed first.",
+     "signature": "(text: str, raw_query: str | None = None, lexicon: Lexicon | None = None) -> Intent",
+     "raises": []
+    },
+    {
+     "name": "load_lexicon",
+     "file": "backend/app/intake/lexicon.py",
+     "line": 179,
+     "kind": "function",
+     "doc": "Read and check config/categories.yaml (or `path`). Raises LexiconError with the reason.",
+     "signature": "(path: Path | str | None = None) -> Lexicon",
+     "raises": []
+    },
+    {
+     "name": "parse_budget",
+     "file": "backend/app/intake/budget.py",
+     "line": 89,
+     "kind": "function",
+     "doc": "The budget stated in `text`, or None. Ranges give a min and a max; \"under X\" a max; \"above X\" a min.",
+     "signature": "(text: str) -> Budget | None",
+     "raises": []
+    },
+    {
+     "name": "region_for",
+     "file": "backend/app/intake/budget.py",
+     "line": 79,
+     "kind": "function",
+     "doc": "₹/Rs/INR/lakh -> India; $/USD -> US; otherwise India, the contract's default.",
+     "signature": "(text: str) -> str",
+     "raises": []
+    },
+    {
+     "name": "revise_intent",
+     "file": "backend/app/intake/stage.py",
+     "line": 130,
+     "kind": "function",
+     "doc": "Apply a user's edits to the detected intent, with full validation (US-05 exposes this over HTTP).",
+     "signature": "(intent: Intent, changes: Mapping[str, object]) -> Intent",
+     "raises": [
+      "_refused"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "criteria",
+   "module": "app.criteria",
+   "path": "backend/app/criteria/",
+   "doc": "Stage 2, criteria (US-03): category-specific criteria with plain-English definitions.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "CriteriaStage",
+     "file": "backend/app/criteria/stage.py",
+     "line": 53,
+     "kind": "class",
+     "doc": "Generates category- and use-specific criteria. `llm=None` means no LLM is configured: fallback sets only.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(llm: LLMClient | None = None, store: CriteriaStore | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 59
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: CriteriaInput, ctx: StageContext) -> CriteriaSet",
+       "doc": "",
+       "raises": [],
+       "line": 63
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: CriteriaInput, ctx: StageContext, error: Exception) -> CriteriaSet",
+       "doc": "",
+       "raises": [],
+       "line": 134
+      }
+     ]
+    },
+    {
+     "name": "CriteriaStore",
+     "file": "backend/app/criteria/store.py",
+     "line": 41,
+     "kind": "protocol",
+     "doc": "Where generated criteria sets are kept between searches.",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(category: str, use_case: str | None) -> CriteriaSet | None",
+       "doc": "",
+       "raises": [],
+       "line": 44
+      },
+      {
+       "name": "put",
+       "kind": "method",
+       "signature": "(criteria_set: CriteriaSet) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 46
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "FileCriteriaStore",
+     "file": "backend/app/criteria/store.py",
+     "line": 63,
+     "kind": "class",
+     "doc": "One JSON file per category and use case under backend/.cache/criteria/ (UTF-8, LF line endings).",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(root: Path | str = WindowsPath('C:/mtv/docs/04-object-de...) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 66
+      },
+      {
+       "name": "path_for",
+       "kind": "method",
+       "signature": "(category: str, use_case: str | None) -> Path",
+       "doc": "",
+       "raises": [],
+       "line": 69
+      },
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(category: str, use_case: str | None) -> CriteriaSet | None",
+       "doc": "",
+       "raises": [
+        "ValueError"
+       ],
+       "line": 78
+      },
+      {
+       "name": "put",
+       "kind": "method",
+       "signature": "(criteria_set: CriteriaSet) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 95
+      }
+     ]
+    },
+    {
+     "name": "InMemoryCriteriaStore",
+     "file": "backend/app/criteria/store.py",
+     "line": 49,
+     "kind": "class",
+     "doc": "For tests: the same rules as the file store, kept in a dict.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 52
+      },
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(category: str, use_case: str | None) -> CriteriaSet | None",
+       "doc": "",
+       "raises": [],
+       "line": 55
+      },
+      {
+       "name": "put",
+       "kind": "method",
+       "signature": "(criteria_set: CriteriaSet) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 58
+      }
+     ]
+    },
+    {
+     "name": "fallback_set",
+     "file": "backend/app/criteria/fallback.py",
+     "line": 114,
+     "kind": "function",
+     "doc": "The fixed criteria for the request's category, marked source=\"fallback\".",
+     "signature": "(inp: CriteriaInput) -> CriteriaSet",
+     "raises": []
+    },
+    {
+     "name": "family_for",
+     "file": "backend/app/criteria/fallback.py",
+     "line": 98,
+     "kind": "function",
+     "doc": "The family a category belongs to; \"generic\" for a category the lexicon does not know.",
+     "signature": "(category: str) -> str",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "interview",
+   "module": "app.interview",
+   "path": "backend/app/interview/",
+   "doc": "Stage 3, interview (US-04, US-05): one question at a time, adapted to earlier answers, ending in a rubric.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "QUICK_REPLIES",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "['Low', 'Medium', 'High', 'Good enoug...",
+     "type": "list"
+    },
+    {
+     "name": "AdaptiveInterviewStage",
+     "file": "backend/app/interview/adaptive.py",
+     "line": 61,
+     "kind": "class",
+     "doc": "The interview in the order that teaches the most (US-04). Same turns, same replies, same rubric as the fixed order; only which question comes next, and when it stops, differ.",
+     "bases": [
+      "InterviewStage"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(rules: InterviewRules | None = None, llm: LLMClient | None = None, settings: BeliefSettings | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 67
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: InterviewTurn, ctx: StageContext) -> InterviewStep",
+       "doc": "",
+       "raises": [],
+       "line": 76
+      },
+      {
+       "name": "go_back",
+       "kind": "method",
+       "signature": "(state: InterviewState, question_id: str) -> InterviewStep",
+       "doc": "",
+       "raises": [],
+       "line": 79
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: InterviewTurn, ctx: StageContext, error: Exception) -> InterviewStep",
+       "doc": "The fixed order's fallback, with no beliefs: they would no longer match the order used.",
+       "raises": [],
+       "line": 82
+      }
+     ]
+    },
+    {
+     "name": "InterviewStage",
+     "file": "backend/app/interview/stage.py",
+     "line": 71,
+     "kind": "class",
+     "doc": "Asks the planned questions in order, understands every kind of reply, and builds the rubric.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(rules: InterviewRules | None = None, llm: LLMClient | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 78
+      },
+      {
+       "name": "rules",
+       "kind": "property",
+       "signature": "() -> InterviewRules",
+       "doc": "",
+       "raises": [],
+       "line": 82
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: InterviewTurn, ctx: StageContext) -> InterviewStep",
+       "doc": "",
+       "raises": [],
+       "line": 95
+      },
+      {
+       "name": "go_back",
+       "kind": "method",
+       "signature": "(state: InterviewState, question_id: str) -> InterviewStep",
+       "doc": "Ask an earlier question again. The next reply corrects it, and the plan is worked out again after it.",
+       "raises": [
+        "ValueError"
+       ],
+       "line": 200
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: InterviewTurn, ctx: StageContext, error: Exception) -> InterviewStep",
+       "doc": "The next unasked question in default order, with no topic or budget rules; never raises.",
+       "raises": [],
+       "line": 221
+      }
+     ]
+    },
+    {
+     "name": "build_rubric",
+     "file": "backend/app/interview/rubric_builder.py",
+     "line": 56,
+     "kind": "function",
+     "doc": "The rubric from the answers so far, with the shopper's edits applied last. `plan` supplies the weights settled by topic rules, if any.",
+     "signature": "(state: InterviewState, plan: Plan | None = None) -> Rubric",
+     "raises": []
+    },
+    {
+     "name": "load_interview_rules",
+     "file": "backend/app/interview/plan.py",
+     "line": 54,
+     "kind": "function",
+     "doc": "Read and check config/interview_rules.yaml (or `path`). Raises InterviewConfigError with the reason.",
+     "signature": "(path: Path | str | None = None) -> InterviewRules",
+     "raises": []
+    },
+    {
+     "name": "place_reply",
+     "file": "backend/app/interview/answers.py",
+     "line": 59,
+     "kind": "function",
+     "doc": "Where a reply that names its question belongs: the current question, a safe repeat, or neither.",
+     "signature": "(state: InterviewState, question_id: str, reply_text: str, level: RoughLevel | None = None, exact_weight: float | None = None) -> ReplyPlace",
+     "raises": []
+    },
+    {
+     "name": "plan_questions",
+     "file": "backend/app/interview/plan.py",
+     "line": 106,
+     "kind": "function",
+     "doc": "The questions still to ask, worked out from scratch from the criteria and the answers so far.",
+     "signature": "(criteria: CriteriaSet, intent: Intent, history: Sequence[AskedQuestion], rules: InterviewRules | None = None, max_questions: int = 10) -> Plan",
+     "raises": []
+    },
+    {
+     "name": "understand_reply",
+     "file": "backend/app/interview/answers.py",
+     "line": 43,
+     "kind": "function",
+     "doc": "Classify one reply. The fields win over the text. `question` is unused for now; US-39 needs it.",
+     "signature": "(text: str, question: InterviewQuestion, level: RoughLevel | None = None, exact_weight: float | None = None) -> ReplyClassification",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "research",
+   "module": "app.research",
+   "path": "backend/app/research/",
+   "doc": "The research stage (US-12, US-27). ResearchStage is the US-52 stub and baseline; LiveResearchStage is real.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "LiveResearchStage",
+     "file": "backend/app/research/stage.py",
+     "line": 151,
+     "kind": "class",
+     "doc": "",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*, settings: ResearchSettings | None = None, reddit: RedditSource | _Unset | None = <app.research.stage._Unset object>, serper: SerperLike | None = None, pages: PagesLike | None = None, youtube: YouTubeLike | _Unset | None = <app.research.stage._Unset object>, usage: UsageBook | None = None, pool: ThreadPoolExecutor | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 156
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: ResearchInput, ctx: StageContext, error: Exception) -> ResearchResult",
+       "doc": "",
+       "raises": [],
+       "line": 182
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: ResearchInput, ctx: StageContext) -> ResearchResult",
+       "doc": "",
+       "raises": [],
+       "line": 185
+      },
+      {
+       "name": "reader_tally",
+       "kind": "method",
+       "signature": "(search_id: str) -> dict[str, int]",
+       "doc": "The search's pages: wanted, read by each reader, thin by each reader, and blocked (ReviewPages.tally).",
+       "raises": [],
+       "line": 209
+      },
+      {
+       "name": "coverage_note",
+       "kind": "method",
+       "signature": "(search_id: str) -> str | None",
+       "doc": "Which readers read the search's hard pages (D-100 item 1). The tally stays for reader_tally: the last MAX_TALLIES searches are kept.",
+       "raises": [],
+       "line": 214
+      }
+     ]
+    },
+    {
+     "name": "ResearchStage",
+     "file": "backend/app/research/stage.py",
+     "line": 82,
+     "kind": "class",
+     "doc": "Returns the three example sources.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(fail: bool = False) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 92
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: ResearchInput, ctx: StageContext) -> ResearchResult",
+       "doc": "",
+       "raises": [
+        "RuntimeError"
+       ],
+       "line": 95
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: ResearchInput, ctx: StageContext, error: Exception) -> ResearchResult",
+       "doc": "",
+       "raises": [],
+       "line": 101
+      }
+     ]
+    },
+    {
+     "name": "default_research_stage",
+     "file": "backend/app/research/__init__.py",
+     "line": 6,
+     "kind": "function",
+     "doc": "",
+     "signature": "() -> app.research.stage.LiveResearchStage",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "extract",
+   "module": "app.extract",
+   "path": "backend/app/extract/",
+   "doc": "Stage extract: real extraction (US-14), with the US-52 stub as its fallback.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "ExtractStage",
+     "file": "backend/app/extract/stage.py",
+     "line": 71,
+     "kind": "class",
+     "doc": "Returns the example claims that belong to this one source, plus the example mentions.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: ExtractInput, ctx: StageContext) -> ExtractionResult",
+       "doc": "",
+       "raises": [],
+       "line": 78
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: ExtractInput, ctx: StageContext, error: Exception) -> ExtractionResult",
+       "doc": "",
+       "raises": [],
+       "line": 85
+      }
+     ]
+    },
+    {
+     "name": "GuardedExtractStage",
+     "file": "backend/app/extract/stage.py",
+     "line": 144,
+     "kind": "class",
+     "doc": "",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(llm: LLMClient, settings: ExtractSettings | None = None, now: Callable[[], datetime] = _utc_now) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 151
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: ExtractInput, ctx: StageContext) -> ExtractionResult",
+       "doc": "",
+       "raises": [],
+       "line": 166
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: ExtractInput, ctx: StageContext, error: Exception) -> ExtractionResult",
+       "doc": "",
+       "raises": [],
+       "line": 217
+      },
+      {
+       "name": "ask_for_specs",
+       "kind": "method",
+       "signature": "(search_id: str, attributes: Sequence[str], has_budget: bool, features: Sequence[str] = ()) -> None",
+       "doc": "Before a search's sources are read: its hard rules' keys, whether it has a budget (US-14) and the features it rules out (S3-9). Public calls ask for the known spec keys among them, for price_inr with a budget, and for each known feature as \"has_<feature>\", so verify and decide get values.",
+       "raises": [],
+       "line": 220
+      },
+      {
+       "name": "coverage_note",
+       "kind": "method",
+       "signature": "(search_id: str) -> str | None",
+       "doc": "What this search skipped or could not read, in plain words. Asked once, at the end: its counts then go.",
+       "raises": [],
+       "line": 237
+      },
+      {
+       "name": "open_window",
+       "kind": "method",
+       "signature": "(search_id: str, until: float) -> None",
+       "doc": "This search sends new sources until `until` (time.monotonic): a public call may wait inside it (US-46).",
+       "raises": [],
+       "line": 245
+      },
+      {
+       "name": "count_not_reached",
+       "kind": "method",
+       "signature": "(search_id: str, count: int) -> None",
+       "doc": "Sources this search never sent, for its coverage note and the funnel.",
+       "raises": [],
+       "line": 252
+      },
+      {
+       "name": "room_for",
+       "kind": "method",
+       "signature": "(search_id: str, inp: ExtractInput, within_s: float) -> bool | None",
+       "doc": "Wait, up to `within_s`, until a provider on this source's route has room for it (US-46): a public provider for a page, Groq's Reddit lane for a Reddit thread or a video's comments (D-95 b). None for a client that can't say, so the source is sent at once, as before. Only looks: the call books its own slot.",
+       "raises": [],
+       "line": 258
+      },
+      {
+       "name": "counts_for",
+       "kind": "method",
+       "signature": "(search_id: str) -> dict[str, int] | None",
+       "doc": "A copy of this search's counts so far, or None. Unlike coverage_note, reading them clears nothing.",
+       "raises": [],
+       "line": 291
+      },
+      {
+       "name": "booked_tokens",
+       "kind": "method",
+       "signature": "(inp: ExtractInput) -> int",
+       "doc": "What the pool will book for this source: the same sum as the wrapper's own, for a source that fits.",
+       "raises": [],
+       "line": 297
+      }
+     ]
+    },
+    {
+     "name": "default_extract_stage",
+     "file": "backend/app/extract/__init__.py",
+     "line": 6,
+     "kind": "function",
+     "doc": "Real extraction, on the client intake and criteria use, so they all share one pool and its shopper reserve.",
+     "signature": "() -> app.extract.stage.GuardedExtractStage",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "match",
+   "module": "app.entities",
+   "path": "backend/app/entities/",
+   "doc": "Stage match, in app/entities/ (US-15): ModelMatchStage runs in the pipeline, with FuzzyMatchStage as its baseline; MatchStage is the Sprint 1 stub.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "FUZZY_THRESHOLD",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "0.79",
+     "type": "float"
+    },
+    {
+     "name": "FuzzyMatchStage",
+     "file": "backend/app/entities/stage.py",
+     "line": 30,
+     "kind": "class",
+     "doc": "Matches names by rules and the fuzzy scorer (US-15 criteria 1, 3, 4 and 6). The scorer is swappable (S3-15).",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(scorer: PairScorer | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 36
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: MatchInput, ctx: StageContext) -> MatchResult",
+       "doc": "",
+       "raises": [],
+       "line": 39
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: MatchInput, ctx: StageContext, error: Exception) -> MatchResult",
+       "doc": "Any error in run(): every name kept apart, method \"fuzzy\", and one log line (criterion 6).",
+       "raises": [],
+       "line": 42
+      }
+     ]
+    },
+    {
+     "name": "FuzzyScorer",
+     "file": "backend/app/entities/scorer.py",
+     "line": 27,
+     "kind": "class",
+     "doc": "The fuzzy baseline: rapidfuzz token_set_ratio, divided by 100 (ml/scripts/match_baseline.py).",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(threshold: float = 0.79) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 30
+      },
+      {
+       "name": "score",
+       "kind": "method",
+       "signature": "(pairs: Sequence[tuple[str, str]]) -> list[float]",
+       "doc": "",
+       "raises": [],
+       "line": 33
+      }
+     ]
+    },
+    {
+     "name": "MatchStage",
+     "file": "backend/app/entities/stage.py",
+     "line": 129,
+     "kind": "class",
+     "doc": "Returns the five example products and their aliases.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: MatchInput, ctx: StageContext) -> MatchResult",
+       "doc": "",
+       "raises": [],
+       "line": 136
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: MatchInput, ctx: StageContext, error: Exception) -> MatchResult",
+       "doc": "",
+       "raises": [],
+       "line": 139
+      }
+     ]
+    },
+    {
+     "name": "ModelMatchStage",
+     "file": "backend/app/entities/stage.py",
+     "line": 70,
+     "kind": "class",
+     "doc": "The trained matcher decides each pair the rules leave open, and only pairs at or above its threshold merge (US-15 criterion 2). The rules, the chaining guard and the variants are FuzzyMatchStage's, unchanged.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(settings: MatcherSettings | None = None, model: ModelHolder | None = None, baseline: FuzzyMatchStage | None = None, clock: Callable[[], float] = monotonic) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 82
+      },
+      {
+       "name": "model",
+       "kind": "property",
+       "signature": "() -> ModelHolder",
+       "doc": "",
+       "raises": [],
+       "line": 96
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: MatchInput, ctx: StageContext) -> MatchResult",
+       "doc": "",
+       "raises": [
+        "ModelUnavailable"
+       ],
+       "line": 102
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: MatchInput, ctx: StageContext, error: Exception) -> MatchResult",
+       "doc": "The runner's fallback (a timeout or an error run() let through): fuzzy matching, else every name apart.",
+       "raises": [],
+       "line": 121
+      }
+     ]
+    },
+    {
+     "name": "PairScorer",
+     "file": "backend/app/entities/scorer.py",
+     "line": 19,
+     "kind": "protocol",
+     "doc": "Scores pairs of normalised names from 0 to 1. A pair at or above `threshold` is the same product.",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [
+      "threshold"
+     ],
+     "methods": [
+      {
+       "name": "score",
+       "kind": "method",
+       "signature": "(pairs: Sequence[tuple[str, str]]) -> list[float]",
+       "doc": "",
+       "raises": [],
+       "line": 24
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "alias_keys",
+     "file": "backend/app/entities/clustering.py",
+     "line": 394,
+     "kind": "function",
+     "doc": "The names of each product that merged more than one name, as alias key -> product id, for later searches.",
+     "signature": "(result: MatchResult) -> dict[str, str]",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "verify",
+   "module": "app.verify",
+   "path": "backend/app/verify/",
+   "doc": "Stage verify (US-16): TrustVerifyStage weighs claims by learned source trust; VerifyStage is the first stub.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "TrustTable",
+     "file": "backend/app/verify/trust.py",
+     "line": 65,
+     "kind": "model",
+     "doc": "trust.yaml, checked. Every default here is the team's choice that trust.yaml repeats.",
+     "bases": [
+      "BaseModel"
+     ],
+     "fields": [
+      "sites",
+      "defaults",
+      "affiliate_folders",
+      "affiliate_penalty",
+      "unknown_below",
+      "dispute_share",
+      "score_tolerance",
+      "value_tolerance",
+      "value_tolerance_by_key",
+      "prior_strength",
+      "max_rounds",
+      "min_weight_change",
+      "min_sites_to_learn"
+     ],
+     "methods": []
+    },
+    {
+     "name": "TrustVerifyStage",
+     "file": "backend/app/verify/stage.py",
+     "line": 47,
+     "kind": "class",
+     "doc": "Learned source trust (trust_method \"learned\"), with tier order as the fallback (US-16).",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(table: TrustTable | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 53
+      },
+      {
+       "name": "use_filter_keys",
+       "kind": "method",
+       "signature": "(search_id: str, keys: Iterable[str]) -> None",
+       "doc": "The keys decide filters on for this search: the price and the hard rules' attributes (S3-10b).",
+       "raises": [],
+       "line": 60
+      },
+      {
+       "name": "filter_keys",
+       "kind": "method",
+       "signature": "(search_id: str) -> frozenset[str]",
+       "doc": "This search's filter keys: the price alone if it set none.",
+       "raises": [],
+       "line": 72
+      },
+      {
+       "name": "forget",
+       "kind": "method",
+       "signature": "(search_id: str) -> None",
+       "doc": "The search is done with verify (run or fallback): its filter keys and its drop count go.",
+       "raises": [],
+       "line": 77
+      },
+      {
+       "name": "report_notes",
+       "kind": "method",
+       "signature": "(search_id: str) -> list[str]",
+       "doc": "For the verify report: how many products this search dropped because no source names them (US-40).",
+       "raises": [],
+       "line": 83
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: VerifyInput, ctx: StageContext) -> VerifyResult",
+       "doc": "",
+       "raises": [],
+       "line": 107
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: VerifyInput, ctx: StageContext, error: Exception) -> VerifyResult",
+       "doc": "Tier order, and the result says so (trust_method \"tier_order\"). The error's type only, never its text.",
+       "raises": [],
+       "line": 111
+      }
+     ]
+    },
+    {
+     "name": "VerifyStage",
+     "file": "backend/app/verify/stage.py",
+     "line": 33,
+     "kind": "class",
+     "doc": "Returns the example resolved values, including a Disputed, an Estimated and an Unknown one.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: VerifyInput, ctx: StageContext) -> VerifyResult",
+       "doc": "",
+       "raises": [],
+       "line": 40
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: VerifyInput, ctx: StageContext, error: Exception) -> VerifyResult",
+       "doc": "",
+       "raises": [],
+       "line": 43
+      }
+     ]
+    },
+    {
+     "name": "combine",
+     "file": "backend/app/verify/combine.py",
+     "line": 0,
+     "kind": "module",
+     "doc": "Combining the claims about one product and criterion (US-16, DR-03, DR-09). Plain code: no model decides."
+    },
+    {
+     "name": "load_trust_table",
+     "file": "backend/app/verify/trust.py",
+     "line": 113,
+     "kind": "function",
+     "doc": "trust.yaml, or the built-in defaults (with one log line) when it is missing or broken: verify never stops.",
+     "signature": "(path: Path | str | None = None) -> TrustTable",
+     "raises": [
+      "ValueError"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "enrich",
+   "module": "app.enrich",
+   "path": "backend/app/enrich/",
+   "doc": "Stage enrich (US-41): prices from store listings for products held back only by an unknown price.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "EnrichStage",
+     "file": "backend/app/enrich/stage.py",
+     "line": 549,
+     "kind": "class",
+     "doc": "Enriches nothing: no searches, no LLM calls, no new claims.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: EnrichInput, ctx: StageContext) -> EnrichResult",
+       "doc": "",
+       "raises": [],
+       "line": 556
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: EnrichInput, ctx: StageContext, error: Exception) -> EnrichResult",
+       "doc": "",
+       "raises": [],
+       "line": 559
+      }
+     ]
+    },
+    {
+     "name": "PriceLookupStage",
+     "file": "backend/app/enrich/stage.py",
+     "line": 144,
+     "kind": "class",
+     "doc": "Prices from Serper shopping listings, and facts from maker and review pages (one LLM call), for the targets the pipeline picked.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(shopping: ShoppingLike | None = None, *, usage: UsageBook | None = None, settings: ResearchSettings | None = None, now: Callable[[], datetime] = _utc_now, facts: FactLookup | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 151
+      },
+      {
+       "name": "use_products",
+       "kind": "method",
+       "signature": "(search_id: str, products: Sequence[Product]) -> None",
+       "doc": "The kept products, so a target's id finds its brand and model. Read once, by run().",
+       "raises": [],
+       "line": 174
+      },
+      {
+       "name": "use_search",
+       "kind": "method",
+       "signature": "(search_id: str, ask: FactAsk) -> None",
+       "doc": "What the fact look-up needs to know about the search: its category, region and the pages research read.",
+       "raises": [],
+       "line": 178
+      },
+      {
+       "name": "use_price_batch",
+       "kind": "method",
+       "signature": "(search_id: str, batch: PriceBatch | None) -> None",
+       "doc": "The category-wide searches' queries and candidates (D-104). Read once, by run().",
+       "raises": [],
+       "line": 182
+      },
+      {
+       "name": "listings_for",
+       "kind": "method",
+       "signature": "(search_id: str) -> dict[str, tuple[Matched, ...]]",
+       "doc": "The batch's listings matched to each product, for commerce's offers (D-104 item 4). Read once.",
+       "raises": [],
+       "line": 186
+      },
+      {
+       "name": "sources_for",
+       "kind": "method",
+       "signature": "(search_id: str) -> list[Source]",
+       "doc": "The listings and pages this search's new claims came from. Read once; anything else kept for it goes too.",
+       "raises": [],
+       "line": 190
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: EnrichInput, ctx: StageContext) -> EnrichResult",
+       "doc": "",
+       "raises": [],
+       "line": 198
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: EnrichInput, ctx: StageContext, error: Exception) -> EnrichResult",
+       "doc": "The stub's: nothing added, so the search goes on as if enrich had found nothing.",
+       "raises": [],
+       "line": 316
+      }
+     ]
+    },
+    {
+     "name": "default_enrich_stage",
+     "file": "backend/app/enrich/__init__.py",
+     "line": 7,
+     "kind": "function",
+     "doc": "The real stage: Serper shopping prices (US-41). The stub is its fallback.",
+     "signature": "() -> app.enrich.stage.PriceLookupStage",
+     "raises": []
+    },
+    {
+     "name": "price_targets",
+     "file": "backend/app/enrich/targets.py",
+     "line": 59,
+     "kind": "function",
+     "doc": "The kept products with no readable price, most-talked-about first, at most `limit` (MAX_TARGETS; None for every one, the category-wide searches' candidates, D-104).",
+     "signature": "(rubric: Rubric, products: Sequence[Product], values: Sequence[ResolvedValue], alias_map: Mapping[str, str], source_of: Mapping[str, str], limit: int | None = 6) -> list[EnrichTarget]",
+     "raises": []
+    },
+    {
+     "name": "wants_prices",
+     "file": "backend/app/enrich/targets.py",
+     "line": 54,
+     "kind": "function",
+     "doc": "A budget, or a hard rule on the price: only then can an unknown price hold a product back.",
+     "signature": "(rubric: Rubric) -> bool",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "decide",
+   "module": "app.decide",
+   "path": "backend/app/decide/",
+   "doc": "Stage decide (US-17, US-18): WeightedDecideStage filters and ranks in plain code. DecideStage is the first stub.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "PRICE_KEY",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "'price_inr'",
+     "type": "str"
+    },
+    {
+     "name": "DecideStage",
+     "file": "backend/app/decide/stage.py",
+     "line": 30,
+     "kind": "class",
+     "doc": "Returns the example ranking: three ranked, one filtered out, one can't-tell.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: DecideInput, ctx: StageContext) -> DecideResult",
+       "doc": "",
+       "raises": [],
+       "line": 37
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: DecideInput, ctx: StageContext, error: Exception) -> DecideResult",
+       "doc": "",
+       "raises": [],
+       "line": 40
+      }
+     ]
+    },
+    {
+     "name": "WeightedDecideStage",
+     "file": "backend/app/decide/stage.py",
+     "line": 44,
+     "kind": "class",
+     "doc": "Filters, then ranks by 1,000 simulations of the weighted score (method \"monte_carlo\", else \"weighted\").",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 53
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: DecideInput, ctx: StageContext) -> DecideResult",
+       "doc": "",
+       "raises": [],
+       "line": 58
+      },
+      {
+       "name": "coverage_note",
+       "kind": "method",
+       "signature": "(search_id: str) -> str | None",
+       "doc": "This search's note for the coverage note, or None. Read once: it is removed as it is read.",
+       "raises": [],
+       "line": 66
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: DecideInput, ctx: StageContext, error: Exception) -> DecideResult",
+       "doc": "",
+       "raises": [],
+       "line": 78
+      }
+     ]
+    },
+    {
+     "name": "decide",
+     "file": "backend/app/decide/decision.py",
+     "line": 190,
+     "kind": "function",
+     "doc": "The same input and seed always give the same result (DecideInput.seed draws the simulations).",
+     "signature": "(inp: DecideInput, *, weighted_only: bool = False, tier: bool = True) -> DecideResult",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "explain",
+   "module": "app.explain",
+   "path": "backend/app/explain/",
+   "doc": "Stage explain (US-20, US-22, D-91): why each product fits. Code writes the personal part from its own numbers; a public LLM call writes evidence sentences from public quotes only, each checked against the quotes it cites, and the template backs both.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "ExplainStage",
+     "file": "backend/app/explain/stage.py",
+     "line": 88,
+     "kind": "class",
+     "doc": "Code's paragraph for every product, with checked evidence sentences from public quotes for the top 3.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(llm: LLMClient | None = None, *, settings: NliSettings | None = None, nli: NliHolder | None = None, clock: Callable[[], float] = monotonic) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 94
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: ExplainInput, ctx: StageContext) -> ExplainResult",
+       "doc": "",
+       "raises": [],
+       "line": 112
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: ExplainInput, ctx: StageContext, error: Exception) -> ExplainResult",
+       "doc": "",
+       "raises": [],
+       "line": 127
+      }
+     ]
+    },
+    {
+     "name": "TemplateExplainStage",
+     "file": "backend/app/explain/stage.py",
+     "line": 68,
+     "kind": "class",
+     "doc": "The baseline: every shown product's explanation in code's words, from code's numbers. Never needs a model.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: ExplainInput, ctx: StageContext) -> ExplainResult",
+       "doc": "",
+       "raises": [],
+       "line": 74
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: ExplainInput, ctx: StageContext, error: Exception) -> ExplainResult",
+       "doc": "",
+       "raises": [],
+       "line": 77
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "commerce",
+   "module": "app.commerce",
+   "path": "backend/app/commerce/",
+   "doc": "Stage commerce (US-24): the current price and a buy link for the exact model of the top products.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "CommerceStage",
+     "file": "backend/app/commerce/stage.py",
+     "line": 446,
+     "kind": "class",
+     "doc": "The Sprint 1 stub: the two example offers and one store-search link. Never used for a live search.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: CommerceInput, ctx: StageContext) -> CommerceResult",
+       "doc": "",
+       "raises": [],
+       "line": 453
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: CommerceInput, ctx: StageContext, error: Exception) -> CommerceResult",
+       "doc": "",
+       "raises": [],
+       "line": 456
+      }
+     ]
+    },
+    {
+     "name": "ShoppingCommerceStage",
+     "file": "backend/app/commerce/stage.py",
+     "line": 126,
+     "kind": "class",
+     "doc": "Prices and buy links for the top 3 products from Serper shopping, or a store search where none matches.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(shopping: ShoppingLike | None = None, *, web: WebSearchLike | None = None, pages: StorePageChecker | None = None, usage: UsageBook | None = None, settings: ResearchSettings | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 132
+      },
+      {
+       "name": "use_listings",
+       "kind": "method",
+       "signature": "(search_id: str, listings: dict[str, tuple[Any, ...]]) -> None",
+       "doc": "Enrich's category-wide listings matched to each product (D-104 item 4): each a Matched (listing, fetched_at). Read once, by run().",
+       "raises": [],
+       "line": 151
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(inp: CommerceInput, ctx: StageContext) -> CommerceResult",
+       "doc": "",
+       "raises": [
+        "PricesUnavailable"
+       ],
+       "line": 160
+      },
+      {
+       "name": "coverage_note",
+       "kind": "method",
+       "signature": "(search_id: str) -> str | None",
+       "doc": "How many products could not be priced, when some look-ups failed and others answered. Read once.",
+       "raises": [],
+       "line": 210
+      },
+      {
+       "name": "fallback",
+       "kind": "method",
+       "signature": "(inp: CommerceInput, ctx: StageContext, error: Exception) -> CommerceResult",
+       "doc": "The stub's honest fallback: no offers, a store search for each product. Never the example offers.",
+       "raises": [],
+       "line": 222
+      }
+     ]
+    },
+    {
+     "name": "default_commerce_stage",
+     "file": "backend/app/commerce/__init__.py",
+     "line": 6,
+     "kind": "function",
+     "doc": "Real prices from Serper shopping; the stub stays its fallback. Tests swap in the stub (tests/conftest.py).",
+     "signature": "() -> app.commerce.stage.ShoppingCommerceStage",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "memory",
+   "module": "app.memory",
+   "path": "backend/app/memory/",
+   "doc": "Preference memory (US-06, P-40): a signed-in shopper's lasting preferences, saved with an embedding made on our own server, and recalled by meaning at the start of their next interview. Nothing here ever reaches a provider.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "EditConflict",
+     "file": "backend/app/memory/service.py",
+     "line": 244,
+     "kind": "exception",
+     "doc": "The preference changed between reading it and writing the edit (say, a search saved it again).",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": []
+    },
+    {
+     "name": "EditRefused",
+     "file": "backend/app/memory/service.py",
+     "line": 234,
+     "kind": "exception",
+     "doc": "A change that doesn't fit the preference. The message is one plain sentence for the shopper.",
+     "bases": [
+      "ValueError"
+     ],
+     "fields": [],
+     "methods": []
+    },
+    {
+     "name": "Edited",
+     "file": "backend/app/memory/service.py",
+     "line": 238,
+     "kind": "dataclass",
+     "doc": "",
+     "bases": [],
+     "fields": [
+      "row",
+      "embedding_kept"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(row: StoredPreference, embedding_kept: bool) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "EmbedderHolder",
+     "file": "backend/app/memory/embedder.py",
+     "line": 226,
+     "kind": "class",
+     "doc": "Loads the embedder once, in its own thread, and hands it over when it is ready. A failed load is remembered: until RETRY_AFTER_S has passed, every caller is told why at once.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(settings: MemorySettings, load: Callable[[MemorySettings], Embedder] | None = None, *, retry_after_s: float = 600.0, clock: Callable[[], float] = monotonic) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 230
+      },
+      {
+       "name": "start",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "Begin loading, unless it is loaded, loading, or failed less than RETRY_AFTER_S ago.",
+       "raises": [],
+       "line": 249
+      },
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(timeout: float) -> Embedder",
+       "doc": "The embedder, waiting at most `timeout` seconds for it. Raises MemoryUnavailable with the reason.",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 267
+      },
+      {
+       "name": "ready",
+       "kind": "method",
+       "signature": "() -> Embedder | None",
+       "doc": "The embedder if it is loaded already, else None. Never starts a load and never waits (US-36 reuses it).",
+       "raises": [],
+       "line": 278
+      }
+     ]
+    },
+    {
+     "name": "InMemoryPreferenceStore",
+     "file": "backend/app/memory/store.py",
+     "line": 133,
+     "kind": "class",
+     "doc": "The same rules in memory, for tests and the interview simulator.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(clock: Callable[[], datetime] = InMemoryPreferenceStore.<lambda>) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 136
+      },
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, items: Sequence[tuple[Lasting, Vector]]) -> int",
+       "doc": "",
+       "raises": [],
+       "line": 141
+      },
+      {
+       "name": "candidates",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, category: str) -> list[StoredPreference]",
+       "doc": "",
+       "raises": [],
+       "line": 161
+      },
+      {
+       "name": "rows",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> list[StoredPreference]",
+       "doc": "",
+       "raises": [],
+       "line": 170
+      },
+      {
+       "name": "count",
+       "kind": "method",
+       "signature": "() -> int",
+       "doc": "",
+       "raises": [],
+       "line": 174
+      },
+      {
+       "name": "listing",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> list[StoredPreference]",
+       "doc": "",
+       "raises": [],
+       "line": 178
+      },
+      {
+       "name": "one",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> StoredPreference | None",
+       "doc": "",
+       "raises": [],
+       "line": 182
+      },
+      {
+       "name": "update",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID, change: Change) -> StoredPreference | None",
+       "doc": "",
+       "raises": [],
+       "line": 187
+      },
+      {
+       "name": "delete",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 206
+      },
+      {
+       "name": "delete_all",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> int",
+       "doc": "",
+       "raises": [],
+       "line": 214
+      }
+     ]
+    },
+    {
+     "name": "Lasting",
+     "file": "backend/app/memory/lasting.py",
+     "line": 45,
+     "kind": "dataclass",
+     "doc": "One preference to save, as the table holds it.",
+     "bases": [],
+     "fields": [
+      "kind",
+      "category",
+      "criterion_key",
+      "text",
+      "weight",
+      "rule",
+      "always",
+      "topic",
+      "refresh_only"
+     ],
+     "methods": [
+      {
+       "name": "key",
+       "kind": "property",
+       "signature": "() -> tuple[str, ...]",
+       "doc": "What makes two items the same preference: saving one again updates the other.",
+       "raises": [],
+       "line": 61
+      },
+      {
+       "name": "as_preference",
+       "kind": "method",
+       "signature": "(item_id: uuid.UUID | None = None, at: datetime | None = None) -> PreferenceItem",
+       "doc": "The contract's item. Raises ValueError (pydantic's ValidationError) if it breaks one of its rules.",
+       "raises": [],
+       "line": 71
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(kind: PreferenceKind, category: str | None, criterion_key: str | None, text: str, weight: float | None, rule: dict[str, Any] | None, always: bool, topic: str, refresh_only: bool = False) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "MemoryService",
+     "file": "backend/app/memory/service.py",
+     "line": 63,
+     "kind": "class",
+     "doc": "",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(settings: MemorySettings, holder: Holder, store: PreferenceStore, *, clock: Callable[[], datetime] = MemoryService.<lambda>) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 64
+      },
+      {
+       "name": "usable",
+       "kind": "property",
+       "signature": "() -> bool",
+       "doc": "On, and with a database to keep preferences in. Without one nothing is loaded, recalled or saved.",
+       "raises": [],
+       "line": 79
+      },
+      {
+       "name": "warm",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "Start loading the model, so it is ready when a signed-in shopper's interview starts.",
+       "raises": [],
+       "line": 84
+      },
+      {
+       "name": "recall",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID | None, state: InterviewState) -> list[RememberedItem]",
+       "doc": "The remembered preferences for this interview, the best first. Empty for a guest, with memory off, or on any failure (one log line). Never raises, never waits past the share.",
+       "raises": [],
+       "line": 89
+      },
+      {
+       "name": "remember",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID | None, state: InterviewState, rubric: Rubric) -> int",
+       "doc": "Save the finished rubric's lasting preferences; the number written. Never raises.",
+       "raises": [],
+       "line": 114
+      },
+      {
+       "name": "listing",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> list[StoredPreference]",
+       "doc": "Every stored preference of the user, newest first, without embeddings.",
+       "raises": [],
+       "line": 136
+      },
+      {
+       "name": "edit",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID, change: PreferenceEdit) -> Edited | None",
+       "doc": "The preference changed, or None if the user has no preference with this id. A changed text gets a new embedding; if the model can't make one, the row keeps its old one and `embedding_kept` says so. Raises EditRefused (plain words) for a change that doesn't fit the preference, and EditConflict when the preference changed while the edit was made (it is never overwritten with what was read before).",
+       "raises": [
+        "EditConflict"
+       ],
+       "line": 140
+      },
+      {
+       "name": "delete",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> bool",
+       "doc": "Delete one preference, its embedding with it. False if the user has no preference with this id.",
+       "raises": [],
+       "line": 162
+      },
+      {
+       "name": "delete_all",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> int",
+       "doc": "Forget everything remembered for the user; the number deleted.",
+       "raises": [],
+       "line": 166
+      },
+      {
+       "name": "close",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 181
+      }
+     ]
+    },
+    {
+     "name": "MemorySettings",
+     "file": "backend/app/memory/settings.py",
+     "line": 28,
+     "kind": "model",
+     "doc": "config/memory.yaml, plus what the environment chose (`enabled`).",
+     "bases": [
+      "BaseModel"
+     ],
+     "fields": [
+      "repo",
+      "revision",
+      "model_file",
+      "model_sha256",
+      "tokenizer_file",
+      "tokenizer_sha256",
+      "reference_file",
+      "dimensions",
+      "max_length",
+      "check_min_cosine",
+      "top_k",
+      "min_score",
+      "half_life_days",
+      "time_share_s",
+      "save_wait_s",
+      "enabled"
+     ],
+     "methods": []
+    },
+    {
+     "name": "MemoryUnavailable",
+     "file": "backend/app/memory/embedder.py",
+     "line": 40,
+     "kind": "exception",
+     "doc": "Memory can't be used for this interview. `reason` is plain words for the log line, never a shopper's text.",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(reason: str) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 43
+      }
+     ]
+    },
+    {
+     "name": "NullPreferenceStore",
+     "file": "backend/app/memory/store.py",
+     "line": 108,
+     "kind": "class",
+     "doc": "No DATABASE_URL: nothing is kept, so nothing can be recalled, listed or changed.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, items: Sequence[tuple[Lasting, Vector]]) -> int",
+       "doc": "",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 111
+      },
+      {
+       "name": "candidates",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, category: str) -> list[StoredPreference]",
+       "doc": "",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 114
+      },
+      {
+       "name": "listing",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> list[StoredPreference]",
+       "doc": "",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 117
+      },
+      {
+       "name": "one",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> StoredPreference | None",
+       "doc": "",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 120
+      },
+      {
+       "name": "update",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID, change: Change) -> StoredPreference | None",
+       "doc": "",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 123
+      },
+      {
+       "name": "delete",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> bool",
+       "doc": "",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 126
+      },
+      {
+       "name": "delete_all",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> int",
+       "doc": "",
+       "raises": [
+        "MemoryUnavailable"
+       ],
+       "line": 129
+      }
+     ]
+    },
+    {
+     "name": "PostgresPreferenceStore",
+     "file": "backend/app/memory/store.py",
+     "line": 276,
+     "kind": "class",
+     "doc": "public.preferences, through the request store's pool, with a circuit breaker of its own.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(store: PostgresRequestStore, breaker: CircuitBreaker | None = None, save_timeout_s: float = 10.0) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 279
+      },
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, items: Sequence[tuple[Lasting, Vector]]) -> int",
+       "doc": "",
+       "raises": [],
+       "line": 293
+      },
+      {
+       "name": "candidates",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, category: str) -> list[StoredPreference]",
+       "doc": "",
+       "raises": [],
+       "line": 299
+      },
+      {
+       "name": "listing",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> list[StoredPreference]",
+       "doc": "",
+       "raises": [],
+       "line": 302
+      },
+      {
+       "name": "one",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> StoredPreference | None",
+       "doc": "",
+       "raises": [],
+       "line": 308
+      },
+      {
+       "name": "update",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID, change: Change) -> StoredPreference | None",
+       "doc": "",
+       "raises": [
+        "TimeoutError"
+       ],
+       "line": 315
+      },
+      {
+       "name": "delete",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 330
+      },
+      {
+       "name": "delete_all",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> int",
+       "doc": "",
+       "raises": [],
+       "line": 333
+      }
+     ]
+    },
+    {
+     "name": "PreferenceStore",
+     "file": "backend/app/memory/store.py",
+     "line": 61,
+     "kind": "protocol",
+     "doc": "",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, items: Sequence[tuple[Lasting, Vector]]) -> int",
+       "doc": "Insert or update each item; the number written. Raises MemoryUnavailable.",
+       "raises": [],
+       "line": 62
+      },
+      {
+       "name": "candidates",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, category: str) -> list[StoredPreference]",
+       "doc": "The user's rows recall may use for this category. Raises MemoryUnavailable.",
+       "raises": [],
+       "line": 66
+      },
+      {
+       "name": "listing",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> list[StoredPreference]",
+       "doc": "Every row of the user, newest first (by created_at), at most MAX_PREFERENCES; embeddings left out.",
+       "raises": [],
+       "line": 72
+      },
+      {
+       "name": "one",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> StoredPreference | None",
+       "doc": "The user's row with this id, or None (another user's id included); its embedding left out.",
+       "raises": [],
+       "line": 76
+      },
+      {
+       "name": "update",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID, change: Change) -> StoredPreference | None",
+       "doc": "The row changed and its time moved on; None if the user has no row with this id.",
+       "raises": [],
+       "line": 80
+      },
+      {
+       "name": "delete",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID, preference_id: uuid.UUID) -> bool",
+       "doc": "Delete the row, and with it its embedding (the same row). False if the user has no row with this id.",
+       "raises": [],
+       "line": 84
+      },
+      {
+       "name": "delete_all",
+       "kind": "method",
+       "signature": "(user_id: uuid.UUID) -> int",
+       "doc": "Delete every row of the user; the number deleted.",
+       "raises": [],
+       "line": 88
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "RememberedItem",
+     "file": "backend/app/memory/service.py",
+     "line": 54,
+     "kind": "dataclass",
+     "doc": "One remembered preference for the interview: what the shopper sees, and the rule or leave-out to add.",
+     "bases": [],
+     "fields": [
+      "preference",
+      "rule",
+      "exclusion"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(preference: RememberedPreference, rule: HardRule | None = None, exclusion: Exclusion | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "StoredPreference",
+     "file": "backend/app/memory/store.py",
+     "line": 44,
+     "kind": "dataclass",
+     "doc": "One row of public.preferences, as recall reads it.",
+     "bases": [],
+     "fields": [
+      "id",
+      "kind",
+      "category",
+      "criterion_key",
+      "text",
+      "weight",
+      "rule",
+      "always",
+      "created_at",
+      "updated_at",
+      "embedding"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(id: uuid.UUID, kind: str, category: str | None, criterion_key: str | None, text: str, weight: float | None, rule: dict[str, Any] | None, always: bool, created_at: datetime, updated_at: datetime, embedding: tuple[float, ...]) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "default_memory",
+     "file": "",
+     "line": 0,
+     "kind": "function",
+     "doc": "The service the API uses: built on first use, never at start-up. MEMORY=off gives one that does nothing.",
+     "signature": "() -> MemoryService",
+     "raises": []
+    },
+    {
+     "name": "lasting_items",
+     "file": "backend/app/memory/lasting.py",
+     "line": 91,
+     "kind": "function",
+     "doc": "The preferences the finished rubric holds that last. Any item that would break the contract is left out, with a log line naming only its kind.",
+     "signature": "(state: InterviewState, rubric: Rubric) -> list[Lasting]",
+     "raises": []
+    },
+    {
+     "name": "load_memory_settings",
+     "file": "backend/app/memory/settings.py",
+     "line": 71,
+     "kind": "function",
+     "doc": "Read the settings. With no `env`, python-dotenv loads .env first (existing environment variables win).",
+     "signature": "(path: Path | str | None = None, env: Mapping[str, str] | None = None) -> MemorySettings",
+     "raises": [
+      "ValueError"
+     ]
+    },
+    {
+     "name": "preference_store_for",
+     "file": "backend/app/memory/store.py",
+     "line": 461,
+     "kind": "function",
+     "doc": "The Postgres store when the database is on, else one that keeps nothing.",
+     "signature": "(store: RequestStore) -> PreferenceStore",
+     "raises": []
+    },
+    {
+     "name": "shared_embedder",
+     "file": "backend/app/memory/embedder.py",
+     "line": 308,
+     "kind": "function",
+     "doc": "The process's one holder for this model: every interview shares it, so the model loads once.",
+     "signature": "(settings: MemorySettings) -> EmbedderHolder",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "promo",
+   "module": "app.promo",
+   "path": "backend/app/promo/",
+   "doc": "Promotional comment risk (US-36, S6-17): community comments that look promotional or copied count for less.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "LABEL",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "'may be promotional'",
+     "type": "str"
+    },
+    {
+     "name": "Verdict",
+     "file": "backend/app/promo/risk.py",
+     "line": 68,
+     "kind": "dataclass",
+     "doc": "One comment's risk. Never its text.",
+     "bases": [],
+     "fields": [
+      "p",
+      "copies",
+      "weight",
+      "flagged",
+      "reasons",
+      "method",
+      "weight_p"
+     ],
+     "methods": [
+      {
+       "name": "label",
+       "kind": "property",
+       "signature": "() -> str | None",
+       "doc": "",
+       "raises": [],
+       "line": 80
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(p: float, copies: int, weight: float, flagged: bool, reasons: tuple[str, ...], method: Method, weight_p: float) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "score_comments",
+     "file": "backend/app/promo/risk.py",
+     "line": 194,
+     "kind": "function",
+     "doc": "Each text's verdict, in order. Near-copies are counted among `among` (every community comment in the search; by default the texts themselves). Everything, near-copies included, stays within the time share (or `budget_s`, when smaller); the model scores what it can in time, and the rules the rest.",
+     "signature": "(texts: Sequence[str], settings: PromoSettings, model: PromoModel | None, embedder: Embedder | None = None, clock: Callable[[], float] = monotonic, among: Sequence[str] | None = None, itself: Sequence[int | None] | None = None, budget_s: float | None = None) -> list[Verdict]",
+     "raises": []
+    },
+    {
+     "name": "weigh_claims",
+     "file": "backend/app/promo/risk.py",
+     "line": 312,
+     "kind": "function",
+     "doc": "The claims, each quoted from a community comment with its weight times that comment's (S6-17 DECIDED 8), and labelled promotional with its reason when that comment is flagged (S6-25), whether or not its weight dropped. Every claim stays. Only the comments some claim quotes are scored, once each; their near-copies are counted among all the search's community comments. `budget_s` is the time the search can spare (H2): at 0 or less, nothing is scored and the claims come back as they were.",
+     "signature": "(claims: Sequence[Claim], sources: Sequence[Source], settings: PromoSettings | None = None, model: PromoModel | Literal['current'] | None = 'current', embedder: Embedder | Literal['loaded'] | None = 'loaded', clock: Callable[[], float] = monotonic, budget_s: float | None = None) -> list[Claim]",
+     "raises": []
+    },
+    {
+     "name": "weight_for",
+     "file": "backend/app/promo/risk.py",
+     "line": 85,
+     "kind": "function",
+     "doc": "max(min_weight, (1 - 0.5 p) / sqrt(n)) (S6-17 DECIDED 8).",
+     "signature": "(p: float, copies: int, min_weight: float) -> float",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "cache",
+   "module": "app.cache",
+   "path": "backend/app/cache/",
+   "doc": "Whole-search caches (US-34): app/cache/results.py keeps finished searches for an exact repeat.",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "RESULTS_DIR",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "WindowsPath('C:/mtv/docs/04-object-de...",
+     "type": "WindowsPath"
+    },
+    {
+     "name": "CacheKey",
+     "file": "backend/app/cache/results.py",
+     "line": 79,
+     "kind": "dataclass",
+     "doc": "",
+     "bases": [],
+     "fields": [
+      "text",
+      "category",
+      "rubric",
+      "user",
+      "preferences"
+     ],
+     "methods": [
+      {
+       "name": "name",
+       "kind": "property",
+       "signature": "() -> str",
+       "doc": "",
+       "raises": [],
+       "line": 87
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(text: str, category: str, rubric: str, user: str | None, preferences: str) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "Lookup",
+     "file": "backend/app/cache/results.py",
+     "line": 164,
+     "kind": "dataclass",
+     "doc": "One search's key, made once (its preferences read once), and the kept result for it, if any.",
+     "bases": [],
+     "fields": [
+      "key",
+      "hit"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(key: CacheKey | None, hit: tuple[SearchResult, datetime] | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "ResultCache",
+     "file": "backend/app/cache/results.py",
+     "line": 172,
+     "kind": "class",
+     "doc": "",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(folder: Path | None, preferences: PreferenceHash = stored_preferences_hash, enabled: bool = True, ttl: timedelta | None = None, now: Callable[[], datetime] = _utc_now) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 173
+      },
+      {
+       "name": "key",
+       "kind": "method",
+       "signature": "(request: SearchRequest) -> CacheKey | None",
+       "doc": "The request's key, or None when it can't be made exactly (a signed-in user's preferences unread).",
+       "raises": [],
+       "line": 187
+      },
+      {
+       "name": "lookup",
+       "kind": "method",
+       "signature": "(request: SearchRequest) -> Lookup",
+       "doc": "The search's key and the kept result for exactly it, if one is within the limit. Never raises.",
+       "raises": [
+        "ValueError"
+       ],
+       "line": 198
+      },
+      {
+       "name": "get",
+       "kind": "method",
+       "signature": "(request: SearchRequest) -> tuple[SearchResult, datetime] | None",
+       "doc": "The kept result for exactly this request and when its search finished, or None. Never raises.",
+       "raises": [],
+       "line": 224
+      },
+      {
+       "name": "put",
+       "kind": "method",
+       "signature": "(request: SearchRequest, result: SearchResult) -> bool",
+       "doc": "Keep a full result for an exact repeat of `request`. True when kept.",
+       "raises": [],
+       "line": 228
+      },
+      {
+       "name": "keep",
+       "kind": "method",
+       "signature": "(key: CacheKey | None, result: SearchResult) -> bool",
+       "doc": "Keep a full result under the key its search was looked up with, without Reddit text, user id or session. True when kept. Never raises: a fault means it just isn't kept (rule 9).",
+       "raises": [],
+       "line": 234
+      },
+      {
+       "name": "sweep",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "Every entry past the limit, by when it was written (just after its search finished), and any half-written file older than one housekeeping tick (a writer stopped mid-write). Never raises.",
+       "raises": [],
+       "line": 261
+      },
+      {
+       "name": "forget_user",
+       "kind": "method",
+       "signature": "(user_id: str) -> int",
+       "doc": "Delete every entry kept for this signed-in user (their account is deleted, US-11): how many. Never raises.",
+       "raises": [],
+       "line": 281
+      }
+     ]
+    },
+    {
+     "name": "cache_on",
+     "file": "backend/app/cache/results.py",
+     "line": 58,
+     "kind": "function",
+     "doc": "RESULT_CACHE: \"off\" turns the cache off; \"on\", blank or unset keeps it on. Anything else: on, with a warning.",
+     "signature": "(env: Mapping[str, str] | None = None) -> bool",
+     "raises": []
+    },
+    {
+     "name": "default_result_cache",
+     "file": "backend/app/cache/results.py",
+     "line": 315,
+     "kind": "function",
+     "doc": "The cache the API's searches use: on unless RESULT_CACHE=off.",
+     "signature": "() -> ResultCache",
+     "raises": []
+    },
+    {
+     "name": "forget_user",
+     "file": "backend/app/cache/results.py",
+     "line": 320,
+     "kind": "function",
+     "doc": "Every kept result of a deleted account (app/api/account.py), whatever RESULT_CACHE says.",
+     "signature": "(user_id: str) -> int",
+     "raises": []
+    },
+    {
+     "name": "sweep_results",
+     "file": "backend/app/cache/results.py",
+     "line": 310,
+     "kind": "function",
+     "doc": "The housekeeping's sweep of the result cache (app/main.py, every ten minutes).",
+     "signature": "(folder: Path | None = None, now: Callable[[], datetime] = _utc_now) -> None",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "early search",
+   "module": "app.early_search",
+   "path": "backend/app/early_search.py",
+   "doc": "Research and extraction begun while the shopper answers the interview (US-34, D-94; US-12, US-14).",
+   "public_from": "defined here",
+   "names": [
+    {
+     "name": "early_on",
+     "file": "backend/app/early_search.py",
+     "line": 57,
+     "kind": "function",
+     "doc": "EARLY_RESEARCH: \"off\", \"0\", \"false\" or \"no\" turns early jobs off; anything else, or nothing, leaves them on.",
+     "signature": "(env: Mapping[str, str] | None = None) -> bool",
+     "raises": []
+    },
+    {
+     "name": "early_rubric",
+     "file": "backend/app/early_search.py",
+     "line": 65,
+     "kind": "function",
+     "doc": "The rubric early reading may use: the interview's own default weights over the criteria, with the intent's category, use, budget and region, and no hard rule or exclusion, as the interview can still change those.",
+     "signature": "(session_id: str, intent: Intent, criteria: CriteriaSet) -> Rubric | None",
+     "raises": []
+    },
+    {
+     "name": "same_ground",
+     "file": "backend/app/early_search.py",
+     "line": 77,
+     "kind": "function",
+     "doc": "Do both rubrics agree on everything early reading used: category, use, budget, region and the criteria's keys? The weights themselves may differ: decide reads the final ones.",
+     "signature": "(early: Rubric, final: Rubric) -> bool",
+     "raises": []
+    },
+    {
+     "name": "EarlyJob",
+     "file": "backend/app/early_search.py",
+     "line": 88,
+     "kind": "dataclass",
+     "doc": "One session's early research and extraction. Its fields are set by its own thread, then read once it says so.",
+     "bases": [],
+     "fields": [
+      "session_id",
+      "owner",
+      "rubric",
+      "search",
+      "began",
+      "began_wall",
+      "stop",
+      "researched_event",
+      "done",
+      "research_report",
+      "extract_report",
+      "slot",
+      "_release",
+      "_lock"
+     ],
+     "methods": [
+      {
+       "name": "researched",
+       "kind": "method",
+       "signature": "() -> tuple[_Search, StageReport]",
+       "doc": "",
+       "raises": [],
+       "line": 109
+      },
+      {
+       "name": "extracted",
+       "kind": "method",
+       "signature": "(until: float, wait_s: float, stopped: Callable[[], bool]) -> StageReport | None",
+       "doc": "Extraction's report once it has ended, waited for at most `wait_s`, and sending nothing new after `until`. None when it didn't end by then, failed outside its stage, or `stopped` (the search's cancel) said so: the job is then stopped.",
+       "raises": [],
+       "line": 114
+      },
+      {
+       "name": "finish_by",
+       "kind": "method",
+       "signature": "(until: float) -> None",
+       "doc": "Send nothing new after `until` (the monotonic clock): the confirmed search's own window. A read already going ends within its own limit.",
+       "raises": [],
+       "line": 131
+      },
+      {
+       "name": "hand_slot",
+       "kind": "method",
+       "signature": "() -> bool",
+       "doc": "Give the job's worker to the search that takes it over. False when the job has already given it back.",
+       "raises": [],
+       "line": 148
+      },
+      {
+       "name": "release_slot",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "The job is over: its worker goes back to the pool, unless a search took it over.",
+       "raises": [],
+       "line": 156
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(session_id: str, owner: str | None, rubric: Rubric, search: _Search, began: float, began_wall: datetime = <factory>, stop: CancelFlag = <factory>, researched_event: threading.Event = <factory>, done: threading.Event = <factory>, research_report: StageReport | None = None, extract_report: StageReport | None = None, slot: Slot = 'held', _release: Callable[[], None] = EarlyJob.<lambda>, _lock: threading.Lock = <factory>) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "EarlySearches",
+     "file": "backend/app/early_search.py",
+     "line": 165,
+     "kind": "class",
+     "doc": "Every session's early job, on the search runs' own workers (app/api/search_runs.py).",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(runner_factory: Callable[[], PipelineRunner], workers: threading.BoundedSemaphore, *, enabled: bool = True, keep_s: float = 900.0, read_s: float = 300.0, clock: Callable[[], float] = monotonic, wall_clock: Callable[[], datetime] = _utc_now) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 168
+      },
+      {
+       "name": "start",
+       "kind": "method",
+       "signature": "(session_id: str, owner: str | None, request: str, intent: Intent, criteria: CriteriaSet) -> bool",
+       "doc": "Begin the session's job, unless one is there already, the pool has no free worker, or early jobs are off. Never raises: no job is no harm, as the normal search runs at confirm (build rule 9).",
+       "raises": [],
+       "line": 190
+      },
+      {
+       "name": "cancel",
+       "kind": "method",
+       "signature": "(session_id: str) -> None",
+       "doc": "Stop the session's job and drop what it found: its brief changed, or a new one began.",
+       "raises": [],
+       "line": 218
+      },
+      {
+       "name": "claim",
+       "kind": "method",
+       "signature": "(session_id: str, owner: str | None, rubric: Rubric) -> tuple[EarlyJob | None, bool]",
+       "doc": "The session's job, taken out of the registry, and whether the confirmed search may take it over. One it may not is stopped, and the normal search runs; its worker may still pass to that search (EarlyJob.hand_slot).",
+       "raises": [],
+       "line": 223
+      },
+      {
+       "name": "give_back",
+       "kind": "method",
+       "signature": "(job: EarlyJob) -> None",
+       "doc": "A job claimed by a confirm that got no worker: kept for the shopper's next try, unless it can't be.",
+       "raises": [],
+       "line": 241
+      },
+      {
+       "name": "owner_of",
+       "kind": "method",
+       "signature": "(session_id: str) -> str | None",
+       "doc": "",
+       "raises": [],
+       "line": 249
+      },
+      {
+       "name": "running",
+       "kind": "method",
+       "signature": "(session_id: str) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 254
+      },
+      {
+       "name": "drop_expired",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "Drop every job EARLY_KEEP_S after it began, taken over or not (D-53: serve_limit() allows for this time).",
+       "raises": [],
+       "line": 258
+      },
+      {
+       "name": "close",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 264
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "db",
+   "module": "app.db",
+   "path": "backend/app/db/",
+   "doc": "Saving requests and finished searches (US-01, US-52), and a signed-in shopper's own data (US-30).",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "DEFAULT_SAVE_TIMEOUT_S",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "15.0",
+     "type": "float"
+    },
+    {
+     "name": "SAVE_GRACE_S",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "1.0",
+     "type": "float"
+    },
+    {
+     "name": "AccountStore",
+     "file": "backend/app/db/accounts.py",
+     "line": 70,
+     "kind": "protocol",
+     "doc": "",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "ensure_profile",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> str | None",
+       "doc": "",
+       "raises": [],
+       "line": 71
+      },
+      {
+       "name": "saved_searches",
+       "kind": "method",
+       "signature": "(user_id: UUID, after: PageAfter | None, limit: int) -> list[SavedSearchRow]",
+       "doc": "",
+       "raises": [],
+       "line": 73
+      },
+      {
+       "name": "saved_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> JsonObject | None",
+       "doc": "",
+       "raises": [],
+       "line": 75
+      },
+      {
+       "name": "account_rows",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> dict[str, int]",
+       "doc": "How many rows of this user each of ACCOUNT_TABLES still holds (US-11's read-back).",
+       "raises": [],
+       "line": 77
+      },
+      {
+       "name": "share_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID, token_hash: str, created_at: datetime, expires_at: datetime) -> bool",
+       "doc": "Set the owner's saved search's link to this hash (US-37). False when it isn't theirs or doesn't exist.",
+       "raises": [],
+       "line": 81
+      },
+      {
+       "name": "unshare_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> bool",
+       "doc": "Turn the owner's link off. True when the search is theirs, with a link or not; else False.",
+       "raises": [],
+       "line": 87
+      },
+      {
+       "name": "shared_search",
+       "kind": "method",
+       "signature": "(token_hash: str, now: datetime) -> SharedSearch | None",
+       "doc": "The saved search whose working link has this hash: one made before `now` that stops after it.",
+       "raises": [],
+       "line": 91
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "AccountsUnavailable",
+     "file": "backend/app/db/accounts.py",
+     "line": 30,
+     "kind": "exception",
+     "doc": "The database is off, down or slow: the user routes answer 503. Never raised by a search.",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": []
+    },
+    {
+     "name": "AliasStore",
+     "file": "backend/app/db/aliases.py",
+     "line": 48,
+     "kind": "protocol",
+     "doc": "",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "prefetch",
+       "kind": "method",
+       "signature": "(category: str) -> None",
+       "doc": "Start reading this category's aliases from wherever they are kept, without waiting. Never raises.",
+       "raises": [],
+       "line": 49
+      },
+      {
+       "name": "load",
+       "kind": "method",
+       "signature": "(category: str) -> dict[str, str]",
+       "doc": "alias -> product id for this category, from what is already read. Never waits, never raises.",
+       "raises": [],
+       "line": 53
+      },
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(category: str, aliases: Mapping[str, str]) -> bool",
+       "doc": "Keep these aliases. True when they are kept in memory; a database write goes on in the background.",
+       "raises": [],
+       "line": 57
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "CircuitBreaker",
+     "file": "backend/app/db/breaker.py",
+     "line": 17,
+     "kind": "class",
+     "doc": "",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(max_failures: int = 3, cooldown_s: float = 30.0, clock: Callable[[], float] = monotonic) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 18
+      },
+      {
+       "name": "state",
+       "kind": "property",
+       "signature": "() -> BreakerState",
+       "doc": "",
+       "raises": [],
+       "line": 29
+      },
+      {
+       "name": "allow",
+       "kind": "method",
+       "signature": "() -> bool",
+       "doc": "May a call go to the database now? While half-open, only one trial call at a time.",
+       "raises": [],
+       "line": 36
+      },
+      {
+       "name": "record_success",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 46
+      },
+      {
+       "name": "release",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "A call that never reached the database (it waited for a worker, US-52): give back the trial slot, count nothing.",
+       "raises": [],
+       "line": 52
+      },
+      {
+       "name": "record_failure",
+       "kind": "method",
+       "signature": "() -> bool",
+       "doc": "Count a failure. True when this failure opened the breaker (or kept it open after a failed trial).",
+       "raises": [],
+       "line": 58
+      }
+     ]
+    },
+    {
+     "name": "DatabaseSettings",
+     "file": "backend/app/db/settings.py",
+     "line": 34,
+     "kind": "dataclass",
+     "doc": "",
+     "bases": [],
+     "fields": [
+      "url",
+      "timeout_s",
+      "save_timeout_s"
+     ],
+     "methods": [
+      {
+       "name": "enabled",
+       "kind": "property",
+       "signature": "() -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 40
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(url: str | None = None, timeout_s: float = 2.0, save_timeout_s: float = 15.0) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "DbHealth",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "Literal",
+     "type": "_LiteralGenericAlias"
+    },
+    {
+     "name": "InMemoryAliasStore",
+     "file": "backend/app/db/aliases.py",
+     "line": 73,
+     "kind": "class",
+     "doc": "Aliases for as long as the process runs. The first product id seen for an alias is kept.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 76
+      },
+      {
+       "name": "prefetch",
+       "kind": "method",
+       "signature": "(category: str) -> None",
+       "doc": "Nothing to read: memory is already here.",
+       "raises": [],
+       "line": 80
+      },
+      {
+       "name": "load",
+       "kind": "method",
+       "signature": "(category: str) -> dict[str, str]",
+       "doc": "",
+       "raises": [],
+       "line": 83
+      },
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(category: str, aliases: Mapping[str, str]) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 87
+      },
+      {
+       "name": "clear",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 95
+      }
+     ]
+    },
+    {
+     "name": "InMemoryRequestStore",
+     "file": "backend/app/db/store.py",
+     "line": 191,
+     "kind": "class",
+     "doc": "For tests: keeps rows in a list. fail=True makes it behave like a database that is down.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(fail: bool = False) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 198
+      },
+      {
+       "name": "searches",
+       "kind": "property",
+       "signature": "() -> list[SearchRow]",
+       "doc": "",
+       "raises": [],
+       "line": 207
+      },
+      {
+       "name": "save_request",
+       "kind": "method",
+       "signature": "(session_id: str, request_text: str, intent: Intent | None, user_id: UUID | None = None) -> SaveOutcome",
+       "doc": "",
+       "raises": [],
+       "line": 211
+      },
+      {
+       "name": "save_search",
+       "kind": "method",
+       "signature": "(session_id: str, rubric: JsonObject, result: JsonObject, user_id: UUID | None = None, *, within_s: float | None = None) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 224
+      },
+      {
+       "name": "health",
+       "kind": "method",
+       "signature": "() -> DbHealth",
+       "doc": "",
+       "raises": [],
+       "line": 243
+      },
+      {
+       "name": "close",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 246
+      },
+      {
+       "name": "ensure_profile",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> str | None",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable",
+        "UserGone"
+       ],
+       "line": 251
+      },
+      {
+       "name": "saved_searches",
+       "kind": "method",
+       "signature": "(user_id: UUID, after: PageAfter | None, limit: int) -> list[SavedSearchRow]",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 259
+      },
+      {
+       "name": "saved_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> JsonObject | None",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 267
+      },
+      {
+       "name": "account_rows",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> dict[str, int]",
+       "doc": "The read-back of US-11's account delete. This store holds no preferences (app/memory keeps them).",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 275
+      },
+      {
+       "name": "share_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID, token_hash: str, created_at: datetime, expires_at: datetime) -> bool",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 289
+      },
+      {
+       "name": "unshare_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> bool",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 300
+      },
+      {
+       "name": "shared_search",
+       "kind": "method",
+       "signature": "(token_hash: str, now: datetime) -> SharedSearch | None",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 309
+      }
+     ]
+    },
+    {
+     "name": "JsonObject",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "dict",
+     "type": "GenericAlias"
+    },
+    {
+     "name": "NullAccountStore",
+     "file": "backend/app/db/accounts.py",
+     "line": 96,
+     "kind": "class",
+     "doc": "The database is off (no DATABASE_URL): there is nowhere to keep an account, so every read is unavailable.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "ensure_profile",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> str | None",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 99
+      },
+      {
+       "name": "saved_searches",
+       "kind": "method",
+       "signature": "(user_id: UUID, after: PageAfter | None, limit: int) -> list[SavedSearchRow]",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 102
+      },
+      {
+       "name": "saved_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> JsonObject | None",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 105
+      },
+      {
+       "name": "account_rows",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> dict[str, int]",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 108
+      },
+      {
+       "name": "share_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID, token_hash: str, created_at: datetime, expires_at: datetime) -> bool",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 111
+      },
+      {
+       "name": "unshare_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> bool",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 116
+      },
+      {
+       "name": "shared_search",
+       "kind": "method",
+       "signature": "(token_hash: str, now: datetime) -> SharedSearch | None",
+       "doc": "",
+       "raises": [
+        "AccountsUnavailable"
+       ],
+       "line": 119
+      }
+     ]
+    },
+    {
+     "name": "NullRequestStore",
+     "file": "backend/app/db/store.py",
+     "line": 146,
+     "kind": "class",
+     "doc": "The database is off (no DATABASE_URL): everything works and nothing is saved.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "save_request",
+       "kind": "method",
+       "signature": "(session_id: str, request_text: str, intent: Intent | None, user_id: UUID | None = None) -> SaveOutcome",
+       "doc": "",
+       "raises": [],
+       "line": 149
+      },
+      {
+       "name": "save_search",
+       "kind": "method",
+       "signature": "(session_id: str, rubric: JsonObject, result: JsonObject, user_id: UUID | None = None, *, within_s: float | None = None) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 154
+      },
+      {
+       "name": "health",
+       "kind": "method",
+       "signature": "() -> DbHealth",
+       "doc": "",
+       "raises": [],
+       "line": 166
+      },
+      {
+       "name": "close",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 169
+      }
+     ]
+    },
+    {
+     "name": "PageAfter",
+     "file": "backend/app/db/accounts.py",
+     "line": 38,
+     "kind": "dataclass",
+     "doc": "Where the last page ended: the next page starts after this search, newest first.",
+     "bases": [],
+     "fields": [
+      "created_at",
+      "id"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(created_at: datetime, id: UUID) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "PostgresAliasStore",
+     "file": "backend/app/db/aliases.py",
+     "line": 100,
+     "kind": "class",
+     "doc": "Aliases in public.product_aliases, with memory underneath. Uses the request store's pool and breaker.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(requests: PostgresRequestStore, memory: InMemoryAliasStore) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 108
+      },
+      {
+       "name": "prefetch",
+       "kind": "method",
+       "signature": "(category: str) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 117
+      },
+      {
+       "name": "load",
+       "kind": "method",
+       "signature": "(category: str) -> dict[str, str]",
+       "doc": "",
+       "raises": [],
+       "line": 122
+      },
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(category: str, aliases: Mapping[str, str]) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 127
+      },
+      {
+       "name": "settle",
+       "kind": "method",
+       "signature": "(timeout_s: float) -> bool",
+       "doc": "Wait for the background reads and writes started so far. True when they all finished. For tests.",
+       "raises": [],
+       "line": 134
+      }
+     ]
+    },
+    {
+     "name": "PostgresRequestStore",
+     "file": "backend/app/db/postgres.py",
+     "line": 110,
+     "kind": "class",
+     "doc": "",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(settings: DatabaseSettings, breaker: CircuitBreaker | None = None) -> None",
+       "doc": "",
+       "raises": [
+        "ValueError"
+       ],
+       "line": 111
+      },
+      {
+       "name": "save_request",
+       "kind": "method",
+       "signature": "(session_id: str, request_text: str, intent: Intent | None, user_id: UUID | None = None) -> SaveOutcome",
+       "doc": "",
+       "raises": [],
+       "line": 131
+      },
+      {
+       "name": "save_search",
+       "kind": "method",
+       "signature": "(session_id: str, rubric: JsonObject, result: JsonObject, user_id: UUID | None = None, *, within_s: float | None = None) -> bool",
+       "doc": "Insert one finished search and commit it. True only when the row was committed. Never raises.",
+       "raises": [],
+       "line": 141
+      },
+      {
+       "name": "health",
+       "kind": "method",
+       "signature": "() -> DbHealth",
+       "doc": "",
+       "raises": [],
+       "line": 185
+      },
+      {
+       "name": "ensure_profile",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> str | None",
+       "doc": "",
+       "raises": [],
+       "line": 190
+      },
+      {
+       "name": "saved_searches",
+       "kind": "method",
+       "signature": "(user_id: UUID, after: PageAfter | None, limit: int) -> list[SavedSearchRow]",
+       "doc": "",
+       "raises": [],
+       "line": 193
+      },
+      {
+       "name": "saved_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> JsonObject | None",
+       "doc": "",
+       "raises": [],
+       "line": 196
+      },
+      {
+       "name": "share_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID, token_hash: str, created_at: datetime, expires_at: datetime) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 201
+      },
+      {
+       "name": "unshare_search",
+       "kind": "method",
+       "signature": "(user_id: UUID, search_id: UUID) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 207
+      },
+      {
+       "name": "shared_search",
+       "kind": "method",
+       "signature": "(token_hash: str, now: datetime) -> SharedSearch | None",
+       "doc": "",
+       "raises": [],
+       "line": 210
+      },
+      {
+       "name": "account_rows",
+       "kind": "method",
+       "signature": "(user_id: UUID) -> dict[str, int]",
+       "doc": "How many of this user's rows each table still holds: the read-back after the user's delete.",
+       "raises": [],
+       "line": 215
+      },
+      {
+       "name": "close",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 219
+      }
+     ]
+    },
+    {
+     "name": "RequestRow",
+     "file": "backend/app/db/store.py",
+     "line": 48,
+     "kind": "dataclass",
+     "doc": "One row of public.requests, before the database adds its id and created_at.",
+     "bases": [],
+     "fields": [
+      "session_id",
+      "request_text",
+      "intent",
+      "intent_source",
+      "user_id"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(session_id: str, request_text: str, intent: Intent | None, intent_source: Literal['llm', 'rules'] | None, user_id: UUID | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "RequestStore",
+     "file": "backend/app/db/store.py",
+     "line": 123,
+     "kind": "protocol",
+     "doc": "",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "save_request",
+       "kind": "method",
+       "signature": "(session_id: str, request_text: str, intent: Intent | None, user_id: UUID | None = None) -> SaveOutcome",
+       "doc": "",
+       "raises": [],
+       "line": 124
+      },
+      {
+       "name": "save_search",
+       "kind": "method",
+       "signature": "(session_id: str, rubric: JsonObject, result: JsonObject, user_id: UUID | None = None, *, within_s: float | None = None) -> bool",
+       "doc": "True only when the row was committed. `within_s`: the time the caller has left for it, when shorter than the store's own DB_SAVE_TIMEOUT_SECONDS.",
+       "raises": [],
+       "line": 128
+      },
+      {
+       "name": "health",
+       "kind": "method",
+       "signature": "() -> DbHealth",
+       "doc": "",
+       "raises": [],
+       "line": 141
+      },
+      {
+       "name": "close",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 143
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "SaveOutcome",
+     "file": "",
+     "line": 0,
+     "kind": "constant",
+     "doc": "",
+     "value": "Literal",
+     "type": "_LiteralGenericAlias"
+    },
+    {
+     "name": "SavedSearchRow",
+     "file": "backend/app/db/accounts.py",
+     "line": 46,
+     "kind": "dataclass",
+     "doc": "What the list needs from one saved search, before the route shapes it into a SavedSearchSummary.",
+     "bases": [],
+     "fields": [
+      "id",
+      "created_at",
+      "request_text",
+      "category",
+      "top_product"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(id: UUID, created_at: datetime, request_text: str | None, category: str | None, top_product: str | None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "SearchRow",
+     "file": "backend/app/db/store.py",
+     "line": 75,
+     "kind": "dataclass",
+     "doc": "One row of public.searches, before the database adds its id and created_at. Both JSON fields are JSON text.",
+     "bases": [],
+     "fields": [
+      "session_id",
+      "rubric",
+      "result",
+      "user_id"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(session_id: str, rubric: str, result: str, user_id: UUID | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "SharedSearch",
+     "file": "backend/app/db/accounts.py",
+     "line": 57,
+     "kind": "dataclass",
+     "doc": "What a working share link opens (US-37): the saved result, and when the link stops working.",
+     "bases": [],
+     "fields": [
+      "result",
+      "expires_at"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(result: JsonObject, expires_at: datetime) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "UserGone",
+     "file": "backend/app/db/accounts.py",
+     "line": 34,
+     "kind": "exception",
+     "doc": "The token's user id is not in auth.users: the account was deleted after the token was issued.",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": []
+    },
+    {
+     "name": "alias_store_for",
+     "file": "backend/app/db/aliases.py",
+     "line": 198,
+     "kind": "function",
+     "doc": "Postgres (with memory underneath) when the request store is Postgres; else memory alone (D-28).",
+     "signature": "(requests: RequestStore | None) -> AliasStore",
+     "raises": []
+    },
+    {
+     "name": "default_account_store",
+     "file": "backend/app/db/__init__.py",
+     "line": 46,
+     "kind": "function",
+     "doc": "The account reads (US-30) share the request store's pool and circuit breaker; unavailable with no database.",
+     "signature": "() -> AccountStore",
+     "raises": []
+    },
+    {
+     "name": "default_request_store",
+     "file": "",
+     "line": 0,
+     "kind": "function",
+     "doc": "The store the API and the CLI use. Built on first use, never at start-up; Null when DATABASE_URL is unset.",
+     "signature": "() -> RequestStore",
+     "raises": []
+    },
+    {
+     "name": "describe_host",
+     "file": "backend/app/db/settings.py",
+     "line": 104,
+     "kind": "function",
+     "doc": "The host name only, the one part of the URL that logs may show.",
+     "signature": "(url: str | None) -> str",
+     "raises": []
+    },
+    {
+     "name": "load_settings",
+     "file": "backend/app/db/settings.py",
+     "line": 52,
+     "kind": "function",
+     "doc": "Read DATABASE_URL, DB_TIMEOUT_SECONDS and DB_SAVE_TIMEOUT_SECONDS. With no `env`, python-dotenv loads .env first.",
+     "signature": "(env: Mapping[str, str] | None = None) -> DatabaseSettings",
+     "raises": []
+    },
+    {
+     "name": "request_row",
+     "file": "backend/app/db/store.py",
+     "line": 59,
+     "kind": "function",
+     "doc": "Check a request before any store saves it. Raises ValueError on a bad session ID or text.",
+     "signature": "(session_id: str, request_text: str, intent: Intent | None, user_id: UUID | None = None) -> RequestRow",
+     "raises": [
+      "ValueError"
+     ]
+    },
+    {
+     "name": "search_row",
+     "file": "backend/app/db/store.py",
+     "line": 85,
+     "kind": "function",
+     "doc": "Check a search before any store saves it. Raises ValueError or TypeError when it cannot fit the table.",
+     "signature": "(session_id: str, rubric: JsonObject, result: JsonObject, user_id: UUID | None = None) -> SearchRow",
+     "raises": [
+      "ValueError"
+     ]
+    },
+    {
+     "name": "shared_memory_aliases",
+     "file": "",
+     "line": 0,
+     "kind": "function",
+     "doc": "The one in-memory alias store of this process, so later searches reuse earlier aliases.",
+     "signature": "() -> InMemoryAliasStore",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "llm",
+   "module": "app.llm",
+   "path": "backend/app/llm/",
+   "doc": "The one LLM wrapper (US-26, US-46). The only package allowed to talk to an LLM provider (build rule 1).",
+   "public_from": "__all__",
+   "names": [
+    {
+     "name": "InMemoryCallLog",
+     "file": "backend/app/llm/client.py",
+     "line": 92,
+     "kind": "class",
+     "doc": "Keeps every record and logs one line per call. Prompt and reply text are never logged.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 95
+      },
+      {
+       "name": "record",
+       "kind": "method",
+       "signature": "(rec: LLMCallRecord) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 98
+      }
+     ]
+    },
+    {
+     "name": "WrapperLLMClient",
+     "file": "backend/app/llm/client.py",
+     "line": 202,
+     "kind": "class",
+     "doc": "Routing by data class, the model pool, fallback, health, budgets, context fitting, one retry, a call log.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(config: LLMConfig, adapters: Mapping[Provider, Adapter], call_log: CallLog | None = None, *, health: ProviderHealth | None = None, budget: DailyTokenBudget[Provider] | None = None, limiters: Mapping[Provider, RateLimiter] | None = None, pool: ModelPool | None = None, requests: DailyTokenBudget[Provider] | None = None, rng: random.Random | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 205
+      },
+      {
+       "name": "candidates",
+       "kind": "method",
+       "signature": "(data_class: DataClass, difficulty: Difficulty) -> list[ModelLimits]",
+       "doc": "The models to try, in order. The class filter runs again here, whatever the routes table says.",
+       "raises": [],
+       "line": 238
+      },
+      {
+       "name": "order",
+       "kind": "method",
+       "signature": "(task: LLMTask, data_class: DataClass, difficulty: Difficulty) -> list[ModelLimits]",
+       "doc": "The models to try, in order. Any task but bulk work keeps the route's order.",
+       "raises": [],
+       "line": 244
+      },
+      {
+       "name": "answer_time_s",
+       "kind": "method",
+       "signature": "(task: LLMTask, data_class: DataClass, difficulty: Difficulty, input_tokens: int, max_output_tokens: int, within_s: float) -> float | None",
+       "doc": "D-101: the time to leave a fastest task's one call if it must answer within `within_s`: the answer time of the model it would go to by _in_time's rule (its measured 90th percentile, or models.yaml `unmeasured_s` for one not measured yet). None when no model could take a call of this size, or the task is not a fastest task.",
+       "raises": [],
+       "line": 269
+      },
+      {
+       "name": "wait_for_public_room",
+       "kind": "method",
+       "signature": "(task: LLMTask, input_tokens: int, max_output_tokens: int, within_s: float) -> bool",
+       "doc": "Wait, up to `within_s`, until a provider on the public route has room for a call of this size (US-46).",
+       "raises": [],
+       "line": 313
+      },
+      {
+       "name": "wait_for_room",
+       "kind": "method",
+       "signature": "(task: LLMTask, data_class: DataClass, input_tokens: int, max_output_tokens: int, within_s: float) -> bool",
+       "doc": "As wait_for_public_room, for any data class's route: a Reddit thread waits for room in Groq's Reddit lane (D-95 b, D-76) the same way a public page waits for a public provider.",
+       "raises": [],
+       "line": 322
+      },
+      {
+       "name": "public_room_in",
+       "kind": "method",
+       "signature": "(task: LLMTask, input_tokens: int, max_output_tokens: int) -> float | None",
+       "doc": "Seconds until a model on the public route could take a call of this size (0: now), booking nothing.",
+       "raises": [],
+       "line": 337
+      },
+      {
+       "name": "room_in",
+       "kind": "method",
+       "signature": "(task: LLMTask, data_class: DataClass, input_tokens: int, max_output_tokens: int) -> float | None",
+       "doc": "As public_room_in, on this data class's route. For Reddit text, each Groq model's Reddit lane counts too (pool.reddit_minute_share, D-76), as it does when the call books its slot.",
+       "raises": [],
+       "line": 346
+      },
+      {
+       "name": "complete",
+       "kind": "method",
+       "signature": "(task: LLMTask, system: str, user: str, schema: type[T], *, data_class: DataClass, difficulty: Difficulty, search_id: str | None = None, max_output_tokens: int = 1024) -> T",
+       "doc": "",
+       "raises": [
+        "LLMUnavailable"
+       ],
+       "line": 405
+      }
+     ]
+    },
+    {
+     "name": "build_llm_client",
+     "file": "backend/app/llm/client.py",
+     "line": 1006,
+     "kind": "function",
+     "doc": "The real client: models.yaml, any overrides from the environment (such as MISTRAL_MODEL), and the keys.",
+     "signature": "(config_path: Path | str | None = None, env: Mapping[str, str] | None = None, call_log: CallLog | None = None) -> WrapperLLMClient",
+     "raises": []
+    },
+    {
+     "name": "load_llm_config",
+     "file": "backend/app/llm/config.py",
+     "line": 290,
+     "kind": "function",
+     "doc": "Read and check config/models.yaml (or `path`). Raises LLMConfigError with the reason.",
+     "signature": "(path: Path | str | None = None) -> LLMConfig",
+     "raises": [
+      "LLMConfigError"
+     ]
+    },
+    {
+     "name": "wrap_as_data",
+     "file": "backend/app/llm/data_block.py",
+     "line": 25,
+     "kind": "function",
+     "doc": "`text` as a labelled block, with the instruction to treat it as data. `label` is ours, never retrieved text.",
+     "signature": "(text: str, label: str = 'retrieved text') -> str",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "pipeline",
+   "module": "app.pipeline",
+   "path": "backend/app/pipeline.py",
+   "doc": "Search pipeline runner (US-52): research, extract, match, verify, enrich, decide, explain, commerce.",
+   "public_from": "defined here",
+   "names": [
+    {
+     "name": "new_search_id",
+     "file": "backend/app/pipeline.py",
+     "line": 188,
+     "kind": "function",
+     "doc": "A new search's ID: \"srch_\" plus 24 hex characters, the form a search run needs (P-07).",
+     "signature": "() -> str",
+     "raises": []
+    },
+    {
+     "name": "CancelFlag",
+     "file": "backend/app/pipeline.py",
+     "line": 193,
+     "kind": "class",
+     "doc": "Lets a search be cancelled until it starts saving its result (US-12). Safe to use from any thread.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 200
+      },
+      {
+       "name": "request",
+       "kind": "method",
+       "signature": "() -> bool",
+       "doc": "Ask the search to stop. False when it is too late: the search has started saving its result.",
+       "raises": [],
+       "line": 205
+      },
+      {
+       "name": "requested",
+       "kind": "property",
+       "signature": "() -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 213
+      },
+      {
+       "name": "start_saving",
+       "kind": "method",
+       "signature": "() -> bool",
+       "doc": "Called by the runner just before its save. False when a cancel came first, so nothing may be saved.",
+       "raises": [],
+       "line": 218
+      }
+     ]
+    },
+    {
+     "name": "SearchCancelled",
+     "file": "backend/app/pipeline.py",
+     "line": 227,
+     "kind": "exception",
+     "doc": "The cancel flag was set, so the search stopped before its next stage, or before its save. Nothing was saved.",
+     "bases": [
+      "Exception"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(search_id: str) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 230
+      }
+     ]
+    },
+    {
+     "name": "ResultStore",
+     "file": "backend/app/pipeline.py",
+     "line": 273,
+     "kind": "protocol",
+     "doc": "Where a finished search is saved. Returns False (or raises) when saving did not work.",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(result: SearchResult) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 281
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "InMemoryResultStore",
+     "file": "backend/app/pipeline.py",
+     "line": 284,
+     "kind": "class",
+     "doc": "Keeps results in a list, for tests. The API and the CLI use DatabaseResultStore.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "() -> None",
+       "doc": "",
+       "raises": [],
+       "line": 287
+      },
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(result: SearchResult) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 290
+      }
+     ]
+    },
+    {
+     "name": "DatabaseResultStore",
+     "file": "backend/app/pipeline.py",
+     "line": 295,
+     "kind": "class",
+     "doc": "Saves a finished search through the database module, so `saved` tells the truth (D-27).",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(requests: db.RequestStore, time_limit_s: float | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 303
+      },
+      {
+       "name": "saves",
+       "kind": "property",
+       "signature": "() -> bool",
+       "doc": "Will a save be tried? Not with the database off, nor while its breaker skips it: then no \"Saving your results.\" line is sent, and the answer False comes at once.",
+       "raises": [],
+       "line": 308
+      },
+      {
+       "name": "save",
+       "kind": "method",
+       "signature": "(result: SearchResult) -> bool",
+       "doc": "",
+       "raises": [],
+       "line": 317
+      }
+     ]
+    },
+    {
+     "name": "SearchStages",
+     "file": "backend/app/pipeline.py",
+     "line": 339,
+     "kind": "dataclass",
+     "doc": "The eight search stages. Tests swap one field for a failing or slow version.",
+     "bases": [],
+     "fields": [
+      "research",
+      "extract",
+      "match",
+      "verify",
+      "enrich",
+      "decide",
+      "explain",
+      "commerce"
+     ],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(research: Stage[ResearchInput, ResearchResult], extract: Stage[ExtractInput, ExtractionResult], match: Stage[MatchInput, MatchResult], verify: Stage[VerifyInput, VerifyResult], enrich: Stage[EnrichInput, EnrichResult], decide: Stage[DecideInput, DecideResult], explain: Stage[ExplainInput, ExplainResult], commerce: Stage[CommerceInput, CommerceResult]) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 0
+      }
+     ]
+    },
+    {
+     "name": "default_search_stages",
+     "file": "backend/app/pipeline.py",
+     "line": 353,
+     "kind": "function",
+     "doc": "",
+     "signature": "() -> SearchStages",
+     "raises": []
+    },
+    {
+     "name": "run_stage",
+     "file": "backend/app/pipeline.py",
+     "line": 369,
+     "kind": "function",
+     "doc": "Run one stage with a time limit, falling back on any error or timeout.",
+     "signature": "(stage: Stage[In, Out], inp: In, ctx: StageContext, limit_s: float) -> tuple[Out | None, StageReport]",
+     "raises": [
+      "exc"
+     ]
+    },
+    {
+     "name": "made_by_placeholder",
+     "file": "backend/app/pipeline.py",
+     "line": 408,
+     "kind": "function",
+     "doc": "Did example data reach this output? Follows the class that ran, never the stage's name (D-20).",
+     "signature": "(stage: Stage[In, Out], report: StageReport) -> bool",
+     "raises": []
+    },
+    {
+     "name": "plain_reason",
+     "file": "backend/app/pipeline.py",
+     "line": 423,
+     "kind": "function",
+     "doc": "Why a stage failed, as one of the fixed reasons above, from the error's kind. Never the error's own text.",
+     "signature": "(error: BaseException) -> str",
+     "raises": []
+    },
+    {
+     "name": "as_clause",
+     "file": "backend/app/pipeline.py",
+     "line": 444,
+     "kind": "function",
+     "doc": "A reason that reads as a clause after a colon: \"took too long\" becomes \"it took too long\".",
+     "signature": "(reason: str | None) -> str",
+     "raises": []
+    },
+    {
+     "name": "PipelineRunner",
+     "file": "backend/app/pipeline.py",
+     "line": 496,
+     "kind": "class",
+     "doc": "Runs the eight search stages in order, saves the result and always returns a valid SearchResult.",
+     "bases": [],
+     "fields": [],
+     "methods": [
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(stages: SearchStages, store: ResultStore, time_limits: dict[StageName, float] | None = None, search_time_limit_s: float = 150, extract_workers: int = 8, aliases: db.AliasStore | None = None, cache: ResultCache | None = None) -> None",
+       "doc": "",
+       "raises": [],
+       "line": 499
+      },
+      {
+       "name": "run",
+       "kind": "method",
+       "signature": "(request: SearchRequest, *, search_id: str | None = None, progress: ProgressCallback | None = None, cancel: CancelFlag | None = None, early: EarlyHandover | None = None) -> SearchResult",
+       "doc": "Run the search, save it and return it. The CLI and POST /api/search pass only `request`.",
+       "raises": [],
+       "line": 519
+      },
+      {
+       "name": "save_wait_s",
+       "kind": "property",
+       "signature": "() -> float",
+       "doc": "The longest the run waits for its save: the store's own limit (or the default one), and SAVE_GRACE_S.",
+       "raises": [],
+       "line": 600
+      }
+     ]
+    },
+    {
+     "name": "EarlyHandover",
+     "file": "backend/app/pipeline.py",
+     "line": 627,
+     "kind": "protocol",
+     "doc": "Research and extraction begun while the shopper answered the interview (US-34, D-94), for the confirmed search to take over: app/early_search.py's job. The search never runs research again, and reads no source twice.",
+     "bases": [
+      "Protocol"
+     ],
+     "fields": [],
+     "methods": [
+      {
+       "name": "researched",
+       "kind": "method",
+       "signature": "() -> tuple[_Search, StageReport]",
+       "doc": "The early search, its research done, and research's report.",
+       "raises": [],
+       "line": 631
+      },
+      {
+       "name": "extracted",
+       "kind": "method",
+       "signature": "(until: float, wait_s: float, stopped: Callable[[], bool]) -> StageReport | None",
+       "doc": "Extraction's report once it has ended. It sends nothing new after `until` (the monotonic clock), and is waited for at most `wait_s`, or until `stopped` (the search's cancel) says so. None when it didn't end with a report: the search then reads the sources itself, if its window is still open.",
+       "raises": [],
+       "line": 635
+      },
+      {
+       "name": "__init__",
+       "kind": "method",
+       "signature": "(*args, **kwargs)",
+       "doc": "",
+       "raises": [
+        "TypeError"
+       ],
+       "line": 1952
+      }
+     ]
+    },
+    {
+     "name": "early_search",
+     "file": "backend/app/pipeline.py",
+     "line": 642,
+     "kind": "function",
+     "doc": "A search's research and extraction, begun before the shopper confirms it (US-34, D-94): the same stages, limits, caps and data-class rules as the search's own, on `request`'s early rubric, with `limit_s` for the reading.",
+     "signature": "(runner: PipelineRunner, request: SearchRequest, cancel: CancelFlag, limit_s: float) -> _Search",
+     "raises": []
+    },
+    {
+     "name": "fit_sources",
+     "file": "backend/app/pipeline.py",
+     "line": 1534,
+     "kind": "function",
+     "doc": "Research's sources and enrich's, within verify's MAX_VERIFY_SOURCES (US-41). A search snippet no claim cites makes room first: it was never read for claims, and every product is named by a source that was. If that is not enough room, only the enrich sources that fit go, in enrich's order (prices first).",
+     "signature": "(research: Sequence[Source], added: Sequence[Source], claims: Sequence[Claim]) -> tuple[list[Source], list[Source]]",
+     "raises": []
+    },
+    {
+     "name": "without_products",
+     "file": "backend/app/pipeline.py",
+     "line": 1564,
+     "kind": "function",
+     "doc": "The decision with these products in neither its ranked nor its filtered list (US-40): verify dropped them as unsourced, so they have no product to show. Ranks run 1, 2, 3 again, each tie list loses them, and the labels and gaps follow the new order. With nothing left shown but something held, the contract asks for a hint: it then says no single change is known. Unchanged, the same object, when it names none of them.",
+     "signature": "(decision: DecideResult, dropped: Collection[str]) -> DecideResult",
+     "raises": []
+    },
+    {
+     "name": "build_coverage_note",
+     "file": "backend/app/pipeline.py",
+     "line": 1627,
+     "kind": "function",
+     "doc": "Plain-English summary of everything that did not go to plan. None when everything did.",
+     "signature": "(reports: Iterable[StageReport], failures: Iterable[SourceFailure], partial: bool, *, older_archive: bool = False, extract_note: str | None = None, decide_note: str | None = None, enrich_note: str | None = None, commerce_note: str | None = None, llm_unavailable: bool = False, research_note: str | None = None) -> str | None",
+     "raises": []
+    },
+    {
+     "name": "every_llm_call_failed",
+     "file": "backend/app/pipeline.py",
+     "line": 1690,
+     "kind": "function",
+     "doc": "True when the search sent sources to the LLM and none came back with an answer: no provider could answer, or the source's read ran out of time while they tried (`timed_out`).",
+     "signature": "(counts: object, timed_out: int = 0) -> bool",
+     "raises": []
+    },
+    {
+     "name": "add_sample_label",
+     "file": "backend/app/pipeline.py",
+     "line": 1716,
+     "kind": "function",
+     "doc": "Add the sample sentence to the note. When both do not fit the note gives way: the label must always be seen.",
+     "signature": "(note: str | None) -> str",
+     "raises": []
+    }
+   ]
+  },
+  {
+   "title": "presearch",
+   "module": "app.presearch",
+   "path": "backend/app/presearch.py",
+   "doc": "The pre-search flow (US-52): intake -> criteria -> interview, one call per turn, ending in a Rubric.",
+   "public_from": "defined here",
+   "names": [
+    {
+     "name": "start_request",
+     "file": "backend/app/presearch.py",
+     "line": 50,
+     "kind": "function",
+     "doc": "Understand the user's request, or their reply to our follow-up question (US-01, US-02).",
+     "signature": "(query: str, previous_reply: str | None = None, unclear_attempts: int = 0, llm: LLMClient | None = None) -> Intent",
+     "raises": []
+    },
+    {
+     "name": "make_criteria",
+     "file": "backend/app/presearch.py",
+     "line": 66,
+     "kind": "function",
+     "doc": "Criteria for the detected category. Only call once the intent is ready for research.",
+     "signature": "(intent: Intent, llm: LLMClient | None = None, store: CriteriaStore | None = None) -> CriteriaSet",
+     "raises": [
+      "ValueError"
+     ]
+    },
+    {
+     "name": "interview_turn",
+     "file": "backend/app/presearch.py",
+     "line": 77,
+     "kind": "function",
+     "doc": "One interview turn: the user's reply (None on the first turn) in, the next step out (US-05, US-04).",
+     "signature": "(turn: InterviewTurn) -> InterviewStep",
+     "raises": []
+    },
+    {
+     "name": "interview_back",
+     "file": "backend/app/presearch.py",
+     "line": 82,
+     "kind": "function",
+     "doc": "Ask an earlier question again so the user can change the answer (US-05).",
+     "signature": "(state: InterviewState, question_id: str) -> InterviewStep",
+     "raises": []
+    }
+   ]
+  }
+ ],
+ "contracts": {
+  "AlternativeValue": {
+   "module": "app.contracts.verify",
+   "kind": "model"
+  },
+  "AskedQuestion": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "Budget": {
+   "module": "app.contracts.intake",
+   "kind": "model"
+  },
+  "CheckedValue": {
+   "module": "app.contracts.decide",
+   "kind": "model"
+  },
+  "Citation": {
+   "module": "app.contracts.evidence",
+   "kind": "model"
+  },
+  "Claim": {
+   "module": "app.contracts.claims",
+   "kind": "model"
+  },
+  "ClaimEvidence": {
+   "module": "app.contracts.evidence",
+   "kind": "model"
+  },
+  "ClaimType": {
+   "module": "app.contracts.common",
+   "kind": "enum"
+  },
+  "CommerceInput": {
+   "module": "app.contracts.commerce",
+   "kind": "model"
+  },
+  "CommerceResult": {
+   "module": "app.contracts.commerce",
+   "kind": "model"
+  },
+  "CommunityComparison": {
+   "module": "app.contracts.verify",
+   "kind": "model"
+  },
+  "CommunitySignal": {
+   "module": "app.contracts.verify",
+   "kind": "model"
+  },
+  "CommunityView": {
+   "module": "app.contracts.verify",
+   "kind": "model"
+  },
+  "Contract": {
+   "module": "app.contracts.common",
+   "kind": "model"
+  },
+  "Contribution": {
+   "module": "app.contracts.decide",
+   "kind": "model"
+  },
+  "CriteriaInput": {
+   "module": "app.contracts.criteria",
+   "kind": "model"
+  },
+  "CriteriaSet": {
+   "module": "app.contracts.criteria",
+   "kind": "model"
+  },
+  "Criterion": {
+   "module": "app.contracts.criteria",
+   "kind": "model"
+  },
+  "DataClass": {
+   "module": "app.contracts.llm",
+   "kind": "enum"
+  },
+  "DecideInput": {
+   "module": "app.contracts.decide",
+   "kind": "model"
+  },
+  "DecideResult": {
+   "module": "app.contracts.decide",
+   "kind": "model"
+  },
+  "Difficulty": {
+   "module": "app.contracts.llm",
+   "kind": "enum"
+  },
+  "Direction": {
+   "module": "app.contracts.criteria",
+   "kind": "enum"
+  },
+  "EnrichInput": {
+   "module": "app.contracts.enrich",
+   "kind": "model"
+  },
+  "EnrichResult": {
+   "module": "app.contracts.enrich",
+   "kind": "model"
+  },
+  "EnrichTarget": {
+   "module": "app.contracts.enrich",
+   "kind": "model"
+  },
+  "EvidenceResponse": {
+   "module": "app.contracts.evidence",
+   "kind": "model"
+  },
+  "EvidenceSource": {
+   "module": "app.contracts.evidence",
+   "kind": "model"
+  },
+  "Exclusion": {
+   "module": "app.contracts.intake",
+   "kind": "model"
+  },
+  "ExclusionParseRequest": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "ExclusionParseResponse": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "ExplainInput": {
+   "module": "app.contracts.explain",
+   "kind": "model"
+  },
+  "ExplainResult": {
+   "module": "app.contracts.explain",
+   "kind": "model"
+  },
+  "Explanation": {
+   "module": "app.contracts.explain",
+   "kind": "model"
+  },
+  "ExplanationSentence": {
+   "module": "app.contracts.explain",
+   "kind": "model"
+  },
+  "ExtractInput": {
+   "module": "app.contracts.claims",
+   "kind": "model"
+  },
+  "ExtractionResult": {
+   "module": "app.contracts.claims",
+   "kind": "model"
+  },
+  "FilteredProduct": {
+   "module": "app.contracts.decide",
+   "kind": "model"
+  },
+  "HardRule": {
+   "module": "app.contracts.intake",
+   "kind": "model"
+  },
+  "IntakeInput": {
+   "module": "app.contracts.intake",
+   "kind": "model"
+  },
+  "IntakeResponse": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "Intent": {
+   "module": "app.contracts.intake",
+   "kind": "model"
+  },
+  "InterviewQuestion": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "InterviewState": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "InterviewStep": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "InterviewTurn": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "LLMCallRecord": {
+   "module": "app.contracts.llm",
+   "kind": "model"
+  },
+  "LLMClient": {
+   "module": "app.contracts.llm",
+   "kind": "protocol"
+  },
+  "LLMTask": {
+   "module": "app.contracts.llm",
+   "kind": "enum"
+  },
+  "LLMUnavailable": {
+   "module": "app.contracts.llm",
+   "kind": "exception"
+  },
+  "MatchInput": {
+   "module": "app.contracts.entities",
+   "kind": "model"
+  },
+  "MatchResult": {
+   "module": "app.contracts.entities",
+   "kind": "model"
+  },
+  "MeResponse": {
+   "module": "app.contracts.account",
+   "kind": "model"
+  },
+  "ModelLimits": {
+   "module": "app.contracts.llm",
+   "kind": "model"
+  },
+  "Money": {
+   "module": "app.contracts.common",
+   "kind": "model"
+  },
+  "Offer": {
+   "module": "app.contracts.commerce",
+   "kind": "model"
+  },
+  "PreferenceEdit": {
+   "module": "app.contracts.memory",
+   "kind": "model"
+  },
+  "PreferenceExport": {
+   "module": "app.contracts.memory",
+   "kind": "model"
+  },
+  "PreferenceItem": {
+   "module": "app.contracts.memory",
+   "kind": "model"
+  },
+  "PreferenceList": {
+   "module": "app.contracts.memory",
+   "kind": "model"
+  },
+  "PresearchSession": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "Product": {
+   "module": "app.contracts.entities",
+   "kind": "model"
+  },
+  "ProductMention": {
+   "module": "app.contracts.claims",
+   "kind": "model"
+  },
+  "ProductSummary": {
+   "module": "app.contracts.pipeline",
+   "kind": "model"
+  },
+  "ProgressEvent": {
+   "module": "app.contracts.pipeline",
+   "kind": "model"
+  },
+  "Provider": {
+   "module": "app.contracts.llm",
+   "kind": "enum"
+  },
+  "RankedProduct": {
+   "module": "app.contracts.decide",
+   "kind": "model"
+  },
+  "RecommenderCount": {
+   "module": "app.contracts.research",
+   "kind": "model"
+  },
+  "RememberedPreference": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "ReplyClassification": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "ReplyRequest": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "ReplyType": {
+   "module": "app.contracts.interview",
+   "kind": "enum"
+  },
+  "ResearchInput": {
+   "module": "app.contracts.research",
+   "kind": "model"
+  },
+  "ResearchResult": {
+   "module": "app.contracts.research",
+   "kind": "model"
+  },
+  "ResolvedValue": {
+   "module": "app.contracts.verify",
+   "kind": "model"
+  },
+  "RoughLevel": {
+   "module": "app.contracts.interview",
+   "kind": "enum"
+  },
+  "RoughLevelWeights": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "Rubric": {
+   "module": "app.contracts.rubric",
+   "kind": "model"
+  },
+  "RubricEdit": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "RubricEditRequest": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "RubricEditResponse": {
+   "module": "app.contracts.presearch",
+   "kind": "model"
+  },
+  "SavedSearchList": {
+   "module": "app.contracts.account",
+   "kind": "model"
+  },
+  "SavedSearchSummary": {
+   "module": "app.contracts.account",
+   "kind": "model"
+  },
+  "SearchRequest": {
+   "module": "app.contracts.pipeline",
+   "kind": "model"
+  },
+  "SearchResult": {
+   "module": "app.contracts.pipeline",
+   "kind": "model"
+  },
+  "SearchRun": {
+   "module": "app.contracts.pipeline",
+   "kind": "model"
+  },
+  "SearchRunStarted": {
+   "module": "app.contracts.pipeline",
+   "kind": "model"
+  },
+  "SearchRunStatus": {
+   "module": "app.contracts.pipeline",
+   "kind": "enum"
+  },
+  "ShareLink": {
+   "module": "app.contracts.share",
+   "kind": "model"
+  },
+  "SharedOffer": {
+   "module": "app.contracts.share",
+   "kind": "model"
+  },
+  "SharedProductSummary": {
+   "module": "app.contracts.share",
+   "kind": "model"
+  },
+  "SharedRankedProduct": {
+   "module": "app.contracts.share",
+   "kind": "model"
+  },
+  "SharedResult": {
+   "module": "app.contracts.share",
+   "kind": "model"
+  },
+  "SharedSource": {
+   "module": "app.contracts.share",
+   "kind": "model"
+  },
+  "Source": {
+   "module": "app.contracts.research",
+   "kind": "model"
+  },
+  "SourceComment": {
+   "module": "app.contracts.research",
+   "kind": "model"
+  },
+  "SourceFailure": {
+   "module": "app.contracts.research",
+   "kind": "model"
+  },
+  "SourceTier": {
+   "module": "app.contracts.common",
+   "kind": "enum"
+  },
+  "SourceType": {
+   "module": "app.contracts.common",
+   "kind": "enum"
+  },
+  "Stage": {
+   "module": "app.contracts.pipeline",
+   "kind": "protocol"
+  },
+  "StageContext": {
+   "module": "app.contracts.pipeline",
+   "kind": "dataclass"
+  },
+  "StageName": {
+   "module": "app.contracts.common",
+   "kind": "enum"
+  },
+  "StageReport": {
+   "module": "app.contracts.common",
+   "kind": "model"
+  },
+  "StageStatus": {
+   "module": "app.contracts.common",
+   "kind": "enum"
+  },
+  "TermExplanation": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "ValueState": {
+   "module": "app.contracts.verify",
+   "kind": "enum"
+  },
+  "Variant": {
+   "module": "app.contracts.entities",
+   "kind": "model"
+  },
+  "VerifyInput": {
+   "module": "app.contracts.verify",
+   "kind": "model"
+  },
+  "VerifyResult": {
+   "module": "app.contracts.verify",
+   "kind": "model"
+  },
+  "WeightBelief": {
+   "module": "app.contracts.interview",
+   "kind": "model"
+  },
+  "WeightedCriterion": {
+   "module": "app.contracts.rubric",
+   "kind": "model"
+  }
+ },
+ "routes": [
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "endpoint": "health",
+   "module": "app.main",
+   "file": "backend/app/main.py",
+   "status": null,
+   "response": "dict",
+   "doc": ""
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/me",
+   "endpoint": "delete_account",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": 204,
+   "response": null,
+   "doc": "Delete the signed-in shopper's account and everything saved with it. Needs the word \"delete\" in the body."
+  },
+  {
+   "method": "GET",
+   "path": "/api/me",
+   "endpoint": "me",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": null,
+   "response": "MeResponse",
+   "doc": "Who the browser is signed in as. A guest needs no database; a signed-in user's profile is made once."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/me/preferences",
+   "endpoint": "delete_preferences",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": 204,
+   "response": null,
+   "doc": "Forget everything remembered for the signed-in shopper."
+  },
+  {
+   "method": "GET",
+   "path": "/api/me/preferences",
+   "endpoint": "my_preferences",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": null,
+   "response": "PreferenceList",
+   "doc": "Everything remembered for the signed-in shopper, newest first. Never an embedding, a user id or an email."
+  },
+  {
+   "method": "GET",
+   "path": "/api/me/preferences/export",
+   "endpoint": "export_preferences",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": null,
+   "response": "PreferenceExport",
+   "doc": "Everything remembered, as a JSON file to download: the same items as the list, and when it was made."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/me/preferences/{preference_id}",
+   "endpoint": "delete_preference",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": 204,
+   "response": null,
+   "doc": "Delete one remembered preference, and its embedding with it (the same row)."
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/me/preferences/{preference_id}",
+   "endpoint": "edit_preference",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": null,
+   "response": "PreferenceItem",
+   "doc": "Change one remembered preference: its words, a weight's weight, or a must-have on or off. New words get a new embedding; if that can't be made now, the row keeps its old one and the X-Memory-Note header says so."
+  },
+  {
+   "method": "GET",
+   "path": "/api/me/searches",
+   "endpoint": "my_searches",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": null,
+   "response": "SavedSearchList",
+   "doc": "One page of the user's saved searches, newest first. Ask again with next_cursor for the next page."
+  },
+  {
+   "method": "GET",
+   "path": "/api/me/searches/{search_id}",
+   "endpoint": "my_search",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": null,
+   "response": "SearchResult",
+   "doc": "One saved result, only the owner's. Another user's id, a guest's or a made-up one all answer 404."
+  },
+  {
+   "method": "GET",
+   "path": "/api/me/searches/{search_id}/evidence",
+   "endpoint": "my_search_evidence",
+   "module": "app.api.account",
+   "file": "backend/app/api/account.py",
+   "status": null,
+   "response": "EvidenceResponse",
+   "doc": "The claims behind one value of a saved result, from its saved row alone (US-29): the same answer as the run's evidence route, with no Reddit words (D-53). Only the owner's: another user's id, a guest's or a made-up one all answer 404, as the saved result does. A search saved before 1.11.0 answers 404 for a value, saying why."
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/me/searches/{search_id}/share",
+   "endpoint": "unshare_search",
+   "module": "app.api.share",
+   "file": "backend/app/api/share.py",
+   "status": 204,
+   "response": null,
+   "doc": "Turn the link off: it answers 404 from now on. A search with no link is left as it is."
+  },
+  {
+   "method": "POST",
+   "path": "/api/me/searches/{search_id}/share",
+   "endpoint": "share_search",
+   "module": "app.api.share",
+   "file": "backend/app/api/share.py",
+   "status": 201,
+   "response": "ShareLink",
+   "doc": "Make a read-only link to one of the owner's saved searches, for 30 days. A new link turns the old one off. The search is read back first, as its link would show it: one that can't be shown is refused (422), never shared."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/exclusions/parse",
+   "endpoint": "parse",
+   "module": "app.api.exclusions",
+   "file": "backend/app/api/exclusions.py",
+   "status": null,
+   "response": "ExclusionParseResponse",
+   "doc": "The exclusions in the text (\"no Xiaomi or Realme, not touchscreen\"), and anything not understood, as typed."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/intake",
+   "endpoint": "intake",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "IntakeResponse",
+   "doc": "A new request, or the reply to our clarification question (US-01, US-02)."
+  },
+  {
+   "method": "GET",
+   "path": "/api/presearch/{session_id}",
+   "endpoint": "get_session",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "PresearchSession",
+   "doc": "Everything about the session, so a page reload can carry on where it left off."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/{session_id}/criteria",
+   "endpoint": "criteria",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "CriteriaSet",
+   "doc": "The criteria for the detected category and use (US-03). Starting again clears any interview."
+  },
+  {
+   "method": "PUT",
+   "path": "/api/presearch/{session_id}/intent",
+   "endpoint": "edit_intent",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "Intent",
+   "doc": "The user's edits to what we understood (US-02 'shown back to the user, who can edit it')."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/{session_id}/interview/back",
+   "endpoint": "go_back",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "InterviewStep",
+   "doc": "Ask an earlier question again; the next reply changes that answer and the later questions update. A remembered answer (US-06) can be asked again the same way: one click to change it."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/{session_id}/interview/forget",
+   "endpoint": "forget_remembered",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "InterviewStep",
+   "doc": "Forget one remembered preference in this interview (US-06): a weight is then asked like any other, a must-have or a leave-out leaves the rubric. The memory itself is kept; the memory screen deletes it (US-11)."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/{session_id}/interview/reply",
+   "endpoint": "reply",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "InterviewStep",
+   "doc": "The user's reply to the current question: the next question, a rephrase, or the finished rubric."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/{session_id}/interview/start",
+   "endpoint": "start_interview",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "InterviewStep",
+   "doc": "The first question (US-05). Calling it again restarts the interview."
+  },
+  {
+   "method": "POST",
+   "path": "/api/presearch/{session_id}/rubric",
+   "endpoint": "edit_rubric",
+   "module": "app.api.presearch",
+   "file": "backend/app/api/presearch.py",
+   "status": null,
+   "response": "RubricEditResponse",
+   "doc": "The shopper's rubric edits (US-09): switch a must-have to a preference or back, add or remove an exclusion, or set a weight from 0 to 10. They are stored on the session and applied last, so any later rebuild keeps them."
+  },
+  {
+   "method": "POST",
+   "path": "/api/search",
+   "endpoint": "search",
+   "module": "app.main",
+   "file": "backend/app/main.py",
+   "status": null,
+   "response": "SearchResult",
+   "doc": ""
+  },
+  {
+   "method": "POST",
+   "path": "/api/search/runs",
+   "endpoint": "start_run",
+   "module": "app.api.search_runs",
+   "file": "backend/app/api/search_runs.py",
+   "status": 202,
+   "response": "SearchRunStarted",
+   "doc": ""
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/search/runs/{search_id}",
+   "endpoint": "cancel_run",
+   "module": "app.api.search_runs",
+   "file": "backend/app/api/search_runs.py",
+   "status": null,
+   "response": "SearchRun",
+   "doc": ""
+  },
+  {
+   "method": "GET",
+   "path": "/api/search/runs/{search_id}",
+   "endpoint": "run_state",
+   "module": "app.api.search_runs",
+   "file": "backend/app/api/search_runs.py",
+   "status": null,
+   "response": "SearchRun",
+   "doc": ""
+  },
+  {
+   "method": "GET",
+   "path": "/api/search/runs/{search_id}/events",
+   "endpoint": "run_events",
+   "module": "app.api.search_runs",
+   "file": "backend/app/api/search_runs.py",
+   "status": null,
+   "response": null,
+   "doc": ""
+  },
+  {
+   "method": "GET",
+   "path": "/api/search/runs/{search_id}/evidence",
+   "endpoint": "run_evidence",
+   "module": "app.api.search_runs",
+   "file": "backend/app/api/search_runs.py",
+   "status": null,
+   "response": "EvidenceResponse",
+   "doc": "The claims behind one value of a finished run, with their sources (US-21). A missing parameter is a plain 422."
+  },
+  {
+   "method": "GET",
+   "path": "/api/share/{token}",
+   "endpoint": "open_shared",
+   "module": "app.api.share",
+   "file": "backend/app/api/share.py",
+   "status": null,
+   "response": "SharedResult",
+   "doc": "A saved search as its link shows it, read-only, with no sign-in. Whoever asks is never looked at."
+  }
+ ]
+}

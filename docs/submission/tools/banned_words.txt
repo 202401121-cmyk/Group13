@@ -1,0 +1,15 @@
+# Names that must never appear in a submission document (D-10): an AI tool, coding assistant or chat model named as an
+# author, helper or tool of the work. This is the one list banned_words.py reads.
+#
+# The names themselves are never written in the repository, so each line is the SHA-256 of one name in lower case.
+# A document's words (runs of ASCII letters and digits, any case) are hashed and compared. These are the same six
+# names the team's push guard refuses; ml/scripts/promo_model.py (BANNED_WORD_HASHES) holds the same hashes.
+#
+# To add a name: append `printf %s "<name in lower case>" | sha256sum` here, with no name in the comment.
+# The app's own AI services (Groq, Gemini, Mistral, OpenRouter, Cerebras) and their model ids are not on this list.
+c857d09db23e6822e3600bc06ad8d58f92ed62bc8efd81c753f77048662cb97d
+c70eca6b0f88f44d81a41311647e50fda1ac454ec04ffd442b0eb4743a993131
+2f9cb7cda5222087ae8774bc7a30bd0ac7de094e8aa354059072eece2217bbf8
+60965168ce762e949600281ba6d01fee136e5b6e8257b1f216f9025ed324474c
+3ea125d0bff386e6754b3782b300016fc79a9cf8f8669c0a5c3db64467ddb681
+7cdbc9084feb6ac0aa4c3d310416ec3b95de1aa8454cae6ca6f228c233a5582c

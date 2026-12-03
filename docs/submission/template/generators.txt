@@ -1,0 +1,3 @@
+# The template's generators, run in order by build.py from the repository root (see docs/submission/README.md).
+# One per line: a script in docs/submission/tools/, then its arguments. # starts a comment.
+gen_00_template.py

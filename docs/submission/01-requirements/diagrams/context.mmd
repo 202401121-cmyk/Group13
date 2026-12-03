@@ -1,0 +1,25 @@
+%% The product in its surroundings, as docs/modules.md and docs/deploy.md give it at tag sprint-6.
+%% names: frontend/src/ backend/app/api/ backend/app/llm/ backend/app/research/ backend/app/commerce/
+%% names: backend/app/auth/ backend/app/db/ backend/app/memory/ backend/app/cli.py nli_service/
+flowchart LR
+  shopper["Guest or signed-in shopper"]
+  member["Team member"]
+  subgraph product["ShopSense"]
+    direction TB
+    web["Web app (frontend)"]
+    api["Backend API and search pipeline"]
+    nli["Citation check service (nli_service)"]
+    web --> api
+    api --> nli
+  end
+  llm["LLM providers"]
+  sources["Search, Reddit archive, YouTube, page reader"]
+  shops["Shopping results and store pages"]
+  supa["Supabase: database and sign-in"]
+  shopper --> web
+  member -- "command line" --> api
+  api --> llm
+  api --> sources
+  api --> shops
+  api --> supa
+  web -- "Google sign-in" --> supa

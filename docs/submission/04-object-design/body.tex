@@ -1,0 +1,1143 @@
+% DOC-04, the object design (Jhanvi Barot). All content of the document; main.tex wraps it.
+% Every number comes from a generated file (generators.txt); every \code{} name is checked by check_names.py.
+% Long paths may stretch a line rather than run past the margin.
+\setlength{\emergencystretch}{3em}
+% In the generated tables a long code name may also break before a new capitalised word, so it stays in its column.
+\ExplSyntaxOn
+\bool_new:N \l__four_low_bool
+\NewDocumentCommand \fourcode { m }
+  {
+    \group_begin:
+    \ttfamily
+    \bool_set_false:N \l__four_low_bool
+    \str_map_inline:nn {#1}
+      {
+        \str_if_eq:nnF {##1} { \c_backslash_str }
+          {
+            \int_compare:nT { 65 <= `##1 <= 90 }
+              { \bool_if:NT \l__four_low_bool { \allowbreak } }
+            \int_compare:nTF { 97 <= `##1 <= 122 }
+              { \bool_set_true:N \l__four_low_bool }
+              { \bool_set_false:N \l__four_low_bool }
+            ##1
+            \str_if_eq:nnT {##1} { . } { \allowbreak }
+            \str_if_eq:eeT {##1} { \c_underscore_str } { \allowbreak }
+          }
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+\newcommand{\fourtable}[1]{\begingroup\footnotesize\let\code\fourcode\docinput{generated/#1}\endgroup}
+\docinput{generated/contract-values}
+\docinput{generated/module-values}
+\docinput{generated/package-values}
+\docinput{generated/frontend-values}
+
+\section{Introduction}\label{04:sec:intro}
+
+This section says what the object design covers and how it was made. It describes every module of the \shopsense
+code: what each one is responsible for, its public interface, the contracts it takes and returns, and the shape of
+its classes. It covers the code at tag \texttt{sprint-6} (commit \texttt{8cb6d25}).
+
+The document has four parts. Section~\ref{04:sec:packages} shows how the backend is split into packages and which
+imports which. Section~\ref{04:sec:contracts} lists every contract, the typed models the stages pass to each other.
+Section~\ref{04:sec:modules} gives one subsection to each backend module, and Section~\ref{04:sec:frontend} covers the
+frontend's library modules. Section~\ref{04:sec:patterns} names the design patterns the code uses, and
+Section~\ref{04:sec:coverage} checks that every module is covered.
+
+\subsection{How the tables were made}\label{04:sec:method}
+
+This subsection explains where each table comes from, so a reader can trust it. No table here was typed by hand.
+
+\begin{itemize}
+  \item \textbf{Contracts} come from the \gls{json} Schema export in \src{shared/contracts/schema/}, which
+    \src{backend/scripts/export_contracts.py} writes from the Pydantic models in \src{backend/app/contracts/}.
+    Continuous integration fails when the export is out of date, so it matches the code.
+  \item \textbf{Public interfaces} were read from the running code with Python's \texttt{inspect} module by
+    \src{docs/submission/tools/gen_04_inspect.py}. It imported each package of this clone (Python
+    \val{04-inspect-python}, no network and no environment file) and saved what it found in
+    \src{docs/submission/04-object-design/source/interfaces.json}. A module's public names are its
+    \code{__all__} list; a module with no such list (\code{app.pipeline}, \code{app.presearch} and
+    \code{app.early_search}) gives the classes and functions it defines. The ``Raises'' column lists the exceptions a
+    function's own body raises, read from its source; it does not follow calls into other functions.
+  \item \textbf{Package imports} were read from every backend source file with Python's \gls{04-ast} module by
+    \src{docs/submission/tools/gen_04_packages.py}.
+  \item \textbf{Stage facts} (input, output, fallback, time limit and config) come from \src{docs/modules.md}, which
+    the backend writes from its own code and checks in a test (\story{US-35}).
+  \item \textbf{Frontend exports} were read from the TypeScript files in \src{frontend/src/lib/} by
+    \src{docs/submission/tools/gen_04_frontend.py}.
+\end{itemize}
+
+The prose about invariants, errors and fallbacks was written by reading the code, and each statement names the file
+that holds it. Where a docstring and the code disagree, the text says so.
+
+\section{How the code is organised}\label{04:sec:packages}
+
+This section shows the backend's packages and the imports between them. The backend is one Python package,
+\code{app}, in \src{backend/app/}. Its \val{04-unit-count} parts (packages and top-level modules) fall into five
+layers, shown in Figure~\ref{04:fig:packages}:
+
+\begin{itemize}
+  \item \textbf{Entry points}: \code{app.main} builds the web app, \code{app.api} holds its routes, and \code{app.cli}
+    runs a search from the command line.
+  \item \textbf{Orchestration}: \code{app.presearch} runs intake, criteria and the interview one turn at a time;
+    \code{app.pipeline} runs the eight search stages in order; \code{app.early_search} starts research while the
+    interview runs; \code{app.search_run_limits} holds shared limits.
+  \item \textbf{Stages}: one package per stage. The match stage lives in \code{app.entities}.
+  \item \textbf{Services}: \code{app.llm} (every \gls{llm} call), \code{app.db} (saving), \code{app.auth} (sign-in),
+    \code{app.memory} (remembered preferences), \code{app.cache} (whole finished searches) and \code{app.promo}
+    (promotional risk).
+  \item \textbf{Contracts}: \code{app.contracts}, the models every stage takes and returns.
+\end{itemize}
+
+\mermaidfigure[\linewidth]{diagrams/packages}{The backend's packages by layer, and the imports between them (imports
+from one stage package to another are in Table~\ref{04:tab:stage-imports}; each arrow into contracts is labelled
+with how many of the layer's members import them).}{04:fig:packages}
+
+\subsection{Stages talk through contracts}\label{04:sec:through-contracts}
+
+This subsection checks the rule that stages exchange data only through contracts (\decision{D-23}). Every stage
+class's \code{run} method takes one contract and returns another: the class diagrams in
+Section~\ref{04:sec:modules} draw each one, and \src{docs/modules.md} lists them. \val{04-contract-importers} of the
+backend's parts import \code{app.contracts}.
+
+The import graph adds one more fact. Stage packages do import from each other: Table~\ref{04:tab:stage-imports}
+lists \val{04-stage-import-count} such imports. They take helper functions, constants and settings, such as the
+budget parser or the unit tables, never another stage's own stage class: \val{04-stage-class-imports} of them import a name
+ending in \code{Stage}. So a stage never calls another stage; only \code{app.pipeline} and \code{app.presearch}
+run stages, and the data between stages is always a contract.
+
+\fourtable{package-imports}
+\fourtable{stage-imports}
+
+\section{Contracts}\label{04:sec:contracts}
+
+This section lists every contract: the Pydantic models in \src{backend/app/contracts/} that stages, the
+\gls{api} and the frontend share. The export holds \val{04-contract-count} contracts with \val{04-field-count}
+fields in \val{04-group-count} modules, at schema version \val{04-schema-version}
+(\src{shared/contracts/VERSION}).
+
+\subsection{Rules every contract follows}\label{04:sec:contract-rules}
+
+This subsection gives the rules that hold for every contract (\decision{D-23}).
+
+\begin{itemize}
+  \item Every contract subclasses \code{Contract} in \src{backend/app/contracts/common.py}. Its
+    \code{model_config} sets \code{extra="forbid"} and \code{frozen=True}: an unknown field is an error, and a
+    contract cannot be changed once made. The schema export shows this as \code{additionalProperties} false.
+  \item To change a field, code builds a new model with \code{model_validate} over the old one's
+    \code{model_dump}, so the new value is checked again; \code{model_copy} with \code{update}, which skips the
+    checks, is not used for this.
+  \item Each contract checks its own invariants in validators (methods named \code{_check} in most of them). The
+    module sections below name the ones each stage relies on.
+  \item \gls{llm} output never becomes a contract directly. Each stage first reads it into a lenient model in its own
+    \code{parsing.py}, then builds the contract; output that does not fit is retried once, then the stage falls back.
+  \item The export is the single source for the frontend: \src{scripts/gen-frontend-types.sh} turns each schema into a
+    TypeScript type (Section~\ref{04:sec:fe-types}).
+  \item \code{Contract} itself is not exported, as it has no fields of its own; the only model in the contracts
+    package with no schema file is: \val{04-not-exported}.
+\end{itemize}
+
+The contracts package also holds four names that are not models: the \code{Stage} protocol and the
+\code{StageContext} data class (Section~\ref{04:sec:stage-shape}), the \code{LLMClient} protocol and the
+\code{LLMUnavailable} exception (Section~\ref{04:sec:mod-llm}).
+
+\fourtable{contracts-overview}
+
+\subsection{Class diagrams of the contracts}\label{04:sec:contract-diagrams}
+
+This subsection draws the contracts and the references between them. An arrow from one contract to another means a
+field of the first holds the second (alone, in a list or in a map); the arrow's label is the field. A grey dashed
+box is a contract from another group, drawn so the arrow has an end. Enumerations are left out of the drawings and
+listed in Table~\ref{04:tab:contracts-enums}.
+
+\mermaidfigure[\linewidth]{diagrams/contracts-request}{Contracts of the request, its criteria and the
+rubric.}{04:fig:contracts-request}
+\mermaidfigure[\linewidth]{diagrams/contracts-interview}{Contracts of the interview and the pre-search
+API.}{04:fig:contracts-interview}
+\mermaidfigure[\linewidth]{diagrams/contracts-evidence}{Contracts of research, extraction, matching and
+verification.}{04:fig:contracts-evidence}
+\mermaidfigure[\linewidth]{diagrams/contracts-ranking}{Contracts of enrichment, the decision, explanations and
+offers.}{04:fig:contracts-ranking}
+\mermaidfigure[\linewidth]{diagrams/contracts-search}{Contracts of the search run, its result and the evidence
+view.}{04:fig:contracts-search}
+\mermaidfigure[\linewidth]{diagrams/contracts-account}{Contracts of the account, memory, sharing and \gls{llm}
+call records.}{04:fig:contracts-account}
+
+\subsection{Fields of every contract}\label{04:sec:contract-fields}
+
+This subsection gives every field of every contract, one table per contracts module. ``Type and constraints'' is the
+schema's type in plain words with its limits (for example a length, a range or a pattern). ``Default'' is the
+value used when the field is left out; ``no default'' means the field must be given. The description is the
+field's own description in the code, where it has one.
+
+\fourtable{contracts-enums}
+\fourtable{contracts-common}
+\fourtable{contracts-intake}
+\fourtable{contracts-criteria}
+\fourtable{contracts-interview}
+\fourtable{contracts-rubric}
+\fourtable{contracts-presearch}
+\fourtable{contracts-research}
+\fourtable{contracts-claims}
+\fourtable{contracts-entities}
+\fourtable{contracts-verify}
+\fourtable{contracts-enrich}
+\fourtable{contracts-decide}
+\fourtable{contracts-explain}
+\fourtable{contracts-commerce}
+\fourtable{contracts-pipeline}
+\fourtable{contracts-evidence}
+\fourtable{contracts-memory}
+\fourtable{contracts-account}
+\fourtable{contracts-share}
+\fourtable{contracts-llm}
+
+\section{Backend modules}\label{04:sec:modules}
+
+This section gives one subsection to each backend module. Each starts with what the module is responsible for,
+then gives its row of \src{docs/modules.md}, its public names, the signatures of its public functions and methods,
+its invariants, its pre- and postconditions, the errors it raises and how callers handle them, its
+\gls{fallback}, and a class diagram.
+
+In the class diagrams, a box is a public class with its public methods; a stereotype marks an interface (a Python
+\code{Protocol}), an exception, a data class, a model or an enumeration. A solid arrow with a hollow head is
+inheritance. A dashed arrow with a hollow head to \code{Stage} means the class has the stage methods (\code{run}
+and \code{fallback}); a dashed arrow from a stage class to a contract is a contract its \code{run} method takes or
+returns. Grey dashed boxes are defined elsewhere. One box per module, marked \emph{functions}, holds its public
+functions. A diagram shows at most ten methods a class; the tables list them all. A module whose signatures table
+would pass \val{04-max-rows} rows lists the methods of some classes by name only, and says which; their signatures
+are in the source file named.
+
+\subsection{The shape every stage shares}\label{04:sec:stage-shape}
+
+This subsection describes the interface every stage implements and the runner that calls it, so the module
+subsections need not repeat it.
+
+\code{Stage} (\src{backend/app/contracts/pipeline.py}) is a Python \code{Protocol} with a \code{name}, an
+\code{is_placeholder} flag, \code{run(inp, ctx)} and \code{fallback(inp, ctx, error)}. A stage class does not
+inherit from it; it only has the same members. \code{StageContext} carries the search's ID, its start time and its
+time limit, and gives \code{seconds_left}. The protocol's docstring states the rule ``replace, never rewrite'': a
+better class replaces the old one, and the old one becomes its fallback. So most packages keep a first, simple class
+(often a placeholder that returns example data) next to the real one.
+
+\code{run_stage} in \src{backend/app/pipeline.py} calls every stage the same way:
+\begin{itemize}
+  \item it runs \code{run} on a worker thread and waits no longer than the smaller of the stage's limit and the
+    search's \code{seconds_left};
+  \item on a timeout the stage's status is \code{TIMEOUT}; on any other exception it is \code{FALLBACK}; in both cases
+    it then calls the stage's \code{fallback} with the error;
+  \item if \code{fallback} raises too, the output is nothing and the status is \code{FAILED}. The pipeline then marks
+    the later stages skipped and the result partial;
+  \item a thread that runs late is not killed: the runner stops waiting for it;
+  \item the reason it records is a fixed plain sentence (\code{plain_reason}), never the error's own text.
+\end{itemize}
+\code{made_by_placeholder} decides whether example data reached a result, so the result can be labelled a sample.
+Table~\ref{04:tab:stage-limits} gives each stage's limit; a whole search is limited to \val{04-search-limit}
+seconds (\code{SEARCH_TIME_LIMIT_S}).
+
+\docinput{generated/stage-limits}
+
+% ------------------------------------------------------------------------------------------------ api
+\subsection{api}\label{04:sec:mod-api}
+
+This subsection covers the web \gls{api}: \src{backend/app/api/} and the app factory in \src{backend/app/main.py}.
+
+\paragraph{Responsibility.} It serves the \gls{http} interface with FastAPI: the pre-search conversation (intake,
+criteria, interview, rubric), search runs with live progress as \gls{sse}, the signed-in shopper's account, and
+share links. \code{create_app} builds the app, adds the \gls{04-cors} and rate-limit middleware, mounts the routers
+and runs a housekeeping loop (\code{Housekeeping}). Table~\ref{04:tab:api-routes} lists all
+\val{04-route-count} routes.
+
+\docinput{generated/module-api-facts}
+\fourtable{module-api-names}
+\fourtable{module-api-signatures}
+\fourtable{api-routes}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item The owner of a search comes only from the checked token, never from the request body: \code{owned_by}
+    replaces the user ID (\src{backend/app/api/account.py}).
+  \item \gls{04-cors} never allows every origin (\src{backend/app/main.py}).
+  \item Search starts and all requests are rate limited per caller (\code{RateLimits}, \code{RequestLimit} in
+    \src{backend/app/api/rate_limits.py}); the health route is exempt.
+  \item There is no hidden queue: \code{SearchRuns} holds one slot per worker, and \code{start} returns nothing when no
+    worker is free.
+  \item Sessions live in a \code{SessionStore}; \code{InMemorySessionStore} keeps them for a limited time and up to a
+    fixed number.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} The criteria route needs an intent that is ready for research, otherwise it
+answers 409. Account routes need a signed-in user (\code{_signed_in}). Starting a run answers 202 with a
+\code{Location} header and a \code{SearchRunStarted} body.
+
+\paragraph{Errors and how callers see them.} Each error becomes a status code and one plain sentence:
+\begin{itemize}
+  \item 422: a request that fails validation, an edit refused (\code{EDIT_REFUSED}, \code{EditRefused}), or an
+    account deletion without the confirming word;
+  \item 429 with \texttt{Retry-After}: over a rate limit (\story{US-47});
+  \item 503: no free worker, or the database, memory or sign-in keys unavailable (\code{AccountsUnavailable},
+    \code{MemoryUnavailable}, \code{AuthUnavailable});
+  \item 404: an unknown or expired run, session or share link (\code{UnknownRun}, \code{ExpiredRun});
+  \item 409: a step called out of order, or an edit that lost a race (\code{EditConflict});
+  \item 401: no valid token on an account route, or a user who no longer exists (\code{UserGone});
+  \item \code{EvidenceUnavailable} carries its own status code.
+\end{itemize}
+Inside a run, \code{SearchCancelled} ends it as cancelled and any other exception ends it as failed. A
+\code{RuntimeError} from \code{app.presearch} (a stage whose fallback also failed) has no handler of its own in
+\src{backend/app/api/presearch.py}, so FastAPI answers it as a server error.
+
+\paragraph{Fallback.} The api has no stage fallback of its own; it relies on each stage's. A housekeeping failure is
+logged and never stops the app.
+
+\mermaidfigure[\linewidth]{diagrams/module-api}{Class diagram of app.api.}{04:fig:mod-api}
+
+% ------------------------------------------------------------------------------------------------ auth
+\subsection{auth}\label{04:sec:mod-auth}
+
+This subsection covers sign-in checking, \src{backend/app/auth/}.
+
+\paragraph{Responsibility.} It checks a \gls{supabase} access token (a \gls{jwt} sent as
+\texttt{Authorization: Bearer}) against the project's public keys (\gls{04-jwks}), and tells every route whether the
+caller is a signed-in user or a \gls{guest}. A missing, bad or uncheckable token means a guest; only the account
+routes turn that into 401 or 503.
+
+\docinput{generated/module-auth-facts}
+\fourtable{module-auth-names}
+\fourtable{module-auth-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item \code{SignedInUser} holds only the user's \gls{04-uuid}, and its printed form hides it
+    (\src{backend/app/auth/verify.py}).
+  \item Only the signing algorithms in \code{ALGORITHMS} are accepted, and a key must be a public signing key
+    (\src{backend/app/auth/keys.py}).
+  \item \code{who_is_asking} never raises: it returns a \code{Caller} that is either a user or a guest with the
+    problem named.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} A token longer than \code{MAX_TOKEN_CHARS} is refused before it is read. The
+token must name a known key ID and an allowed algorithm. After \code{TokenVerifier.verify}, the issuer is the
+project's auth address, the audience is \texttt{authenticated}, the role is not anonymous and the subject is a
+\gls{04-uuid}. \code{auth_settings_from} gives no settings (sign-in off) unless \code{SUPABASE_URL} is a plain
+\texttt{https} address.
+
+\paragraph{Errors.} \code{InvalidToken} (any token problem, including \code{UnknownKey}) and \code{AuthUnavailable}
+(the keys could not be fetched). \code{who_is_asking} catches both and records them on the \code{Caller}; the
+account routes answer 401 for an invalid token and 503 when sign-in is unavailable. Every other route takes
+\code{OptionalUser}, where a failure simply means a guest.
+
+\paragraph{Fallback.} A guest. \code{KeySet} keeps the keys it fetched and may use stale ones for a while when a fetch
+fails, and fetches no more than once in a set gap for an unknown key.
+
+\mermaidfigure[\linewidth]{diagrams/module-auth}{Class diagram of app.auth.}{04:fig:mod-auth}
+
+% ------------------------------------------------------------------------------------------------ intake
+\subsection{intake}\label{04:sec:mod-intake}
+
+This subsection covers the intake stage, \src{backend/app/intake/}.
+
+\paragraph{Responsibility.} It turns a plain-English request into an \code{Intent}: the category, use, budget,
+region, \glspl{hardrule} and exclusions. An \gls{llm} reads the request first; when no provider answers, keyword rules
+(\code{detect_by_rules}) answer instead. The budget always comes from code (\code{parse_budget}), and a category is
+never guessed: an unclear request gets a question back.
+
+\docinput{generated/module-intake-facts}
+\fourtable{module-intake-names}
+\fourtable{module-intake-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item An \code{Intent} with no category needs clarification, and one that needs clarification has a question or
+    shows example requests (\code{Intent} validator \code{_check_clarification}).
+  \item The budget is read by code on both paths; an \gls{llm} rule about price or budget is dropped
+    (\src{backend/app/intake/parsing.py}).
+  \item An edit may change only the fields in \code{EDITABLE_FIELDS} (\code{revise_intent}).
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{IntakeInput} limits the request's length and the number of unclear
+attempts. Blank text never reaches the stage: \code{start_request} answers it with \code{blank_request_intent}.
+Text with no letters skips the \gls{llm}. The output is a checked \code{Intent} whose \code{detected_by} says
+\texttt{llm} or \texttt{rules}; a \code{Budget} has its minimum below its maximum, in one currency.
+
+\paragraph{Errors.} \code{LLMUnavailable} is caught inside the stage, which then uses the rules.
+\code{revise_intent} raises a validation error of type \code{EDIT_REFUSED}; the route answers 422 with the
+refusal sentence. \code{LexiconError} (a bad keyword file) is not caught in the stage, so \code{run_stage} uses the
+fallback.
+
+\paragraph{Fallback.} \code{IntakeStage.fallback} runs \code{detect_by_rules}.
+
+\mermaidfigure[\linewidth]{diagrams/module-intake}{Class diagram of app.intake.}{04:fig:mod-intake}
+
+% ------------------------------------------------------------------------------------------------ criteria
+\subsection{criteria}\label{04:sec:mod-criteria}
+
+This subsection covers the criteria stage, \src{backend/app/criteria/}.
+
+\paragraph{Responsibility.} It gives a \code{CriteriaSet}: the criteria that matter for this category and use, each
+with a plain-English definition. A saved set is used first (\code{CriteriaStore}); otherwise the \gls{llm} writes one,
+with a retry when too few usable criteria come back; otherwise a fixed set from
+\src{backend/config/criteria_fallback.yaml} is used (\code{fallback_set}). Definitions that are not plain enough are
+asked for again once, when time allows.
+
+\docinput{generated/module-criteria-facts}
+\fourtable{module-criteria-names}
+\fourtable{module-criteria-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item A set's size is within the limits of \code{CriteriaSet.criteria} (Table~\ref{04:tab:contracts-criteria}), its
+    keys are unique and exactly one criterion is value for money (\code{CriteriaSet} validator); \code{clean_criteria}
+    adds the family's value-for-money criterion when it is missing.
+  \item A vague key is refused (\code{Criterion} validator \code{_not_vague}).
+  \item \code{source} says where the set came from: \texttt{generated}, \texttt{cached} or \texttt{fallback}; only
+    generated sets are stored.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{make_criteria} needs an intent with a category and its label, otherwise
+it raises \code{ValueError}; the route checks that the intent is ready first and answers 409 if not. The output is a
+checked \code{CriteriaSet}.
+
+\paragraph{Errors.} \code{LLMUnavailable} leads to the fixed set; in the plain-words step it keeps the set as it is.
+\code{FileCriteriaStore} swallows file and validation errors and behaves as if nothing was saved.
+\code{CriteriaConfigError} (a bad fixed-set file) is not caught by name, so \code{run_stage}'s fallback handles it.
+
+\paragraph{Fallback.} \code{fallback_set}: the category's set, else its family's, else the generic set.
+
+\mermaidfigure[\linewidth]{diagrams/module-criteria}{Class diagram of app.criteria.}{04:fig:mod-criteria}
+
+% ------------------------------------------------------------------------------------------------ interview
+\subsection{interview}\label{04:sec:mod-interview}
+
+This subsection covers the interview stage, \src{backend/app/interview/}.
+
+\paragraph{Responsibility.} It runs the \gls{interview} one turn at a time. Each turn takes the whole
+\code{InterviewState} in an \code{InterviewTurn} and returns an \code{InterviewStep} with the new state; the stage
+keeps nothing between turns. Replies are read by code first (\code{understand_reply}); only text code cannot read
+goes to an \gls{llm} classifier. The interview ends in a \gls{rubric} (\code{build_rubric}).
+\code{AdaptiveInterviewStage} picks the next question from its beliefs about the shopper's weights; the fixed-order
+\code{InterviewStage} is its baseline and fallback.
+
+\docinput{generated/module-interview-facts}
+\fourtable{module-interview-names}
+\fourtable{module-interview-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item At most one question is pending at a time, and no more than \code{MAX_QUESTIONS} are asked.
+  \item A question with too many unclear replies (\code{MAX_UNCLEAR_PER_QUESTION}) is skipped.
+  \item A finished step has a rubric and no question; any other step has a question and no rubric
+    (\code{InterviewStep} validator).
+  \item A rubric's normalised weights sum to one and its keys are unique (\code{Rubric} validator); when every weight
+    is zero the defaults are used.
+  \item A classifier failure becomes an answer at the default weight, marked \texttt{fallback}.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{InterviewState}'s validator needs an intent ready for research and criteria
+of the same category. \code{InterviewTurn} holds a rough level or an exact weight, never both.
+\code{InterviewStage.go_back} raises \code{ValueError} for a question not yet answered. Every step returned is
+checked again with \code{model_validate}.
+
+\paragraph{Errors.} The classifier's \code{Refused}, \code{LLMUnavailable} and any other error are caught where the
+reply is read and never leave the stage. \code{go_back}'s \code{ValueError} becomes 409 at the route.
+\code{InterviewConfigError} (a bad rules file) is not caught by name.
+
+\paragraph{Fallback.} \code{InterviewStage.fallback} asks the next question in the fixed order, or finishes with the
+default rubric. \code{AdaptiveInterviewStage} falls back to the fixed order when choosing a question fails.
+
+\mermaidfigure[\linewidth]{diagrams/module-interview}{Class diagram of app.interview.}{04:fig:mod-interview}
+
+% ------------------------------------------------------------------------------------------------ research
+\subsection{research}\label{04:sec:mod-research}
+
+This subsection covers the research stage, \src{backend/app/research/}, with its Reddit sources in
+\src{backend/app/research/reddit/}.
+
+\paragraph{Responsibility.} It takes the rubric and gathers sources: Reddit threads, web search results and the review,
+maker and store pages they lead to, and YouTube videos. It makes no \gls{llm} call; code builds the queries. A
+source type that fails or runs out of time is reported as a \code{SourceFailure}.
+
+\docinput{generated/module-research-facts}
+\fourtable{module-research-names}
+\fourtable{module-research-signatures}
+
+The package's \code{__all__} holds only the stage classes and their factory. Its parts are injected through small
+interfaces in \src{backend/app/research/stage.py} (\code{SerperLike}, \code{PagesLike}, \code{YouTubeLike},
+\code{RedditPagesLike}), and Reddit through \code{RedditSource} in \src{backend/app/research/reddit/base.py}, with
+\code{ArchiveRedditSource}, \code{ArcticShiftSource}, \code{PullPushSource} and \code{OfficialRedditSource}
+(\decision{D-53}). Their signatures are in those files.
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item A \code{ResearchResult} has a bounded number of queries and sources (Table~\ref{04:tab:contracts-research}),
+    and each product's recommender count appears once.
+  \item Every source is capped to a token budget, and sources come in a fixed order (by query, then rank).
+  \item A Reddit \code{Source} always names its community, is a community source and carries the Reddit data class;
+    its link is built from IDs, and its authors appear only as a salted hash (\decision{D-53}).
+  \item \code{RedditResult} never raises: failures are carried in its fields.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{ResearchInput} holds the rubric. Each \code{Source} is checked by its
+validators (one of a site or a community, the data class set from the source type); \code{make_source} drops a
+source that fails them instead of raising.
+
+\paragraph{Errors.} \code{ClientUnavailable} (no search client could be built) marks web search and pages as failed,
+and the stage goes on. A failure to build the Reddit source loses only Reddit. \code{SubredditConfigError} is
+recorded as a Reddit failure. Anything else that leaves \code{run} goes to the fallback.
+
+\paragraph{Fallback.} \code{LiveResearchStage.fallback} uses \code{ResearchStage.fallback}: one query built from the
+category and use, and no sources. Inside the stage, the Reddit archives are tried in turn, and web search moves to its
+backup provider (\code{SearchWithBackup}).
+
+\mermaidfigure[\linewidth]{diagrams/module-research}{Class diagram of app.research.}{04:fig:mod-research}
+
+% ------------------------------------------------------------------------------------------------ extract
+\subsection{extract}\label{04:sec:mod-extract}
+
+This subsection covers the extract stage, \src{backend/app/extract/}.
+
+\paragraph{Responsibility.} It reads one source through the \gls{llm} wrapper and returns the \glspl{claim} and
+product mentions that code can check against that source. The pipeline runs it once per source, in parallel lanes.
+It keeps only counts per search (for the Reddit token budget, the source cap and the coverage note), never claims.
+
+\docinput{generated/module-extract-facts}
+\fourtable{module-extract-names}
+\fourtable{module-extract-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item A claim is kept only when its quote is found in the source text, its product is named in the source and its
+    criterion is one that was asked; others are dropped (\src{backend/app/extract/parsing.py}).
+  \item A claim's type comes from the source's \gls{tier}, never from the model (\src{backend/app/extract/tiers.py}).
+  \item A search snippet alone gives no claims.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{ExtractInput} needs at least one criterion key. The pipeline skips the
+stage when there are no sources. Each \code{Claim} has a value or a score but not both, and every claim in an
+\code{ExtractionResult} carries that result's source ID (validators).
+
+\paragraph{Errors.} \code{LLMUnavailable} is caught in \code{run}: the source counts as unreadable and gives no claims.
+Anything else goes to the fallback.
+
+\paragraph{Fallback.} \code{GuardedExtractStage.fallback} returns the empty result of the first class,
+\code{ExtractStage}, so real results are not labelled a sample.
+
+\mermaidfigure[\linewidth]{diagrams/module-extract}{Class diagram of app.extract.}{04:fig:mod-extract}
+
+% ------------------------------------------------------------------------------------------------ match
+\subsection{match}\label{04:sec:mod-match}
+
+This subsection covers the match stage, which lives in \src{backend/app/entities/}.
+
+\paragraph{Responsibility.} It groups the product names found by extraction into one \code{Product} per real
+product, with an alias map from each name to its product, and its variants. Rules decide first; a
+\code{PairScorer} settles only the pairs the rules leave open. \code{ModelMatchStage} scores with a trained
+\gls{onnx} model~\cite{lib-onnxruntime}; \code{FuzzyMatchStage} is its baseline.
+
+\docinput{generated/module-match-facts}
+\fourtable{module-match-names}
+\fourtable{module-match-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item The number of products is capped; the ones with the fewest mentions are dropped first.
+  \item A product type is never merged into a product, and product IDs are deterministic.
+  \item \code{MatchResult.method} records which scorer settled the pairs.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{MatchInput} caps the number of mentions. Product IDs are unique, variant IDs
+are unique within a product, and the alias map points only at products that exist (\code{MatchResult} and
+\code{Product} validators).
+
+\paragraph{Errors.} \code{ModelUnavailable} (the model could not load) and \code{ShareSpent} (its time share ran
+out) are caught inside \code{ModelMatchStage.run}, which then uses the fuzzy baseline.
+
+\paragraph{Fallback.} \code{ModelMatchStage.fallback} tries the fuzzy baseline, and if that fails too, keeps every
+name apart.
+
+\mermaidfigure[\linewidth]{diagrams/module-match}{Class diagram of app.entities (the match
+stage).}{04:fig:mod-match}
+
+% ------------------------------------------------------------------------------------------------ verify
+\subsection{verify}\label{04:sec:mod-verify}
+
+This subsection covers the verify stage, \src{backend/app/verify/}.
+
+\paragraph{Responsibility.} It turns the claims into one \code{ResolvedValue} per product and criterion, in the state
+known, disputed or unknown. Each claim is weighted by its source's trust (\gls{sourcetrust}, from
+\src{backend/config/trust.yaml}). It drops products no source names (\story{US-40}), keeps community claims from
+giving values for filter keys, and adds community signals.
+
+\docinput{generated/module-verify-facts}
+\fourtable{module-verify-names}
+\fourtable{module-verify-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item The filter keys always include the price key.
+  \item A value that cannot cite a claim becomes unknown, never an error.
+  \item The result does not depend on the order of the claims, and says which trust method was used.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{VerifyInput} bounds the number of claims, sources and criterion keys. Known
+and disputed values cite their supporting claims; an unknown value has no score; only a disputed value has
+alternatives; each product and key has one value, and a dropped product has none (\code{ResolvedValue} and
+\code{VerifyResult} validators).
+
+\paragraph{Errors.} The module defines no exception. A trust file that cannot be read gives the built-in table
+(\code{load_trust_table}); a failed community reading keeps the claims as they were.
+
+\paragraph{Fallback.} \code{TrustVerifyStage.fallback} uses tier order in place of learned trust; if that fails too,
+every value is unknown.
+
+\mermaidfigure[\linewidth]{diagrams/module-verify}{Class diagram of app.verify.}{04:fig:mod-verify}
+
+% ------------------------------------------------------------------------------------------------ enrich
+\subsection{enrich}\label{04:sec:mod-enrich}
+
+This subsection covers the enrich stage, \src{backend/app/enrich/}.
+
+\paragraph{Responsibility.} It looks up what decide is missing. It finds prices for kept products whose price is
+unknown, from shopping listings and category-wide searches, and looks up missing facts for the top products from
+checked public pages in one batched \gls{llm} call (\code{FactLookup}). Its new claims go through verify again, so
+decide can use them.
+
+\docinput{generated/module-enrich-facts}
+\fourtable{module-enrich-names}
+\fourtable{module-enrich-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item It never makes more searches than \code{MAX_ENRICH_SEARCHES} or more \gls{llm} calls than
+    \code{MAX_ENRICH_LLM_CALLS} (also bounds of \code{EnrichResult}).
+  \item A price claim needs a readable price, a store link and a listing title that names the product; the lowest
+    price wins.
+  \item A claim or source the contract refuses is dropped, not raised.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{price_targets} gives targets only when \code{wants_prices} is true (there
+is a budget or a price rule). The pipeline sends targets only when verify finished normally.
+
+\paragraph{Errors.} The module defines no exception. A failed fact look-up or batch search gives nothing; the fact
+call catches \code{LLMUnavailable}. If verifying the new claims fails, the pipeline keeps the first values.
+
+\paragraph{Fallback.} \code{PriceLookupStage.fallback} returns the empty result of \code{EnrichStage}: nothing is
+added, and decide ranks what is known.
+
+\mermaidfigure[\linewidth]{diagrams/module-enrich}{Class diagram of app.enrich.}{04:fig:mod-enrich}
+
+% ------------------------------------------------------------------------------------------------ decide
+\subsection{decide}\label{04:sec:mod-decide}
+
+This subsection covers the decide stage, \src{backend/app/decide/}.
+
+\paragraph{Responsibility.} It filters and ranks in plain Python; the \gls{llm} never filters or ranks. It checks
+each product against the budget, the active \glspl{hardrule} and the exclusions, so each one is shown, filtered out or
+``can't tell''. It ranks the shown products on the shopper's weights with seeded simulations, and falls back to a
+plain weighted ranking.
+
+\docinput{generated/module-decide-facts}
+\fourtable{module-decide-names}
+\fourtable{module-decide-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item A missing value is never scored as zero: it takes the peer average and is marked estimated
+    (\src{backend/app/decide/scoring.py}).
+  \item Missing evidence never fails a rule: it means ``can't tell'' (\src{backend/app/decide/rules.py}).
+  \item The same input and seed always give the same result (\code{decide}).
+  \item A product with no source never reaches decide: the pipeline removes verify's dropped products first.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{DecideInput} caps the number of products. \code{DecideResult}'s validator
+checks that ranks run from one with no gaps, no product is both ranked and filtered, an empty ranking has a hint on
+what to relax, the checked tier comes before the unchecked tier, and the order follows the score (or the chance of
+coming first, for the simulated method).
+
+\paragraph{Errors.} \code{SimulationTimeout} and a \code{ValueError} from the simulation are caught in the module, and
+the weighted ranking stands. A bad brand-families file gives no families. Anything else goes to the fallback.
+
+\paragraph{Fallback.} \code{WeightedDecideStage.fallback} returns the example ranking of \code{DecideStage},
+labelled a sample.
+
+\mermaidfigure[\linewidth]{diagrams/module-decide}{Class diagram of app.decide.}{04:fig:mod-decide}
+
+% ------------------------------------------------------------------------------------------------ explain
+\subsection{explain}\label{04:sec:mod-explain}
+
+This subsection covers the explain stage, \src{backend/app/explain/}.
+
+\paragraph{Responsibility.} It writes why each ranked product fits. Code writes the personal part from decide's
+numbers (the template, \code{TemplateExplainStage}). For the top products, an \gls{llm} call on the public route
+writes evidence sentences from public quotes only, and each sentence is checked against the quotes it cites by an
+\gls{nli} model~\cite{hf-nli-deberta} or, when that is not available, by a quote rule (\gls{citationcheck}).
+
+\docinput{generated/module-explain-facts}
+\fourtable{module-explain-names}
+\fourtable{module-explain-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item An explanation always appears: with no sentence kept, the template stands.
+  \item Community claims and the shopper's own words and weights are never sent to a provider; the call gets only
+    product names and public quotes (\gls{dataclass} public).
+  \item A sentence is dropped when, for example, it states a number the evidence does not hold or reads above the
+    reading-grade limit (\src{backend/app/explain/parsing.py}).
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{ExplainInput} caps the number of ranked products. An \code{Explanation}
+checked by the model has no unsupported sentence, and every method other than the template cites a claim in each
+sentence (validator).
+
+\paragraph{Errors.} \code{NliUnavailable} switches the check to quotes (method \texttt{llm\_unchecked});
+\code{LLMUnavailable} leaves that product with code's sentences only.
+
+\paragraph{Fallback.} \code{ExplainStage.fallback} runs the template.
+
+\mermaidfigure[\linewidth]{diagrams/module-explain}{Class diagram of app.explain.}{04:fig:mod-explain}
+
+% ------------------------------------------------------------------------------------------------ commerce
+\subsection{commerce}\label{04:sec:mod-commerce}
+
+This subsection covers the commerce stage, \src{backend/app/commerce/}.
+
+\paragraph{Responsibility.} It finds current prices and buy links for the exact model of the top ranked products,
+from shopping listings or the listings enrich already matched. It keeps only listings whose title names the brand
+and model. Each offer carries its fetch time and an over-budget flag; a product with no priced offer gets a store
+search link.
+
+\docinput{generated/module-commerce-facts}
+\fourtable{module-commerce-names}
+\fourtable{module-commerce-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item Every offer's title matched the product, by a check that is never fuzzy (\code{accepts}).
+  \item An unreadable price is empty, never a guess.
+  \item The number of offers per product is capped, one per store, cheapest first.
+  \item An offer is over budget only when its currency matches the budget's.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{CommerceInput} needs at least one product; with none the pipeline skips the
+stage. An \code{Offer} must have a matched title, and a matched variant needs its ID (validator); \code{is_stale}
+marks an old price.
+
+\paragraph{Errors.} \code{PricesUnavailable} is raised when every look-up failed and no offers are ready; it leads to
+the fallback. Store-page errors keep the plain store search link.
+
+\paragraph{Fallback.} \code{ShoppingCommerceStage.fallback} returns no offers: a store search link for each product.
+
+\mermaidfigure[\linewidth]{diagrams/module-commerce}{Class diagram of app.commerce.}{04:fig:mod-commerce}
+
+% ------------------------------------------------------------------------------------------------ memory
+\subsection{memory}\label{04:sec:mod-memory}
+
+This subsection covers remembered preferences, \src{backend/app/memory/}.
+
+\paragraph{Responsibility.} It stores a signed-in shopper's lasting preferences (weights, active must-haves and
+``always'' leave-outs) with a text embedding made locally by an \gls{onnx} model~\cite{hf-all-minilm}, and recalls
+them at the start of the next interview by similarity and age. It also backs the shopper's list, edit and delete
+controls. Recall and save never raise and never hold up the interview.
+
+\docinput{generated/module-memory-facts}
+\fourtable{module-memory-names}
+\fourtable{module-memory-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item A \gls{guest} gets nothing recalled or saved (\decision{D-36}).
+  \item Every database statement names the user, and saves for one user run one at a time.
+  \item Saving again updates a preference rather than adding a copy.
+  \item The model is used only when its exact revision and checksum are pinned.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{MemoryService.remember} runs only for a finished step with a rubric, for
+the session's owner. An edited preference must still be a valid \code{PreferenceItem}; a recalled one that no longer
+fits is dropped.
+
+\paragraph{Errors.} \code{MemoryUnavailable} (no database or no model) is swallowed by \code{recall} and
+\code{remember}; the account routes answer 503. \code{EditRefused} becomes 422 and \code{EditConflict} 409.
+
+\paragraph{Fallback.} Nothing recalled, and the interview goes on. \code{NullPreferenceStore} stands in when there is
+no database; the Postgres store guards its calls with a \gls{circuitbreaker}.
+
+\mermaidfigure[\linewidth]{diagrams/module-memory}{Class diagram of app.memory.}{04:fig:mod-memory}
+
+% ------------------------------------------------------------------------------------------------ promo
+\subsection{promo}\label{04:sec:mod-promo}
+
+This subsection covers promotional risk, \src{backend/app/promo/}.
+
+\paragraph{Responsibility.} It scores community comments for promotional risk and counts their near-copies. Claims
+quoted from risky comments get a lower weight (\code{weigh_claims}, \code{weight_for}), and are labelled when flagged,
+but never deleted. It uses a shipped model when there is one, otherwise rules (\story{US-13}). It is not a stage:
+the pipeline calls it once, before verify.
+
+\docinput{generated/module-promo-facts}
+\fourtable{module-promo-names}
+\fourtable{module-promo-signatures}
+
+\paragraph{Invariants.} Every claim is kept, and its weight never drops below the configured minimum. Comment text is
+never logged. A comment not reached in time counts as alone, never as a copy.
+
+\paragraph{Pre- and postconditions.} With no time left, the claims come back unchanged. A \code{Claim} has a
+promotional reason exactly when it is marked promotional (validator).
+
+\paragraph{Errors.} \code{ModelUnavailable} switches to the rules. Anything that leaves \code{weigh_claims} is caught
+by the pipeline, which keeps the claims unchanged.
+
+\paragraph{Fallback.} The rules. \emph{A mismatch:} the docstring of \code{weigh_claims} says a flagged claim is
+labelled whether or not its weight dropped, but the code labels it only when its weight dropped; the comment beside
+that code agrees with the code (\src{backend/app/promo/risk.py}).
+
+\mermaidfigure[\linewidth]{diagrams/module-promo}{Class diagram of app.promo.}{04:fig:mod-promo}
+
+% ------------------------------------------------------------------------------------------------ cache
+\subsection{cache}\label{04:sec:mod-cache}
+
+This subsection covers the cache of finished searches, \src{backend/app/cache/}.
+
+\paragraph{Responsibility.} It keeps whole finished searches so that the same request answers at once
+(\story{US-34}). It keeps only full, real results, without Reddit text, the user's ID or the session.
+
+\docinput{generated/module-cache-facts}
+\fourtable{module-cache-names}
+\fourtable{module-cache-signatures}
+
+\paragraph{Invariants.} The key (\code{CacheKey}) is a hash of the content: the normalised request, the category, the
+rubric, the user and the user's preferences; the user's ID is stored only as a hash. Only results \code{cacheable}
+accepts are kept: not partial, not made without the \gls{llm}, with a decision, not a sample, every stage
+finished normally or skipped, and not itself a cache hit. Files are written whole or not at all. Every public method of \code{ResultCache} says
+it never raises.
+
+\paragraph{Pre- and postconditions.} An entry older than its time to live is deleted when read. When a signed-in
+user's preferences cannot be read, there is no key, so nothing is served or kept. A hit (\code{as_hit}) gets a new
+search ID and is marked cached.
+
+\paragraph{Errors.} None defined. A broken entry is logged and deleted; a failed write returns false.
+
+\paragraph{Fallback.} A miss: the search runs as normal.
+
+\mermaidfigure[\linewidth]{diagrams/module-cache}{Class diagram of app.cache.}{04:fig:mod-cache}
+
+% ------------------------------------------------------------------------------------------------ early search
+\subsection{early search}\label{04:sec:mod-early-search}
+
+This subsection covers research started during the interview, \src{backend/app/early_search.py}
+(\gls{earlyresearch}, \decision{D-94}).
+
+\paragraph{Responsibility.} While the shopper answers the interview, it runs the search's own research and extract
+stages once per session, on a worker from the search runs' pool, reading only what the interview cannot change. At
+confirm, the search takes the job over when the owner and brief match; otherwise the job is dropped and the normal
+search runs.
+
+\docinput{generated/module-early-search-facts}
+\fourtable{module-early-search-names}
+\fourtable{module-early-search-signatures}
+
+\paragraph{Invariants.} At most one job per session. A job holds a worker only once it got one without waiting, and
+gives it back exactly once unless it handed it to the search. The early rubric has no hard rules or exclusions. A job
+expires after \code{EARLY_KEEP_S} on either clock.
+
+\paragraph{Pre- and postconditions.} \code{EarlySearches.start} needs early jobs on (\code{early_on}), a non-blank
+request and a rubric \code{early_rubric} can build. \code{EarlySearches.claim} gives a usable job only for the same
+owner and the same ground (\code{same_ground}: category, use, budget, region and criteria keys), with research done.
+
+\paragraph{Errors.} None defined. A rubric that does not validate means no job; a failure to start or inside the job
+stops it, and the confirmed search runs normally.
+
+\paragraph{Fallback.} The normal search. \code{EarlyJob} meets the pipeline's \code{EarlyHandover} interface.
+
+\mermaidfigure[\linewidth]{diagrams/module-early-search}{Class diagram of app.early\_search.}{04:fig:mod-early-search}
+
+% ------------------------------------------------------------------------------------------------ db
+\subsection{db}\label{04:sec:mod-db}
+
+This subsection covers saving, \src{backend/app/db/}.
+
+\paragraph{Responsibility.} It saves requests and finished searches, a signed-in shopper's profile, saved searches
+and share links, and product aliases. Everything sits behind interfaces (\code{RequestStore}, \code{AccountStore},
+\code{AliasStore}), so with no \code{DATABASE_URL} the app still works and saves nothing (\decision{D-28}).
+
+\docinput{generated/module-db-facts}
+\fourtable{module-db-names}
+\fourtable{module-db-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item \code{CircuitBreaker} opens after a set number of failures and stays open for a cool-down, then lets one trial
+    through; its defaults are in Table~\ref{04:tab:mod-db-signatures}. Request saves and search saves share it.
+  \item The connection pool opens on first use, never at start-up.
+  \item Logs show the database host and the error type only, never the address, password or user.
+  \item Every account read filters on the user, and a row's user is set only when it is made.
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} \code{request_row} needs a valid \gls{sessionid} and request text within its
+length, else \code{ValueError}; \code{search_row} refuses values the database cannot hold. \code{save_search} is true
+only when the row was committed, waits no longer than its limit, and never raises.
+
+\paragraph{Errors.} \code{AccountsUnavailable} (the account database cannot answer) and \code{UserGone} (the user was
+deleted). The api turns them into 503 and 401. Save failures are counted by the breaker and never raised.
+
+\paragraph{Fallback.} The search finishes unsaved. \code{NullRequestStore} and \code{NullAccountStore} stand in with
+no database; \code{default_request_store} picks one.
+
+\mermaidfigure[\linewidth]{diagrams/module-db}{Class diagram of app.db.}{04:fig:mod-db}
+
+% ------------------------------------------------------------------------------------------------ llm
+\subsection{llm}\label{04:sec:mod-llm}
+
+This subsection covers the \gls{llm} client, \src{backend/app/llm/}, the only package that calls a provider (build
+rule 1).
+
+\paragraph{Responsibility.} \code{WrapperLLMClient} meets the \code{LLMClient} interface in
+\src{backend/app/contracts/llm.py}. Its \code{complete} method routes each call by \gls{dataclass} and difficulty to a
+chain of providers (\gls{groq}, \gls{gemini}, \gls{mistral}, \gls{openrouter}, \gls{cerebras}, as
+\src{backend/config/models.yaml} sets), and handles budgets, provider health, rate limits, fitting the prompt, retries
+and the call log. It returns an instance of the schema it was given, checked, or raises \code{LLMUnavailable}.
+
+\docinput{generated/module-llm-facts}
+\fourtable{module-llm-names}
+\fourtable{module-llm-signatures}
+
+\paragraph{Invariants.}
+\begin{itemize}
+  \item Every call declares its data class: \code{data_class} is a required keyword argument (\decision{D-51}).
+  \item A task in \code{PERSONAL_TASKS} must be private, or \code{check_data_class} raises.
+  \item Private and Reddit text never go to a provider that trains on its inputs: \code{allowed_for_class} removes
+    them, whatever the route table says (\decision{D-52}).
+  \item Error messages never hold the key, the prompt or the answer; retrieved text is wrapped as data
+    (\code{wrap_as_data}).
+\end{itemize}
+
+\paragraph{Pre- and postconditions.} Before a request is sent, the client checks the time left, the token budget, the
+requests per day, the provider's health and its rate limit. The time limit is the calling stage's. Afterwards the
+result is a valid instance of the schema.
+
+\paragraph{Errors.} Provider errors (subclasses of \code{ProviderFailure}, such as \code{RateLimited} and
+\code{ProviderTimeout}) and \code{InvalidOutput} are caught inside the client and move the call on. When no provider
+is left it raises \code{LLMUnavailable}, which every calling stage catches and answers with its own fallback.
+\code{LLMConfigError} is a bad configuration.
+
+\paragraph{Fallback.} The next provider on the route. Invalid output is retried once (\code{MAX_INVALID_OUTPUT_RETRIES})
+and a failure once (\code{MAX_FAILURE_RETRIES}); a failing provider is cooled down (\code{ProviderHealth}).
+
+\mermaidfigure[\linewidth]{diagrams/module-llm}{Class diagram of app.llm.}{04:fig:mod-llm}
+
+% ------------------------------------------------------------------------------------------------ pipeline
+\subsection{pipeline}\label{04:sec:mod-pipeline}
+
+This subsection covers the search pipeline, \src{backend/app/pipeline.py}.
+
+\paragraph{Responsibility.} \code{PipelineRunner} runs the eight search stages in order (research, extract, match,
+verify, enrich, decide, explain, commerce), each through \code{run_stage}, so no stage can hang or crash a search
+(build rule 9). It always returns a valid \code{SearchResult} and saves it once, at the end (build rule 10).
+\code{SearchStages} holds the stages; \code{default_search_stages} builds the real ones.
+
+\docinput{generated/module-pipeline-facts}
+\fourtable{module-pipeline-names}
+\fourtable{module-pipeline-signatures}
+
+\paragraph{Invariants.} The pipeline never needs the database: \code{DatabaseResultStore} returns false and never
+raises, and alias look-ups fail quietly. \code{saved} is true only when the row was committed. A progress callback
+or helper failure never stops the search. The saved row holds no Reddit text.
+
+\paragraph{Pre- and postconditions.} Before each stage it checks for a cancel and for time left. A stage's input must
+exist (\code{_require}). Once saving has begun, a cancel is refused.
+
+\paragraph{Errors.} \code{SearchCancelled} ends a cancelled run; \code{api.search\_runs} catches it.
+
+\paragraph{Fallback.} Each stage's own, through \code{run_stage}; after a failed stage, the rest are skipped and the
+result is marked partial.
+
+\mermaidfigure[\linewidth]{diagrams/module-pipeline}{Class diagram of app.pipeline.}{04:fig:mod-pipeline}
+
+% ------------------------------------------------------------------------------------------------ presearch
+\subsection{presearch}\label{04:sec:mod-presearch}
+
+This subsection covers the pre-search functions, \src{backend/app/presearch.py}.
+
+\paragraph{Responsibility.} It runs intake, criteria and the interview as plain functions (\code{start_request},
+\code{make_criteria}, \code{interview_turn}, \code{interview_back}), each through \code{run_stage} with its own time
+limit and fallback.
+
+\docinput{generated/module-presearch-facts}
+\fourtable{module-presearch-names}
+\fourtable{module-presearch-signatures}
+
+\paragraph{Conditions and errors.} The conditions are those of intake, criteria and interview above. When a stage's
+fallback also fails, its private helper raises \code{RuntimeError}.
+
+\mermaidfigure[\linewidth]{diagrams/module-presearch}{Class diagram of app.presearch.}{04:fig:mod-presearch}
+
+\section{Frontend}\label{04:sec:frontend}
+
+This section covers the frontend's library modules in \src{frontend/src/lib/}: the \gls{api} client, the adapters,
+streaming, re-rank, re-filter, export, share and sign-in. The folder holds \val{04-fe-file-count} non-test files with
+\val{04-fe-export-count} exports; Table~\ref{04:tab:frontend-files} lists every file, and \val{04-fe-detailed-count}
+of them are detailed below.
+
+\subsection{How backend contracts become frontend types}\label{04:sec:fe-types}
+
+This subsection follows a contract from Python to TypeScript.
+\begin{enumerate}
+  \item \src{backend/scripts/export_contracts.py} writes each contract's \gls{json} Schema to
+    \src{shared/contracts/schema/}.
+  \item \src{scripts/gen-frontend-types.sh} turns each schema into a TypeScript declaration file in
+    \src{frontend/src/types/contracts/}. The frontend runs it on install (\src{frontend/scripts/contract-types.mjs},
+    \texttt{postinstall} in \src{frontend/package.json}). The generated files are ignored by git, so they are never
+    edited by hand.
+  \item At run time, \code{checkContract} in \src{frontend/src/lib/api/schemas.ts} checks each live answer against the
+    same schema files before the answer is used, so a response is typed only after it was checked.
+\end{enumerate}
+
+\subsection{API client and contract checks}\label{04:sec:fe-client}
+
+This subsection covers the one way the frontend talks to the backend. \code{createApiClient} gives an
+\code{ApiClient}; every call has a time limit and can be cancelled. Every failure becomes an \code{ApiError} whose
+\code{kind} names it (network, timeout, expired, conflict, invalid, limited, server, bad response) and whose message
+a screen can show as it is. A signed-in shopper's token is read from a \code{BearerSource} at call time and never
+kept. \code{apiConfig} picks mock or live mode; anything but \texttt{live} means mock.
+
+\fourtable{frontend-client}
+
+\subsection{Live adapters and service choice}\label{04:sec:fe-adapters}
+
+This subsection covers the adapters between the backend's contracts and the screens. Each folder's
+\code{liveAdapter.ts} calls the client, checks the answer with \code{checkContract}, and turns the contract into the
+screen's own view types; it maps \code{ApiError} to the folder's own error (for example \code{ResearchError} or
+\code{ShareError}). Each folder's \code{service.ts} picks the mock or the live service and loads the live code only
+when needed.
+
+\fourtable{frontend-adapters}
+\fourtable{frontend-services}
+
+\subsection{Streaming and progress}\label{04:sec:fe-streaming}
+
+This subsection covers how a search's progress reaches the screen. \code{FetchEventStream} reads a run's
+\gls{sse} with \texttt{fetch}, so a signed-in shopper's stream can carry the token; it offers the same interface as
+the browser's \code{EventSource}. The results adapter reconnects with backoff and the last event's ID.
+\code{mergeEvents} and \code{stageRows} turn events into the progress rows, ordered by event ID.
+\code{holdSearches} keeps the wait a rate limit asked for.
+
+\fourtable{frontend-streaming}
+
+\subsection{Re-rank and re-filter}\label{04:sec:fe-rerank}
+
+This subsection covers the changes a shopper can try on a finished result without a new search. \code{outcome} in
+\code{rerank.ts} applies new weights, budget and rules in the browser. \code{rescore} in \code{score.ts} repeats
+decide's weighted score step by step; its header says the numbers match the backend's, and a parity test
+(\src{frontend/src/test/parity.test.ts}) checks it against cases the backend scored. \code{refilter} repeats the
+backend's budget and rule checks (\src{backend/app/decide/rules.py}) with the same three answers: pass, fail and
+unknown, where unknown is never a pass or a fail.
+
+\fourtable{frontend-rerank}
+\fourtable{frontend-refilter}
+
+\subsection{Export, share, sign-in and session}\label{04:sec:fe-other}
+
+This subsection covers the remaining modules. \code{downloadCsv} builds the \gls{csv} file of the products shown, and
+guards against formula injection in its cells (\code{csvCell}). The share service creates, revokes and opens
+read-only links. The sign-in service wraps \gls{supabase} sign-in so screens see only an \code{AuthState}; the
+token reaches the client through \code{bearerSource}. \code{session/store.ts} keeps each search session in the
+browser's session storage. It can make a session ID in the backend's form, which mock mode uses; live mode reuses
+the backend's ID (\decision{D-26}, \src{frontend/src/routes/criteria.tsx}).
+
+\fourtable{frontend-export}
+\fourtable{frontend-share}
+\fourtable{frontend-auth}
+\fourtable{frontend-session}
+\fourtable{frontend-files}
+
+\section{Design patterns}\label{04:sec:patterns}
+
+This section names the design patterns the code uses and where each appears. Table~\ref{04:tab:patterns} lists them.
+
+\begin{longtable}{L{0.2\linewidth} L{0.42\linewidth} L{0.3\linewidth}}
+\caption[Design patterns and where they appear.]{Design patterns and where they appear. Sources: the files named in
+each row.}\label{04:tab:patterns}\\
+\toprule
+\textbf{Pattern} & \textbf{Where} & \textbf{Why} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Pattern} & \textbf{Where} & \textbf{Why} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Stage pipeline & \code{PipelineRunner} and \code{run_stage} (\src{backend/app/pipeline.py}); \code{app.presearch}
+  & Each stage runs in turn under one time limit and fallback rule \\
+Strategy (by interface) & \code{Stage}, \code{LLMClient}, \code{PairScorer}, \code{RedditSource},
+  \code{SerperLike}, \code{Embedder} & A class can be swapped without changing its caller \\
+Replace, never rewrite (fallback object) & \code{baseline} and \code{stub} fields: \code{ModelMatchStage},
+  \code{WeightedDecideStage}, \code{ExplainStage}, \code{AdaptiveInterviewStage} & The older class becomes the
+  newer one's fallback \\
+Chain of responsibility & The provider route in \code{WrapperLLMClient}; \code{ArchiveRedditSource};
+  \code{SearchWithBackup} & The next provider takes over when one fails \\
+Adapter & \code{OpenAICompatibleAdapter} (\src{backend/app/llm/providers.py}); the frontend's
+  \code{liveAdapter.ts} files; \code{FetchEventStream} & Fits an outside interface to the one the code expects \\
+Repository & \code{RequestStore}, \code{AccountStore}, \code{AliasStore}, \code{PreferenceStore},
+  \code{CriteriaStore}, \code{SessionStore}, \code{ResultStore} & Code saves and reads through an interface,
+  with Postgres, in-memory, file or null versions \\
+Null object & \code{NullRequestStore}, \code{NullAccountStore}, \code{NullPreferenceStore} & With no database,
+  callers need no special case \\
+Circuit breaker & \code{CircuitBreaker} (\src{backend/app/db/breaker.py}), used by the database stores and the
+  Reddit archives; \code{ProviderHealth} for providers & Stops calling a failing service for a while \\
+Retry & \code{MAX_FAILURE_RETRIES} in \src{backend/app/llm/client.py}; \code{RetryClock} & One more try,
+  only when it fits the time left \\
+Factory & \code{default_search_stages}, \code{default_research_stage}, \code{build_llm_client},
+  \code{default_request_store}, \code{create_app}, \code{createApiClient} & One place builds the real objects \\
+Cache & \code{ResultCache} (content hash), \code{ResearchCache}, \code{KeySet} & Repeat work is not done again
+  (build rule 7) \\
+Template method & \code{ArchiveSource} and its subclasses; \code{AdaptiveInterviewStage} over
+  \code{InterviewStage} & A base class fixes the steps, a subclass fills one in \\
+Decorator & \code{RecordingStage} (\src{backend/app/extract/recorder.py}) & Adds recording around a stage \\
+Observer & Progress events in \code{app.pipeline}; \code{subscribe} on the frontend's \code{AuthService} &
+  Others hear about each step without the sender knowing them \\
+Dependency injection & FastAPI \code{Depends} in \src{backend/app/api/}; constructor arguments with defaults in the
+  stages & Tests pass fakes; the app passes real objects \\
+Immutable value objects & \code{Contract} (frozen); \code{Caller}, \code{CacheKey} & A value cannot change after it
+  is checked \\
+State machine (reducer) & \code{researchReducer}, \code{interviewReducer}, \code{requestReducer} in
+  \src{frontend/src/lib/} & A screen's state changes only by named actions \\
+\end{longtable}
+
+\section{Coverage of this document}\label{04:sec:coverage}
+
+This section checks that the document covers everything in its scope. Table~\ref{04:tab:coverage} lists every
+module in \src{docs/modules.md} (\val{04-modules-md-count} modules) and the others this document covers
+(\val{04-module-count} module subsections in all). Every frontend library file is listed in
+Table~\ref{04:tab:frontend-files}. The document's six parts are: code organisation in
+Section~\ref{04:sec:packages}; contracts in Section~\ref{04:sec:contracts}; one subsection per backend module in
+Section~\ref{04:sec:modules}; the frontend in Section~\ref{04:sec:frontend}; design patterns in
+Section~\ref{04:sec:patterns}; and this coverage section with the Sources appendix.
+
+\fourtable{coverage}
+
+\paragraph{Limits of this document.} The ``Raises'' column lists only the exceptions a function's own body raises;
+an exception from a function it calls is not listed. The \code{app.research.reddit} package and the private helpers
+of each package are not tabled; their source files are named in the text. The machine-learning scripts in
+\src{ml/scripts/} are offline tools, not part of the app's object structure; they are not designed here.
+
+\sourcessection\label{04:sec:sources}
+
+This appendix lists every file and commit this document used. The code is at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}).
+
+\begin{sourcelist}
+  \item \src{shared/contracts/schema/} and \src{shared/contracts/VERSION}: every contract and the schema version.
+  \item \src{backend/app/}: every module, read with \texttt{inspect} into
+    \src{docs/submission/04-object-design/source/interfaces.json}, and with \gls{04-ast} for the imports.
+  \item \src{backend/app/contracts/common.py}: the stage time limits.
+  \item \src{docs/modules.md}: each stage's contracts, fallback, time limit and config (\story{US-35}).
+  \item \src{backend/scripts/export_contracts.py}, \src{scripts/gen-frontend-types.sh},
+    \src{frontend/scripts/contract-types.mjs}, \src{frontend/package.json}: how contracts become frontend types.
+  \item \src{frontend/src/lib/}: the frontend's library modules.
+  \item \src{docs/submission/common/sources/decision-register.md}: \decision{D-23}, \decision{D-26},
+    \decision{D-28}, \decision{D-36}, \decision{D-51}, \decision{D-52}, \decision{D-53}, \decision{D-94}.
+  \item \src{docs/submission/common/references.bib}: the cited model and library pages.
+  \item Generators: \src{docs/submission/tools/gen_04_inspect.py}, \src{docs/submission/tools/gen_04_contracts.py},
+    \src{docs/submission/tools/gen_04_modules.py}, \src{docs/submission/tools/gen_04_packages.py},
+    \src{docs/submission/tools/gen_04_frontend.py}.
+\end{sourcelist}

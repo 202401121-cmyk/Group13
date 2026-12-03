@@ -1,0 +1,170 @@
+%% The pre-search contracts (backend/app/contracts/ intake.py, criteria.py, interview.py, rubric.py, presearch.py) at tag
+%% sprint-6. Every class is a frozen, strict pydantic model that inherits Contract (common.py). Fields shown are a
+%% selection: each one exists on the class; list~X~ is a list of X.
+%% names: backend/app/contracts/ Contract PresearchSession Intent Budget HardRule Exclusion CriteriaSet Criterion
+%% names: InterviewState AskedQuestion InterviewQuestion ReplyClassification RememberedPreference WeightBelief
+%% names: InterviewStep InterviewTurn Rubric WeightedCriterion TermExplanation
+%% names: unclear_attempts request_saved interview_step needs_clarification clarification_question ready_for_research
+%% names: detected_by default_weight is_value_for_money manual_weights manual_rule_switches manual_exclusions_added
+%% names: manual_exclusions_removed manual_always unclear_count reply_type user_question corrects_question_id
+%% names: classified_by preference_id similarity age_days questions_asked answer_source ordering exact_weight
+%% names: quick_replies why_asking source_text uncertainty origin question_id
+classDiagram
+  direction TB
+  class PresearchSession {
+    +str session_id
+    +str request
+    +int unclear_attempts
+    +Intent intent
+    +CriteriaSet criteria
+    +InterviewState interview
+    +InterviewStep interview_step
+    +RequestSaved request_saved
+  }
+  class Intent {
+    +str raw_query
+    +str category
+    +str use_case
+    +Budget budget
+    +str region
+    +list~HardRule~ hard_rules
+    +list~Exclusion~ exclusions
+    +bool needs_clarification
+    +str clarification_question
+    +detected_by
+    +ready_for_research() bool
+  }
+  class Budget {
+    +Money min
+    +Money max
+  }
+  class HardRule {
+    +str id
+    +str attribute
+    +Operator operator
+    +value
+    +str unit
+    +str source_text
+    +bool active
+  }
+  class Exclusion {
+    +str kind
+    +str value
+    +bool always
+  }
+  class CriteriaSet {
+    +str category
+    +str use_case
+    +list~Criterion~ criteria
+    +source
+  }
+  class Criterion {
+    +str key
+    +str label
+    +str definition
+    +Direction direction
+    +float default_weight
+    +bool is_value_for_money
+  }
+  class InterviewState {
+    +str session_id
+    +Intent intent
+    +CriteriaSet criteria
+    +list~AskedQuestion~ history
+    +list~RememberedPreference~ remembered
+    +dict manual_weights
+    +dict manual_rule_switches
+    +list~Exclusion~ manual_exclusions_added
+    +list~Exclusion~ manual_exclusions_removed
+    +list~Exclusion~ manual_always
+    +dict beliefs
+  }
+  class AskedQuestion {
+    +InterviewQuestion question
+    +str reply_text
+    +ReplyClassification classification
+    +status
+    +int unclear_count
+  }
+  class InterviewQuestion {
+    +str id
+    +str criterion_key
+    +str text
+    +list~str~ quick_replies
+    +str why_asking
+    +list~TermExplanation~ terms
+  }
+  class ReplyClassification {
+    +ReplyType reply_type
+    +float weight
+    +str user_question
+    +str corrects_question_id
+    +float confidence
+    +classified_by
+  }
+  class RememberedPreference {
+    +UUID preference_id
+    +kind
+    +str text
+    +str criterion_key
+    +float weight
+    +float similarity
+    +int age_days
+  }
+  class WeightBelief {
+    +float mean
+    +float sd
+  }
+  class InterviewTurn {
+    +InterviewState state
+    +str reply_text
+    +RoughLevel level
+    +float exact_weight
+  }
+  class InterviewStep {
+    +StepKind kind
+    +str message
+    +InterviewQuestion question
+    +answer_source
+    +Rubric rubric
+    +InterviewState state
+    +int questions_asked
+    +ordering
+  }
+  class Rubric {
+    +str category
+    +str use_case
+    +str region
+    +Budget budget
+    +list~HardRule~ hard_rules
+    +list~Exclusion~ exclusions
+    +list~WeightedCriterion~ weights
+  }
+  class WeightedCriterion {
+    +str key
+    +float weight
+    +float normali​zed
+    +WeightOrigin origin
+    +float uncertainty
+  }
+  PresearchSession o-- Intent
+  PresearchSession o-- CriteriaSet
+  PresearchSession o-- InterviewState
+  PresearchSession o-- InterviewStep : latest step
+  Intent *-- Budget
+  Intent *-- HardRule
+  Intent *-- Exclusion
+  CriteriaSet *-- Criterion
+  InterviewState *-- AskedQuestion : history
+  InterviewState *-- RememberedPreference : remembered
+  InterviewState *-- WeightBelief : beliefs
+  AskedQuestion *-- InterviewQuestion
+  AskedQuestion *-- ReplyClassification
+  InterviewTurn *-- InterviewState
+  InterviewStep *-- InterviewState
+  InterviewStep o-- InterviewQuestion : next question
+  InterviewStep o-- Rubric : when finished
+  Rubric *-- WeightedCriterion
+  Rubric *-- HardRule
+  Rubric *-- Exclusion
+  Rubric *-- Budget

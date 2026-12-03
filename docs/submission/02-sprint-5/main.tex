@@ -1,0 +1,20 @@
+% DOC-02, Sprint 5 (Yashkumar Patel): the Sprint 5 chapter, standalone. A thin wrapper (docs/submission/README.md):
+% all content is in body.tex, which DOC-15's combined PDF includes with \includedoc{02-sprint-5}{Sprint 5}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{02-sprint-5}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Sprint 5: Feature-complete}{1.0}{3 Dec 2026}{tag sprint-5 (commit 21b1b29)}{Yashkumar Patel}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

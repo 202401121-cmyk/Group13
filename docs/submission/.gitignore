@@ -1,0 +1,5 @@
+# Build output of the submission documents (DOC-00). Generated .tex files under <doc>/generated/ ARE committed.
+# Every PDF here is made by tools/build.py: the documents, the combined PDF and the diagrams rendered from .mmd files.
+build/
+*.pdf
+# Kept: a PDF that is a source, not an output, needs its own "!path/to/file.pdf" line below.

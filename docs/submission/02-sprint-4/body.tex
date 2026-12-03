@@ -1,0 +1,312 @@
+% names-commit: sprint-4
+% The Sprint 4 chapter (DOC-02, Sprint 4; author Harshkumar Kodavala). Every number comes from
+% docs/submission/tools/gen_02_sprint_4.py through generated/*.tex. Code names are checked at tag sprint-4.
+% Labels start with 02s4: so they stay unique among the six sprint chapters in the combined PDF.
+\docinput{generated/values}
+
+\section{About this chapter}\label{02s4:sec:about}
+
+This section says what the chapter covers and which code it describes. It is the story of \gls{sprint} 4 of
+\shopsense, called \val{02s4-plan-name}: what the team planned, what it built, how the work was checked, and how the
+system looked when the sprint ended. The code is the code at tag \texttt{sprint-4} (commit \val{02s4-tag-commit}, the
+merge of \gls{pr} \val{02s4-pr-last}). Every code name in the text and the diagrams was checked against that tag. The
+final status of each story comes from the Sprint 6 \gls{releasecheck} at tag \texttt{sprint-6} (commit
+\texttt{8cb6d25}). The chapter's tables name their sources in their captions, and the Sources appendix lists every file
+used.
+
+\section{Sprint goal, dates and demo}\label{02s4:sec:goal}
+
+This section gives the sprint's goal, its dates in each plan and in practice, and the demo it planned.
+
+\subsection{Goal}
+
+The Sprint Plan (version 1.0, 14 Oct 2026) gave Sprint 4 this goal: \emph{``\val{02s4-goal}''} The
+\gls{scrummaster} for the sprint was \val{02s4-scrum-master}. The plan's stories add up to
+\val{02s4-plan-story-points} \gls{storypoints}, and the backlog (\src{backlog/stories.yaml}) gives the same stories
+\val{02s4-planned-points} points.
+
+\subsection{Dates}
+
+The plans do not agree on the dates, because the calendar moved later. Table~\ref{02s4:tab:calendar} sets them side
+by side. The Sprint Plan and the Lab 6 requirements file both say \val{02s4-plan-dates}, with the review on
+\val{02s4-plan-review}. The team's Plan v2 moved it to \val{02s4-v2-dates}. Decision \decision{D-68} then fixed it as
+\val{02s4-d68-dates}, with the review on \val{02s4-d68-review}, because the plan's dates no longer fitted the team's pace. In practice the
+first pull request merged on \val{02s4-first-merge} and the last on \val{02s4-last-merge}, later than
+\decision{D-68} planned. The review check ran on \val{02s4-check-day}, from \val{02s4-check-hours}. All times in this
+chapter are \gls{02s4-utc}. The \src{README.md} row for Sprint 4 still says ``In progress'' at tag
+\texttt{sprint-6}: it was written during the sprint and not updated.
+
+\docinput{generated/calendar}
+
+\subsection{The planned demo and drill}
+
+The Sprint Plan asked for this demonstration: \emph{``\val{02s4-demo}''} Its live drill was: \emph{``\val{02s4-drill}''}
+Plan v2 added a second drill, switching the database off live. The repository holds no separate record of a
+review meeting or demo session for Sprint 4. The demo items and both drills were checked in the Sprint 4 review check
+(section~\ref{02s4:sec:review}, Table~\ref{02s4:tab:checks}).
+
+\section{Planned stories and what merged}\label{02s4:sec:stories}
+
+This section lists the stories planned for the sprint, what merged for each, and each one's status at the end of
+the sprint and at the end of the project.
+
+\subsection{The planned stories}
+
+The backlog plans \val{02s4-planned-count} stories for Sprint 4, worth \val{02s4-planned-points} points
+(Table~\ref{02s4:tab:planned}). The Sprint Plan's lead owner for each story is \val{02s4-owners-agree} as the owner
+the Sprint 6 release check names. The ``Sprint 4 check'' column counts the story's acceptance criteria that passed in
+the Sprint 4 review check. The ``Final status'' column is the Sprint 6 release check's verdict, written as it stands.
+
+{\small\docinput{generated/planned-stories}}
+
+Two stories ended the sprint short of their acceptance criteria and stayed that way: \story{US-04}, whose interview
+is not shorter than the fixed one, and \story{US-19}, whose rank order is not stable enough on close products. Their
+details are in section~\ref{02s4:sec:failures}. \story{US-30} had one criterion blocked at the end of Sprint 4,
+because there was no preferences table yet. It was met later, once that table existed.
+Table~\ref{02s4:tab:fronts} quotes each planned story word for word.
+
+{\small\docinput{generated/fronts}}
+
+\subsection{Requirements}
+
+The Lab 6 requirements file plans \val{02s4-lab6-count} requirements for Sprint 4. The requirements linked from the
+planned stories in \src{backlog/stories.yaml} and the Lab 6 list \val{02s4-req-agree}
+(Table~\ref{02s4:tab:requirements}).
+
+\docinput{generated/requirements}
+
+\subsection{Stories from other sprints}
+
+Work in Sprint 4 also touched \val{02s4-other-story-count} stories planned for other sprints
+(Table~\ref{02s4:tab:other}). Two were planned pull-ins in Plan v2: \story{US-24} (prices and buy links) and the
+YouTube half of \story{US-38}; the backlog still plans both for Sprint 5, and decision \decision{D-64} split
+\story{US-38} so that its page half was done in Sprint 3. A price slice of \story{US-41} was pulled in by decision
+\decision{D-77}. The rest were fixes to stories from earlier sprints, or carried items from the Sprint 3 check
+(decision \decision{D-66}). Only \story{US-24} and \story{US-38} were in the Sprint 4 check's scope.
+
+{\small\docinput{generated/other-stories}}
+
+\section{Work merged}\label{02s4:sec:work}
+
+This section lists every pull request merged in the sprint. \val{02s4-pr-count} pull requests merged between the
+tags \texttt{sprint-3} and \texttt{sprint-4}, from \val{02s4-pr-first} to \val{02s4-pr-last}, in
+\val{02s4-group-count} groups: the planned stories, \val{02s4-other-story-count} other stories and
+\val{02s4-task-count} kinds of team task (Table~\ref{02s4:tab:prs}). In that range, \val{02s4-not-merged} was closed
+without merging: it was a test of the pull-request tool. The author shown is the author of the pull request's commit,
+from git. The account that opened a pull request is sometimes another member's (for example, \#114 was opened from
+the Product Owner's account with another member's commit). Task prefixes: S4 is Sprint 4 team work (contracts, live
+baselines, the review check), ML-1 the interview simulator, FE-0 and FE-4 frontend tasks, CI the build, DEP-1
+staging, and docs the README.
+
+{\small\docinput{generated/pull-requests}}
+
+\val{02s4-author-count} members authored the merged pull requests (Table~\ref{02s4:tab:authors}).
+
+\docinput{generated/authors}
+
+\section{The architecture at the end of the sprint}\label{02s4:sec:architecture}
+
+This section describes the system as it stood at tag \texttt{sprint-4}. The backend is a FastAPI app
+(\code{backend/app/main.py}). A shopper's request first goes through the pre-search flow
+(\code{backend/app/presearch.py} and the routes under \code{/api/presearch}): intake reads the request into an
+\code{Intent}, the criteria stage gives a \code{CriteriaSet}, and the interview asks one question at a time and ends in a
+\code{Rubric}. In this sprint the interview became adaptive (\code{AdaptiveInterviewStage}, \story{US-04}) and learned
+to understand questions, skips and off-topic replies (\story{US-39}). The search then runs as a background run under
+\code{/api/search/runs} (\code{SearchRuns}), which streams progress as server-sent events (\gls{sse}). The
+\code{PipelineRunner} runs the search stages in order through \code{run_stage}: research, extract, match, verify, enrich,
+decide, explain and commerce. Each stage has a time limit and a \gls{fallback}, so no stage can stop the search. This
+sprint added real stages for explain (\story{US-20}), commerce (\story{US-24}) and enrich's price look-up
+(\story{US-41}), and ranking by simulations in decide (\story{US-19}). Every \gls{llm} call goes through one
+\code{LLMClient}, which tries the next provider when one fails. The database is optional: \code{DatabaseResultStore}
+saves through \code{PostgresRequestStore} behind a \gls{circuitbreaker}, and \code{NullRequestStore} stands in when
+there is no database. This sprint also added sign-in with \gls{supabase} (\code{TokenVerifier}, \story{US-30}), with
+\gls{rls} so each user sees only their own rows. The frontend calls the backend through \code{createApiClient} and reads
+the progress stream with \code{FetchEventStream}. Figures~\ref{02s4:fig:seq-presearch} to~\ref{02s4:fig:classes-main}
+show the flow and the classes.
+
+\section{Sequence diagram}\label{02s4:sec:sequence}
+
+This section shows the main flow that worked at the end of the sprint, from the shopper's request to the result, in
+two parts. Each \texttt{alt} block is a fallback that existed in the code at tag \texttt{sprint-4}.
+Figure~\ref{02s4:fig:seq-presearch} covers the pre-search flow: intake, criteria and the interview.
+Figure~\ref{02s4:fig:seq-search} covers the search run: the search stages, the progress stream and the save.
+
+\mermaidfigure[\linewidth]{diagrams/sequence-presearch}{Sequence diagram, part 1: from the typed request to the
+finished rubric, at tag sprint-4.}{02s4:fig:seq-presearch}
+
+\mermaidfigure[\linewidth]{diagrams/sequence-search}{Sequence diagram, part 2: from the finished rubric to the
+result, at tag sprint-4.}{02s4:fig:seq-search}
+
+In part 1, intake falls back to keyword rules (\code{detect_by_rules}), criteria to a fixed set (\code{fallback_set}),
+a reply the classifier cannot read counts as an answer at the default weight (\code{fallback_answer}), and a planner
+error asks the next question in the fixed order. In part 2, each stage's fallback is named in the note. A search where
+every \gls{llm} call failed sets \code{llm_unavailable}, and the page shows a clear message with a retry button
+(\story{US-31}). A save that cannot finish sets \code{saved} to false, and the search still ends.
+
+\section{Class diagram}\label{02s4:sec:classes}
+
+This section shows the contracts and the main classes at tag \texttt{sprint-4}, grouped by module, in three parts. The
+contracts in \code{backend/app/contracts/} are the models the stages pass to each other. Only the main fields are shown,
+and types are shortened (for example, a fixed list of allowed words is written out as its words).
+Figure~\ref{02s4:fig:classes-presearch} shows the pre-search contracts, Figure~\ref{02s4:fig:classes-search} the
+search contracts, and Figure~\ref{02s4:fig:classes-main} the runner, the stages and the stores.
+
+\mermaidfigure[\linewidth]{diagrams/classes-presearch}{Class diagram, part 1: the pre-search contracts, by module,
+at tag sprint-4.}{02s4:fig:classes-presearch}
+
+\mermaidfigure[\linewidth]{diagrams/classes-search}{Class diagram, part 2: the search contracts, by module, at tag
+sprint-4.}{02s4:fig:classes-search}
+
+\mermaidfigure[\linewidth]{diagrams/classes-main}{Class diagram, part 3: the runner, the stages, the LLM client and
+the stores, by module, at tag sprint-4.}{02s4:fig:classes-main}
+
+Most of these contracts already existed at tag \texttt{sprint-3}: the team agreed them early, and the stages filled
+them in. The contracts that changed in Sprint 4 (\gls{pr} \#114, from \texttt{git diff sprint-3 sprint-4}) are:
+\begin{itemize}[itemsep=1pt]
+  \item \code{WeightBelief} and the interview state's \code{beliefs} (\story{US-04});
+  \item the \code{basis} of a \code{Contribution}: how its score was made;
+  \item \code{llm_unavailable} on \code{SearchResult} (\story{US-31});
+  \item the account contracts \code{MeResponse}, \code{SavedSearchSummary} and \code{SavedSearchList} (\story{US-30});
+  \item a \code{note} on \code{RubricEditResponse}, shown when the edits leave every weight at zero (\story{US-09});
+  \item the data-class rule for sources: a YouTube source whose text holds viewers' comments may carry the
+    \code{reddit} class.
+\end{itemize}
+In part 3, every stage class follows the \code{Stage} interface, and the runner calls each one through
+\code{run_stage}. A real stage's \code{baseline} or \code{stub} field names the simpler class it hands over to, and the
+stages that call an \gls{llm} point at \code{LLMClient}.
+
+\section{Review}\label{02s4:sec:review}
+
+This section gives the result of the Sprint 4 review check, \src{docs/reviews/sprint-4-check.md}, and what was
+carried into Sprint 5.
+
+\subsection{Verdict and what was checked}
+
+\val{02s4-checker} (the QA Engineer) ran the check on \val{02s4-check-day} on \texttt{main} at commit
+\val{02s4-review-commit}, after every Sprint 4 pull request had merged. The verdict was: \textbf{``\val{02s4-verdict}''.}
+The check covered every acceptance criterion of the sprint's stories and its pull-ins, Sprint 3's carried gap (a live
+search must show a ranked product with a score), the live drills, staging's health, the demo items, and \gls{ci}, the
+secret scan and a scan for AI tool names. Of the \val{02s4-c1-rows} criterion rows, \val{02s4-c1-pass} passed,
+\val{02s4-c1-fail} failed, \val{02s4-c1-blocked} was blocked and \val{02s4-c1-na} was not applicable
+(Table~\ref{02s4:tab:review}). It changed no code: a failure was reported, never fixed.
+
+\docinput{generated/review-summary}
+
+\subsection{The drills and the live runs}
+
+The check made three live runs with a request it made up (Table~\ref{02s4:tab:runs}). R1 ran the live flow at the
+normal settings and showed that Sprint 3's carried gap was closed: the search ranked products with scores. R2 was the
+database-off drill: the search finished and the page said the result was not saved. R3 was the planned drill with
+every \gls{llm} provider off: the page gave a clear message and a Try again button, with no crash. No cached result
+came back in R3, because its request was read differently from R1's. Table~\ref{02s4:tab:checks} gives each drill,
+demo item and CI check with its result.
+
+\docinput{generated/live-runs}
+
+{\small\docinput{generated/checks}}
+
+\subsection{Failures found}\label{02s4:sec:failures}
+
+The check found \val{02s4-failure-count} failures (Table~\ref{02s4:tab:failures}). S4-F1 is the main one for the
+demo: the adaptive interview asks as many questions as the fixed one at the same accuracy, so the ``shorter interview''
+could not be shown as shorter. Decision \decision{D-75} shipped it that way and kept the target. The simulator's
+numbers are in Table~\ref{02s4:tab:sim}. S4-F4 is about an automated review bot whose name names an AI tool, on several
+pull requests. Decision \decision{D-82} later allowed those reviews on that one member's pull requests.
+
+{\small\docinput{generated/failures}}
+
+\docinput{generated/interview-sim}
+
+\subsection{What was carried forward}
+
+Decision \decision{D-81} closed Sprint 4 with the listed failures carried to Sprint 5, nothing weakened, each with an
+owner, and put the tag \texttt{sprint-4} on the review check's merge. The Sprint 5 check
+(\src{docs/reviews/sprint-5-check.md}) then said what each failure became (Table~\ref{02s4:tab:carried}). The
+observations the check did not count (for example, that the confidence and coverage looked stronger than the evidence)
+are in its section 7.
+
+\docinput{generated/carried}
+
+\section{Retrospective}\label{02s4:sec:retro}
+
+This section reports the sprint's retrospective. The repository holds no retrospective notes for Sprint 4: a search
+of \src{docs/}, the README, the backlog and the team's notes found only Sprint 2's retrospective
+(\src{docs/reviews/sprint-2-demo.md}). So what went well and what did not is \notmeasured{no Sprint 4 retrospective
+was written down}. The nearest record is the close-out decision \decision{D-81} and the review check's observations.
+
+\section{Numbers at the end of the sprint}\label{02s4:sec:numbers}
+
+This section gives the test and coverage numbers from \gls{ci} on the tag's commit. Run \val{02s4-ci-run} (workflow
+CI, started \val{02s4-ci-day}) ran on commit \val{02s4-tag-commit}, the tag \texttt{sprint-4};
+\val{02s4-ci-success} of its \val{02s4-ci-jobs} jobs passed (Table~\ref{02s4:tab:ci}). On Linux the backend
+passed \val{02s4-backend-passed} tests with the database tests on, and its line coverage was
+\val{02s4-backend-coverage} (\val{02s4-backend-missed} of \val{02s4-backend-statements} statements not run), above the
+gate in \src{backend/pyproject.toml}. On Windows it passed \val{02s4-windows-passed} and skipped
+\val{02s4-windows-skipped}, the database tests. The frontend passed \val{02s4-frontend-tests} unit tests, the
+\gls{ml} job \val{02s4-ml-passed} with \val{02s4-ml-skipped} skipped, and the quality gate measured an expected
+survival of \val{02s4-gate-survival}. The pytest output hides its own count, so the backend counts are the progress
+characters in the job logs, one per test. Frontend coverage is \notmeasured{CI ran no frontend coverage step at this
+tag}. The browser suite in mock mode is not in CI; its run in the review check is in Table~\ref{02s4:tab:checks}.
+
+\docinput{generated/ci-jobs}
+
+\section{Coverage of this chapter}\label{02s4:sec:coverage}
+
+This section maps each item the chapter must cover to the section that covers it.
+
+\begin{table}[htbp]
+\centering
+\caption{Each required item and where this chapter covers it.}\label{02s4:tab:coverage}
+\begin{tabular}{L{0.55\linewidth} l}
+\toprule
+\textbf{Item} & \textbf{Section} \\
+\midrule
+Sprint goal, dates and the demo & \ref{02s4:sec:goal} \\
+Planned stories against what merged, with status & \ref{02s4:sec:stories} \\
+Every planned story: \story{US-04}, \story{US-39}, \story{US-19}, \story{US-20}, \story{US-30}, \story{US-31},
+\story{US-49} & \ref{02s4:sec:stories} \\
+Every Lab 6 requirement planned for Sprint 4 & \ref{02s4:sec:stories} \\
+Every pull request merged in the sprint, by story & \ref{02s4:sec:work} \\
+The architecture as it stood & \ref{02s4:sec:architecture} \\
+Sequence diagram with fallbacks & \ref{02s4:sec:sequence} \\
+Class diagram by module & \ref{02s4:sec:classes} \\
+Review: verdict, checks, drills, failures, carried forward & \ref{02s4:sec:review} \\
+Retrospective & \ref{02s4:sec:retro} \\
+Tests and coverage at the tag & \ref{02s4:sec:numbers} \\
+Sources & \ref{02s4:sec:sources} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\sourcessection\label{02s4:sec:sources}
+
+This appendix lists every file and commit this chapter used. The code is at tag \texttt{sprint-4} (commit
+\texttt{4d17662}); the final status is at tag \texttt{sprint-6} (commit \texttt{8cb6d25}).
+
+\begin{sloppypar}
+\begin{sourcelist}
+  \item The code at tag \texttt{sprint-4}, read with \texttt{git archive} outside the repository:
+    \src{backend/app/} (\src{main.py}, \src{presearch.py}, \src{pipeline.py}, \src{api/}, \src{contracts/},
+    the stage packages, \src{llm/}, \src{db/}, \src{auth/}) and \src{frontend/src/lib/}.
+  \item \src{backlog/stories.yaml}: stories, titles, points, planned sprints and requirement links.
+  \item \src{docs/reviews/sprint-4-check.md} and its evidence folder: the Sprint 4 review check.
+  \item \src{docs/reviews/sprint-5-check.md}: what Sprint 4's failures became.
+  \item \src{docs/reviews/sprint-6-check.md}, section 5: each story's final status and owner.
+  \item \src{docs/reviews/sprint-2-demo.md}: the only retrospective notes in the repository.
+  \item \src{README.md}: the project status table.
+  \item \src{docs/submission/common/sources/decision-register.md}: decisions D-64, D-66, D-68, D-75, D-77, D-81 and D-82.
+  \item \src{docs/submission/common/sources/team-roles.md}: members' names and roles.
+  \item \src{docs/submission/02-sprint-4/source/merges-sprint-3..sprint-4.txt}: the merge commits between the tags
+    (\texttt{git log --merges sprint-3..sprint-4}), with each pull request's commit author.
+  \item \src{docs/submission/02-sprint-4/source/pull-requests-114-154.json}: pull request titles, states and merge
+    times (\texttt{gh pr list}, read 3 Dec 2026).
+  \item \src{docs/submission/02-sprint-4/source/ci-run-44793430455.json} and
+    \src{docs/submission/02-sprint-4/source/ci-run-44793430455-logs.txt}: CI run 44793430455 at the tag
+    (\texttt{gh run view}, read 3 Dec 2026).
+  \item \src{docs/submission/02-sprint-4/source/plans.yaml}: the Sprint 4 sections of the Sprint Plan (version 1.0,
+    14 Oct 2026), the Lab 6 requirements file and the team's Plan v2 notes, copied word for word.
+  \item \src{docs/submission/02-sprint-4/source/people.yaml}: the map from git names to members' names.
+  \item Commits: tag \texttt{sprint-3} (\texttt{ef2007e}), tag \texttt{sprint-4} (\texttt{4d17662}), the review
+    check's commit \texttt{434384d}, tag \texttt{sprint-6} (\texttt{8cb6d25}).
+\end{sourcelist}
+\end{sloppypar}

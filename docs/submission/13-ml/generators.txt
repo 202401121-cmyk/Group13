@@ -1,0 +1,6 @@
+# DOC-13's generators, run in order by build.py from the repository root (see docs/submission/README.md).
+gen_13_matcher.py
+gen_13_cards.py
+gen_13_promo.py
+gen_13_data.py
+gen_13_system.py

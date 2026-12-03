@@ -1,0 +1,88 @@
+# Facts for the Sprint 1 chapter (DOC-02) that are not in the repository. Copied on 3 Dec 2026 from the team's
+# source files, word for word where quoted. Each block names where it came from. The generator
+# docs/submission/tools/gen_02_sprint_1.py reads this file; nothing here is typed into the chapter by hand.
+
+sprint_plan:
+  from: "ShopSense Sprint Plan, version 1.0 (14 October 2026), section 1 and section 4 (Sprint 1: The walking skeleton)"
+  planned_dates: "21 September to 4 October 2026"
+  review: "Saturday 3 October 2026"
+  scrum_master: "Jhanvi Barot"
+  points: 36
+  goal: >-
+    A request typed in the browser or the terminal runs through every stage and returns a ranked list, and the app
+    understands what the shopper wants.
+  owners:
+    US-01: "Yashkumar Patel, with Vaishvi Mehta"
+    US-02: "Jhanvi Barot"
+    US-03: "Jhanvi Barot"
+    US-05: "Jenish Kavad (4 points), Manu Pardhan (4 points)"
+    US-25: "Palak Patel"
+    US-26: "Jhanvi Barot"
+    US-52: "Pal Jalodara"
+  tasks:
+    - {id: T-01, title: "Walking skeleton", story: US-52, owner: "Pal Jalodara"}
+    - {id: T-02, title: "Repository, CI and secret scanning", story: US-25, owner: "Palak Patel"}
+    - {id: T-03, title: "LLM wrapper", story: US-26, owner: "Jhanvi Barot"}
+    - {id: T-04, title: "Intent detection", story: US-02, owner: "Jhanvi Barot"}
+    - {id: T-05, title: "Criteria generation", story: US-03, owner: "Jhanvi Barot"}
+    - {id: T-06, title: "Interview logic and pre-search API", story: US-05, owner: "Jenish Kavad"}
+    - {id: T-07, title: "Frontend setup", story: null, owner: "Yashkumar Patel"}
+    - {id: T-08, title: "Request box design", story: US-01, owner: "Yashkumar Patel"}
+    - {id: T-09, title: "Request box build and connection", story: US-01, owner: "Yashkumar Patel"}
+    - {id: T-10, title: "Interview chat design", story: US-05, owner: "Manu Pardhan"}
+    - {id: T-11, title: "Interview chat build and connection", story: US-05, owner: "Manu Pardhan"}
+    - {id: T-12, title: "ML workspace (Phase 0)", story: null, owner: "Om Pandya"}
+    - {id: T-13, title: "Matching eval scaffold (Phase 0)", story: null, owner: "Rushiraj Navar"}
+    - {id: T-14, title: "Database start", story: US-01, owner: "Vaishvi Mehta"}
+    - {id: T-15, title: "Elicitation write-up", story: null, owner: "Harshkumar Kodavala"}
+    - {id: T-16, title: "Sprint 1 review check", story: null, owner: "Palak Patel"}
+  review_plan:
+    - >-
+      Demonstration. Type a request in the browser or the CLI and get a rough ranked list end to end; show the
+      detected intent and criteria; answer the chat interview.
+    - "Live failure drill. Switch off one LLM provider key live; the search still finishes."
+
+plan_v2:
+  from: "The team's internal re-plan (project_docs/08_SPRINT_PLAN.md, Plan v2, proposed 3 Nov 2026), section 2, Calendar"
+  dates: "21 Sep to Sun 8 Nov"
+  review: "Sat 7 Nov"
+  close_out: "Sun 8 Nov"
+
+lab6:
+  from: "ShopSense Requirements Specification (Lab 6), section 5, Requirements by sprint"
+  planned_dates: "21 Sep to 4 Oct 2026"
+  requirements: [FR-01, FR-02, FR-03, FR-05, NFR-04, NFR-05, NFR-08, NFR-12, DR-07]
+
+status_notes:
+  from: "The team's internal status notes (project_docs/10_STATUS.md), table 'Still open, checked after the merges on 7 Nov'"
+  date: "7 Nov"
+  item: "Review, retro, release notes, sprint-1 tag"
+  state: "Not done"
+  owners: "Jhanvi, Om"
+
+# Git author names (as git log prints them with the repository's .mailmap) and GitHub logins, mapped to the display
+# names in docs/submission/common/sources/team-roles.md. The login-to-member pairs are those of the table
+# "Credit on main" in docs/reviews/sprint-1-verification.md.
+names:
+  from: "docs/reviews/sprint-1-verification.md (Credit on main) and docs/submission/common/sources/team-roles.md"
+  map:
+    "Om Pandya": "Om Pandya"
+    "Om-5640": "Om Pandya"
+    "Jhanvi Barot": "Jhanvi Barot"
+    "JhanviBarot": "Jhanvi Barot"
+    "Manu Pardhan": "Manu Pardhan"
+    "manupardhan05": "Manu Pardhan"
+    "Palak Patel": "Palak Patel"
+    "Palak178-creator": "Palak Patel"
+    "Vaishvi Mehta": "Vaishvi Mehta"
+    "VaishviMehta346": "Vaishvi Mehta"
+    "Pal Jalodara": "Pal Jalodara"
+    "paljalodara": "Pal Jalodara"
+    "Jenish Kavad": "Jenish Kavad"
+    "JenishKavad": "Jenish Kavad"
+    "Yash Patel": "Yashkumar Patel"
+    "yashpatel4239": "Yashkumar Patel"
+    "Rushiraj Navar": "Rushiraj Navar"
+    "Rushinavar18": "Rushiraj Navar"
+    "Harsh Kodavala": "Harshkumar Kodavala"
+    "202401121-cmyk": "Harshkumar Kodavala"

@@ -1,0 +1,307 @@
+# From frontend/: npx playwright test --list
+# Saved for DOC-06 on 3 Dec 2026, from the code at tag sprint-6 (commit 8cb6d25). Listed, not run.
+Listing tests:
+  [chromium] › design/screens.spec.ts:50:5 › screens at 1440 px › information pages
+  [chromium] › design/screens.spec.ts:70:5 › screens at 1440 px › the search, from the request to the results
+  [chromium] › design/screens.spec.ts:93:5 › screens at 1440 px › results states
+  [chromium] › design/screens.spec.ts:103:5 › screens at 1440 px › signed in
+  [chromium] › design/screens.spec.ts:50:5 › screens at 390 px › information pages
+  [chromium] › design/screens.spec.ts:70:5 › screens at 390 px › the search, from the request to the results
+  [chromium] › design/screens.spec.ts:93:5 › screens at 390 px › results states
+  [chromium] › design/screens.spec.ts:103:5 › screens at 390 px › signed in
+  [chromium] › flow.spec.ts:16:1 › a shopper goes from the home page to ranked results
+  [chromium] › flow.spec.ts:66:1 › the privacy page says what is kept
+  [chromium] › live/full-flow.spec.ts:16:1 › @live a shopper goes from a typed request to ranked results with sources
+  [chromium] › merge/final-journeys.spec.ts:90:1 › a: a guest goes from a typed request to results, re-weighs them and sees a comment that may be promotional
+  [chromium] › merge/final-journeys.spec.ts:142:1 › b: a saved search downloads as CSV and shares a link that works signed out until it is turned off
+  [chromium] › merge/final-journeys.spec.ts:207:1 › c: a signed-in shopper's answers fill in on the next search of the same kind, and one is deleted
+  [chromium] › merge/final-journeys.spec.ts:263:1 › d: with the database down, saved searches say so plainly and searching still works
+  [chromium] › merge/reconnect.spec.ts:107:1 › a progress stream dropped mid-search is opened again from its last event, and the result shows
+  [chromium] › merge/request-to-results.spec.ts:18:1 › a shopper goes from a typed request through the interview to results
+  [chromium] › quality/a11y-matrix.spec.ts:37:3 › audit matrix: axe in light and dark mode › information pages
+  [chromium] › quality/a11y-matrix.spec.ts:65:3 › audit matrix: axe in light and dark mode › request page states
+  [chromium] › quality/a11y-matrix.spec.ts:132:3 › audit matrix: axe in light and dark mode › criteria page states
+  [chromium] › quality/a11y-matrix.spec.ts:159:3 › audit matrix: axe in light and dark mode › question page states
+  [chromium] › quality/a11y-matrix.spec.ts:228:3 › audit matrix: axe in light and dark mode › brief and waiting states
+  [chromium] › quality/a11y-matrix.spec.ts:263:5 › audit matrix: axe in light and dark mode › results: success, tie, disputed, unknown
+  [chromium] › quality/a11y-matrix.spec.ts:263:5 › audit matrix: axe in light and dark mode › results: estimated, stale, no-offer, left-out
+  [chromium] › quality/a11y-matrix.spec.ts:263:5 › audit matrix: axe in light and dark mode › results: couldnt-check, partial, relaxation, empty, withheld-quote
+  [chromium] › quality/a11y-matrix.spec.ts:288:3 › audit matrix: axe in light and dark mode › results: errors, timeout and gone
+  [chromium] › quality/account.spec.ts:55:3 › signed out › is the default: Sign in, and no My searches
+  [chromium] › quality/account.spec.ts:62:3 › signed out › Sign in opens the sign-in page, which comes back to the page after
+  [chromium] › quality/account.spec.ts:74:3 › signed out › the sign-in page lets a guest carry on without signing in
+  [chromium] › quality/account.spec.ts:80:3 › signed out › My searches and the profile ask a guest to sign in
+  [chromium] › quality/account.spec.ts:91:3 › signed out › a failed sign-in says so, in our words, and the address is cleaned
+  [chromium] › quality/account.spec.ts:100:3 › signed out › a failed sign-in coming back to the sign-in page says so there
+  [chromium] › quality/account.spec.ts:105:3 › signed out › an expired session falls back to a guest
+  [chromium] › quality/account.spec.ts:117:3 › signed in › the account menu holds the shopper, their places and Sign out
+  [chromium] › quality/account.spec.ts:138:3 › signed in › My searches lists newest first, shows more, and opens a saved result
+  [chromium] › quality/account.spec.ts:163:3 › signed in › My searches can be filtered by what was asked
+  [chromium] › quality/account.spec.ts:176:3 › signed in › Show more while filtering moves focus to the first new search that matches
+  [chromium] › quality/account.spec.ts:193:3 › signed in › the profile shows who is signed in and their searches
+  [chromium] › quality/account.spec.ts:206:3 › signed in › an empty list says so
+  [chromium] › quality/account.spec.ts:215:3 › signed in › someone else's saved search shows not found
+  [chromium] › quality/account.spec.ts:223:3 › signed in › the sign-in page knows the shopper is signed in
+  [chromium] › quality/account.spec.ts:235:3 › a new session ID at sign-in and sign-out (D-80) › a guest's search ends at sign-in, and the signed-in one ends at sign-out
+  [chromium] › quality/account.spec.ts:254:3 › a new session ID at sign-in and sign-out (D-80) › signing in from a search's own page comes back home, as that search has ended
+  [chromium] › quality/account.spec.ts:264:3 › keyboard only › sign in, open My searches, show more and open a search, all from the keyboard
+  [chromium] › quality/account.spec.ts:289:3 › keyboard only › the small-screen menu holds My searches, the profile and Sign out when signed in
+  [chromium] › quality/account.spec.ts:306:3 › axe, at 390 and 1440 px, light and dark › the sign-in page, the guest prompts, the sign-in error
+  [chromium] › quality/account.spec.ts:324:3 › axe, at 390 and 1440 px, light and dark › signed in: My searches, a saved result, not found, the profile, and both menus
+  [chromium] › quality/bundle.spec.ts:35:1 › first-load JavaScript stays within the budget on every route
+  [chromium] › quality/compare-zoom-motion.spec.ts:46:5 › compare at 200% zoom › the page never scrolls sideways; the table scrolls in its own region (200%)
+  [chromium] › quality/compare-zoom-motion.spec.ts:46:5 › compare at 400% zoom › the page never scrolls sideways; the table scrolls in its own region (400%)
+  [chromium] › quality/compare-zoom-motion.spec.ts:70:3 › reduced motion › re-ranking and comparing move nothing
+  [chromium] › quality/coverage-and-links.spec.ts:28:5 › estimates and unchecked products › axe at 390 px
+  [chromium] › quality/coverage-and-links.spec.ts:28:5 › estimates and unchecked products › axe at 1440 px
+  [chromium] › quality/coverage-and-links.spec.ts:38:3 › estimates and unchecked products › an estimate shows its product's coverage, or says it isn't known
+  [chromium] › quality/coverage-and-links.spec.ts:48:3 › estimates and unchecked products › each product shows its coverage on the card
+  [chromium] › quality/coverage-and-links.spec.ts:60:3 › estimates and unchecked products › a product we couldn't check links to a web search in a new tab
+  [chromium] › quality/first-frame.spec.ts:100:7 › first frame, motion on, 390 px, light › information pages
+  [chromium] › quality/first-frame.spec.ts:129:7 › first frame, motion on, 390 px, light › request page states
+  [chromium] › quality/first-frame.spec.ts:196:7 › first frame, motion on, 390 px, light › criteria page states
+  [chromium] › quality/first-frame.spec.ts:222:7 › first frame, motion on, 390 px, light › question page states
+  [chromium] › quality/first-frame.spec.ts:283:7 › first frame, motion on, 390 px, light › brief and waiting states
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 390 px, light › results: success, tie, tie-first, disputed, disputed-no-sources
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 390 px, light › results: unknown, estimated, stale, no-offer, left-out
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 390 px, light › results: couldnt-check, partial, relaxation, empty, withheld-quote
+  [chromium] › quality/first-frame.spec.ts:328:7 › first frame, motion on, 390 px, light › results: errors, timeout and gone
+  [chromium] › quality/first-frame.spec.ts:100:7 › first frame, motion on, 390 px, dark › information pages
+  [chromium] › quality/first-frame.spec.ts:129:7 › first frame, motion on, 390 px, dark › request page states
+  [chromium] › quality/first-frame.spec.ts:196:7 › first frame, motion on, 390 px, dark › criteria page states
+  [chromium] › quality/first-frame.spec.ts:222:7 › first frame, motion on, 390 px, dark › question page states
+  [chromium] › quality/first-frame.spec.ts:283:7 › first frame, motion on, 390 px, dark › brief and waiting states
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 390 px, dark › results: success, tie, tie-first, disputed, disputed-no-sources
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 390 px, dark › results: unknown, estimated, stale, no-offer, left-out
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 390 px, dark › results: couldnt-check, partial, relaxation, empty, withheld-quote
+  [chromium] › quality/first-frame.spec.ts:328:7 › first frame, motion on, 390 px, dark › results: errors, timeout and gone
+  [chromium] › quality/first-frame.spec.ts:100:7 › first frame, motion on, 1440 px, light › information pages
+  [chromium] › quality/first-frame.spec.ts:129:7 › first frame, motion on, 1440 px, light › request page states
+  [chromium] › quality/first-frame.spec.ts:196:7 › first frame, motion on, 1440 px, light › criteria page states
+  [chromium] › quality/first-frame.spec.ts:222:7 › first frame, motion on, 1440 px, light › question page states
+  [chromium] › quality/first-frame.spec.ts:283:7 › first frame, motion on, 1440 px, light › brief and waiting states
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 1440 px, light › results: success, tie, tie-first, disputed, disputed-no-sources
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 1440 px, light › results: unknown, estimated, stale, no-offer, left-out
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 1440 px, light › results: couldnt-check, partial, relaxation, empty, withheld-quote
+  [chromium] › quality/first-frame.spec.ts:328:7 › first frame, motion on, 1440 px, light › results: errors, timeout and gone
+  [chromium] › quality/first-frame.spec.ts:100:7 › first frame, motion on, 1440 px, dark › information pages
+  [chromium] › quality/first-frame.spec.ts:129:7 › first frame, motion on, 1440 px, dark › request page states
+  [chromium] › quality/first-frame.spec.ts:196:7 › first frame, motion on, 1440 px, dark › criteria page states
+  [chromium] › quality/first-frame.spec.ts:222:7 › first frame, motion on, 1440 px, dark › question page states
+  [chromium] › quality/first-frame.spec.ts:283:7 › first frame, motion on, 1440 px, dark › brief and waiting states
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 1440 px, dark › results: success, tie, tie-first, disputed, disputed-no-sources
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 1440 px, dark › results: unknown, estimated, stale, no-offer, left-out
+  [chromium] › quality/first-frame.spec.ts:311:9 › first frame, motion on, 1440 px, dark › results: couldnt-check, partial, relaxation, empty, withheld-quote
+  [chromium] › quality/first-frame.spec.ts:328:7 › first frame, motion on, 1440 px, dark › results: errors, timeout and gone
+  [chromium] › quality/first-frame.spec.ts:370:3 › reduced motion › nothing moves on the way from the home page to the results
+  [chromium] › quality/first-frame.spec.ts:390:3 › reduced motion › the results, the dialog and the toast appear without moving
+  [chromium] › quality/fonts.spec.ts:75:1 › no page loads a font, a stylesheet or anything else from another address
+  [chromium] › quality/fonts.spec.ts:90:1 › the whole search, up to the results, stays on the app's own address
+  [chromium] › quality/fonts.spec.ts:103:1 › all three fonts load, and each one covers the rupee sign
+  [chromium] › quality/fonts.spec.ts:119:1 › a price is drawn in Newsreader and a budget in Geist, ₹ included
+  [chromium] › quality/fonts.spec.ts:137:1 › the first screen downloads only the small font files
+  [chromium] › quality/fonts.spec.ts:155:1 › a letter outside the small files still gets the app's font
+  [chromium] › quality/fonts.spec.ts:171:1 › the page still shows its text if the fonts never arrive
+  [chromium] › quality/fonts.spec.ts:182:5 › home page with its fonts loaded passes axe at 390 px, light
+  [chromium] › quality/fonts.spec.ts:182:5 › home page with its fonts loaded passes axe at 390 px, dark
+  [chromium] › quality/fonts.spec.ts:182:5 › home page with its fonts loaded passes axe at 1440 px, light
+  [chromium] › quality/fonts.spec.ts:182:5 › home page with its fonts loaded passes axe at 1440 px, dark
+  [chromium] › quality/interview.spec.ts:16:1 › a reply that came too late shows the current question and says why
+  [chromium] › quality/interview.spec.ts:39:1 › answers with all four buttons and an exact value
+  [chromium] › quality/interview.spec.ts:61:1 › the exact box refuses 11, -1 and empty, and sends nothing
+  [chromium] › quality/interview.spec.ts:77:1 › switching to the exact box and back takes one click each way
+  [chromium] › quality/interview.spec.ts:89:1 › keyboard alone: Tab, Enter, Space and the slider's arrow keys
+  [chromium] › quality/interview.spec.ts:115:1 › number keys pick a reply on the buttons, and do nothing while the exact box is open
+  [chromium] › quality/interview.spec.ts:132:1 › changing an earlier answer offers rough or exact
+  [chromium] › quality/interview.spec.ts:156:3 › targets are at least 44 px at 390 px
+  [chromium] › quality/interview.spec.ts:186:3 › the exact box passes axe in light and dark at 390 px
+  [chromium] › quality/interview.spec.ts:156:3 › targets are at least 44 px at 1440 px
+  [chromium] › quality/interview.spec.ts:186:3 › the exact box passes axe in light and dark at 1440 px
+  [chromium] › quality/interview.spec.ts:198:1 › every reply kind reads as the backend writes it, and a skipped question can be answered now
+  [chromium] › quality/interview.spec.ts:282:3 › screenshots of every step kind at 390 px
+  [chromium] › quality/interview.spec.ts:282:3 › screenshots of every step kind at 1440 px
+  [chromium] › quality/interview.spec.ts:333:1 › the smart order says why it asks, stops once settled, and the bar reaches 100%
+  [chromium] › quality/keyboard-flows.spec.ts:97:5 › keyboard only, light and dark › interview: a remembered answer forgotten with the keyboard stays gone after a reload (light)
+  [chromium] › quality/keyboard-flows.spec.ts:117:5 › keyboard only, light and dark › interview: a remembered answer changed with the keyboard is the shopper's own on the brief (light)
+  [chromium] › quality/keyboard-flows.spec.ts:141:5 › keyboard only, light and dark › sliders: the brief's and "Change what matters", each with a number box (light)
+  [chromium] › quality/keyboard-flows.spec.ts:172:5 › keyboard only, light and dark › compare view, keyboard only (light)
+  [chromium] › quality/keyboard-flows.spec.ts:193:5 › keyboard only, light and dark › memory page: Forget and Undo, keyboard only (light)
+  [chromium] › quality/keyboard-flows.spec.ts:97:5 › keyboard only, light and dark › interview: a remembered answer forgotten with the keyboard stays gone after a reload (dark)
+  [chromium] › quality/keyboard-flows.spec.ts:117:5 › keyboard only, light and dark › interview: a remembered answer changed with the keyboard is the shopper's own on the brief (dark)
+  [chromium] › quality/keyboard-flows.spec.ts:141:5 › keyboard only, light and dark › sliders: the brief's and "Change what matters", each with a number box (dark)
+  [chromium] › quality/keyboard-flows.spec.ts:172:5 › keyboard only, light and dark › compare view, keyboard only (dark)
+  [chromium] › quality/keyboard-flows.spec.ts:193:5 › keyboard only, light and dark › memory page: Forget and Undo, keyboard only (dark)
+  [chromium] › quality/keyboard.spec.ts:49:3 › keyboard only › a shopper goes from the request to the results without a mouse
+  [chromium] › quality/keyboard.spec.ts:116:5 › keyboard only › focus is visible and never hidden on each screen at 1280x720
+  [chromium] › quality/keyboard.spec.ts:116:5 › keyboard only › focus is visible and never hidden on each screen at 390x844
+  [chromium] › quality/keyboard.spec.ts:116:5 › keyboard only › focus is visible and never hidden on each screen at 844x390
+  [chromium] › quality/keyboard.spec.ts:134:5 › keyboard only › focus is visible on the sign-in, account and information pages at 1280x720
+  [chromium] › quality/keyboard.spec.ts:134:5 › keyboard only › focus is visible on the sign-in, account and information pages at 390x844
+  [chromium] › quality/keyboard.spec.ts:156:3 › keyboard only › escape closes every overlay and gives focus back
+  [chromium] › quality/memory.spec.ts:45:3 › what we remember › lists each item in plain words with its category, kind and weight
+  [chromium] › quality/memory.spec.ts:56:3 › what we remember › a priority changes with its number box, and the app's own words follow the weight
+  [chromium] › quality/memory.spec.ts:76:3 › what we remember › Undo restores a forgotten item, and nothing is deleted
+  [chromium] › quality/memory.spec.ts:90:3 › what we remember › Forget deletes the item once the 5 seconds are up
+  [chromium] › quality/memory.spec.ts:98:3 › what we remember › Download my data saves shopsense-memory.json, with no embedding in it
+  [chromium] › quality/memory.spec.ts:114:3 › what we remember › Forget everything asks first: Keep them changes nothing, and the answer empties the list
+  [chromium] › quality/memory.spec.ts:133:3 › what we remember › says plainly when nothing is remembered yet
+  [chromium] › quality/memory.spec.ts:139:3 › what we remember › a 503 says the memory is unavailable right now, and Try again works
+  [chromium] › quality/memory.spec.ts:146:3 › what we remember › a preference already gone refreshes the list and says why
+  [chromium] › quality/memory.spec.ts:157:3 › what we remember › a preference changed meanwhile refreshes the list and says why
+  [chromium] › quality/memory.spec.ts:168:3 › what we remember › new words that couldn't be matched yet show the note
+  [chromium] › quality/memory.spec.ts:178:3 › what we remember › a must-have switches off and on
+  [chromium] › quality/memory.spec.ts:192:3 › deleting the account › the dialog lists what goes, refuses anything but delete, and gives focus back
+  [chromium] › quality/memory.spec.ts:223:3 › deleting the account › with the word, the account goes, the shopper is signed out, and a plain page says so
+  [chromium] › quality/memory.spec.ts:242:3 › deleting the account › when the backend can't delete it, the dialog says why and the shopper stays signed in
+  [chromium] › quality/memory.spec.ts:260:3 › what goes wrong › a change that fails says so, and the must-have stays as it was
+  [chromium] › quality/memory.spec.ts:270:3 › what goes wrong › a forget that fails puts the item back and says so
+  [chromium] › quality/memory.spec.ts:280:3 › what goes wrong › Forget everything that fails changes nothing
+  [chromium] › quality/memory.spec.ts:290:3 › what goes wrong › a download that fails says so
+  [chromium] › quality/memory.spec.ts:296:3 › what goes wrong › a sign-in no longer accepted signs the shopper out, and the page asks them to sign in
+  [chromium] › quality/memory.spec.ts:308:3 › what goes wrong › a deletion not yet confirmed says so, and asking again finishes it
+  [chromium] › quality/memory.spec.ts:323:3 › what goes wrong › deleting isn't set up on this backend: the dialog says so
+  [chromium] › quality/memory.spec.ts:334:3 › what goes wrong › Try again, from the keyboard, keeps focus in the section and shows the list
+  [chromium] › quality/memory.spec.ts:346:3 › keyboard only › change, forget and undo, download, and delete the account, all from the keyboard
+  [chromium] › quality/memory.spec.ts:422:3 › axe, at 390 and 1440 px, light and dark › the list, a change, Undo, the dialogs and the confirmation page
+  [chromium] › quality/memory.spec.ts:459:3 › axe, at 390 and 1440 px, light and dark › the empty state, and the confirmation page while signed in
+  [chromium] › quality/memory.spec.ts:475:3 › axe, at 390 and 1440 px, light and dark › the memory unavailable (503)
+  [chromium] › quality/memory.spec.ts:486:3 › axe, at 390 and 1440 px, light and dark › the confirmation page as the deleted shopper sees it, and as anyone else does
+  [chromium] › quality/memory.spec.ts:506:3 › axe, at 390 and 1440 px, light and dark › every failure's sentence: a 404, a 409, the note, a failed change and the delete's 503
+  [chromium] › quality/memory.spec.ts:561:3 › screenshots of the memory screen at 390 px
+  [chromium] › quality/memory.spec.ts:561:3 › screenshots of the memory screen at 1440 px
+  [chromium] › quality/menu.spec.ts:49:3 › small-screen menu at 390 px › focus moves in, and Tab and Shift+Tab go round the menu
+  [chromium] › quality/menu.spec.ts:70:3 › small-screen menu at 390 px › every stop in the menu shows focus and is on screen
+  [chromium] › quality/menu.spec.ts:79:3 › small-screen menu at 390 px › nothing behind the open menu can take focus
+  [chromium] › quality/menu.spec.ts:110:3 › small-screen menu at 390 px › Escape closes the menu and gives focus back
+  [chromium] › quality/menu.spec.ts:120:3 › small-screen menu at 390 px › the close button closes the menu and gives focus back
+  [chromium] › quality/menu.spec.ts:133:3 › small-screen menu at 390 px › with a pointer, the close button closes the menu too
+  [chromium] › quality/menu.spec.ts:139:3 › small-screen menu at 390 px › a menu link goes to its page and leaves nothing inert
+  [chromium] › quality/menu.spec.ts:147:3 › small-screen menu at 390 px › a menu link to the page already open closes the menu and keeps focus
+  [chromium] › quality/menu.spec.ts:154:3 › small-screen menu at 390 px › if the screen grows past the menu's size, the page is not left inert
+  [chromium] › quality/menu.spec.ts:161:3 › small-screen menu at 390 px › a screen too short for the menu scrolls it, so every link can be reached
+  [chromium] › quality/menu.spec.ts:173:3 › small-screen menu at 390 px › axe with the menu open, light and dark
+  [chromium] › quality/menu.spec.ts:180:3 › scroll padding clears the sticky header at 390 px
+  [chromium] › quality/menu.spec.ts:180:3 › scroll padding clears the sticky header at 1440 px
+  [chromium] › quality/motion.spec.ts:17:3 › reduced motion › the background is still and everything is shown at once
+  [chromium] › quality/motion.spec.ts:58:3 › motion allowed › the background runs on screen and pauses off screen
+  [chromium] › quality/motion.spec.ts:68:3 › motion allowed › the decorative loops run only on screen, from the hero to the footer
+  [chromium] › quality/motion.spec.ts:99:3 › motion allowed › the background stops drawing when the tab is hidden
+  [chromium] › quality/motion.spec.ts:125:3 › motion allowed › typing is never dropped and stays smooth
+  [chromium] › quality/motion.spec.ts:172:3 › motion allowed › text on the moving background keeps its contrast at the first and last frame
+  [chromium] › quality/motion.spec.ts:266:3 › forced colours › focus outlines, button edges and badges stay visible
+  [chromium] › quality/not-found.spec.ts:8:1 › an unknown address says so plainly and leads home
+  [chromium] › quality/not-found.spec.ts:26:3 › axe on the page at 390 px
+  [chromium] › quality/not-found.spec.ts:26:3 › axe on the page at 1440 px
+  [chromium] › quality/privacy.spec.ts:18:3 › the privacy page › no longer makes the old promises
+  [chromium] › quality/privacy.spec.ts:29:3 › the privacy page › says what is saved, where, who can read it and for how long
+  [chromium] › quality/privacy.spec.ts:49:3 › the privacy page › says what is remembered, where the embedding is made, and how to see and delete it (US-11)
+  [chromium] › quality/privacy.spec.ts:72:3 › the privacy page › passes axe at 390 and 1440 px, light and dark
+  [chromium] › quality/privacy.spec.ts:88:3 › what the results page says about keeping results › a result that isn't saved says so
+  [chromium] › quality/privacy.spec.ts:95:3 › what the results page says about keeping results › after a reload the result is still there
+  [chromium] › quality/privacy.spec.ts:104:3 › what the results page says about keeping results › the privacy page says how long a search is kept
+  [chromium] › quality/privacy.spec.ts:111:3 › what the results page says about keeping results › with no search to show it says so, and the brief is still there
+  [chromium] › quality/reading-level.spec.ts:47:1 › our own words are at about Grade 8 on every page
+  [chromium] › quality/remembered.spec.ts:31:3 › a remembered answer, with Change and Forget, at 390 px
+  [chromium] › quality/remembered.spec.ts:31:3 › a remembered answer, with Change and Forget, at 1440 px
+  [chromium] › quality/rerank.spec.ts:188:5 › re-rank and compare › sliders, a moved card and the hidden-confidence line at 390 px
+  [chromium] › quality/rerank.spec.ts:221:5 › re-rank and compare › budget and must-haves re-filter at once at 390 px
+  [chromium] › quality/rerank.spec.ts:249:5 › re-rank and compare › compare 4 products, keyboard only, at 390 px
+  [chromium] › quality/rerank.spec.ts:188:5 › re-rank and compare › sliders, a moved card and the hidden-confidence line at 1440 px
+  [chromium] › quality/rerank.spec.ts:221:5 › re-rank and compare › budget and must-haves re-filter at once at 1440 px
+  [chromium] › quality/rerank.spec.ts:249:5 › re-rank and compare › compare 4 products, keyboard only, at 1440 px
+  [chromium] › quality/research-progress.spec.ts:191:3 › the research screen › a mock run shows every stage state and its counts
+  [chromium] › quality/research-progress.spec.ts:230:3 › the research screen › a screen reader hears stage changes, not the clock
+  [chromium] › quality/research-progress.spec.ts:243:3 › the research screen › a reload mid-run re-attaches
+  [chromium] › quality/research-progress.spec.ts:264:3 › the research screen › a reload after the end shows the same result
+  [chromium] › quality/research-progress.spec.ts:279:3 › the research screen › Stop research asks first, then shows Search stopped
+  [chromium] › quality/research-progress.spec.ts:306:3 › the research screen › leaving the page asks first, then stops the search
+  [chromium] › quality/research-progress.spec.ts:326:3 › the research screen › going back to the brief lets the run go, and a new search starts clean
+  [chromium] › quality/research-progress.spec.ts:345:3 › the research screen › a stop that comes too late shows the results, and says why
+  [chromium] › quality/research-progress.spec.ts:358:3 › the research screen › an unknown search ID shows a way back
+  [chromium] › quality/research-progress.spec.ts:368:3 › the research screen › 60 quiet seconds say so, and checking shows what was missed
+  [chromium] › quality/research-progress.spec.ts:381:3 › the research screen › a retry after a timeout keeps the brief
+  [chromium] › quality/research-progress.spec.ts:403:3 › the research screen › Back while a search starts, then Keep researching, keeps the address right
+  [chromium] › quality/research-progress.spec.ts:427:3 › the research screen › Back while a search starts, then Stop research, lands on the brief
+  [chromium] › quality/research-progress.spec.ts:439:3 › the research screen › a stop on a quiet connection can be checked, and shows it stopped
+  [chromium] › quality/research-progress.spec.ts:454:3 › the research screen › a screen reader hears a stop go in, and what became of it
+  [chromium] › quality/research-progress.spec.ts:469:3 › the research screen › a question left open when time runs out doesn't come back after a retry
+  [chromium] › quality/research-progress.spec.ts:486:3 › the research screen › a search that ends behind the leave question shows its results
+  [chromium] › quality/research-progress.spec.ts:502:3 › the research screen › a new search can start while the old one is still stopping
+  [chromium] › quality/research-progress.spec.ts:521:3 › the research screen › if the question can't be loaded, Stop and leaving still work
+  [chromium] › quality/research-progress.spec.ts:540:3 › the research screen › a lost connection's Try again picks the same search up
+  [chromium] › quality/research-progress.spec.ts:555:3 › the research screen › a busy backend's own message shows, with a way to try again
+  [chromium] › quality/research-progress.spec.ts:563:3 › the research screen › over the search limit: when to search again, counting down, with Try again held until then (US-47)
+  [chromium] › quality/research-progress.spec.ts:586:3 › the research screen › over the search limit, the brief's Start research waits too (US-47)
+  [chromium] › quality/research-progress.spec.ts:605:3 › the research screen › a failed run shows the clear error
+  [chromium] › quality/research-progress.spec.ts:613:3 › the research screen › the URL never holds the shopper's words
+  [chromium] › quality/research-progress.spec.ts:634:5 › the research screen › axe on every state, light and dark, at 390 px
+  [chromium] › quality/research-progress.spec.ts:643:5 › the research screen › targets are at least 44 px at 390 px
+  [chromium] › quality/research-progress.spec.ts:634:5 › the research screen › axe on every state, light and dark, at 1440 px
+  [chromium] › quality/research-progress.spec.ts:643:5 › the research screen › targets are at least 44 px at 1440 px
+  [chromium] › quality/results-states.spec.ts:87:5 › result states › axe on every changed state at 390 px
+  [chromium] › quality/results-states.spec.ts:87:5 › result states › axe on every changed state at 1440 px
+  [chromium] › quality/results-states.spec.ts:98:3 › result states › a tie for second has one card and the rest of the page is unchanged
+  [chromium] › quality/results-states.spec.ts:115:3 › result states › old prices say so, from their as-of time
+  [chromium] › quality/results-states.spec.ts:128:3 › result states › no offer says so and links to a store search
+  [chromium] › quality/results-states.spec.ts:139:3 › result states › a disputed value shows its sources, or says they aren't available yet
+  [chromium] › quality/results-states.spec.ts:154:3 › result states › at 390 px, focus is never hidden under the sticky header
+  [chromium] › quality/results-states.spec.ts:169:3 › result states › a tie for first names no single best match
+  [chromium] › quality/results-states.spec.ts:185:3 › result states › an LLM outage says so plainly, and Try again runs the same search to its results
+  [chromium] › quality/results-states.spec.ts:213:3 › result states › a tie of three names all three and what separates them
+  [chromium] › quality/results-states.spec.ts:226:3 › result states › each card gives its chance of ranking first and its confidence in words
+  [chromium] › quality/results-states.spec.ts:236:3 › result states › an offer above the budget is flagged; stock is said in words
+  [chromium] › quality/results-states.spec.ts:246:3 › result states › a price exactly 24 hours old hasn't changed yet; a minute older may have
+  [chromium] › quality/results-states.spec.ts:256:3 › result states › an explanation's sentence opens its sources in the drawer, with no new request
+  [chromium] › quality/results-states.spec.ts:283:5 › result states › nothing scored: found, not ranked, and the header covers nothing (390 px)
+  [chromium] › quality/results-states.spec.ts:283:5 › result states › nothing scored: found, not ranked, and the header covers nothing (1440 px)
+  [chromium] › quality/results-states.spec.ts:324:3 › result states › a price from a source shows apart from offers, with its sources, and no buy link
+  [chromium] › quality/share.spec.ts:30:3 › share a saved result › make a link, open it signed out, turn it off
+  [chromium] › quality/share.spec.ts:62:3 › share a saved result › a made-up link says it doesn't work
+  [chromium] › quality/share.spec.ts:68:3 › share a saved result › Save as PDF opens the print dialog, and the printout keeps the results and their evidence
+  [chromium] › quality/share.spec.ts:103:3 › share a saved result › Download CSV saves one row per product per criterion, safe to open
+  [chromium] › quality/share.spec.ts:129:3 › axe, at 390 and 1440 px, light and dark › the shared page, a gone link, and the share panel with a link made
+  [chromium] › quality/stop-dialog.spec.ts:69:5 › focus after Stop research? › at 390 px, Escape gives focus back to the menu button
+  [chromium] › quality/stop-dialog.spec.ts:80:5 › focus after Stop research? › at 1440 px, Escape gives focus back to the link that opened it
+  [chromium] › quality/stop-dialog.spec.ts:90:5 › focus after Stop research? › if the opener is gone, Escape moves focus to the main heading
+  [chromium] › quality/stop-dialog.spec.ts:69:5 › focus after Stop research? › at 390 px, Keep researching gives focus back to the menu button
+  [chromium] › quality/stop-dialog.spec.ts:80:5 › focus after Stop research? › at 1440 px, Keep researching gives focus back to the link that opened it
+  [chromium] › quality/stop-dialog.spec.ts:90:5 › focus after Stop research? › if the opener is gone, Keep researching moves focus to the main heading
+  [chromium] › quality/stop-dialog.spec.ts:106:3 › focus after Stop research? › focus stays in the dialog while it is open at 390 px
+  [chromium] › quality/viewport.spec.ts:48:3 › screen sizes › information pages
+  [chromium] › quality/viewport.spec.ts:69:3 › screen sizes › sign-in, account and the other information pages
+  [chromium] › quality/viewport.spec.ts:103:3 › screen sizes › request and interview screens
+  [chromium] › quality/viewport.spec.ts:119:3 › screen sizes › brief and results screens
+  [chromium] › quality/vitals.spec.ts:104:3 › web vitals › home page: LCP and CLS under 4x CPU slowdown
+  [chromium] › quality/vitals.spec.ts:178:3 › results arriving › the page does not jump when the results replace the progress list (CLS)
+  [chromium] › quality/vitals.spec.ts:203:3 › slow phone › session pages and the start of research do not jump on a slow connection (CLS)
+  [chromium] › quality/vitals.spec.ts:246:3 › feedback › every press paints a response within 100 ms
+  [chromium] › quality/vitals.spec.ts:286:3 › feedback › waits over 400 ms show a status message
+  [chromium] › quality/webgl-off.spec.ts:20:1 › the background still shows and nothing errors
+  [chromium] › quality/zoom.spec.ts:72:5 › zoom and text spacing › 200% zoom › every screen reflows at 200%
+  [chromium] › quality/zoom.spec.ts:79:5 › zoom and text spacing › 400% zoom › every screen reflows at 400% without sideways scrolling
+  [chromium] › quality/zoom.spec.ts:89:7 › zoom and text spacing › text spacing › nothing is cut off with wider text spacing at 1280 px
+  [chromium] › quality/zoom.spec.ts:89:7 › zoom and text spacing › text spacing › nothing is cut off with wider text spacing at 390 px
+  [chromium] › results-sources.spec.ts:77:3 › where each result comes from › each card lists its main reasons, with state and source links
+  [chromium] › results-sources.spec.ts:111:3 › where each result comes from › an answer for a drawer that was closed never shows in the next one
+  [chromium] › results-sources.spec.ts:149:3 › where each result comes from › Enter opens the sources with the exact quote; Escape closes them and gives focus back
+  [chromium] › results-sources.spec.ts:199:3 › where each result comes from › a disputed value shows every source on both sides
+  [chromium] › results-sources.spec.ts:224:3 › where each result comes from › a quote that wasn't kept says why, and keeps the link
+  [chromium] › results-sources.spec.ts:238:3 › where each result comes from › a comment that may be promotional is labelled beside its quote, never hidden
+  [chromium] › results-sources.spec.ts:255:3 › where each result comes from › an estimated value says no source gave it, and quotes nothing
+  [chromium] › results-sources.spec.ts:269:3 › where each result comes from › an unknown value is never shown as 0
+  [chromium] › results-sources.spec.ts:278:3 › where each result comes from › left out stays folded away, with its reason inside
+  [chromium] › results-sources.spec.ts:289:3 › where each result comes from › products we couldn't check have their own section and a way to research them
+  [chromium] › results-sources.spec.ts:306:3 › where each result comes from › products we couldn't check against every must-have rank below the rest, each saying why
+  [chromium] › results-sources.spec.ts:326:3 › where each result comes from › with nothing left, the relaxation hint says which must-have to loosen
+  [chromium] › results-sources.spec.ts:337:5 › where each result comes from › axe and screenshots at 390 px
+  [chromium] › results-sources.spec.ts:337:5 › where each result comes from › axe and screenshots at 1440 px
+  [chromium] › rubric-editor.spec.ts:39:3 › rubric editor › keyboard only: switch a rule, edit a weight, add and remove an exclusion
+  [chromium] › rubric-editor.spec.ts:77:3 › rubric editor › edits survive a reload and a step back
+  [chromium] › rubric-editor.spec.ts:106:3 › rubric editor › axe: no serious or critical violations, light and dark
+  [chromium] › term-help.spec.ts:31:1 › keyboard alone: Tab reaches it, Enter opens it, Space closes it, and nothing is answered
+  [chromium] › term-help.spec.ts:66:1 › a question without a word to explain has no control
+  [chromium] › term-help.spec.ts:83:3 › at 390 px: no axe violations open or closed, light or dark, and a 44 px target
+  [chromium] › term-help.spec.ts:83:3 › at 1440 px: no axe violations open or closed, light or dark, and a 44 px target
+  [timing] › quality/rerank.spec.ts:136:5 › re-rank and compare › timing › 50 products re-rank within 1 s on a slowed CPU, with no request @timing
+  [timing] › quality/vitals.spec.ts:125:3 › web vitals › questions: INP while typing and pressing quick replies under 4x CPU slowdown, median of 5 @timing
+Total: 303 tests in 35 files

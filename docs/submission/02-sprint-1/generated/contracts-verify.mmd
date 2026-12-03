@@ -1,0 +1,38 @@
+%% Verification: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: CommunitySignal ResolvedValue VerifyInput VerifyResult claims communities community confidence conflicting_claim_ids criterion_key criterion_keys dropped_unsourced
+%% names: label match note product_id score sources state supporting_claim_ids trust_method value values
+classDiagram
+  direction TB
+  namespace verify {
+    class VerifyInput {
+      +match: MatchResult
+      +claims: list~Claim~
+      +sources: list~Source~
+      +criterion_keys: list~Slug~
+    }
+    class ResolvedValue {
+      +product_id: ProductId
+      +criterion_key: Slug
+      +state: ValueState
+      +score: Score10 | None
+      +value: float | bool | str | None
+      +confidence: Fraction
+      +supporting_claim_ids: list~ClaimId~
+      +conflicting_claim_ids: list~ClaimId~
+    }
+    class CommunitySignal {
+      +product_id: ProductId
+      +label: consistent/split/single_source
+      +communities: list~str~
+      +note: str | None
+    }
+    class VerifyResult {
+      +values: list~ResolvedValue~
+      +community: list~CommunitySignal~
+      +dropped_unsourced: list~ProductId~
+      +trust_method: learned/tier_order
+    }
+  }
+  VerifyResult --> ResolvedValue : values
+  VerifyResult --> CommunitySignal : community

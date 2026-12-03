@@ -1,0 +1,42 @@
+%% Extraction: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: Claim ExtractInput ExtractionResult ProductMention author brand category_label claim_type claims criterion_key criterion_keys id
+%% names: is_product mentions polarity product_raw_name quote raw_name recommends retrieved_at score source source_id unit
+%% names: value weight
+classDiagram
+  direction TB
+  namespace claims {
+    class ExtractInput {
+      +source: Source
+      +criterion_keys: list~Slug~
+      +category_label: str
+    }
+    class ProductMention {
+      +raw_name: str
+      +is_product: bool
+      +brand: str | None
+      +author: str | None
+      +recommends: bool | None
+    }
+    class Claim {
+      +id: ClaimId
+      +source_id: SourceId
+      +product_raw_name: str
+      +criterion_key: Slug | None
+      +value: float | bool | str | None
+      +unit: str | None
+      +score: Score10 | None
+      +quote: str
+      +claim_type: ClaimType
+      +polarity: positive/negative/neutral
+      +weight: Fraction
+      +retrieved_at: AwareDatetime
+    }
+    class ExtractionResult {
+      +source_id: SourceId
+      +mentions: list~ProductMention~
+      +claims: list~Claim~
+    }
+  }
+  ExtractionResult --> ProductMention : mentions
+  ExtractionResult --> Claim : claims

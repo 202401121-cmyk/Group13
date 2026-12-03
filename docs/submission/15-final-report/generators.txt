@@ -1,0 +1,3 @@
+# DOC-15's generator, run by build.py from the repository root (see docs/submission/README.md). `--collect` (run by
+# hand after every document is built) refreshes source/ from git and the build logs.
+gen_15_final_report.py

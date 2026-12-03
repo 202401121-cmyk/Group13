@@ -1,0 +1,53 @@
+%% Sprint 3, part 1 of the main flow: from the shopper's request to the brief (the rubric), at tag sprint-3.
+%% names-commit: sprint-3
+%% names: backend/app/api/presearch.py backend/app/presearch.py backend/app/db/postgres.py frontend/src/routes/index.tsx
+%% names: frontend/src/routes/s.$sessionId.questions.tsx frontend/src/routes/s.$sessionId.brief.tsx
+%% names: start_request make_criteria interview_turn run_stage save_request apply_edits detect_by_rules fallback_set
+%% names: IntakeStage CriteriaStage InterviewStage LLMClient PostgresRequestStore IntakeResponse CriteriaSet
+%% names: InterviewStep Rubric RubricEditRequest RubricEditResponse detect_intent generate_criteria detected_by
+%% names: request_saved
+sequenceDiagram
+    autonumber
+    actor Shopper
+    participant FE as Frontend pages
+    participant API as app.api.presearch
+    participant FLOW as app.presearch
+    participant STG as IntakeStage, CriteriaStage, InterviewStage
+    participant LLM as LLMClient
+    participant DB as PostgresRequestStore
+
+    Shopper->>FE: types a request
+    FE->>API: POST /api/presearch/intake
+    API->>FLOW: start_request()
+    FLOW->>STG: IntakeStage, through run_stage()
+    STG->>LLM: complete(detect_intent), private text
+    alt no provider answers, or the stage fails or times out
+        STG-->>FLOW: detect_by_rules(), detected_by rules
+    end
+    API->>DB: save_request()
+    alt database off, down or breaker open
+        DB-->>API: request_saved is off or failed, and the flow goes on
+    end
+    API-->>FE: IntakeResponse with the session ID and the intent
+    FE->>API: POST criteria for the session
+    API->>FLOW: make_criteria()
+    FLOW->>STG: CriteriaStage reads the saved criteria for the category
+    opt nothing saved yet
+        STG->>LLM: complete(generate_criteria)
+    end
+    alt no usable answer, or the stage fails
+        STG-->>FLOW: fallback_set(), the category's fixed criteria
+    end
+    API-->>FE: CriteriaSet
+    loop one question at a time
+        Shopper->>FE: answers, or opens What does this mean
+        FE->>API: POST interview reply for the session
+        API->>FLOW: interview_turn()
+        FLOW->>STG: InterviewStage, fixed order, no LLM call
+        STG-->>API: InterviewStep
+    end
+    API-->>FE: the last InterviewStep holds the Rubric
+    Shopper->>FE: switches must-haves, sets weights, rules things out
+    FE->>API: POST rubric edits (RubricEditRequest)
+    API->>API: apply_edits()
+    API-->>FE: RubricEditResponse, the brief page shows the new Rubric

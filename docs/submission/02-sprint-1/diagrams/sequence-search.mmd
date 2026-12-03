@@ -1,0 +1,43 @@
+---
+config:
+  sequence:
+    actorMargin: 30
+    width: 130
+    messageMargin: 30
+---
+%% Sprint 1 main flow at tag sprint-1 (commit 99f92c1), part 3 of 3: the search, from the rubric to the ranked list.
+%% Every participant is a module or class at that tag; the alt blocks are the fallbacks it had.
+%% names-commit: sprint-1
+%% names: frontend/src/routes/research.tsx createLiveRequestService createLiveInterviewService createLiveResearchService
+%% names: backend/app/api/presearch.py backend/app/presearch.py backend/app/main.py backend/app/pipeline.py
+%% names: /api/presearch/intake /api/search intake criteria start_interview reply get_session search
+%% names: start_request make_criteria interview_turn run_stage IntakeStage CriteriaStage InterviewStage
+%% names: WrapperLLMClient complete detect_intent generate_criteria LLMUnavailable detect_by_rules fallback_set
+%% names: FileCriteriaStore build_rubric RequestStore save_request PostgresRequestStore NullRequestStore CircuitBreaker
+%% names: PipelineRunner InMemoryResultStore SearchRequest SearchResult IntakeResponse CriteriaSet
+%% names: InterviewStep Rubric Intent fallback save
+sequenceDiagram
+  autonumber
+  actor S as Shopper
+  participant FE as Browser app
+  participant API as api/presearch.py
+  participant RUN as main.py search()<br/>PipelineRunner
+  participant SG as eight stub stages
+  participant RS as InMemoryResultStore
+  FE->>API: GET /api/presearch/{session_id}
+  API-->>FE: session with Rubric
+  FE->>RUN: POST /api/search<br/>SearchRequest
+  loop research, extract, match, verify,<br/>enrich, decide, explain, commerce
+    RUN->>SG: run_stage()
+    alt answers in time
+      SG-->>RUN: example data
+    else error or time limit
+      RUN->>SG: fallback()
+    else fallback fails too
+      RUN->>RUN: FAILED: later stages<br/>skipped, result partial
+    end
+  end
+  RUN->>RS: save()
+  RS-->>RUN: true
+  RUN-->>FE: SearchResult
+  FE-->>S: ranked list with sources

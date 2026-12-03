@@ -1,0 +1,178 @@
+%% names-commit: sprint-4
+%% names: backend/app/contracts/research.py, backend/app/contracts/claims.py, backend/app/contracts/entities.py
+%% names: backend/app/contracts/verify.py, backend/app/contracts/decide.py, backend/app/contracts/explain.py
+%% names: backend/app/contracts/commerce.py, backend/app/contracts/common.py
+%% names: SearchResult, ProductSummary, StageReport, ResearchResult, Source, ExtractionResult, Claim, ProductMention
+%% names: MatchResult, Product, VerifyResult, ResolvedValue, DecideResult, RankedProduct, Contribution
+%% names: FilteredProduct, ExplainResult, Explanation, CommerceResult, Offer, SearchRun, ProgressEvent
+%% names: search_id, partial, products, decision, explanations, commerce, sources, stage_reports, coverage_note
+%% names: saved, llm_unavailable, queries, failures, url, tier, data_class, fetched_at, mentions, claims, quote
+%% names: criterion_key, source_url, retrieved_at, raw_name, is_product, alias_map, method, aliases, variants
+%% names: values, trust_method, dropped_unsourced, state, score, confidence, ranked, filtered, rank, coverage
+%% names: chance_first, tied_with, separating_criterion, contributions, contribution, basis, group, reasons
+%% names: sentences, trade_off, unverified, offers, no_offer, store, price, as_of, over_budget, stage, status
+%% names: duration_ms, fallback_reason, progress, result
+classDiagram
+    direction TB
+    namespace pipeline {
+        class SearchRun {
+            +search_id: SearchRunId
+            +status: SearchRunStatus
+            +progress: list~ProgressEvent~
+            +result: SearchResult
+        }
+        class ProgressEvent {
+            +stage: StageName
+            +status: started, done, fallback or failed
+            +message: str
+        }
+        class SearchResult {
+            +search_id: SearchId
+            +partial: bool
+            +products: list~ProductSummary~
+            +decision: DecideResult
+            +explanations: list~Explanation~
+            +commerce: CommerceResult
+            +sources: list~Source~
+            +stage_reports: list~StageReport~
+            +coverage_note: str
+            +saved: bool
+            +llm_unavailable: bool
+        }
+        class ProductSummary {
+            +product: Product
+            +values: list~ResolvedValue~
+        }
+    }
+    namespace common {
+        class StageReport {
+            +stage: StageName
+            +status: StageStatus
+            +duration_ms: int
+            +fallback_reason: str
+        }
+    }
+    namespace research {
+        class ResearchResult {
+            +queries: list~str~
+            +sources: list~Source~
+            +failures: list~SourceFailure~
+        }
+        class Source {
+            +url: HttpUrl
+            +type: SourceType
+            +tier: SourceTier
+            +data_class: SourceDataClass
+            +fetched_at: UtcDatetime
+        }
+    }
+    namespace claims {
+        class ExtractionResult {
+            +mentions: list~ProductMention~
+            +claims: list~Claim~
+        }
+        class ProductMention {
+            +raw_name: str
+            +is_product: bool
+        }
+        class Claim {
+            +source_url: HttpUrl
+            +criterion_key: Slug
+            +quote: str
+            +retrieved_at: UtcDatetime
+        }
+    }
+    namespace entities {
+        class MatchResult {
+            +products: list~Product~
+            +alias_map: dict
+            +method: model or fuzzy
+        }
+        class Product {
+            +name: str
+            +aliases: list~str~
+            +variants: list~Variant~
+        }
+    }
+    namespace verify {
+        class VerifyResult {
+            +values: list~ResolvedValue~
+            +dropped_unsourced: list~ProductId~
+            +trust_method: learned or tier_order
+        }
+        class ResolvedValue {
+            +criterion_key: Slug
+            +state: ValueState
+            +score: Score10
+            +confidence: Fraction
+        }
+    }
+    namespace decide {
+        class DecideResult {
+            +ranked: list~RankedProduct~
+            +filtered: list~FilteredProduct~
+            +method: monte_carlo or weighted
+        }
+        class RankedProduct {
+            +rank: int
+            +score: float
+            +coverage: Fraction
+            +chance_first: Fraction
+            +confidence: high, medium or low
+            +tied_with: list~ProductId~
+            +separating_criterion: Slug
+        }
+        class Contribution {
+            +criterion_key: Slug
+            +contribution: float
+            +basis: opinion, compared or estimated
+        }
+        class FilteredProduct {
+            +group: filtered_out or cant_tell
+            +reasons: list~str~
+        }
+    }
+    namespace explain {
+        class ExplainResult {
+            +explanations: list~Explanation~
+        }
+        class Explanation {
+            +sentences: list~ExplanationSentence~
+            +trade_off: str
+            +unverified: list~Slug~
+            +method: llm_checked, llm_unchecked or template
+        }
+    }
+    namespace commerce {
+        class CommerceResult {
+            +offers: list~Offer~
+            +no_offer: dict
+        }
+        class Offer {
+            +store: str
+            +url: HttpUrl
+            +price: Money
+            +as_of: AwareDatetime
+            +over_budget: bool
+        }
+    }
+    SearchRun *-- ProgressEvent
+    SearchRun o-- SearchResult
+    SearchResult *-- ProductSummary
+    SearchResult *-- StageReport
+    SearchResult *-- Source
+    SearchResult *-- DecideResult
+    SearchResult *-- Explanation
+    SearchResult *-- CommerceResult
+    ProductSummary *-- Product
+    ProductSummary *-- ResolvedValue
+    ResearchResult *-- Source
+    ExtractionResult *-- ProductMention
+    ExtractionResult *-- Claim
+    MatchResult *-- Product
+    VerifyResult *-- ResolvedValue
+    DecideResult *-- RankedProduct
+    DecideResult *-- FilteredProduct
+    RankedProduct *-- Contribution
+    ExplainResult *-- Explanation
+    CommerceResult *-- Offer

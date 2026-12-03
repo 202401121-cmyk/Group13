@@ -1,0 +1,133 @@
+%% Sprint 3 class diagram, part 3: the main classes that run a search, at tag sprint-3. Main fields and methods only.
+%% names-commit: sprint-3
+%% names: backend/app/pipeline.py backend/app/api/search_runs.py backend/app/research/stage.py
+%% names: backend/app/extract/stage.py backend/app/entities/stage.py backend/app/verify/stage.py
+%% names: backend/app/verify/trust.py backend/app/decide/stage.py backend/app/enrich/stage.py
+%% names: backend/app/explain/stage.py backend/app/commerce/stage.py backend/app/db/postgres.py
+%% names: backend/app/db/store.py backend/app/db/breaker.py backend/app/llm/client.py backend/app/contracts/pipeline.py
+%% names: Stage SearchStages PipelineRunner ResultStore InMemoryResultStore DatabaseResultStore SearchRuns
+%% names: LiveResearchStage ResearchStage GuardedExtractStage ExtractStage ModelMatchStage FuzzyMatchStage
+%% names: TrustVerifyStage TrustTable WeightedDecideStage DecideStage EnrichStage ExplainStage CommerceStage
+%% names: LLMClient WrapperLLMClient RequestStore PostgresRequestStore CircuitBreaker
+%% names: name is_placeholder run fallback research extract match verify enrich decide explain commerce stages store
+%% names: time_limits aliases save start get cancel evidence baseline stub llm settings table complete save_search
+%% names: save_request max_failures cooldown_s requests
+classDiagram
+    direction TB
+    namespace contracts {
+        class Stage {
+            <<interface>>
+            name: StageName
+            is_placeholder: bool
+            run(inp, ctx)
+            fallback(inp, ctx, error)
+        }
+        class LLMClient {
+            <<interface>>
+            complete(task, system, user, schema)
+        }
+    }
+    namespace pipeline_and_api {
+        class SearchRuns {
+            start(request)
+            get(search_id)
+            cancel(search_id)
+            evidence(search_id, product_id, criterion_key)
+        }
+        class PipelineRunner {
+            stages: SearchStages
+            store: ResultStore
+            time_limits
+            aliases: AliasStore
+            run(request)
+        }
+        class SearchStages {
+            research
+            extract
+            match
+            verify
+            enrich
+            decide
+            explain
+            commerce
+        }
+        class ResultStore {
+            <<interface>>
+            save(result) bool
+        }
+        class InMemoryResultStore
+        class DatabaseResultStore {
+            requests: RequestStore
+            save(result) bool
+        }
+    }
+    namespace stages {
+        class LiveResearchStage
+        class ResearchStage {
+            <<stub>>
+        }
+        class GuardedExtractStage {
+            llm: LLMClient
+        }
+        class ExtractStage {
+            <<stub>>
+        }
+        class ModelMatchStage {
+            settings: MatcherSettings
+        }
+        class FuzzyMatchStage
+        class TrustVerifyStage {
+            table: TrustTable
+        }
+        class TrustTable
+        class WeightedDecideStage
+        class DecideStage {
+            <<stub>>
+        }
+        class EnrichStage {
+            <<stub>>
+        }
+        class ExplainStage {
+            <<stub>>
+        }
+        class CommerceStage {
+            <<stub>>
+        }
+    }
+    namespace db_and_llm {
+        class RequestStore {
+            <<interface>>
+            save_request(session_id, request_text, intent)
+            save_search(session_id, rubric, result) bool
+        }
+        class PostgresRequestStore
+        class CircuitBreaker {
+            max_failures: int
+            cooldown_s: float
+        }
+        class WrapperLLMClient
+    }
+    SearchRuns --> PipelineRunner : makes one per run
+    PipelineRunner *-- SearchStages
+    PipelineRunner --> ResultStore
+    SearchStages --> Stage : eight stages
+    InMemoryResultStore ..|> ResultStore
+    DatabaseResultStore ..|> ResultStore
+    DatabaseResultStore --> RequestStore
+    PostgresRequestStore ..|> RequestStore
+    PostgresRequestStore --> CircuitBreaker
+    LiveResearchStage ..|> Stage
+    GuardedExtractStage ..|> Stage
+    ModelMatchStage ..|> Stage
+    TrustVerifyStage ..|> Stage
+    WeightedDecideStage ..|> Stage
+    EnrichStage ..|> Stage
+    ExplainStage ..|> Stage
+    CommerceStage ..|> Stage
+    LiveResearchStage --> ResearchStage : baseline
+    GuardedExtractStage --> ExtractStage : stub
+    ModelMatchStage --> FuzzyMatchStage : baseline
+    WeightedDecideStage --> DecideStage : baseline
+    TrustVerifyStage --> TrustTable
+    GuardedExtractStage --> LLMClient
+    WrapperLLMClient ..|> LLMClient

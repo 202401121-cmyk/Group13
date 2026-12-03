@@ -1,0 +1,12 @@
+%% Signing in, saved searches, sharing and the account, from the links in frontend/src/routes and frontend/src/components.
+%% names: /research /my-searches /my-searches/$searchId /shared/$token /sign-in /account /account/deleted
+flowchart LR
+  res["Results of a search"] -->|"saved when signed in"| mys["My searches<br/>/my-searches"]
+  home["Home or any page"] -->|"Sign in"| signin["Sign in<br/>/sign-in"]
+  signin -->|"the sign-in provider's button"| mys
+  signin -->|"Search as a guest"| req["Request<br/>/research"]
+  mys -->|"open a search"| saved["Saved search<br/>/my-searches/$searchId"]
+  saved -->|"Make a share link"| shared["Shared result, read-only<br/>/shared/$token"]
+  mys -->|"account menu"| acct["Account<br/>/account"]
+  acct -->|"Delete my account"| deleted["Account deleted<br/>/account/deleted"]
+  acct -->|"Start a search"| req

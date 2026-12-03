@@ -1,0 +1,53 @@
+%% Sprint 6 (tag sprint-6, commit 8cb6d25), part 2: one search run, from its start to the result on screen.
+%% names-commit: sprint-6
+%% names: createLiveResearchService, run_events, SearchRuns, PipelineRunner, ResultCache, lookup, run_stage
+%% names: SearchStages, weigh_claims, TrustVerifyStage, read_communities, FuzzyMatchStage, TemplateExplainStage
+%% names: fallback, LLMClient, complete, LLMUnavailable, DatabaseResultStore, CircuitBreaker, ProgressEvent
+%% names: StageReport, SearchResult, resume_from, last_event_id, RECONNECT_WAITS_MS
+sequenceDiagram
+    autonumber
+    participant Page as Browser pages<br/>createLiveResearchService
+    participant Runs as SearchRuns
+    participant Runner as PipelineRunner
+    participant Cache as ResultCache
+    participant Stages as SearchStages<br/>via run_stage
+    participant LLM as LLMClient
+    participant DB as DatabaseResultStore
+
+    Page->>Runs: GET .../events<br/>(run_events)
+    Runs->>Runner: run(request)
+    Runner->>Cache: lookup
+    alt an exact repeat is kept
+        Cache-->>Runner: kept SearchResult,<br/>marked cached
+    else a new search
+        loop each stage in order, research to commerce
+            Runner->>Stages: run_stage
+            opt extract, enrich, explain
+                Stages->>LLM: complete<br/>(no private text)
+                alt a provider fails
+                    LLM->>LLM: next provider<br/>on the route
+                else none left
+                    LLM-->>Stages: LLMUnavailable
+                end
+            end
+            Note over Stages: verify: weigh_claims first,<br/>then TrustVerifyStage<br/>with read_communities
+            alt error or time limit
+                Stages->>Stages: fallback, e.g.<br/>FuzzyMatchStage or<br/>TemplateExplainStage
+            end
+            Stages-->>Runner: output and<br/>StageReport
+            Runner-->>Runs: ProgressEvent
+            Runs-->>Page: the event, numbered
+        end
+    end
+    Runner->>DB: save the SearchResult
+    alt database off, too slow, or CircuitBreaker open
+        DB-->>Runner: not saved, but<br/>the search finishes
+    end
+    Runner-->>Runs: SearchResult
+    Runs-->>Page: final event with the result
+    alt the stream drops
+        Page->>Page: waits<br/>(RECONNECT_WAITS_MS)
+        Page->>Runs: GET events with last_event_id<br/>(resume_from)
+        Runs-->>Page: the events after it
+    end
+    Note over Page: ranked list, the "Not checked yet" tier,<br/>promotional labels and sources

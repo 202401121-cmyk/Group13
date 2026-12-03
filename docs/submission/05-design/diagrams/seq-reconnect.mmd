@@ -1,0 +1,38 @@
+%% Reconnect and resume after a dropped progress stream at tag sprint-6 (US-53).
+%% names: frontend/src/lib/results/liveAdapter.ts frontend/src/lib/results/fetchStream.ts
+%% names: frontend/src/lib/results/controller.ts backend/app/api/search_runs.py
+%% names: follow open dropped finalEvent readRun handOn RECONNECT_WAITS_MS RECONNECT_TRIES last_event_id
+%% names: Last-Event-ID resume_from _stream_start stream ServerSentEvent FetchEventStream EventSource
+sequenceDiagram
+  autonumber
+  participant B as Browser app: follow
+  participant R as Search runs API
+  participant Q as SearchRuns registry
+
+  B->>R: GET /api/search/runs/{search_id}/events
+  R->>Q: resume_from with no last event: from the start
+  Q-->>R: after 0
+  R-->>B: event progress, id 1, 2, 3
+  B->>B: handOn each new event, remember the last id
+  Note over B,R: the connection drops: a lost network, a 502 or a proxy
+  R--xB: stream ends with an error
+  B->>B: close the stream, the browser's own retry gives way
+  opt nothing new was heard on this stream
+    B->>R: GET /api/search/runs/{search_id}
+    alt the run has ended
+      R-->>B: SearchRun done, partial, failed or cancelled
+      B->>B: show the result or the end, stop
+    else still running
+      R-->>B: SearchRun with its progress, missed events handed on
+    else unreachable, server error or rate limited
+      R-->>B: no answer, or 429 with Retry-After
+    end
+  end
+  B->>B: wait the next of RECONNECT_WAITS_MS, at least any Retry-After
+  B->>R: GET .../events?last_event_id=3
+  R->>Q: resume_from 3
+  Q-->>R: after 3
+  R-->>B: event progress from id 4 on, then the final event run
+  B->>B: finalEvent reads the run once more, then shows it
+  Note over B: after RECONNECT_TRIES tries in a row with no news, the screen says the connection is lost and offers to try again
+  Note over R: once the run has ended and the client has every event, the stream answers 204 so a browser EventSource stops reconnecting

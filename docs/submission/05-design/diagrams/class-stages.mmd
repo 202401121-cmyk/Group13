@@ -1,0 +1,103 @@
+%% How stages plug in at tag sprint-6: the Stage protocol (backend/app/contracts/pipeline.py), the runner
+%% (backend/app/pipeline.py), the search runs registry (backend/app/api/search_runs.py) and the class each stage uses
+%% by default, with the baseline its fallback hands over to ("replace, never rewrite", D-20).
+%% names: Stage StageContext PipelineRunner SearchStages ResultStore InMemoryResultStore DatabaseResultStore CancelFlag
+%% names: SearchRuns EarlySearches run_stage default_search_stages seconds_left time_limit_s is_placeholder
+%% names: LiveResearchStage ResearchStage GuardedExtractStage ExtractStage ModelMatchStage FuzzyMatchStage
+%% names: TrustVerifyStage PriceLookupStage EnrichStage WeightedDecideStage DecideStage ExplainStage TemplateExplainStage
+%% names: ShoppingCommerceStage CommerceStage IntakeStage CriteriaStage AdaptiveInterviewStage InterviewStage
+%% names: start_saving requested request save saves stages store cache early
+classDiagram
+  direction TB
+  class Stage {
+    <<interface>>
+    +StageName name
+    +bool is_placeholder
+    +run(InT, StageContext) OutT
+    +fallback(InT, StageContext, Exception) OutT
+  }
+  class StageContext {
+    +str search_id
+    +float time_limit_s
+    +seconds_left() float
+  }
+  class PipelineRunner {
+    +SearchStages stages
+    +ResultStore store
+    +run(SearchRequest, search_id, progress, cancel, early) SearchResult
+  }
+  class SearchStages {
+    +research
+    +extract
+    +match
+    +verify
+    +enrich
+    +decide
+    +explain
+    +commerce
+  }
+  class ResultStore {
+    <<interface>>
+    +save(SearchResult) bool
+  }
+  class DatabaseResultStore {
+    +saves() bool
+    +save(SearchResult) bool
+  }
+  class InMemoryResultStore {
+    +save(SearchResult) bool
+  }
+  class CancelFlag {
+    +request() bool
+    +requested() bool
+    +start_saving() bool
+  }
+  class SearchRuns {
+    +EarlySearches early
+    +start(SearchRequest) str
+    +get(search_id, viewer) SearchRun
+    +cancel(search_id, viewer) tuple
+    +resume_from(search_id, last_event_id, viewer) int
+    +stream(search_id, after) AsyncIterator
+  }
+  class run_stage {
+    <<function>>
+    +run_stage(stage, inp, ctx, limit_s) tuple
+  }
+  SearchRuns ..> PipelineRunner : from its factory, for each run
+  SearchRuns ..> CancelFlag
+  PipelineRunner *-- SearchStages
+  PipelineRunner o-- ResultStore
+  PipelineRunner ..> run_stage
+  ResultStore <|.. DatabaseResultStore
+  ResultStore <|.. InMemoryResultStore
+  run_stage ..> Stage
+  run_stage ..> StageContext
+
+  Stage <|.. IntakeStage
+  Stage <|.. CriteriaStage
+  Stage <|.. InterviewStage
+  InterviewStage <|-- AdaptiveInterviewStage
+  Stage <|.. LiveResearchStage
+  Stage <|.. GuardedExtractStage
+  Stage <|.. ModelMatchStage
+  Stage <|.. TrustVerifyStage
+  Stage <|.. PriceLookupStage
+  Stage <|.. WeightedDecideStage
+  Stage <|.. ExplainStage
+  Stage <|.. ShoppingCommerceStage
+  LiveResearchStage o-- ResearchStage : baseline
+  GuardedExtractStage o-- ExtractStage : stub
+  ModelMatchStage o-- FuzzyMatchStage : baseline
+  PriceLookupStage ..> EnrichStage : fallback
+  WeightedDecideStage o-- DecideStage : baseline
+  ExplainStage o-- TemplateExplainStage : baseline
+  ShoppingCommerceStage ..> CommerceStage : fallback
+  SearchStages o-- LiveResearchStage
+  SearchStages o-- GuardedExtractStage
+  SearchStages o-- ModelMatchStage
+  SearchStages o-- TrustVerifyStage
+  SearchStages o-- PriceLookupStage
+  SearchStages o-- WeightedDecideStage
+  SearchStages o-- ExplainStage
+  SearchStages o-- ShoppingCommerceStage

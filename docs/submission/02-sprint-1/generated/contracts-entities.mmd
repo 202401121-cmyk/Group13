@@ -1,0 +1,35 @@
+%% Matching: the contracts in backend/app/contracts/ at tag sprint-1, written by gen_02_sprint_1.py.
+%% names-commit: sprint-1
+%% names: MatchInput MatchResult Product Variant alias_map aliases attributes brand id kind known_aliases label
+%% names: mentions method name products recommender_count unmatched variants weighted_mentions
+classDiagram
+  direction TB
+  namespace entities {
+    class MatchInput {
+      +mentions: list~ProductMention~
+      +known_aliases: dict~str to ProductId~
+    }
+    class Variant {
+      +id: VariantId
+      +label: str
+      +attributes: dict~str to str~
+    }
+    class Product {
+      +id: ProductId
+      +name: str
+      +brand: str | None
+      +kind: product/product_type
+      +aliases: list~str~
+      +variants: list~Variant~
+      +recommender_count: int
+      +weighted_mentions: float
+    }
+    class MatchResult {
+      +products: list~Product~
+      +alias_map: dict~str to ProductId~
+      +unmatched: list~str~
+      +method: model/fuzzy
+    }
+  }
+  Product --> Variant : variants
+  MatchResult --> Product : products

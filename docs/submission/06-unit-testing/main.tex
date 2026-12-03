@@ -1,0 +1,18 @@
+% DOC-06: unit testing (white box). main.tex is a thin wrapper; all content lives in body.tex, which DOC-15's combined
+% PDF includes with \includedoc{06-unit-testing}{Unit testing}.
+\documentclass[11pt,a4paper]{article}
+\usepackage{shopsense}
+\setdoc{06-unit-testing}
+\IfFileExists{glossary-additions.tex}{\input{glossary-additions.tex}}{}
+
+\begin{document}
+\sstitlepage{Unit testing (white box)}{1.0}{3 Dec 2026}{tag sprint-6 (commit 8cb6d25)}{Palak Patel}
+\tableofcontents
+\listoftables
+\lstlistoflistings
+\clearpage
+
+\input{body}
+
+\printnoidxglossary[title={Glossary}]
+\end{document}

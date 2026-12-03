@@ -1,0 +1,45 @@
+%% Sign-in and remembered answers at tag sprint-6: Supabase Auth with Google in the browser, the token checked by the
+%% backend, preferences recalled at the start of the interview and saved when its rubric is final.
+%% names: frontend/src/lib/auth/liveService.ts frontend/src/lib/auth/sessionReset.ts
+%% names: backend/app/auth/http.py backend/app/auth/verify.py backend/app/auth/keys.py backend/app/memory/service.py
+%% names: signInWithOAuth signOut endSearches who_is_asking TokenVerifier.verify KeySet.key_for ensure_profile MeResponse
+%% names: /api/me memory.warm memory.recall with_remembered _remember_if_final memory.remember PreferenceStore
+%% names: time_share_s top_k RememberedPreference SignedInUser
+sequenceDiagram
+  autonumber
+  actor S as Shopper
+  participant B as Browser app
+  participant A as Supabase Auth with Google
+  participant K as Backend: auth
+  participant P as Pre-search API
+  participant M as MemoryService
+  participant D as Database
+
+  S->>B: Sign in with Google
+  B->>A: signInWithOAuth, PKCE
+  A-->>B: session and access token
+  B->>B: endSearches
+  B->>K: GET /api/me, Bearer token
+  K->>K: who_is_asking, verify
+  K->>A: KeySet: public signing keys
+  A-->>K: signing keys
+  K->>D: ensure_profile
+  K-->>B: MeResponse, signed_in
+  B->>P: POST .../criteria, token
+  P->>M: memory.warm
+  B->>P: POST .../interview/start, token
+  P->>M: memory.recall, within time_share_s
+  M->>D: candidates for the category
+  alt recalled in time
+    D-->>M: rows, ranked by meaning and age
+    M-->>P: up to top_k remembered preferences
+  else slow, failed or memory off
+    M-->>P: nothing recalled
+  end
+  P-->>B: InterviewStep, remembered marked
+  B->>P: the last reply
+  P->>M: _remember_if_final, memory.remember
+  M->>D: save preferences and embeddings
+  S->>B: Sign out
+  B->>A: signOut
+  B->>B: endSearches, a guest again
